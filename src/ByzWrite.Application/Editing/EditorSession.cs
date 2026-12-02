@@ -211,6 +211,55 @@ public sealed class EditorSession : IDisposable
         return Result.Ok(CurrentSnapshot);
     }
 
+    public Result<ClipboardPayload, Diagnostic> Copy(IInternalClipboard clipboard)
+    {
+        ArgumentNullException.ThrowIfNull(clipboard);
+
+        var extracted = ClipboardPlanner.ExtractFragment(CurrentSnapshot.Document, Selection);
+        if (extracted.IsFailure)
+        {
+            return extracted;
+        }
+
+        clipboard.SetPayload(extracted.Value);
+        return extracted;
+    }
+
+    public Result<DocumentEditResult, Diagnostic> Cut(IInternalClipboard clipboard)
+    {
+        ArgumentNullException.ThrowIfNull(clipboard);
+
+        var copied = Copy(clipboard);
+        if (copied.IsFailure)
+        {
+            return Result.Fail<DocumentEditResult>(copied.Error);
+        }
+
+        return ApplyTransaction(new EditTransaction(
+            "Cut",
+            [new DeleteSelectionOperation(Selection)],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> Paste(IInternalClipboard clipboard)
+    {
+        ArgumentNullException.ThrowIfNull(clipboard);
+
+        var payload = clipboard.CurrentPayload;
+        if (payload is null || payload.IsEmpty)
+        {
+            return Result.Fail<DocumentEditResult>(DiagnosticCodes.ClipEmptyPayload, "Clipboard is empty.");
+        }
+
+        var planned = ClipboardPlanner.PlanPasteTransaction(CurrentSnapshot.Document, Selection, payload);
+        if (planned.IsFailure)
+        {
+            return Result.Fail<DocumentEditResult>(planned.Error);
+        }
+
+        return ApplyTransaction(planned.Value);
+    }
+
     /// <summary>
     /// Starts a cancellable layout job bound to the current <see cref="DocumentRevision"/> (EC14).
     /// </summary>
