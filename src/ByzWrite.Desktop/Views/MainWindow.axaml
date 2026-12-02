@@ -13,10 +13,6 @@
         Icon="/Assets/avalonia-logo.ico"
         Title="{x:Static res:UiStrings.AppTitle}">
 
-  <Design.DataContext>
-    <vm:MainViewModel />
-  </Design.DataContext>
-
   <Window.KeyBindings>
     <KeyBinding Gesture="F9" Command="{Binding SwitchModeCommand}" CommandParameter="{x:Static editing:EditorMode.Neume}" />
     <KeyBinding Gesture="F10" Command="{Binding SwitchModeCommand}" CommandParameter="{x:Static editing:EditorMode.Ison}" />

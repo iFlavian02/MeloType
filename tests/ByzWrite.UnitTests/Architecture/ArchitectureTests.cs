@@ -91,7 +91,7 @@ public sealed class ArchitectureTests
     }
 
     [Fact]
-    public void Desktop_views_and_viewmodels_must_not_depend_on_infrastructure()
+    public void Desktop_views_and_viewmodels_must_not_depend_on_infrastructure_or_di_container()
     {
         var result = Types.InAssembly(DesktopAssembly)
             .That()
@@ -99,12 +99,34 @@ public sealed class ArchitectureTests
             .Or()
             .ResideInNamespace("ByzWrite.Desktop.ViewModels")
             .ShouldNot()
-            .HaveDependencyOn("ByzWrite.Infrastructure")
+            .HaveDependencyOnAny("ByzWrite.Infrastructure", "Microsoft.Extensions.DependencyInjection")
             .GetResult();
 
         Assert.True(
             result.IsSuccessful,
-            $"Desktop Views/ViewModels depend on Infrastructure: {string.Join(", ", result.FailingTypeNames ?? [])}");
+            $"Desktop Views/ViewModels have forbidden dependencies: {string.Join(", ", result.FailingTypeNames ?? [])}");
+
+        var vmResult = Types.InAssembly(DesktopAssembly)
+            .That()
+            .ResideInNamespace("ByzWrite.Desktop.ViewModels")
+            .ShouldNot()
+            .HaveDependencyOn("System.IServiceProvider")
+            .GetResult();
+
+        Assert.True(
+            vmResult.IsSuccessful,
+            $"Desktop ViewModels depend on IServiceProvider: {string.Join(", ", vmResult.FailingTypeNames ?? [])}");
+    }
+
+    [Fact]
+    public void Core_must_not_reference_service_provider()
+    {
+        var netArchResult = Types.InAssembly(CoreAssembly)
+            .ShouldNot()
+            .HaveDependencyOnAny("System.IServiceProvider", "Microsoft.Extensions.DependencyInjection")
+            .GetResult();
+
+        Assert.True(netArchResult.IsSuccessful);
     }
 
     [Fact]

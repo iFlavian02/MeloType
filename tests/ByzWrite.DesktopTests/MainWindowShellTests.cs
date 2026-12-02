@@ -4,9 +4,12 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using ByzWrite.Application.Editing;
+using ByzWrite.Desktop.Composition;
 using ByzWrite.Desktop.Resources;
 using ByzWrite.Desktop.ViewModels;
 using ByzWrite.Desktop.Views;
+using ByzWrite.DesktopTests.Stubs;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace ByzWrite.DesktopTests;
@@ -16,8 +19,9 @@ public sealed class MainWindowShellTests
     [AvaloniaFact]
     public void MainWindow_renders_all_menus_empty_document_area_and_collapsible_side_panel()
     {
-        using var viewModel = new MainViewModel(new EditorShellController());
-        var window = new MainWindow { DataContext = viewModel };
+        using var provider = CompositionRoot.BuildServiceProvider(StubServiceOverrides.ApplyAll);
+        var window = provider.GetRequiredService<MainWindow>();
+        var viewModel = Assert.IsType<MainViewModel>(window.DataContext);
         window.Show();
 
         try
@@ -49,8 +53,9 @@ public sealed class MainWindowShellTests
     [AvaloniaFact]
     public void Switching_modes_via_toolbar_and_F9_to_F12_updates_ui_without_modifying_document()
     {
-        using var viewModel = new MainViewModel(new EditorShellController());
-        var window = new MainWindow { DataContext = viewModel };
+        using var provider = CompositionRoot.BuildServiceProvider(StubServiceOverrides.ApplyAll);
+        var window = provider.GetRequiredService<MainWindow>();
+        var viewModel = Assert.IsType<MainViewModel>(window.DataContext);
         window.Show();
 
         try

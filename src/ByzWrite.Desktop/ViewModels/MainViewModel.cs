@@ -1,5 +1,8 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using ByzWrite.Application.Editing;
+using ByzWrite.Application.Logging;
+using ByzWrite.Application.Services;
 using ByzWrite.Desktop.Resources;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,19 +12,28 @@ namespace ByzWrite.Desktop.ViewModels;
 public sealed partial class MainViewModel : ViewModelBase, IDisposable
 {
     private readonly IEditorShellController _shellController;
+    private readonly IBackendRuntimeRegistry _backendRegistry;
+    private readonly IOperationLogger _logger;
 
-    public MainViewModel()
-        : this(new EditorShellController())
-    {
-    }
-
-    public MainViewModel(IEditorShellController shellController)
+    public MainViewModel(
+        IEditorShellController shellController,
+        IBackendRuntimeRegistry backendRegistry,
+        IOperationLogger logger)
     {
         ArgumentNullException.ThrowIfNull(shellController);
+        ArgumentNullException.ThrowIfNull(backendRegistry);
+        ArgumentNullException.ThrowIfNull(logger);
+
         _shellController = shellController;
+        _backendRegistry = backendRegistry;
+        _logger = logger;
+
         _shellController.StateChanged += OnShellStateChanged;
         ApplyState(_shellController.CurrentState);
+        RegisteredBackends = _backendRegistry.GetAllBackends();
     }
+
+    public ImmutableArray<BackendRuntimeInfo> RegisteredBackends { get; }
 
     [ObservableProperty]
     public partial EditorMode ActiveMode { get; private set; }
@@ -103,5 +115,6 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         _shellController.StateChanged -= OnShellStateChanged;
+        _ = _logger;
     }
 }

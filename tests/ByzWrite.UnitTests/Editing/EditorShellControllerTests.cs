@@ -1,4 +1,5 @@
 using ByzWrite.Application.Editing;
+using ByzWrite.UnitTests.TestDoubles;
 using Xunit;
 
 namespace ByzWrite.UnitTests.Editing;
@@ -8,7 +9,7 @@ public sealed class EditorShellControllerTests
     [Fact]
     public void Initial_state_is_neume_mode_with_no_open_document()
     {
-        var controller = new EditorShellController();
+        var controller = new EditorShellController(NullOperationLogger.Instance);
 
         Assert.Equal(EditorMode.Neume, controller.CurrentState.ActiveMode);
         Assert.True(controller.CurrentState.IsSidePanelOpen);
@@ -24,7 +25,7 @@ public sealed class EditorShellControllerTests
     [InlineData(EditorMode.Neume)]
     public void SwitchMode_without_document_updates_mode_and_preserves_document_state(EditorMode targetMode)
     {
-        var controller = new EditorShellController();
+        var controller = new EditorShellController(NullOperationLogger.Instance);
         if (targetMode == EditorMode.Neume)
         {
             controller.SwitchMode(EditorMode.FreeText);
@@ -46,7 +47,7 @@ public sealed class EditorShellControllerTests
     [Fact]
     public void ToggleSidePanel_updates_visibility_without_modifying_mode_or_document()
     {
-        var controller = new EditorShellController();
+        var controller = new EditorShellController(NullOperationLogger.Instance);
         controller.SwitchMode(EditorMode.Lyrics);
 
         var collapsed = controller.ToggleSidePanel();

@@ -10,4 +10,13 @@
     <ProjectReference Include="..\ByzWrite.Layout\ByzWrite.Layout.csproj" />
     <ProjectReference Include="..\ByzWrite.Playback\ByzWrite.Playback.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HarfBuzzSharp" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="PDFtoImage" />
+    <PackageReference Include="SoundFlow" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
 </Project>

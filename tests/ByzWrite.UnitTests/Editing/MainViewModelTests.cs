@@ -1,6 +1,7 @@
 using ByzWrite.Application.Editing;
 using ByzWrite.Desktop.Resources;
 using ByzWrite.Desktop.ViewModels;
+using ByzWrite.UnitTests.TestDoubles;
 using Xunit;
 
 namespace ByzWrite.UnitTests.Editing;
@@ -29,7 +30,10 @@ public sealed class MainViewModelTests
     [Fact]
     public void SwitchModeCommand_updates_flags_and_labels_without_document()
     {
-        using var vm = new MainViewModel(new EditorShellController());
+        using var vm = new MainViewModel(
+            new EditorShellController(NullOperationLogger.Instance),
+            new StubBackendRuntimeRegistry(),
+            NullOperationLogger.Instance);
 
         Assert.True(vm.IsNeumeMode);
         Assert.False(vm.HasOpenDocument);
