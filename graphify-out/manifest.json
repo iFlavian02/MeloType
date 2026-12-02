@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "PLAN/status.md": {
-    "mtime": 1796247829.8628519,
-    "seen": 1796247849.0700285,
-    "ast_hash": "eeb47900a9866747c9720c676c0d07a8",
+    "mtime": 1796248408.3760245,
+    "seen": 1796248413.020389,
+    "ast_hash": "320881bd1b39003dceeda2a3e9e005b1",
     "semantic_hash": ""
   },
   "Assets/fonts/EZ-CharacterTables.pdf": {
@@ -333,6 +333,90 @@
     "mtime": 1796247839.4832919,
     "seen": 1796247849.0700417,
     "ast_hash": "ace5e156f96d480671d648b6bb27842a",
+    "semantic_hash": ""
+  },
+  "spikes/input-probe/App.axaml.cs": {
+    "mtime": 1796248319.1681283,
+    "seen": 1796248413.0203562,
+    "ast_hash": "2ed0f80234253ded72ca0db09c6415de",
+    "semantic_hash": ""
+  },
+  "spikes/input-probe/InputProbe.csproj": {
+    "mtime": 1796248257.877249,
+    "seen": 1796248413.020358,
+    "ast_hash": "e0a33bfb29431455548de1ce0e0401aa",
+    "semantic_hash": ""
+  },
+  "spikes/input-probe/MainWindow.axaml.cs": {
+    "mtime": 1796248320.6644688,
+    "seen": 1796248413.0203595,
+    "ast_hash": "1e3a490be8b2093d914db13c67b98bb5",
+    "semantic_hash": ""
+  },
+  "spikes/input-probe/Models/InputModels.cs": {
+    "mtime": 1796248258.6015446,
+    "seen": 1796248413.0203605,
+    "ast_hash": "b88fc204700ae9f4294b14cdddfd11e7",
+    "semantic_hash": ""
+  },
+  "spikes/input-probe/Program.cs": {
+    "mtime": 1796248342.3033798,
+    "seen": 1796248413.0203614,
+    "ast_hash": "4a36a8b19a2ab50d6b46fe329e98b1e6",
+    "semantic_hash": ""
+  },
+  "spikes/input-probe/Services/GraphemeHelper.cs": {
+    "mtime": 1796248259.4954906,
+    "seen": 1796248413.0203624,
+    "ast_hash": "d0a2bd86d2939319e4a17ebfbf0b15bc",
+    "semantic_hash": ""
+  },
+  "spikes/input-probe/Services/HeadlessProbeRunner.cs": {
+    "mtime": 1796248341.272645,
+    "seen": 1796248413.0203636,
+    "ast_hash": "16d179f7f5ceadd390033319599e7130",
+    "semantic_hash": ""
+  },
+  "spikes/input-probe/Services/InputProbeController.cs": {
+    "mtime": 1796248290.948375,
+    "seen": 1796248413.0203643,
+    "ast_hash": "9ee58842ca14c494703bb8ba3cebd80c",
+    "semantic_hash": ""
+  },
+  "spikes/input-probe/UI/EditorInputSurface.cs": {
+    "mtime": 1796248306.8088567,
+    "seen": 1796248413.0203652,
+    "ast_hash": "a5247a40b2dc9799ea1ec4c9c63ab818",
+    "semantic_hash": ""
+  },
+  "spikes/input-probe/UI/ProbeTextInputMethodClient.cs": {
+    "mtime": 1796248305.859213,
+    "seen": 1796248413.0203664,
+    "ast_hash": "969f0b1146d66831b4d68ce8ae78665a",
+    "semantic_hash": ""
+  },
+  "spikes/input-probe/out/input-probe-report.json": {
+    "mtime": 1796248379.2385204,
+    "seen": 1796248413.0203671,
+    "ast_hash": "e2570227bdc80dd2328b22a1373dc967",
+    "semantic_hash": ""
+  },
+  "docs/input-map.md": {
+    "mtime": 1796248248.5703537,
+    "seen": 1796248413.0203927,
+    "ast_hash": "1cf6f3d2236e17f76772f29d701ce73a",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S00.5.md": {
+    "mtime": 1796248228.1807466,
+    "seen": 1796248413.0203958,
+    "ast_hash": "2bfbea066f9ae92926cf91a21182cc50",
+    "semantic_hash": ""
+  },
+  "spikes/input-probe/README.md": {
+    "mtime": 1796248342.9524522,
+    "seen": 1796248413.020398,
+    "ast_hash": "137abf0b41761613521cf8c0502dfcfa",
     "semantic_hash": ""
   }
 }

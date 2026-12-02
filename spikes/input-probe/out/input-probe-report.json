@@ -1,0 +1,83 @@
+{
+  "GeneratedAtUtc": "2026-12-02T21:52:59.1999094+00:00",
+  "OsDescription": "Microsoft Windows 10.0.26300",
+  "AllPassed": true,
+  "PassedCount": 10,
+  "TotalCount": 10,
+  "DefaultShortcuts": {
+    "Neume": [
+      "F9"
+    ],
+    "Ison": [
+      "F10"
+    ],
+    "FreeText": [
+      "F11"
+    ],
+    "Lyrics": [
+      "F12"
+    ]
+  },
+  "Scenarios": [
+    {
+      "Id": "mode_switch_fkeys_and_toolbar",
+      "Description": "F9-F12 and Toolbar buttons switch all 4 modes identically",
+      "Passed": true,
+      "Details": "F10=True, F11=True, F12=True, F9=True, ToolbarFreeText=True, ToolbarNeume=True"
+    },
+    {
+      "Id": "remappable_shortcuts",
+      "Description": "Mode shortcuts are remappable at runtime",
+      "Passed": true,
+      "Details": "OldF11Ignored=True, CtrlShiftTMatched=True"
+    },
+    {
+      "Id": "ec13_f11_then_f9_noop",
+      "Description": "EC13: F11 then F9 without typing creates no empty TextRun or Undo entry",
+      "Passed": true,
+      "Details": "Rev 1->1, Undo 1->1, Nodes 1->1"
+    },
+    {
+      "Id": "mixed_line_ro_el_and_enter",
+      "Description": "R03: Neume -> F11 Romanian/Greek Polytonic -> F9 Neume on same line, then Enter starts new paragraph",
+      "Passed": true,
+      "Details": "SameParagraphMixed=True, ParagraphCountAfterEnter=2"
+    },
+    {
+      "Id": "dead_key_and_ime_preedit_ec11",
+      "Description": "EC11: Space during active IME/dead-key preedit does not advance; TextInput commits composed char",
+      "Passed": true,
+      "Details": "SpaceIgnored=True, StayedCluster0=True, Committed=\"ά\""
+    },
+    {
+      "Id": "grapheme_backspace_ec02",
+      "Description": "EC02: Backspace deletes full grapheme clusters (combining Greek polytonic & Romanian diacritics)",
+      "Passed": true,
+      "Details": "Step1=True, Step2=True, Step3Empty=True"
+    },
+    {
+      "Id": "lyrics_space_advance_empty_and_end_ec10_ec12",
+      "Description": "R05, EC10, EC12: Lyrics Space commits & advances, skips empty without Undo, stops at section end",
+      "Passed": true,
+      "Details": "At1=True, At2=True, EmptyNull=True, UndoUnchanged=True, EndOfSection=True"
+    },
+    {
+      "Id": "windows_altgr_safety",
+      "Description": "Windows AltGr (Ctrl+Alt) is deferred to TextInput and inserts diacritic cleanly",
+      "Passed": true,
+      "Details": "AltGrDeferred=True, Text=\"ă\""
+    },
+    {
+      "Id": "neume_physical_key_layout_independence",
+      "Description": "Neume Mode resolves PhysicalKey regardless of active OS keyboard layout",
+      "Passed": true,
+      "Details": "Handled=True, SignId=neume.petaste"
+    },
+    {
+      "Id": "ison_mode_single_voice",
+      "Description": "R08: Ison Mode sets single-voice Pa/Stop and navigates without inserting neumes",
+      "Passed": true,
+      "Details": "Cluster0=Pa, Cluster1=Stop, NodeCount=3"
+    }
+  ]
+}

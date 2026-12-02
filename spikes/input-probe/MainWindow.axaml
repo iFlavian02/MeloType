@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:ByzWrite.Spikes.InputProbe.UI"
+        x:Class="ByzWrite.Spikes.InputProbe.MainWindow"
+        Title="ByzWrite — S00.5 Input, Modes &amp; IME Probe"
+        Width="980"
+        Height="720"
+        Background="#F1F5F9">
+  <Grid RowDefinitions="Auto,Auto,*,Auto,190" Margin="12" RowSpacing="8">
+    <!-- Mode & Shortcut Toolbar -->
+    <Border Grid.Row="0" Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="8">
+      <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="BtnNeume" Content="Neume (F9)" Focusable="False" Margin="0,0,6,0" Click="OnModeButtonClick" Tag="Neume" />
+        <Button x:Name="BtnIson" Content="Ison (F10)" Focusable="False" Margin="0,0,6,0" Click="OnModeButtonClick" Tag="Ison" />
+        <Button x:Name="BtnFreeText" Content="Free Text (F11)" Focusable="False" Margin="0,0,6,0" Click="OnModeButtonClick" Tag="FreeText" />
+        <Button x:Name="BtnLyrics" Content="Lyrics (F12)" Focusable="False" Margin="0,0,16,0" Click="OnModeButtonClick" Tag="Lyrics" />
+
+        <TextBlock Text="Preset:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#475569" />
+        <ComboBox x:Name="PresetCombo" SelectedIndex="0" Focusable="False" Width="210" Margin="0,0,12,0" SelectionChanged="OnPresetChanged">
+          <ComboBoxItem Content="Standard (F9–F12)" />
+          <ComboBoxItem Content="Mac-Safe (F9–F12 + Ctrl/Cmd+1..4)" />
+        </ComboBox>
+
+        <Button Content="Seed 3 Neumes" Focusable="False" Margin="0,0,6,0" Click="OnSeedClick" />
+        <Button Content="Reset" Focusable="False" Click="OnResetClick" />
+      </WrapPanel>
+    </Border>
+
+    <!-- Status & macOS Fn Hint -->
+    <Border Grid.Row="1" Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="8,6">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock x:Name="StatusText" Grid.Column="0" Text="Ready" Foreground="#1E3A8A" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1"
+                   Text="macOS: use Fn+F9..F12 if OS intercepts F-keys, or switch Preset / Toolbar"
+                   Foreground="#475569"
+                   FontSize="11"
+                   VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <!-- Custom Editor Input Surface -->
+    <ui:EditorInputSurface x:Name="EditorSurface" Grid.Row="2" />
+
+    <!-- Revision / Mode Telemetry -->
+    <TextBlock x:Name="TelemetryText"
+               Grid.Row="3"
+               FontFamily="Consolas,Menlo,monospace"
+               FontSize="12"
+               Foreground="#334155"
+               Text="Mode: Neume | Rev: 0 | Undo: 0 | Composing: false" />
+
+    <!-- Live Event Inspector -->
+    <Border Grid.Row="4" Background="#0F172A" CornerRadius="6" Padding="8">
+      <Grid RowDefinitions="Auto,*">
+        <TextBlock Grid.Row="0" Text="Live Input Event Inspector (KeyDown / TextInput / Preedit / Codepoints)" Foreground="#94A3B8" FontSize="11" Margin="0,0,0,4" />
+        <ListBox x:Name="EventLogList" Grid.Row="1" Background="Transparent" Foreground="#E2E8F0" FontFamily="Consolas,Menlo,monospace" FontSize="11" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
