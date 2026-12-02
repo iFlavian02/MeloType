@@ -1,0 +1,355 @@
+{
+  "schemaVersion": "1.0.0",
+  "profileId": "ez-psaltica-probe",
+  "profileVersion": "0.1.0",
+  "displayName": "EZ Psaltica Family (S00.2 Probe)",
+  "compositionStrategy": "GeometricAnchors",
+  "licensing": {
+    "licenseName": "EZ Font Package — Unverified (Pending S00.4 Confirmation)",
+    "allowRedistribution": false,
+    "allowDocumentEmbedding": false,
+    "allowPdfEmbedding": false,
+    "notes": "Experimental S00.2 probe profile. Redistribution and embedding stay disabled until license terms are confirmed in S00.4."
+  },
+  "subFonts": [
+    {
+      "subFontId": "ez_psaltica",
+      "fileName": "EZ Psaltica.TTF",
+      "familyName": "EZ Psaltica",
+      "role": "PrimaryNotation",
+      "unitsPerEm": 2048,
+      "ascenderUnits": 3948,
+      "descenderUnits": 81,
+      "cmapMode": "SymbolPua",
+      "scaleFactor": 1.0,
+      "baselineShiftEm": 0.0,
+      "sha256": "821de861cb70f34ff0507702a69f6aba93f2dad621ab5770a51f6e9142803d2d"
+    },
+    {
+      "subFontId": "ez_fthora",
+      "fileName": "EZ Fthora.TTF",
+      "familyName": "EZ Fthora",
+      "role": "Fthora",
+      "unitsPerEm": 2048,
+      "ascenderUnits": 3971,
+      "descenderUnits": 351,
+      "cmapMode": "SymbolPua",
+      "scaleFactor": 1.0,
+      "baselineShiftEm": 0.0,
+      "sha256": "d0da4497f3f0d9648f2c714af3302f9ce8ef61d8af754ef9433956687aef503b"
+    },
+    {
+      "subFontId": "ez_special1",
+      "fileName": "EZ Special-I.TTF",
+      "familyName": "EZ Special-I",
+      "role": "Special",
+      "unitsPerEm": 2048,
+      "ascenderUnits": 4157,
+      "descenderUnits": 250,
+      "cmapMode": "SymbolPua",
+      "scaleFactor": 1.0,
+      "baselineShiftEm": 0.0,
+      "sha256": "ca5567839663b792aa93104d1f5a602ef2d693f5e64c23b029be96ebbb4ff253"
+    },
+    {
+      "subFontId": "ez_special2",
+      "fileName": "EZ Special-II.TTF",
+      "familyName": "EZ Special-II",
+      "role": "Ison",
+      "unitsPerEm": 2048,
+      "ascenderUnits": 4605,
+      "descenderUnits": 219,
+      "cmapMode": "SymbolPua",
+      "scaleFactor": 1.0,
+      "baselineShiftEm": 0.0,
+      "sha256": "120e5b657b11cced44994c9eb1de9a4b7423cf51f734192be809583755da056c"
+    },
+    {
+      "subFontId": "ez_oxeia",
+      "fileName": "EZ Oxeia.ttf",
+      "familyName": "EZ Oxeia",
+      "role": "Special",
+      "unitsPerEm": 2048,
+      "ascenderUnits": 3948,
+      "descenderUnits": 81,
+      "cmapMode": "SymbolPua",
+      "scaleFactor": 1.0,
+      "baselineShiftEm": 0.0,
+      "sha256": "f2c779bc5f6f7ae744058914b8921947dc9bb4f298f67deacc3cc9d7084d46fb"
+    },
+    {
+      "subFontId": "ez_omega",
+      "fileName": "EZ Omega.ttf",
+      "familyName": "EZ Omega",
+      "role": "LyricsText",
+      "unitsPerEm": 2048,
+      "ascenderUnits": 1936,
+      "descenderUnits": -513,
+      "cmapMode": "Unicode",
+      "scaleFactor": 1.0,
+      "baselineShiftEm": 0.0,
+      "sha256": "d0aca03370b86c9ba258ae27397cd1b97f66adab3b0be10fe950255036e9108f"
+    }
+  ],
+  "metrics": {
+    "defaultFontSizePt": 22.0,
+    "defaultClusterGapEm": 0.25,
+    "lyricsBaselineOffsetEm": -0.35,
+    "isonBaselineOffsetEm": 0.0,
+    "martyriaBaselineOffsetEm": 0.0
+  },
+  "signs": {
+    "neume.ison": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 48, "charHex": "U+0030" },
+      "placementMode": "Advance",
+      "advancePolicy": "UseFontAdvance",
+      "widthClass": "Wide"
+    },
+    "neume.oligon": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 49, "charHex": "U+0031" },
+      "placementMode": "Advance",
+      "advancePolicy": "UseFontAdvance",
+      "widthClass": "Wide"
+    },
+    "neume.oligon_kentemata_below": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 50, "charHex": "U+0032" },
+      "placementMode": "Advance",
+      "advancePolicy": "UseFontAdvance",
+      "widthClass": "Wide"
+    },
+    "neume.oligon_kentima_above": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 51, "charHex": "U+0033" },
+      "placementMode": "Advance",
+      "advancePolicy": "UseFontAdvance",
+      "widthClass": "Wide"
+    },
+    "neume.oligon_hypsili": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 52, "charHex": "U+0034" },
+      "placementMode": "Advance",
+      "advancePolicy": "UseFontAdvance",
+      "widthClass": "Wide"
+    },
+    "neume.petaste": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 113, "charHex": "U+0071" },
+      "placementMode": "Advance",
+      "advancePolicy": "UseFontAdvance",
+      "widthClass": "Medium"
+    },
+    "neume.apostrophos": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 33, "charHex": "U+0021" },
+      "placementMode": "Advance",
+      "advancePolicy": "UseFontAdvance",
+      "widthClass": "Narrow"
+    },
+    "neume.elafron": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 64, "charHex": "U+0040" },
+      "placementMode": "Advance",
+      "advancePolicy": "UseFontAdvance",
+      "widthClass": "Medium"
+    },
+    "neume.chamilis": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 36, "charHex": "U+0024" },
+      "placementMode": "Advance",
+      "advancePolicy": "UseFontAdvance",
+      "widthClass": "Medium"
+    },
+    "neume.oligon_kentemata_hypsili_spec": {
+      "defaultGlyph": { "subFontId": "ez_special1", "charCode": 48, "charHex": "U+0030" },
+      "placementMode": "Advance",
+      "advancePolicy": "UseFontAdvance",
+      "widthClass": "Wide"
+    },
+    "neume.oxeia": {
+      "defaultGlyph": { "subFontId": "ez_oxeia", "charCode": 49, "charHex": "U+0031" },
+      "placementMode": "Advance",
+      "advancePolicy": "UseFontAdvance",
+      "widthClass": "Wide"
+    },
+    "time.klasma": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 97, "charHex": "U+0061" },
+      "placementMode": "BackstrikeFromBaseEnd",
+      "advancePolicy": "ZeroAdvance",
+      "contextualVariants": [
+        {
+          "description": "Narrow base sign uses right-shifted klasma 'A'",
+          "priority": 10,
+          "when": { "baseWidthClass": "Narrow" },
+          "glyph": { "subFontId": "ez_psaltica", "charCode": 65, "charHex": "U+0041" }
+        },
+        {
+          "description": "Oxeia base uses EZ Oxeia klasma 'a'",
+          "priority": 15,
+          "when": { "baseSignIds": ["neume.oxeia"] },
+          "glyph": { "subFontId": "ez_oxeia", "charCode": 97, "charHex": "U+0061" }
+        },
+        {
+          "description": "Combined with gorgon uses left-shifted klasma 'Z'",
+          "priority": 20,
+          "when": { "presentComponentSignIds": ["time.gorgon"] },
+          "glyph": { "subFontId": "ez_psaltica", "charCode": 90, "charHex": "U+005A" }
+        },
+        {
+          "description": "Below placement uses inverted klasma 'z'",
+          "priority": 30,
+          "when": { "anchorRole": "below" },
+          "glyph": { "subFontId": "ez_psaltica", "charCode": 122, "charHex": "U+007A" }
+        }
+      ]
+    },
+    "time.gorgon": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 115, "charHex": "U+0073" },
+      "placementMode": "BackstrikeFromBaseEnd",
+      "advancePolicy": "ZeroAdvance",
+      "contextualVariants": [
+        {
+          "description": "Tall ascending bases use raised gorgon 'S'",
+          "priority": 10,
+          "when": { "baseSignIds": ["neume.oligon_kentima_above", "neume.oligon_hypsili"] },
+          "glyph": { "subFontId": "ez_psaltica", "charCode": 83, "charHex": "U+0053" }
+        },
+        {
+          "description": "Below placement uses lower gorgon 'x'",
+          "priority": 20,
+          "when": { "anchorRole": "below" },
+          "glyph": { "subFontId": "ez_psaltica", "charCode": 120, "charHex": "U+0078" }
+        }
+      ]
+    },
+    "time.digorgon_dotted": {
+      "defaultGlyph": { "subFontId": "ez_special1", "charCode": 100, "charHex": "U+0064" },
+      "placementMode": "BackstrikeFromBaseEnd",
+      "advancePolicy": "ZeroAdvance"
+    },
+    "time.hapli": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 59, "charHex": "U+003B" },
+      "placementMode": "BackstrikeFromBaseEnd",
+      "advancePolicy": "ZeroAdvance"
+    },
+    "time.korona": {
+      "defaultGlyph": { "subFontId": "ez_special1", "charCode": 108, "charHex": "U+006C" },
+      "placementMode": "BackstrikeFromBaseEnd",
+      "advancePolicy": "ZeroAdvance",
+      "defaultColorRole": "RubricRed"
+    },
+    "quality.omalon": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 123, "charHex": "U+007B" },
+      "placementMode": "BackstrikeFromBaseEnd",
+      "advancePolicy": "ZeroAdvance",
+      "contextualVariants": [
+        {
+          "description": "Under oligon+kentemata_below or petaste uses wide-left omalon '['",
+          "priority": 10,
+          "when": { "baseSignIds": ["neume.oligon_kentemata_below", "neume.petaste"] },
+          "glyph": { "subFontId": "ez_psaltica", "charCode": 91, "charHex": "U+005B" }
+        },
+        {
+          "description": "Explicit left anchor uses wide-left omalon '['",
+          "priority": 20,
+          "when": { "anchorRole": "left" },
+          "glyph": { "subFontId": "ez_psaltica", "charCode": 91, "charHex": "U+005B" }
+        }
+      ]
+    },
+    "fthora.diatonic_ni": {
+      "defaultGlyph": { "subFontId": "ez_fthora", "charCode": 100, "charHex": "U+0064" },
+      "placementMode": "BackstrikeFromBaseEnd",
+      "advancePolicy": "ZeroAdvance",
+      "defaultColorRole": "RubricRed",
+      "contextualVariants": [
+        {
+          "description": "Narrow base uses right-shifted diatonic Ni fthora 'D'",
+          "priority": 10,
+          "when": { "baseWidthClass": "Narrow" },
+          "glyph": { "subFontId": "ez_fthora", "charCode": 68, "charHex": "U+0044" }
+        }
+      ]
+    },
+    "fthora.diatonic_pa_below": {
+      "defaultGlyph": { "subFontId": "ez_fthora", "charCode": 97, "charHex": "U+0061" },
+      "placementMode": "BackstrikeFromBaseEnd",
+      "advancePolicy": "ZeroAdvance",
+      "defaultColorRole": "RubricRed"
+    },
+    "fthora.chromatic_hard_di": {
+      "defaultGlyph": { "subFontId": "ez_fthora", "charCode": 50, "charHex": "U+0032" },
+      "placementMode": "BackstrikeFromBaseEnd",
+      "advancePolicy": "ZeroAdvance",
+      "defaultColorRole": "RubricRed"
+    },
+    "martyria.ni_note": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 99, "charHex": "U+0063" },
+      "placementMode": "Advance",
+      "advancePolicy": "UseFontAdvance",
+      "widthClass": "Narrow",
+      "defaultColorRole": "RubricRed"
+    },
+    "martyria.ni_sign": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 67, "charHex": "U+0043" },
+      "placementMode": "BackstrikeFromBaseEnd",
+      "advancePolicy": "ZeroAdvance",
+      "defaultColorRole": "RubricRed"
+    },
+    "martyria.pa_note": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 118, "charHex": "U+0076" },
+      "placementMode": "Advance",
+      "advancePolicy": "UseFontAdvance",
+      "widthClass": "Narrow",
+      "defaultColorRole": "RubricRed"
+    },
+    "martyria.pa_sign": {
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 86, "charHex": "U+0056" },
+      "placementMode": "BackstrikeFromBaseEnd",
+      "advancePolicy": "ZeroAdvance",
+      "defaultColorRole": "RubricRed"
+    },
+    "martyria.mode_pa": {
+      "defaultGlyph": { "subFontId": "ez_special2", "charCode": 103, "charHex": "U+0067" },
+      "placementMode": "Advance",
+      "advancePolicy": "UseFontAdvance",
+      "widthClass": "Medium",
+      "defaultColorRole": "RubricRed"
+    },
+    "ison.ni": {
+      "defaultGlyph": { "subFontId": "ez_special2", "charCode": 67, "charHex": "U+0043" },
+      "placementMode": "BackstrikeFromBaseEnd",
+      "advancePolicy": "ZeroAdvance",
+      "defaultColorRole": "RubricRed",
+      "contextualVariants": [
+        {
+          "description": "Narrow base uses right-shifted Ni ison 'c'",
+          "priority": 10,
+          "when": { "baseWidthClass": "Narrow" },
+          "glyph": { "subFontId": "ez_special2", "charCode": 99, "charHex": "U+0063" }
+        }
+      ]
+    },
+    "ison.pa": {
+      "defaultGlyph": { "subFontId": "ez_special2", "charCode": 86, "charHex": "U+0056" },
+      "placementMode": "BackstrikeFromBaseEnd",
+      "advancePolicy": "ZeroAdvance",
+      "defaultColorRole": "RubricRed",
+      "contextualVariants": [
+        {
+          "description": "Narrow base uses right-shifted Pa ison 'v'",
+          "priority": 10,
+          "when": { "baseWidthClass": "Narrow" },
+          "glyph": { "subFontId": "ez_special2", "charCode": 118, "charHex": "U+0076" }
+        }
+      ]
+    },
+    "ison.di": {
+      "defaultGlyph": { "subFontId": "ez_special2", "charCode": 77, "charHex": "U+004D" },
+      "placementMode": "BackstrikeFromBaseEnd",
+      "advancePolicy": "ZeroAdvance",
+      "defaultColorRole": "RubricRed",
+      "contextualVariants": [
+        {
+          "description": "Narrow base uses right-shifted Di ison 'm'",
+          "priority": 10,
+          "when": { "baseWidthClass": "Narrow" },
+          "glyph": { "subFontId": "ez_special2", "charCode": 109, "charHex": "U+006D" }
+        }
+      ]
+    }
+  }
+}

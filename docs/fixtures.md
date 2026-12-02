@@ -48,4 +48,7 @@ Următoarele exemple reale (pagini sau decupaje de partitură) sunt necesare pen
 
 ## 3. Date sintetice (etichetate separat)
 
-*(Momentan nu există fixtures sintetice înregistrate. Orice mostră sintetică creată pentru `S00.2` va fi listată aici cu eticheta explicită `[SYNTHETIC]`.)*
+| ID Fixture | Etichetă | Conținut | Locație / Generator | Note |
+| --- | --- | --- | --- | --- |
+| `FX-SYNTH-S002-COMBOS` | `[SYNTHETIC]` | 15 clustere reprezentative EZ (`EZ Psaltica`, `EZ Fthora`, `EZ Special-I`, `EZ Special-II`, `EZ Oxeia`) cu variante contextuale (`klasma a/A/Z/z`, `omalon {/[`, `gorgon s/S/x`, `fthora d/D/2`, `martyria c+C`, `ison C/V`) | [`spikes/font-probe/Services/ProbeSceneBuilder.cs`](../spikes/font-probe/Services/ProbeSceneBuilder.cs) + [`spikes/font-probe/ez-probe-profile.json`](../spikes/font-probe/ez-probe-profile.json) | Nu intră în setul blind AI (`Stage 11`) |
+| `FX-SYNTH-S002-TEXT` | `[SYNTHETIC]` | Silabe românești (`ă â î ș ț / Ă Â Î Ș Ț`), silabe grecești politonice (`Κύ-ρι-ε, ἐ-λέ-η-σον ψυ-χῶν ἡ-μῶν`) și rând mixt `neume -> "(Glas 1 — ș/ț, τῷ Θεῷ)" -> neume` | [`spikes/font-probe/Services/ProbeSceneBuilder.cs`](../spikes/font-probe/Services/ProbeSceneBuilder.cs) | Randat cu `Times New Roman` (`notdefCount = 0`) |

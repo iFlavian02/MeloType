@@ -7,7 +7,7 @@ Legenda status: `not started` | `in progress` | `blocked` | `done`
 | ID | Titlu | Status | Commit / Ref | Verificări rulate | Limitări / Note |
 | --- | --- | --- | --- | --- | --- |
 | S00.1 | Corpus și inventar | in progress | — | `spikes/font-inspect/inspect_ez_fonts.py` | EZ glyph dump (`spikes/font-inspect/ez-glyph-dump.json`) + `docs/fixtures.md` scaffold; așteaptă fixtures reale și `INSTRUCTIONS.doc`/`martyrias.doc` |
-| S00.2 | Probă de fonturi și text | not started | — | — | — |
+| S00.2 | Probă de fonturi și text | done | — | `dotnet build spikes\font-probe\FontProbe.csproj --no-restore`; `dotnet run --project spikes\font-probe\FontProbe.csproj --no-build -- --headless --out spikes\font-probe\out`; `dotnet build ByzWrite.csproj --no-restore` | Strategia `GeometricAnchors` validată (15 combinații EZ, RO+EL politonic, rând mixt, `notdefCount=0`, `zeroAdvanceBackstrikeDriftPt=0`, `mixedLineCollisionCount=0`, PDF vectorial din același `ProbeDisplayList`). Testat pe Windows; captura macOS lipsește (neaccesibil local). |
 | S00.3 | Probă AI timpurie | not started | — | — | — |
 | S00.4 | Alegerea dependențelor | not started | — | — | — |
 | S00.5 | Input și taste | not started | — | — | — |

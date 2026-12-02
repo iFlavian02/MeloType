@@ -1,0 +1,13 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:ByzWrite.Spikes.FontProbe.UI"
+        x:Class="ByzWrite.Spikes.FontProbe.MainWindow"
+        Title="ByzWrite — S00.2 Font Composition &amp; Unified Screen/PDF Probe"
+        Width="860"
+        Height="960">
+  <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="#E2E8F0">
+    <Border Margin="16" BoxShadow="0 4 16 0 #40000000" HorizontalAlignment="Center" VerticalAlignment="Top">
+      <ui:DisplayListControl x:Name="ProbeCanvas" />
+    </Border>
+  </ScrollViewer>
+</Window>

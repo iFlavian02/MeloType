@@ -6,10 +6,10 @@
     "semantic_hash": "28fb999e85639d3499a85b934611ca22"
   },
   "ByzWrite.csproj": {
-    "mtime": 1792093724.9953551,
-    "seen": 1795430254.8356538,
-    "ast_hash": "4c12a9e4f0e8dd5ca1586f374e626ceb",
-    "semantic_hash": "4c12a9e4f0e8dd5ca1586f374e626ceb"
+    "mtime": 1796245909.850742,
+    "seen": 1796246214.7110572,
+    "ast_hash": "c9f7028c70b0e7c870acbb84a14fba43",
+    "semantic_hash": ""
   },
   "Program.cs": {
     "mtime": 1792093725.022849,
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "PLAN/status.md": {
-    "mtime": 1796240192.9600208,
-    "seen": 1796245112.6247475,
-    "ast_hash": "f0d9239fb28bbff1cfe113cbb3432d23",
+    "mtime": 1796246202.7980344,
+    "seen": 1796246214.7111034,
+    "ast_hash": "3f54ab6a9df20797673fae3e020ec9f1",
     "semantic_hash": ""
   },
   "Assets/fonts/EZ-CharacterTables.pdf": {
@@ -138,33 +138,141 @@
     "semantic_hash": ""
   },
   "docs/contracts/notation-font-profile.schema.json": {
-    "mtime": 1796240451.8114119,
-    "seen": 1796245112.624728,
-    "ast_hash": "094cf16bd94f157fd915644b9e8eab37",
+    "mtime": 1796245157.7293322,
+    "seen": 1796246214.7110693,
+    "ast_hash": "b13619aa0fe31f1a0affb0eccc9a4968",
     "semantic_hash": ""
   },
   "spikes/font-inspect/ez-glyph-dump.json": {
-    "mtime": 1796240174.5997,
-    "seen": 1796245112.6247299,
+    "mtime": 1796245157.7451148,
+    "seen": 1796246214.711071,
     "ast_hash": "2aeda1959da83086cd9c1581b0103097",
     "semantic_hash": ""
   },
   "spikes/font-inspect/inspect_ez_fonts.py": {
-    "mtime": 1796240169.4491782,
-    "seen": 1796245112.624731,
-    "ast_hash": "43f9b2d5c59fec7f0c17ede578330381",
+    "mtime": 1796245157.746118,
+    "seen": 1796246214.7110722,
+    "ast_hash": "e57d0fa708e885b1e8545cdf87e846c3",
     "semantic_hash": ""
   },
   "docs/fixtures.md": {
-    "mtime": 1796240189.2206368,
-    "seen": 1796245112.6247485,
-    "ast_hash": "8df20797e067f0c7b5b4d18d8892128a",
+    "mtime": 1796246202.117811,
+    "seen": 1796246214.7111044,
+    "ast_hash": "67c8a491c728d608dd3fa57b905dc43f",
     "semantic_hash": ""
   },
   "docs/tasks/S00.2.md": {
-    "mtime": 1796240499.9177866,
-    "seen": 1796245112.62475,
-    "ast_hash": "b9b36bd31693822c2c88a851dc7b409e",
+    "mtime": 1796245157.7304347,
+    "seen": 1796246214.7111056,
+    "ast_hash": "96350d3078c39bda88f12341a2310cb7",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/App.axaml.cs": {
+    "mtime": 1796246039.0608478,
+    "seen": 1796246214.7110739,
+    "ast_hash": "b19892d34c5d972963fbdad03d31f0ba",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/Export/GeometryReportWriter.cs": {
+    "mtime": 1796246022.8447611,
+    "seen": 1796246214.711075,
+    "ast_hash": "20663482e5f6c843f5741416d206c5ea",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/FontProbe.csproj": {
+    "mtime": 1796245910.8263865,
+    "seen": 1796246214.711076,
+    "ast_hash": "61ec3174af0aa048520c236961726674",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/MainWindow.axaml.cs": {
+    "mtime": 1796246037.191741,
+    "seen": 1796246214.7110772,
+    "ast_hash": "75122c2dd23f82de31c1f9bc21924cb4",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/Models/FontProfileModels.cs": {
+    "mtime": 1796245951.1924348,
+    "seen": 1796246214.711078,
+    "ast_hash": "9179759d397baae0f38cdbbcd56156d6",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/Models/ProbeDisplayList.cs": {
+    "mtime": 1796245952.035176,
+    "seen": 1796246214.711079,
+    "ast_hash": "ee2a1fd3eaa92b36156fc18d83b24189",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/Program.cs": {
+    "mtime": 1796246040.4488444,
+    "seen": 1796246214.7110796,
+    "ast_hash": "b4e63c12c1add8c459ea53ae3cb27bae",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/Rendering/DisplayListRenderer.cs": {
+    "mtime": 1796246021.9245803,
+    "seen": 1796246214.7110806,
+    "ast_hash": "ba03607b11fa918d8cf6fdc012b47ba7",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/Services/ClusterComposer.cs": {
+    "mtime": 1796246010.5001783,
+    "seen": 1796246214.7110815,
+    "ast_hash": "e7eaf8a179fb1012e52f53bdb73f0f00",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/Services/FontRegistry.cs": {
+    "mtime": 1796246086.9174225,
+    "seen": 1796246214.7110822,
+    "ast_hash": "67afd973143ebafcee2b6d50cd92d47c",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/Services/ProbeSceneBuilder.cs": {
+    "mtime": 1796246152.2818282,
+    "seen": 1796246214.7110832,
+    "ast_hash": "fb7f9317b12da9eed3e41db61b3e0d0e",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/Services/TextShaper.cs": {
+    "mtime": 1796245971.3321788,
+    "seen": 1796246214.7110841,
+    "ast_hash": "9612e4f893d9c9cb368c31d0bfe429e1",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/UI/DisplayListControl.cs": {
+    "mtime": 1796246035.192125,
+    "seen": 1796246214.7110848,
+    "ast_hash": "d58f86705cf5b34c42def5d080908320",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/ez-probe-profile.json": {
+    "mtime": 1796245934.4089534,
+    "seen": 1796246214.7110856,
+    "ast_hash": "646fbfbecb80dc9ddc03bf0a6e95e21a",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/out/probe-geometry.json": {
+    "mtime": 1796246167.1081784,
+    "seen": 1796246214.7110865,
+    "ast_hash": "719ae622e9214b842f7b5ec5f000d761",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/README.md": {
+    "mtime": 1796246201.1012592,
+    "seen": 1796246214.7111063,
+    "ast_hash": "c1dbee3db5614361de644d2546d43fb2",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/out/probe.pdf": {
+    "mtime": 1796246166.9999459,
+    "seen": 1796246214.7111087,
+    "ast_hash": "0a5189bb21a774e8791be68878200f25",
+    "semantic_hash": ""
+  },
+  "spikes/font-probe/out/probe.png": {
+    "mtime": 1796246167.0852284,
+    "seen": 1796246214.7111096,
+    "ast_hash": "0606e756e95058296e3b0af294d22343",
     "semantic_hash": ""
   }
 }

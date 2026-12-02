@@ -1,0 +1,6600 @@
+{
+  "schemaVersion": "1.0.0",
+  "profileId": "ez-psaltica-probe",
+  "compositionStrategy": "GeometricAnchors",
+  "textFontFamily": "Times New Roman",
+  "textFontFile": "times.ttf",
+  "screenAndPdfUseSameDisplayList": true,
+  "combinationCount": 15,
+  "totalGlyphCount": 949,
+  "notdefCount": 0,
+  "zeroAdvanceBackstrikeDriftPt": 0,
+  "mixedLineCollisionCount": 0,
+  "pageSizePt": {
+    "width": 595.28,
+    "height": 841.89
+  },
+  "mixedLineItems": [
+    {
+      "kind": "cluster",
+      "label": "MX1",
+      "boundsPt": {
+        "left": 47.229,
+        "top": 442.934,
+        "right": 65.309,
+        "bottom": 461.378
+      }
+    },
+    {
+      "kind": "cluster",
+      "label": "MX2",
+      "boundsPt": {
+        "left": 73.892,
+        "top": 440.882,
+        "right": 103.744,
+        "bottom": 491.684
+      }
+    },
+    {
+      "kind": "cluster",
+      "label": "MX3",
+      "boundsPt": {
+        "left": 112.789,
+        "top": 453.483,
+        "right": 142.212,
+        "bottom": 491.684
+      }
+    },
+    {
+      "kind": "text",
+      "label": "inline-rubric",
+      "boundsPt": {
+        "left": 156.708,
+        "top": 460.015,
+        "right": 262.763,
+        "bottom": 470.605
+      }
+    },
+    {
+      "kind": "cluster",
+      "label": "MX4",
+      "boundsPt": {
+        "left": 274.735,
+        "top": 458.327,
+        "right": 319.787,
+        "bottom": 491.637
+      }
+    },
+    {
+      "kind": "cluster",
+      "label": "MX5",
+      "boundsPt": {
+        "left": 327.103,
+        "top": 448.283,
+        "right": 339.897,
+        "bottom": 491.54
+      }
+    },
+    {
+      "kind": "cluster",
+      "label": "MX6",
+      "boundsPt": {
+        "left": 347.792,
+        "top": 455.91,
+        "right": 377.645,
+        "bottom": 491.684
+      }
+    }
+  ],
+  "runs": [
+    {
+      "runType": "heading",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 13.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 40.224,
+        "top": 44.626,
+        "right": 484.116,
+        "bottom": 56.914
+      },
+      "glyphs": [
+        {
+          "glyphId": 37,
+          "xPt": 40,
+          "yPt": 54
+        },
+        {
+          "glyphId": 92,
+          "xPt": 49.004,
+          "yPt": 54
+        },
+        {
+          "glyphId": 93,
+          "xPt": 55.754,
+          "yPt": 54
+        },
+        {
+          "glyphId": 58,
+          "xPt": 61.746,
+          "yPt": 54
+        },
+        {
+          "glyphId": 85,
+          "xPt": 73.948,
+          "yPt": 54
+        },
+        {
+          "glyphId": 76,
+          "xPt": 78.443,
+          "yPt": 54
+        },
+        {
+          "glyphId": 87,
+          "xPt": 82.194,
+          "yPt": 54
+        },
+        {
+          "glyphId": 72,
+          "xPt": 85.945,
+          "yPt": 54
+        },
+        {
+          "glyphId": 3,
+          "xPt": 91.937,
+          "yPt": 54
+        },
+        {
+          "glyphId": 178,
+          "xPt": 95.312,
+          "yPt": 54
+        },
+        {
+          "glyphId": 3,
+          "xPt": 108.812,
+          "yPt": 54
+        },
+        {
+          "glyphId": 54,
+          "xPt": 112.187,
+          "yPt": 54
+        },
+        {
+          "glyphId": 19,
+          "xPt": 119.695,
+          "yPt": 54
+        },
+        {
+          "glyphId": 19,
+          "xPt": 126.445,
+          "yPt": 54
+        },
+        {
+          "glyphId": 17,
+          "xPt": 133.195,
+          "yPt": 54
+        },
+        {
+          "glyphId": 21,
+          "xPt": 136.57,
+          "yPt": 54
+        },
+        {
+          "glyphId": 3,
+          "xPt": 143.32,
+          "yPt": 54
+        },
+        {
+          "glyphId": 41,
+          "xPt": 146.695,
+          "yPt": 54
+        },
+        {
+          "glyphId": 82,
+          "xPt": 154.203,
+          "yPt": 54
+        },
+        {
+          "glyphId": 81,
+          "xPt": 160.953,
+          "yPt": 54
+        },
+        {
+          "glyphId": 87,
+          "xPt": 167.703,
+          "yPt": 54
+        },
+        {
+          "glyphId": 3,
+          "xPt": 171.454,
+          "yPt": 54
+        },
+        {
+          "glyphId": 38,
+          "xPt": 174.829,
+          "yPt": 54
+        },
+        {
+          "glyphId": 82,
+          "xPt": 183.833,
+          "yPt": 54
+        },
+        {
+          "glyphId": 80,
+          "xPt": 190.583,
+          "yPt": 54
+        },
+        {
+          "glyphId": 83,
+          "xPt": 201.084,
+          "yPt": 54
+        },
+        {
+          "glyphId": 82,
+          "xPt": 207.834,
+          "yPt": 54
+        },
+        {
+          "glyphId": 86,
+          "xPt": 214.584,
+          "yPt": 54
+        },
+        {
+          "glyphId": 76,
+          "xPt": 219.837,
+          "yPt": 54
+        },
+        {
+          "glyphId": 87,
+          "xPt": 223.588,
+          "yPt": 54
+        },
+        {
+          "glyphId": 76,
+          "xPt": 227.339,
+          "yPt": 54
+        },
+        {
+          "glyphId": 82,
+          "xPt": 231.09,
+          "yPt": 54
+        },
+        {
+          "glyphId": 81,
+          "xPt": 237.84,
+          "yPt": 54
+        },
+        {
+          "glyphId": 15,
+          "xPt": 244.59,
+          "yPt": 54
+        },
+        {
+          "glyphId": 3,
+          "xPt": 247.965,
+          "yPt": 54
+        },
+        {
+          "glyphId": 55,
+          "xPt": 251.096,
+          "yPt": 54
+        },
+        {
+          "glyphId": 72,
+          "xPt": 258.399,
+          "yPt": 54
+        },
+        {
+          "glyphId": 91,
+          "xPt": 264.391,
+          "yPt": 54
+        },
+        {
+          "glyphId": 87,
+          "xPt": 271.141,
+          "yPt": 54
+        },
+        {
+          "glyphId": 3,
+          "xPt": 274.892,
+          "yPt": 54
+        },
+        {
+          "glyphId": 54,
+          "xPt": 278.267,
+          "yPt": 54
+        },
+        {
+          "glyphId": 75,
+          "xPt": 285.775,
+          "yPt": 54
+        },
+        {
+          "glyphId": 68,
+          "xPt": 292.525,
+          "yPt": 54
+        },
+        {
+          "glyphId": 83,
+          "xPt": 298.517,
+          "yPt": 54
+        },
+        {
+          "glyphId": 76,
+          "xPt": 305.267,
+          "yPt": 54
+        },
+        {
+          "glyphId": 81,
+          "xPt": 309.018,
+          "yPt": 54
+        },
+        {
+          "glyphId": 74,
+          "xPt": 315.768,
+          "yPt": 54
+        },
+        {
+          "glyphId": 3,
+          "xPt": 322.518,
+          "yPt": 54
+        },
+        {
+          "glyphId": 9,
+          "xPt": 325.893,
+          "yPt": 54
+        },
+        {
+          "glyphId": 3,
+          "xPt": 336.394,
+          "yPt": 54
+        },
+        {
+          "glyphId": 56,
+          "xPt": 339.769,
+          "yPt": 54
+        },
+        {
+          "glyphId": 81,
+          "xPt": 349.518,
+          "yPt": 54
+        },
+        {
+          "glyphId": 76,
+          "xPt": 356.268,
+          "yPt": 54
+        },
+        {
+          "glyphId": 73,
+          "xPt": 360.019,
+          "yPt": 54
+        },
+        {
+          "glyphId": 76,
+          "xPt": 364.514,
+          "yPt": 54
+        },
+        {
+          "glyphId": 72,
+          "xPt": 368.265,
+          "yPt": 54
+        },
+        {
+          "glyphId": 71,
+          "xPt": 374.257,
+          "yPt": 54
+        },
+        {
+          "glyphId": 3,
+          "xPt": 381.007,
+          "yPt": 54
+        },
+        {
+          "glyphId": 54,
+          "xPt": 384.382,
+          "yPt": 54
+        },
+        {
+          "glyphId": 70,
+          "xPt": 391.89,
+          "yPt": 54
+        },
+        {
+          "glyphId": 85,
+          "xPt": 397.882,
+          "yPt": 54
+        },
+        {
+          "glyphId": 72,
+          "xPt": 402.377,
+          "yPt": 54
+        },
+        {
+          "glyphId": 72,
+          "xPt": 408.369,
+          "yPt": 54
+        },
+        {
+          "glyphId": 81,
+          "xPt": 414.361,
+          "yPt": 54
+        },
+        {
+          "glyphId": 18,
+          "xPt": 421.111,
+          "yPt": 54
+        },
+        {
+          "glyphId": 51,
+          "xPt": 424.862,
+          "yPt": 54
+        },
+        {
+          "glyphId": 39,
+          "xPt": 432.37,
+          "yPt": 54
+        },
+        {
+          "glyphId": 41,
+          "xPt": 442.119,
+          "yPt": 54
+        },
+        {
+          "glyphId": 3,
+          "xPt": 449.627,
+          "yPt": 54
+        },
+        {
+          "glyphId": 51,
+          "xPt": 453.002,
+          "yPt": 54
+        },
+        {
+          "glyphId": 85,
+          "xPt": 460.51,
+          "yPt": 54
+        },
+        {
+          "glyphId": 82,
+          "xPt": 465.006,
+          "yPt": 54
+        },
+        {
+          "glyphId": 69,
+          "xPt": 471.756,
+          "yPt": 54
+        },
+        {
+          "glyphId": 72,
+          "xPt": 478.506,
+          "yPt": 54
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 9,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 40.149,
+        "top": 61.751,
+        "right": 378.449,
+        "bottom": 69.942
+      },
+      "glyphs": [
+        {
+          "glyphId": 51,
+          "xPt": 40,
+          "yPt": 68
+        },
+        {
+          "glyphId": 85,
+          "xPt": 45.005,
+          "yPt": 68
+        },
+        {
+          "glyphId": 82,
+          "xPt": 48.002,
+          "yPt": 68
+        },
+        {
+          "glyphId": 73,
+          "xPt": 52.502,
+          "yPt": 68
+        },
+        {
+          "glyphId": 76,
+          "xPt": 55.5,
+          "yPt": 68
+        },
+        {
+          "glyphId": 79,
+          "xPt": 58,
+          "yPt": 68
+        },
+        {
+          "glyphId": 72,
+          "xPt": 60.5,
+          "yPt": 68
+        },
+        {
+          "glyphId": 29,
+          "xPt": 64.495,
+          "yPt": 68
+        },
+        {
+          "glyphId": 3,
+          "xPt": 66.996,
+          "yPt": 68
+        },
+        {
+          "glyphId": 72,
+          "xPt": 69.246,
+          "yPt": 68
+        },
+        {
+          "glyphId": 93,
+          "xPt": 73.24,
+          "yPt": 68
+        },
+        {
+          "glyphId": 16,
+          "xPt": 77.235,
+          "yPt": 68
+        },
+        {
+          "glyphId": 83,
+          "xPt": 80.232,
+          "yPt": 68
+        },
+        {
+          "glyphId": 86,
+          "xPt": 84.732,
+          "yPt": 68
+        },
+        {
+          "glyphId": 68,
+          "xPt": 88.234,
+          "yPt": 68
+        },
+        {
+          "glyphId": 79,
+          "xPt": 92.229,
+          "yPt": 68
+        },
+        {
+          "glyphId": 87,
+          "xPt": 94.729,
+          "yPt": 68
+        },
+        {
+          "glyphId": 76,
+          "xPt": 97.23,
+          "yPt": 68
+        },
+        {
+          "glyphId": 70,
+          "xPt": 99.73,
+          "yPt": 68
+        },
+        {
+          "glyphId": 68,
+          "xPt": 103.725,
+          "yPt": 68
+        },
+        {
+          "glyphId": 16,
+          "xPt": 107.72,
+          "yPt": 68
+        },
+        {
+          "glyphId": 83,
+          "xPt": 110.717,
+          "yPt": 68
+        },
+        {
+          "glyphId": 85,
+          "xPt": 115.217,
+          "yPt": 68
+        },
+        {
+          "glyphId": 82,
+          "xPt": 118.214,
+          "yPt": 68
+        },
+        {
+          "glyphId": 69,
+          "xPt": 122.714,
+          "yPt": 68
+        },
+        {
+          "glyphId": 72,
+          "xPt": 127.214,
+          "yPt": 68
+        },
+        {
+          "glyphId": 3,
+          "xPt": 131.208,
+          "yPt": 68
+        },
+        {
+          "glyphId": 89,
+          "xPt": 133.458,
+          "yPt": 68
+        },
+        {
+          "glyphId": 19,
+          "xPt": 137.958,
+          "yPt": 68
+        },
+        {
+          "glyphId": 17,
+          "xPt": 142.458,
+          "yPt": 68
+        },
+        {
+          "glyphId": 20,
+          "xPt": 144.708,
+          "yPt": 68
+        },
+        {
+          "glyphId": 17,
+          "xPt": 149.208,
+          "yPt": 68
+        },
+        {
+          "glyphId": 19,
+          "xPt": 151.458,
+          "yPt": 68
+        },
+        {
+          "glyphId": 3,
+          "xPt": 155.958,
+          "yPt": 68
+        },
+        {
+          "glyphId": 95,
+          "xPt": 158.208,
+          "yPt": 68
+        },
+        {
+          "glyphId": 3,
+          "xPt": 160.01,
+          "yPt": 68
+        },
+        {
+          "glyphId": 54,
+          "xPt": 162.26,
+          "yPt": 68
+        },
+        {
+          "glyphId": 87,
+          "xPt": 167.266,
+          "yPt": 68
+        },
+        {
+          "glyphId": 85,
+          "xPt": 169.766,
+          "yPt": 68
+        },
+        {
+          "glyphId": 68,
+          "xPt": 172.763,
+          "yPt": 68
+        },
+        {
+          "glyphId": 87,
+          "xPt": 176.758,
+          "yPt": 68
+        },
+        {
+          "glyphId": 72,
+          "xPt": 179.258,
+          "yPt": 68
+        },
+        {
+          "glyphId": 74,
+          "xPt": 183.253,
+          "yPt": 68
+        },
+        {
+          "glyphId": 92,
+          "xPt": 187.753,
+          "yPt": 68
+        },
+        {
+          "glyphId": 29,
+          "xPt": 192.253,
+          "yPt": 68
+        },
+        {
+          "glyphId": 3,
+          "xPt": 194.753,
+          "yPt": 68
+        },
+        {
+          "glyphId": 42,
+          "xPt": 197.003,
+          "yPt": 68
+        },
+        {
+          "glyphId": 72,
+          "xPt": 203.503,
+          "yPt": 68
+        },
+        {
+          "glyphId": 82,
+          "xPt": 207.498,
+          "yPt": 68
+        },
+        {
+          "glyphId": 80,
+          "xPt": 211.998,
+          "yPt": 68
+        },
+        {
+          "glyphId": 72,
+          "xPt": 218.998,
+          "yPt": 68
+        },
+        {
+          "glyphId": 87,
+          "xPt": 222.993,
+          "yPt": 68
+        },
+        {
+          "glyphId": 85,
+          "xPt": 225.493,
+          "yPt": 68
+        },
+        {
+          "glyphId": 76,
+          "xPt": 228.49,
+          "yPt": 68
+        },
+        {
+          "glyphId": 70,
+          "xPt": 230.991,
+          "yPt": 68
+        },
+        {
+          "glyphId": 36,
+          "xPt": 234.985,
+          "yPt": 68
+        },
+        {
+          "glyphId": 81,
+          "xPt": 241.485,
+          "yPt": 68
+        },
+        {
+          "glyphId": 70,
+          "xPt": 245.985,
+          "yPt": 68
+        },
+        {
+          "glyphId": 75,
+          "xPt": 249.98,
+          "yPt": 68
+        },
+        {
+          "glyphId": 82,
+          "xPt": 254.48,
+          "yPt": 68
+        },
+        {
+          "glyphId": 85,
+          "xPt": 258.98,
+          "yPt": 68
+        },
+        {
+          "glyphId": 86,
+          "xPt": 261.977,
+          "yPt": 68
+        },
+        {
+          "glyphId": 3,
+          "xPt": 265.479,
+          "yPt": 68
+        },
+        {
+          "glyphId": 95,
+          "xPt": 267.729,
+          "yPt": 68
+        },
+        {
+          "glyphId": 3,
+          "xPt": 269.531,
+          "yPt": 68
+        },
+        {
+          "glyphId": 55,
+          "xPt": 271.618,
+          "yPt": 68
+        },
+        {
+          "glyphId": 72,
+          "xPt": 276.487,
+          "yPt": 68
+        },
+        {
+          "glyphId": 91,
+          "xPt": 280.482,
+          "yPt": 68
+        },
+        {
+          "glyphId": 87,
+          "xPt": 284.982,
+          "yPt": 68
+        },
+        {
+          "glyphId": 3,
+          "xPt": 287.482,
+          "yPt": 68
+        },
+        {
+          "glyphId": 73,
+          "xPt": 289.732,
+          "yPt": 68
+        },
+        {
+          "glyphId": 82,
+          "xPt": 292.73,
+          "yPt": 68
+        },
+        {
+          "glyphId": 81,
+          "xPt": 297.23,
+          "yPt": 68
+        },
+        {
+          "glyphId": 87,
+          "xPt": 301.73,
+          "yPt": 68
+        },
+        {
+          "glyphId": 29,
+          "xPt": 304.23,
+          "yPt": 68
+        },
+        {
+          "glyphId": 3,
+          "xPt": 306.73,
+          "yPt": 68
+        },
+        {
+          "glyphId": 55,
+          "xPt": 308.818,
+          "yPt": 68
+        },
+        {
+          "glyphId": 76,
+          "xPt": 313.999,
+          "yPt": 68
+        },
+        {
+          "glyphId": 80,
+          "xPt": 316.5,
+          "yPt": 68
+        },
+        {
+          "glyphId": 72,
+          "xPt": 323.5,
+          "yPt": 68
+        },
+        {
+          "glyphId": 86,
+          "xPt": 327.495,
+          "yPt": 68
+        },
+        {
+          "glyphId": 3,
+          "xPt": 330.997,
+          "yPt": 68
+        },
+        {
+          "glyphId": 49,
+          "xPt": 333.247,
+          "yPt": 68
+        },
+        {
+          "glyphId": 72,
+          "xPt": 339.747,
+          "yPt": 68
+        },
+        {
+          "glyphId": 90,
+          "xPt": 343.741,
+          "yPt": 68
+        },
+        {
+          "glyphId": 3,
+          "xPt": 350.241,
+          "yPt": 68
+        },
+        {
+          "glyphId": 53,
+          "xPt": 352.491,
+          "yPt": 68
+        },
+        {
+          "glyphId": 82,
+          "xPt": 358.494,
+          "yPt": 68
+        },
+        {
+          "glyphId": 80,
+          "xPt": 362.994,
+          "yPt": 68
+        },
+        {
+          "glyphId": 68,
+          "xPt": 369.994,
+          "yPt": 68
+        },
+        {
+          "glyphId": 81,
+          "xPt": 373.989,
+          "yPt": 68
+        }
+      ]
+    },
+    {
+      "runType": "heading",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 41.23,
+        "top": 88.709,
+        "right": 543.144,
+        "bottom": 98.266
+      },
+      "glyphs": [
+        {
+          "glyphId": 20,
+          "xPt": 40,
+          "yPt": 96
+        },
+        {
+          "glyphId": 17,
+          "xPt": 45.25,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 47.875,
+          "yPt": 96
+        },
+        {
+          "glyphId": 53,
+          "xPt": 50.5,
+          "yPt": 96
+        },
+        {
+          "glyphId": 72,
+          "xPt": 57.503,
+          "yPt": 96
+        },
+        {
+          "glyphId": 83,
+          "xPt": 62.164,
+          "yPt": 96
+        },
+        {
+          "glyphId": 85,
+          "xPt": 67.414,
+          "yPt": 96
+        },
+        {
+          "glyphId": 72,
+          "xPt": 70.91,
+          "yPt": 96
+        },
+        {
+          "glyphId": 86,
+          "xPt": 75.571,
+          "yPt": 96
+        },
+        {
+          "glyphId": 72,
+          "xPt": 79.657,
+          "yPt": 96
+        },
+        {
+          "glyphId": 81,
+          "xPt": 84.317,
+          "yPt": 96
+        },
+        {
+          "glyphId": 87,
+          "xPt": 89.567,
+          "yPt": 96
+        },
+        {
+          "glyphId": 68,
+          "xPt": 92.485,
+          "yPt": 96
+        },
+        {
+          "glyphId": 87,
+          "xPt": 97.145,
+          "yPt": 96
+        },
+        {
+          "glyphId": 76,
+          "xPt": 100.062,
+          "yPt": 96
+        },
+        {
+          "glyphId": 89,
+          "xPt": 102.979,
+          "yPt": 96
+        },
+        {
+          "glyphId": 72,
+          "xPt": 108.229,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 112.89,
+          "yPt": 96
+        },
+        {
+          "glyphId": 40,
+          "xPt": 115.515,
+          "yPt": 96
+        },
+        {
+          "glyphId": 61,
+          "xPt": 121.929,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 128.343,
+          "yPt": 96
+        },
+        {
+          "glyphId": 38,
+          "xPt": 130.968,
+          "yPt": 96
+        },
+        {
+          "glyphId": 82,
+          "xPt": 137.971,
+          "yPt": 96
+        },
+        {
+          "glyphId": 80,
+          "xPt": 143.221,
+          "yPt": 96
+        },
+        {
+          "glyphId": 69,
+          "xPt": 151.388,
+          "yPt": 96
+        },
+        {
+          "glyphId": 76,
+          "xPt": 156.638,
+          "yPt": 96
+        },
+        {
+          "glyphId": 81,
+          "xPt": 159.555,
+          "yPt": 96
+        },
+        {
+          "glyphId": 68,
+          "xPt": 164.805,
+          "yPt": 96
+        },
+        {
+          "glyphId": 87,
+          "xPt": 169.466,
+          "yPt": 96
+        },
+        {
+          "glyphId": 76,
+          "xPt": 172.383,
+          "yPt": 96
+        },
+        {
+          "glyphId": 82,
+          "xPt": 175.3,
+          "yPt": 96
+        },
+        {
+          "glyphId": 81,
+          "xPt": 180.55,
+          "yPt": 96
+        },
+        {
+          "glyphId": 86,
+          "xPt": 185.8,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 189.886,
+          "yPt": 96
+        },
+        {
+          "glyphId": 11,
+          "xPt": 192.511,
+          "yPt": 96
+        },
+        {
+          "glyphId": 20,
+          "xPt": 196.008,
+          "yPt": 96
+        },
+        {
+          "glyphId": 24,
+          "xPt": 201.258,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 206.508,
+          "yPt": 96
+        },
+        {
+          "glyphId": 70,
+          "xPt": 209.133,
+          "yPt": 96
+        },
+        {
+          "glyphId": 79,
+          "xPt": 213.793,
+          "yPt": 96
+        },
+        {
+          "glyphId": 88,
+          "xPt": 216.711,
+          "yPt": 96
+        },
+        {
+          "glyphId": 86,
+          "xPt": 221.961,
+          "yPt": 96
+        },
+        {
+          "glyphId": 87,
+          "xPt": 226.047,
+          "yPt": 96
+        },
+        {
+          "glyphId": 72,
+          "xPt": 228.964,
+          "yPt": 96
+        },
+        {
+          "glyphId": 85,
+          "xPt": 233.625,
+          "yPt": 96
+        },
+        {
+          "glyphId": 86,
+          "xPt": 237.121,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 241.207,
+          "yPt": 96
+        },
+        {
+          "glyphId": 68,
+          "xPt": 243.832,
+          "yPt": 96
+        },
+        {
+          "glyphId": 70,
+          "xPt": 248.493,
+          "yPt": 96
+        },
+        {
+          "glyphId": 85,
+          "xPt": 253.153,
+          "yPt": 96
+        },
+        {
+          "glyphId": 82,
+          "xPt": 256.65,
+          "yPt": 96
+        },
+        {
+          "glyphId": 86,
+          "xPt": 261.9,
+          "yPt": 96
+        },
+        {
+          "glyphId": 86,
+          "xPt": 265.986,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 270.072,
+          "yPt": 96
+        },
+        {
+          "glyphId": 24,
+          "xPt": 272.697,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 277.947,
+          "yPt": 96
+        },
+        {
+          "glyphId": 40,
+          "xPt": 280.572,
+          "yPt": 96
+        },
+        {
+          "glyphId": 61,
+          "xPt": 286.986,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 293.4,
+          "yPt": 96
+        },
+        {
+          "glyphId": 81,
+          "xPt": 296.025,
+          "yPt": 96
+        },
+        {
+          "glyphId": 82,
+          "xPt": 301.275,
+          "yPt": 96
+        },
+        {
+          "glyphId": 87,
+          "xPt": 306.525,
+          "yPt": 96
+        },
+        {
+          "glyphId": 68,
+          "xPt": 309.442,
+          "yPt": 96
+        },
+        {
+          "glyphId": 87,
+          "xPt": 314.102,
+          "yPt": 96
+        },
+        {
+          "glyphId": 76,
+          "xPt": 317.02,
+          "yPt": 96
+        },
+        {
+          "glyphId": 82,
+          "xPt": 319.937,
+          "yPt": 96
+        },
+        {
+          "glyphId": 81,
+          "xPt": 325.187,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 330.437,
+          "yPt": 96
+        },
+        {
+          "glyphId": 73,
+          "xPt": 333.062,
+          "yPt": 96
+        },
+        {
+          "glyphId": 82,
+          "xPt": 336.558,
+          "yPt": 96
+        },
+        {
+          "glyphId": 81,
+          "xPt": 341.808,
+          "yPt": 96
+        },
+        {
+          "glyphId": 87,
+          "xPt": 347.058,
+          "yPt": 96
+        },
+        {
+          "glyphId": 86,
+          "xPt": 349.976,
+          "yPt": 96
+        },
+        {
+          "glyphId": 15,
+          "xPt": 354.062,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 356.687,
+          "yPt": 96
+        },
+        {
+          "glyphId": 74,
+          "xPt": 359.312,
+          "yPt": 96
+        },
+        {
+          "glyphId": 72,
+          "xPt": 364.562,
+          "yPt": 96
+        },
+        {
+          "glyphId": 82,
+          "xPt": 369.222,
+          "yPt": 96
+        },
+        {
+          "glyphId": 80,
+          "xPt": 374.472,
+          "yPt": 96
+        },
+        {
+          "glyphId": 72,
+          "xPt": 382.639,
+          "yPt": 96
+        },
+        {
+          "glyphId": 87,
+          "xPt": 387.3,
+          "yPt": 96
+        },
+        {
+          "glyphId": 85,
+          "xPt": 390.217,
+          "yPt": 96
+        },
+        {
+          "glyphId": 76,
+          "xPt": 393.714,
+          "yPt": 96
+        },
+        {
+          "glyphId": 70,
+          "xPt": 396.631,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 401.291,
+          "yPt": 96
+        },
+        {
+          "glyphId": 69,
+          "xPt": 403.916,
+          "yPt": 96
+        },
+        {
+          "glyphId": 68,
+          "xPt": 409.166,
+          "yPt": 96
+        },
+        {
+          "glyphId": 70,
+          "xPt": 413.827,
+          "yPt": 96
+        },
+        {
+          "glyphId": 78,
+          "xPt": 418.487,
+          "yPt": 96
+        },
+        {
+          "glyphId": 86,
+          "xPt": 423.737,
+          "yPt": 96
+        },
+        {
+          "glyphId": 87,
+          "xPt": 427.823,
+          "yPt": 96
+        },
+        {
+          "glyphId": 85,
+          "xPt": 430.74,
+          "yPt": 96
+        },
+        {
+          "glyphId": 76,
+          "xPt": 434.237,
+          "yPt": 96
+        },
+        {
+          "glyphId": 78,
+          "xPt": 437.154,
+          "yPt": 96
+        },
+        {
+          "glyphId": 72,
+          "xPt": 442.404,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 447.065,
+          "yPt": 96
+        },
+        {
+          "glyphId": 9,
+          "xPt": 449.69,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 457.857,
+          "yPt": 96
+        },
+        {
+          "glyphId": 70,
+          "xPt": 460.482,
+          "yPt": 96
+        },
+        {
+          "glyphId": 82,
+          "xPt": 465.142,
+          "yPt": 96
+        },
+        {
+          "glyphId": 81,
+          "xPt": 470.392,
+          "yPt": 96
+        },
+        {
+          "glyphId": 87,
+          "xPt": 475.642,
+          "yPt": 96
+        },
+        {
+          "glyphId": 72,
+          "xPt": 478.56,
+          "yPt": 96
+        },
+        {
+          "glyphId": 91,
+          "xPt": 483.22,
+          "yPt": 96
+        },
+        {
+          "glyphId": 87,
+          "xPt": 488.47,
+          "yPt": 96
+        },
+        {
+          "glyphId": 88,
+          "xPt": 491.387,
+          "yPt": 96
+        },
+        {
+          "glyphId": 68,
+          "xPt": 496.637,
+          "yPt": 96
+        },
+        {
+          "glyphId": 79,
+          "xPt": 501.298,
+          "yPt": 96
+        },
+        {
+          "glyphId": 3,
+          "xPt": 504.215,
+          "yPt": 96
+        },
+        {
+          "glyphId": 89,
+          "xPt": 506.84,
+          "yPt": 96
+        },
+        {
+          "glyphId": 68,
+          "xPt": 512.09,
+          "yPt": 96
+        },
+        {
+          "glyphId": 85,
+          "xPt": 516.75,
+          "yPt": 96
+        },
+        {
+          "glyphId": 76,
+          "xPt": 520.247,
+          "yPt": 96
+        },
+        {
+          "glyphId": 68,
+          "xPt": 523.164,
+          "yPt": 96
+        },
+        {
+          "glyphId": 81,
+          "xPt": 527.824,
+          "yPt": 96
+        },
+        {
+          "glyphId": 87,
+          "xPt": 533.074,
+          "yPt": 96
+        },
+        {
+          "glyphId": 86,
+          "xPt": 535.992,
+          "yPt": 96
+        },
+        {
+          "glyphId": 12,
+          "xPt": 540.078,
+          "yPt": 96
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 42.621,
+        "top": 101.124,
+        "right": 70.532,
+        "bottom": 106.109
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 42.361,
+          "yPt": 106
+        },
+        {
+          "glyphId": 19,
+          "xPt": 47.164,
+          "yPt": 106
+        },
+        {
+          "glyphId": 20,
+          "xPt": 50.764,
+          "yPt": 106
+        },
+        {
+          "glyphId": 29,
+          "xPt": 54.364,
+          "yPt": 106
+        },
+        {
+          "glyphId": 3,
+          "xPt": 56.364,
+          "yPt": 106
+        },
+        {
+          "glyphId": 44,
+          "xPt": 58.164,
+          "yPt": 106
+        },
+        {
+          "glyphId": 86,
+          "xPt": 60.562,
+          "yPt": 106
+        },
+        {
+          "glyphId": 82,
+          "xPt": 63.364,
+          "yPt": 106
+        },
+        {
+          "glyphId": 81,
+          "xPt": 66.964,
+          "yPt": 106
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 41.536,
+        "top": 126.07,
+        "right": 71.389,
+        "bottom": 134.771
+      },
+      "glyphs": [
+        {
+          "glyphId": 76,
+          "xPt": 40,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 42.184,
+        "top": 154.748,
+        "right": 70.741,
+        "bottom": 161.844
+      },
+      "glyphs": [
+        {
+          "glyphId": 39,
+          "xPt": 42.004,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 82,
+          "xPt": 49.587,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 68,
+          "xPt": 54.837,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 80,
+          "xPt": 59.498,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 67.665,
+          "yPt": 161.7
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 90.694,
+        "top": 101.001,
+        "right": 141.189,
+        "bottom": 107.554
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 90.434,
+          "yPt": 106
+        },
+        {
+          "glyphId": 19,
+          "xPt": 95.236,
+          "yPt": 106
+        },
+        {
+          "glyphId": 21,
+          "xPt": 98.836,
+          "yPt": 106
+        },
+        {
+          "glyphId": 29,
+          "xPt": 102.436,
+          "yPt": 106
+        },
+        {
+          "glyphId": 3,
+          "xPt": 104.436,
+          "yPt": 106
+        },
+        {
+          "glyphId": 50,
+          "xPt": 106.236,
+          "yPt": 106
+        },
+        {
+          "glyphId": 79,
+          "xPt": 111.436,
+          "yPt": 106
+        },
+        {
+          "glyphId": 76,
+          "xPt": 113.436,
+          "yPt": 106
+        },
+        {
+          "glyphId": 74,
+          "xPt": 115.437,
+          "yPt": 106
+        },
+        {
+          "glyphId": 14,
+          "xPt": 119.037,
+          "yPt": 106
+        },
+        {
+          "glyphId": 46,
+          "xPt": 123.097,
+          "yPt": 106
+        },
+        {
+          "glyphId": 79,
+          "xPt": 128.297,
+          "yPt": 106
+        },
+        {
+          "glyphId": 68,
+          "xPt": 130.297,
+          "yPt": 106
+        },
+        {
+          "glyphId": 11,
+          "xPt": 133.493,
+          "yPt": 106
+        },
+        {
+          "glyphId": 68,
+          "xPt": 135.891,
+          "yPt": 106
+        },
+        {
+          "glyphId": 12,
+          "xPt": 139.086,
+          "yPt": 106
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 101.247,
+        "top": 130.947,
+        "right": 130.67,
+        "bottom": 134.718
+      },
+      "glyphs": [
+        {
+          "glyphId": 5,
+          "xPt": 99.862,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 112.215,
+        "top": 123.643,
+        "right": 122.581,
+        "bottom": 127.617
+      },
+      "glyphs": [
+        {
+          "glyphId": 24,
+          "xPt": 133.195,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 111.183,
+        "top": 156.86,
+        "right": 120.735,
+        "bottom": 161.844
+      },
+      "glyphs": [
+        {
+          "glyphId": 81,
+          "xPt": 111.122,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 72,
+          "xPt": 116.372,
+          "yPt": 161.7
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 158.125,
+        "top": 101.001,
+        "right": 209.825,
+        "bottom": 107.54
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 157.864,
+          "yPt": 106
+        },
+        {
+          "glyphId": 19,
+          "xPt": 162.667,
+          "yPt": 106
+        },
+        {
+          "glyphId": 22,
+          "xPt": 166.267,
+          "yPt": 106
+        },
+        {
+          "glyphId": 29,
+          "xPt": 169.867,
+          "yPt": 106
+        },
+        {
+          "glyphId": 3,
+          "xPt": 171.867,
+          "yPt": 106
+        },
+        {
+          "glyphId": 36,
+          "xPt": 173.27,
+          "yPt": 106
+        },
+        {
+          "glyphId": 83,
+          "xPt": 178.469,
+          "yPt": 106
+        },
+        {
+          "glyphId": 82,
+          "xPt": 182.069,
+          "yPt": 106
+        },
+        {
+          "glyphId": 14,
+          "xPt": 185.669,
+          "yPt": 106
+        },
+        {
+          "glyphId": 46,
+          "xPt": 189.73,
+          "yPt": 106
+        },
+        {
+          "glyphId": 79,
+          "xPt": 194.93,
+          "yPt": 106
+        },
+        {
+          "glyphId": 68,
+          "xPt": 196.93,
+          "yPt": 106
+        },
+        {
+          "glyphId": 11,
+          "xPt": 200.126,
+          "yPt": 106
+        },
+        {
+          "glyphId": 36,
+          "xPt": 202.523,
+          "yPt": 106
+        },
+        {
+          "glyphId": 12,
+          "xPt": 207.723,
+          "yPt": 106
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 177.596,
+        "top": 128.659,
+        "right": 190.389,
+        "bottom": 136.404
+      },
+      "glyphs": [
+        {
+          "glyphId": 103,
+          "xPt": 175.78,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 177.66,
+        "top": 122.343,
+        "right": 188.048,
+        "bottom": 126.307
+      },
+      "glyphs": [
+        {
+          "glyphId": 34,
+          "xPt": 191.249,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 176.956,
+        "top": 154.409,
+        "right": 191.029,
+        "bottom": 161.7
+      },
+      "glyphs": [
+        {
+          "glyphId": 80,
+          "xPt": 176.869,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 76,
+          "xPt": 185.036,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 187.953,
+          "yPt": 161.7
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 226.971,
+        "top": 101.001,
+        "right": 290.326,
+        "bottom": 107.54
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 226.711,
+          "yPt": 106
+        },
+        {
+          "glyphId": 19,
+          "xPt": 231.513,
+          "yPt": 106
+        },
+        {
+          "glyphId": 23,
+          "xPt": 235.113,
+          "yPt": 106
+        },
+        {
+          "glyphId": 29,
+          "xPt": 238.713,
+          "yPt": 106
+        },
+        {
+          "glyphId": 3,
+          "xPt": 240.714,
+          "yPt": 106
+        },
+        {
+          "glyphId": 50,
+          "xPt": 242.514,
+          "yPt": 106
+        },
+        {
+          "glyphId": 79,
+          "xPt": 247.713,
+          "yPt": 106
+        },
+        {
+          "glyphId": 76,
+          "xPt": 249.714,
+          "yPt": 106
+        },
+        {
+          "glyphId": 14,
+          "xPt": 251.714,
+          "yPt": 106
+        },
+        {
+          "glyphId": 42,
+          "xPt": 255.775,
+          "yPt": 106
+        },
+        {
+          "glyphId": 82,
+          "xPt": 260.974,
+          "yPt": 106
+        },
+        {
+          "glyphId": 85,
+          "xPt": 264.574,
+          "yPt": 106
+        },
+        {
+          "glyphId": 14,
+          "xPt": 266.972,
+          "yPt": 106
+        },
+        {
+          "glyphId": 46,
+          "xPt": 271.033,
+          "yPt": 106
+        },
+        {
+          "glyphId": 79,
+          "xPt": 276.232,
+          "yPt": 106
+        },
+        {
+          "glyphId": 68,
+          "xPt": 278.233,
+          "yPt": 106
+        },
+        {
+          "glyphId": 11,
+          "xPt": 281.428,
+          "yPt": 106
+        },
+        {
+          "glyphId": 61,
+          "xPt": 283.826,
+          "yPt": 106
+        },
+        {
+          "glyphId": 12,
+          "xPt": 288.224,
+          "yPt": 106
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 243.955,
+        "top": 130.947,
+        "right": 273.378,
+        "bottom": 134.718
+      },
+      "glyphs": [
+        {
+          "glyphId": 5,
+          "xPt": 242.569,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 258.156,
+        "top": 122.01,
+        "right": 265.063,
+        "bottom": 126.973
+      },
+      "glyphs": [
+        {
+          "glyphId": 59,
+          "xPt": 275.902,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 248.327,
+        "top": 123.632,
+        "right": 258.704,
+        "bottom": 127.596
+      },
+      "glyphs": [
+        {
+          "glyphId": 26,
+          "xPt": 275.902,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 253.201,
+        "top": 154.409,
+        "right": 264.132,
+        "bottom": 161.844
+      },
+      "glyphs": [
+        {
+          "glyphId": 79,
+          "xPt": 252.888,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 88,
+          "xPt": 255.806,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 261.056,
+          "yPt": 161.7
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 307.741,
+        "top": 101.001,
+        "right": 355.03,
+        "bottom": 107.54
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 307.481,
+          "yPt": 106
+        },
+        {
+          "glyphId": 19,
+          "xPt": 312.283,
+          "yPt": 106
+        },
+        {
+          "glyphId": 24,
+          "xPt": 315.883,
+          "yPt": 106
+        },
+        {
+          "glyphId": 29,
+          "xPt": 319.483,
+          "yPt": 106
+        },
+        {
+          "glyphId": 3,
+          "xPt": 321.483,
+          "yPt": 106
+        },
+        {
+          "glyphId": 40,
+          "xPt": 323.283,
+          "yPt": 106
+        },
+        {
+          "glyphId": 79,
+          "xPt": 327.681,
+          "yPt": 106
+        },
+        {
+          "glyphId": 68,
+          "xPt": 329.682,
+          "yPt": 106
+        },
+        {
+          "glyphId": 14,
+          "xPt": 332.878,
+          "yPt": 106
+        },
+        {
+          "glyphId": 46,
+          "xPt": 336.938,
+          "yPt": 106
+        },
+        {
+          "glyphId": 79,
+          "xPt": 342.138,
+          "yPt": 106
+        },
+        {
+          "glyphId": 68,
+          "xPt": 344.138,
+          "yPt": 106
+        },
+        {
+          "glyphId": 11,
+          "xPt": 347.334,
+          "yPt": 106
+        },
+        {
+          "glyphId": 93,
+          "xPt": 349.731,
+          "yPt": 106
+        },
+        {
+          "glyphId": 12,
+          "xPt": 352.927,
+          "yPt": 106
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 319.275,
+        "top": 128.477,
+        "right": 343.531,
+        "bottom": 136.662
+      },
+      "glyphs": [
+        {
+          "glyphId": 20,
+          "xPt": 317.62,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 324.259,
+        "top": 137.156,
+        "right": 333.669,
+        "bottom": 140.755
+      },
+      "glyphs": [
+        {
+          "glyphId": 25,
+          "xPt": 344.981,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 324.187,
+        "top": 154.409,
+        "right": 338.619,
+        "bottom": 164.079
+      },
+      "glyphs": [
+        {
+          "glyphId": 76,
+          "xPt": 323.879,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 72,
+          "xPt": 326.796,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 1800,
+          "xPt": 331.457,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 335.543,
+          "yPt": 161.7
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 370.79,
+        "top": 101.001,
+        "right": 420.487,
+        "bottom": 107.54
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 370.53,
+          "yPt": 106
+        },
+        {
+          "glyphId": 19,
+          "xPt": 375.332,
+          "yPt": 106
+        },
+        {
+          "glyphId": 25,
+          "xPt": 378.932,
+          "yPt": 106
+        },
+        {
+          "glyphId": 29,
+          "xPt": 382.532,
+          "yPt": 106
+        },
+        {
+          "glyphId": 3,
+          "xPt": 384.532,
+          "yPt": 106
+        },
+        {
+          "glyphId": 51,
+          "xPt": 386.332,
+          "yPt": 106
+        },
+        {
+          "glyphId": 72,
+          "xPt": 390.337,
+          "yPt": 106
+        },
+        {
+          "glyphId": 87,
+          "xPt": 393.532,
+          "yPt": 106
+        },
+        {
+          "glyphId": 14,
+          "xPt": 395.533,
+          "yPt": 106
+        },
+        {
+          "glyphId": 50,
+          "xPt": 399.593,
+          "yPt": 106
+        },
+        {
+          "glyphId": 80,
+          "xPt": 404.793,
+          "yPt": 106
+        },
+        {
+          "glyphId": 68,
+          "xPt": 410.393,
+          "yPt": 106
+        },
+        {
+          "glyphId": 11,
+          "xPt": 413.589,
+          "yPt": 106
+        },
+        {
+          "glyphId": 62,
+          "xPt": 415.987,
+          "yPt": 106
+        },
+        {
+          "glyphId": 12,
+          "xPt": 418.384,
+          "yPt": 106
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 393.926,
+        "top": 128.487,
+        "right": 418.182,
+        "bottom": 136.662
+      },
+      "glyphs": [
+        {
+          "glyphId": 49,
+          "xPt": 392.272,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 373.129,
+        "top": 138.155,
+        "right": 399.383,
+        "bottom": 144.482
+      },
+      "glyphs": [
+        {
+          "glyphId": 91,
+          "xPt": 419.622,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 392.067,
+        "top": 155.46,
+        "right": 399.245,
+        "bottom": 161.844
+      },
+      "glyphs": [
+        {
+          "glyphId": 87,
+          "xPt": 391.964,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 72,
+          "xPt": 394.882,
+          "yPt": 161.7
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 437.632,
+        "top": 101.001,
+        "right": 488.388,
+        "bottom": 107.554
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 437.372,
+          "yPt": 106
+        },
+        {
+          "glyphId": 19,
+          "xPt": 442.175,
+          "yPt": 106
+        },
+        {
+          "glyphId": 26,
+          "xPt": 445.775,
+          "yPt": 106
+        },
+        {
+          "glyphId": 29,
+          "xPt": 449.375,
+          "yPt": 106
+        },
+        {
+          "glyphId": 3,
+          "xPt": 451.375,
+          "yPt": 106
+        },
+        {
+          "glyphId": 50,
+          "xPt": 453.175,
+          "yPt": 106
+        },
+        {
+          "glyphId": 79,
+          "xPt": 458.375,
+          "yPt": 106
+        },
+        {
+          "glyphId": 76,
+          "xPt": 460.375,
+          "yPt": 106
+        },
+        {
+          "glyphId": 14,
+          "xPt": 462.376,
+          "yPt": 106
+        },
+        {
+          "glyphId": 50,
+          "xPt": 466.436,
+          "yPt": 106
+        },
+        {
+          "glyphId": 80,
+          "xPt": 471.636,
+          "yPt": 106
+        },
+        {
+          "glyphId": 68,
+          "xPt": 477.236,
+          "yPt": 106
+        },
+        {
+          "glyphId": 11,
+          "xPt": 480.432,
+          "yPt": 106
+        },
+        {
+          "glyphId": 94,
+          "xPt": 482.829,
+          "yPt": 106
+        },
+        {
+          "glyphId": 12,
+          "xPt": 486.285,
+          "yPt": 106
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 445.7,
+        "top": 130.947,
+        "right": 475.123,
+        "bottom": 134.718
+      },
+      "glyphs": [
+        {
+          "glyphId": 5,
+          "xPt": 444.315,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 454.122,
+        "top": 138.123,
+        "right": 480.355,
+        "bottom": 144.45
+      },
+      "glyphs": [
+        {
+          "glyphId": 92,
+          "xPt": 477.648,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 458.203,
+        "top": 156.86,
+        "right": 467.852,
+        "bottom": 163.946
+      },
+      "glyphs": [
+        {
+          "glyphId": 83,
+          "xPt": 458.239,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 72,
+          "xPt": 463.489,
+          "yPt": 161.7
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 505.942,
+        "top": 101.001,
+        "right": 557.242,
+        "bottom": 107.54
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 505.682,
+          "yPt": 106
+        },
+        {
+          "glyphId": 19,
+          "xPt": 510.484,
+          "yPt": 106
+        },
+        {
+          "glyphId": 27,
+          "xPt": 514.084,
+          "yPt": 106
+        },
+        {
+          "glyphId": 29,
+          "xPt": 517.684,
+          "yPt": 106
+        },
+        {
+          "glyphId": 3,
+          "xPt": 519.684,
+          "yPt": 106
+        },
+        {
+          "glyphId": 46,
+          "xPt": 521.484,
+          "yPt": 106
+        },
+        {
+          "glyphId": 72,
+          "xPt": 526.684,
+          "yPt": 106
+        },
+        {
+          "glyphId": 81,
+          "xPt": 529.88,
+          "yPt": 106
+        },
+        {
+          "glyphId": 14,
+          "xPt": 533.48,
+          "yPt": 106
+        },
+        {
+          "glyphId": 42,
+          "xPt": 537.54,
+          "yPt": 106
+        },
+        {
+          "glyphId": 82,
+          "xPt": 542.74,
+          "yPt": 106
+        },
+        {
+          "glyphId": 85,
+          "xPt": 546.34,
+          "yPt": 106
+        },
+        {
+          "glyphId": 11,
+          "xPt": 548.737,
+          "yPt": 106
+        },
+        {
+          "glyphId": 54,
+          "xPt": 551.135,
+          "yPt": 106
+        },
+        {
+          "glyphId": 12,
+          "xPt": 555.139,
+          "yPt": 106
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 516.898,
+        "top": 122.354,
+        "right": 546.321,
+        "bottom": 134.718
+      },
+      "glyphs": [
+        {
+          "glyphId": 11,
+          "xPt": 515.104,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 537.931,
+        "top": 118.669,
+        "right": 544.838,
+        "bottom": 123.181
+      },
+      "glyphs": [
+        {
+          "glyphId": 93,
+          "xPt": 548.437,
+          "yPt": 154
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 525.731,
+        "top": 156.865,
+        "right": 537.487,
+        "bottom": 161.844
+      },
+      "glyphs": [
+        {
+          "glyphId": 85,
+          "xPt": 525.665,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 82,
+          "xPt": 529.161,
+          "yPt": 161.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 534.411,
+          "yPt": 161.7
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 41.646,
+        "top": 185.001,
+        "right": 89.747,
+        "bottom": 191.54
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 41.386,
+          "yPt": 190
+        },
+        {
+          "glyphId": 19,
+          "xPt": 46.188,
+          "yPt": 190
+        },
+        {
+          "glyphId": 28,
+          "xPt": 49.788,
+          "yPt": 190
+        },
+        {
+          "glyphId": 29,
+          "xPt": 53.388,
+          "yPt": 190
+        },
+        {
+          "glyphId": 3,
+          "xPt": 55.388,
+          "yPt": 190
+        },
+        {
+          "glyphId": 50,
+          "xPt": 57.188,
+          "yPt": 190
+        },
+        {
+          "glyphId": 79,
+          "xPt": 62.388,
+          "yPt": 190
+        },
+        {
+          "glyphId": 76,
+          "xPt": 64.388,
+          "yPt": 190
+        },
+        {
+          "glyphId": 14,
+          "xPt": 66.389,
+          "yPt": 190
+        },
+        {
+          "glyphId": 42,
+          "xPt": 70.449,
+          "yPt": 190
+        },
+        {
+          "glyphId": 82,
+          "xPt": 75.649,
+          "yPt": 190
+        },
+        {
+          "glyphId": 85,
+          "xPt": 79.249,
+          "yPt": 190
+        },
+        {
+          "glyphId": 11,
+          "xPt": 81.647,
+          "yPt": 190
+        },
+        {
+          "glyphId": 91,
+          "xPt": 84.044,
+          "yPt": 190
+        },
+        {
+          "glyphId": 12,
+          "xPt": 87.644,
+          "yPt": 190
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 51.002,
+        "top": 214.947,
+        "right": 80.425,
+        "bottom": 218.718
+      },
+      "glyphs": [
+        {
+          "glyphId": 5,
+          "xPt": 49.617,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 65.128,
+        "top": 221.629,
+        "right": 72.036,
+        "bottom": 226.603
+      },
+      "glyphs": [
+        {
+          "glyphId": 60,
+          "xPt": 82.95,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 60.287,
+        "top": 238.409,
+        "right": 71.141,
+        "bottom": 245.844
+      },
+      "glyphs": [
+        {
+          "glyphId": 69,
+          "xPt": 60.313,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 76,
+          "xPt": 65.563,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 76,
+          "xPt": 68.48,
+          "yPt": 245.7
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 106.893,
+        "top": 185.001,
+        "right": 153.401,
+        "bottom": 191.54
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 106.632,
+          "yPt": 190
+        },
+        {
+          "glyphId": 20,
+          "xPt": 111.435,
+          "yPt": 190
+        },
+        {
+          "glyphId": 19,
+          "xPt": 115.035,
+          "yPt": 190
+        },
+        {
+          "glyphId": 29,
+          "xPt": 118.635,
+          "yPt": 190
+        },
+        {
+          "glyphId": 3,
+          "xPt": 120.635,
+          "yPt": 190
+        },
+        {
+          "glyphId": 50,
+          "xPt": 122.435,
+          "yPt": 190
+        },
+        {
+          "glyphId": 79,
+          "xPt": 127.635,
+          "yPt": 190
+        },
+        {
+          "glyphId": 76,
+          "xPt": 129.635,
+          "yPt": 190
+        },
+        {
+          "glyphId": 14,
+          "xPt": 131.636,
+          "yPt": 190
+        },
+        {
+          "glyphId": 41,
+          "xPt": 135.696,
+          "yPt": 190
+        },
+        {
+          "glyphId": 87,
+          "xPt": 139.7,
+          "yPt": 190
+        },
+        {
+          "glyphId": 75,
+          "xPt": 141.701,
+          "yPt": 190
+        },
+        {
+          "glyphId": 11,
+          "xPt": 145.301,
+          "yPt": 190
+        },
+        {
+          "glyphId": 71,
+          "xPt": 147.698,
+          "yPt": 190
+        },
+        {
+          "glyphId": 12,
+          "xPt": 151.298,
+          "yPt": 190
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 115.453,
+        "top": 214.947,
+        "right": 144.876,
+        "bottom": 218.718
+      },
+      "glyphs": [
+        {
+          "glyphId": 5,
+          "xPt": 114.067,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_fthora",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 127.301,
+        "top": 202.744,
+        "right": 134.499,
+        "bottom": 210.661
+      },
+      "glyphs": [
+        {
+          "glyphId": 11,
+          "xPt": 147.4,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 123.456,
+        "top": 238.409,
+        "right": 136.873,
+        "bottom": 245.797
+      },
+      "glyphs": [
+        {
+          "glyphId": 55,
+          "xPt": 123.138,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 259,
+          "xPt": 129.552,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 76,
+          "xPt": 134.212,
+          "yPt": 245.7
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 170.976,
+        "top": 185.001,
+        "right": 221.619,
+        "bottom": 191.54
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 170.716,
+          "yPt": 190
+        },
+        {
+          "glyphId": 20,
+          "xPt": 175.519,
+          "yPt": 190
+        },
+        {
+          "glyphId": 20,
+          "xPt": 178.851,
+          "yPt": 190
+        },
+        {
+          "glyphId": 29,
+          "xPt": 182.451,
+          "yPt": 190
+        },
+        {
+          "glyphId": 3,
+          "xPt": 184.452,
+          "yPt": 190
+        },
+        {
+          "glyphId": 36,
+          "xPt": 185.854,
+          "yPt": 190
+        },
+        {
+          "glyphId": 83,
+          "xPt": 191.054,
+          "yPt": 190
+        },
+        {
+          "glyphId": 82,
+          "xPt": 194.654,
+          "yPt": 190
+        },
+        {
+          "glyphId": 14,
+          "xPt": 198.254,
+          "yPt": 190
+        },
+        {
+          "glyphId": 41,
+          "xPt": 202.315,
+          "yPt": 190
+        },
+        {
+          "glyphId": 87,
+          "xPt": 206.319,
+          "yPt": 190
+        },
+        {
+          "glyphId": 75,
+          "xPt": 208.319,
+          "yPt": 190
+        },
+        {
+          "glyphId": 11,
+          "xPt": 211.919,
+          "yPt": 190
+        },
+        {
+          "glyphId": 39,
+          "xPt": 214.317,
+          "yPt": 190
+        },
+        {
+          "glyphId": 12,
+          "xPt": 219.517,
+          "yPt": 190
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 189.918,
+        "top": 212.659,
+        "right": 202.712,
+        "bottom": 220.404
+      },
+      "glyphs": [
+        {
+          "glyphId": 103,
+          "xPt": 188.103,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_fthora",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 194.344,
+        "top": 202.443,
+        "right": 201.606,
+        "bottom": 210.425
+      },
+      "glyphs": [
+        {
+          "glyphId": 10,
+          "xPt": 203.572,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 193.198,
+        "top": 238.409,
+        "right": 199.432,
+        "bottom": 248.079
+      },
+      "glyphs": [
+        {
+          "glyphId": 1800,
+          "xPt": 192.685,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 76,
+          "xPt": 196.772,
+          "yPt": 245.7
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 237.379,
+        "top": 185.001,
+        "right": 286.285,
+        "bottom": 191.54
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 237.119,
+          "yPt": 190
+        },
+        {
+          "glyphId": 20,
+          "xPt": 241.921,
+          "yPt": 190
+        },
+        {
+          "glyphId": 21,
+          "xPt": 245.521,
+          "yPt": 190
+        },
+        {
+          "glyphId": 29,
+          "xPt": 249.121,
+          "yPt": 190
+        },
+        {
+          "glyphId": 3,
+          "xPt": 251.122,
+          "yPt": 190
+        },
+        {
+          "glyphId": 38,
+          "xPt": 252.922,
+          "yPt": 190
+        },
+        {
+          "glyphId": 75,
+          "xPt": 257.724,
+          "yPt": 190
+        },
+        {
+          "glyphId": 68,
+          "xPt": 261.324,
+          "yPt": 190
+        },
+        {
+          "glyphId": 14,
+          "xPt": 264.52,
+          "yPt": 190
+        },
+        {
+          "glyphId": 41,
+          "xPt": 268.58,
+          "yPt": 190
+        },
+        {
+          "glyphId": 87,
+          "xPt": 272.585,
+          "yPt": 190
+        },
+        {
+          "glyphId": 75,
+          "xPt": 274.585,
+          "yPt": 190
+        },
+        {
+          "glyphId": 11,
+          "xPt": 278.185,
+          "yPt": 190
+        },
+        {
+          "glyphId": 21,
+          "xPt": 280.583,
+          "yPt": 190
+        },
+        {
+          "glyphId": 12,
+          "xPt": 284.183,
+          "yPt": 190
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 252.106,
+        "top": 205.537,
+        "right": 273.838,
+        "bottom": 219.126
+      },
+      "glyphs": [
+        {
+          "glyphId": 47,
+          "xPt": 250.839,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_fthora",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 249.861,
+        "top": 204.248,
+        "right": 268.274,
+        "bottom": 210.962
+      },
+      "glyphs": [
+        {
+          "glyphId": 44,
+          "xPt": 275.342,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 251.316,
+        "top": 238.599,
+        "right": 272.383,
+        "bottom": 245.797
+      },
+      "glyphs": [
+        {
+          "glyphId": 80,
+          "xPt": 251.229,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 107,
+          "xPt": 259.396,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 81,
+          "xPt": 264.057,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 269.307,
+          "yPt": 245.7
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 306.756,
+        "top": 185.001,
+        "right": 352.853,
+        "bottom": 191.54
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 306.496,
+          "yPt": 190
+        },
+        {
+          "glyphId": 20,
+          "xPt": 311.298,
+          "yPt": 190
+        },
+        {
+          "glyphId": 22,
+          "xPt": 314.898,
+          "yPt": 190
+        },
+        {
+          "glyphId": 29,
+          "xPt": 318.498,
+          "yPt": 190
+        },
+        {
+          "glyphId": 3,
+          "xPt": 320.499,
+          "yPt": 190
+        },
+        {
+          "glyphId": 48,
+          "xPt": 322.299,
+          "yPt": 190
+        },
+        {
+          "glyphId": 68,
+          "xPt": 328.701,
+          "yPt": 190
+        },
+        {
+          "glyphId": 85,
+          "xPt": 331.896,
+          "yPt": 190
+        },
+        {
+          "glyphId": 87,
+          "xPt": 334.294,
+          "yPt": 190
+        },
+        {
+          "glyphId": 11,
+          "xPt": 336.294,
+          "yPt": 190
+        },
+        {
+          "glyphId": 70,
+          "xPt": 338.692,
+          "yPt": 190
+        },
+        {
+          "glyphId": 14,
+          "xPt": 341.888,
+          "yPt": 190
+        },
+        {
+          "glyphId": 38,
+          "xPt": 345.948,
+          "yPt": 190
+        },
+        {
+          "glyphId": 12,
+          "xPt": 350.751,
+          "yPt": 190
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 327.464,
+        "top": 215.56,
+        "right": 332.492,
+        "bottom": 222.241
+      },
+      "glyphs": [
+        {
+          "glyphId": 86,
+          "xPt": 318.785,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 324.091,
+        "top": 226.13,
+        "right": 335.553,
+        "bottom": 236.947
+      },
+      "glyphs": [
+        {
+          "glyphId": 87,
+          "xPt": 334.887,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 323.496,
+        "top": 238.748,
+        "right": 336.149,
+        "bottom": 247.946
+      },
+      "glyphs": [
+        {
+          "glyphId": 515,
+          "xPt": 323.634,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 536,
+          "xPt": 331.217,
+          "yPt": 245.7
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 370.149,
+        "top": 185.001,
+        "right": 420.254,
+        "bottom": 191.54
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 369.889,
+          "yPt": 190
+        },
+        {
+          "glyphId": 20,
+          "xPt": 374.692,
+          "yPt": 190
+        },
+        {
+          "glyphId": 23,
+          "xPt": 378.292,
+          "yPt": 190
+        },
+        {
+          "glyphId": 29,
+          "xPt": 381.892,
+          "yPt": 190
+        },
+        {
+          "glyphId": 3,
+          "xPt": 383.892,
+          "yPt": 190
+        },
+        {
+          "glyphId": 44,
+          "xPt": 385.692,
+          "yPt": 190
+        },
+        {
+          "glyphId": 86,
+          "xPt": 388.09,
+          "yPt": 190
+        },
+        {
+          "glyphId": 82,
+          "xPt": 390.891,
+          "yPt": 190
+        },
+        {
+          "glyphId": 14,
+          "xPt": 394.492,
+          "yPt": 190
+        },
+        {
+          "glyphId": 44,
+          "xPt": 398.552,
+          "yPt": 190
+        },
+        {
+          "glyphId": 86,
+          "xPt": 400.95,
+          "yPt": 190
+        },
+        {
+          "glyphId": 82,
+          "xPt": 403.752,
+          "yPt": 190
+        },
+        {
+          "glyphId": 81,
+          "xPt": 407.352,
+          "yPt": 190
+        },
+        {
+          "glyphId": 11,
+          "xPt": 410.952,
+          "yPt": 190
+        },
+        {
+          "glyphId": 38,
+          "xPt": 413.349,
+          "yPt": 190
+        },
+        {
+          "glyphId": 12,
+          "xPt": 418.152,
+          "yPt": 190
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 380.293,
+        "top": 210.07,
+        "right": 410.146,
+        "bottom": 218.771
+      },
+      "glyphs": [
+        {
+          "glyphId": 76,
+          "xPt": 378.757,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_special2",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 387.394,
+        "top": 195.042,
+        "right": 403.797,
+        "bottom": 202.39
+      },
+      "glyphs": [
+        {
+          "glyphId": 52,
+          "xPt": 412.305,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 389.649,
+        "top": 239.46,
+        "right": 400.79,
+        "bottom": 245.844
+      },
+      "glyphs": [
+        {
+          "glyphId": 87,
+          "xPt": 389.546,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 88,
+          "xPt": 392.464,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 397.714,
+          "yPt": 245.7
+        }
+      ]
+    },
+    {
+      "runType": "label",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 7.2,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 437.4,
+        "top": 185.001,
+        "right": 488.176,
+        "bottom": 191.54
+      },
+      "glyphs": [
+        {
+          "glyphId": 38,
+          "xPt": 437.14,
+          "yPt": 190
+        },
+        {
+          "glyphId": 20,
+          "xPt": 441.942,
+          "yPt": 190
+        },
+        {
+          "glyphId": 24,
+          "xPt": 445.542,
+          "yPt": 190
+        },
+        {
+          "glyphId": 29,
+          "xPt": 449.142,
+          "yPt": 190
+        },
+        {
+          "glyphId": 3,
+          "xPt": 451.142,
+          "yPt": 190
+        },
+        {
+          "glyphId": 54,
+          "xPt": 452.942,
+          "yPt": 190
+        },
+        {
+          "glyphId": 83,
+          "xPt": 456.947,
+          "yPt": 190
+        },
+        {
+          "glyphId": 72,
+          "xPt": 460.547,
+          "yPt": 190
+        },
+        {
+          "glyphId": 70,
+          "xPt": 463.742,
+          "yPt": 190
+        },
+        {
+          "glyphId": 14,
+          "xPt": 466.938,
+          "yPt": 190
+        },
+        {
+          "glyphId": 50,
+          "xPt": 470.999,
+          "yPt": 190
+        },
+        {
+          "glyphId": 91,
+          "xPt": 476.198,
+          "yPt": 190
+        },
+        {
+          "glyphId": 72,
+          "xPt": 479.798,
+          "yPt": 190
+        },
+        {
+          "glyphId": 76,
+          "xPt": 482.994,
+          "yPt": 190
+        },
+        {
+          "glyphId": 68,
+          "xPt": 484.994,
+          "yPt": 190
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_oxeia",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 447.814,
+        "top": 212.638,
+        "right": 477.516,
+        "bottom": 218.116
+      },
+      "glyphs": [
+        {
+          "glyphId": 5,
+          "xPt": 446.428,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_oxeia",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 458.943,
+        "top": 207.148,
+        "right": 469.352,
+        "bottom": 211.563
+      },
+      "glyphs": [
+        {
+          "glyphId": 24,
+          "xPt": 479.761,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_special1",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 457.697,
+        "top": 197.792,
+        "right": 469.889,
+        "bottom": 204.302
+      },
+      "glyphs": [
+        {
+          "glyphId": 77,
+          "xPt": 479.761,
+          "yPt": 238
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 451.598,
+        "top": 238.409,
+        "right": 473.731,
+        "bottom": 248.079
+      },
+      "glyphs": [
+        {
+          "glyphId": 76,
+          "xPt": 451.291,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 72,
+          "xPt": 454.208,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 1800,
+          "xPt": 458.868,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 462.955,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 87,
+          "xPt": 466.451,
+          "yPt": 245.7
+        },
+        {
+          "glyphId": 72,
+          "xPt": 469.368,
+          "yPt": 245.7
+        }
+      ]
+    },
+    {
+      "runType": "heading",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 40.226,
+        "top": 276.807,
+        "right": 434.975,
+        "bottom": 288.379
+      },
+      "glyphs": [
+        {
+          "glyphId": 21,
+          "xPt": 40,
+          "yPt": 286
+        },
+        {
+          "glyphId": 17,
+          "xPt": 45.25,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 47.875,
+          "yPt": 286
+        },
+        {
+          "glyphId": 53,
+          "xPt": 50.5,
+          "yPt": 286
+        },
+        {
+          "glyphId": 82,
+          "xPt": 57.503,
+          "yPt": 286
+        },
+        {
+          "glyphId": 80,
+          "xPt": 62.753,
+          "yPt": 286
+        },
+        {
+          "glyphId": 68,
+          "xPt": 70.921,
+          "yPt": 286
+        },
+        {
+          "glyphId": 81,
+          "xPt": 75.581,
+          "yPt": 286
+        },
+        {
+          "glyphId": 76,
+          "xPt": 80.831,
+          "yPt": 286
+        },
+        {
+          "glyphId": 68,
+          "xPt": 83.748,
+          "yPt": 286
+        },
+        {
+          "glyphId": 81,
+          "xPt": 88.409,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 93.659,
+          "yPt": 286
+        },
+        {
+          "glyphId": 39,
+          "xPt": 96.284,
+          "yPt": 286
+        },
+        {
+          "glyphId": 76,
+          "xPt": 103.866,
+          "yPt": 286
+        },
+        {
+          "glyphId": 68,
+          "xPt": 106.784,
+          "yPt": 286
+        },
+        {
+          "glyphId": 70,
+          "xPt": 111.444,
+          "yPt": 286
+        },
+        {
+          "glyphId": 85,
+          "xPt": 116.104,
+          "yPt": 286
+        },
+        {
+          "glyphId": 76,
+          "xPt": 119.601,
+          "yPt": 286
+        },
+        {
+          "glyphId": 87,
+          "xPt": 122.518,
+          "yPt": 286
+        },
+        {
+          "glyphId": 76,
+          "xPt": 125.436,
+          "yPt": 286
+        },
+        {
+          "glyphId": 70,
+          "xPt": 128.353,
+          "yPt": 286
+        },
+        {
+          "glyphId": 86,
+          "xPt": 133.013,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 137.099,
+          "yPt": 286
+        },
+        {
+          "glyphId": 11,
+          "xPt": 139.724,
+          "yPt": 286
+        },
+        {
+          "glyphId": 259,
+          "xPt": 143.221,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 147.881,
+          "yPt": 286
+        },
+        {
+          "glyphId": 107,
+          "xPt": 150.506,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 155.167,
+          "yPt": 286
+        },
+        {
+          "glyphId": 118,
+          "xPt": 157.792,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 160.709,
+          "yPt": 286
+        },
+        {
+          "glyphId": 1800,
+          "xPt": 163.334,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 167.42,
+          "yPt": 286
+        },
+        {
+          "glyphId": 1802,
+          "xPt": 170.045,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 172.962,
+          "yPt": 286
+        },
+        {
+          "glyphId": 18,
+          "xPt": 175.587,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 178.505,
+          "yPt": 286
+        },
+        {
+          "glyphId": 258,
+          "xPt": 181.13,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 188.712,
+          "yPt": 286
+        },
+        {
+          "glyphId": 198,
+          "xPt": 191.337,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 198.92,
+          "yPt": 286
+        },
+        {
+          "glyphId": 204,
+          "xPt": 201.545,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 205.042,
+          "yPt": 286
+        },
+        {
+          "glyphId": 1799,
+          "xPt": 207.667,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 213.506,
+          "yPt": 286
+        },
+        {
+          "glyphId": 1801,
+          "xPt": 216.131,
+          "yPt": 286
+        },
+        {
+          "glyphId": 12,
+          "xPt": 222.545,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 226.042,
+          "yPt": 286
+        },
+        {
+          "glyphId": 9,
+          "xPt": 228.667,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 236.834,
+          "yPt": 286
+        },
+        {
+          "glyphId": 42,
+          "xPt": 239.459,
+          "yPt": 286
+        },
+        {
+          "glyphId": 85,
+          "xPt": 247.042,
+          "yPt": 286
+        },
+        {
+          "glyphId": 72,
+          "xPt": 250.538,
+          "yPt": 286
+        },
+        {
+          "glyphId": 72,
+          "xPt": 255.199,
+          "yPt": 286
+        },
+        {
+          "glyphId": 78,
+          "xPt": 259.859,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 265.109,
+          "yPt": 286
+        },
+        {
+          "glyphId": 51,
+          "xPt": 267.734,
+          "yPt": 286
+        },
+        {
+          "glyphId": 82,
+          "xPt": 273.574,
+          "yPt": 286
+        },
+        {
+          "glyphId": 79,
+          "xPt": 278.824,
+          "yPt": 286
+        },
+        {
+          "glyphId": 92,
+          "xPt": 281.741,
+          "yPt": 286
+        },
+        {
+          "glyphId": 87,
+          "xPt": 286.991,
+          "yPt": 286
+        },
+        {
+          "glyphId": 82,
+          "xPt": 289.908,
+          "yPt": 286
+        },
+        {
+          "glyphId": 81,
+          "xPt": 295.158,
+          "yPt": 286
+        },
+        {
+          "glyphId": 76,
+          "xPt": 300.408,
+          "yPt": 286
+        },
+        {
+          "glyphId": 70,
+          "xPt": 303.325,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 307.986,
+          "yPt": 286
+        },
+        {
+          "glyphId": 11,
+          "xPt": 310.611,
+          "yPt": 286
+        },
+        {
+          "glyphId": 56,
+          "xPt": 314.107,
+          "yPt": 286
+        },
+        {
+          "glyphId": 14,
+          "xPt": 321.69,
+          "yPt": 286
+        },
+        {
+          "glyphId": 20,
+          "xPt": 327.612,
+          "yPt": 286
+        },
+        {
+          "glyphId": 41,
+          "xPt": 332.862,
+          "yPt": 286
+        },
+        {
+          "glyphId": 19,
+          "xPt": 338.701,
+          "yPt": 286
+        },
+        {
+          "glyphId": 19,
+          "xPt": 343.951,
+          "yPt": 286
+        },
+        {
+          "glyphId": 17,
+          "xPt": 349.201,
+          "yPt": 286
+        },
+        {
+          "glyphId": 17,
+          "xPt": 351.826,
+          "yPt": 286
+        },
+        {
+          "glyphId": 56,
+          "xPt": 354.451,
+          "yPt": 286
+        },
+        {
+          "glyphId": 14,
+          "xPt": 362.034,
+          "yPt": 286
+        },
+        {
+          "glyphId": 20,
+          "xPt": 367.956,
+          "yPt": 286
+        },
+        {
+          "glyphId": 41,
+          "xPt": 373.206,
+          "yPt": 286
+        },
+        {
+          "glyphId": 41,
+          "xPt": 379.045,
+          "yPt": 286
+        },
+        {
+          "glyphId": 41,
+          "xPt": 384.885,
+          "yPt": 286
+        },
+        {
+          "glyphId": 12,
+          "xPt": 390.725,
+          "yPt": 286
+        },
+        {
+          "glyphId": 3,
+          "xPt": 394.221,
+          "yPt": 286
+        },
+        {
+          "glyphId": 54,
+          "xPt": 396.846,
+          "yPt": 286
+        },
+        {
+          "glyphId": 92,
+          "xPt": 402.686,
+          "yPt": 286
+        },
+        {
+          "glyphId": 79,
+          "xPt": 407.936,
+          "yPt": 286
+        },
+        {
+          "glyphId": 79,
+          "xPt": 410.853,
+          "yPt": 286
+        },
+        {
+          "glyphId": 68,
+          "xPt": 413.77,
+          "yPt": 286
+        },
+        {
+          "glyphId": 69,
+          "xPt": 418.431,
+          "yPt": 286
+        },
+        {
+          "glyphId": 79,
+          "xPt": 423.681,
+          "yPt": 286
+        },
+        {
+          "glyphId": 72,
+          "xPt": 426.598,
+          "yPt": 286
+        },
+        {
+          "glyphId": 86,
+          "xPt": 431.258,
+          "yPt": 286
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 41.536,
+        "top": 296.07,
+        "right": 71.389,
+        "bottom": 304.772
+      },
+      "glyphs": [
+        {
+          "glyphId": 76,
+          "xPt": 40,
+          "yPt": 324
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 50.251,
+        "top": 324.599,
+        "right": 62.674,
+        "bottom": 331.797
+      },
+      "glyphs": [
+        {
+          "glyphId": 259,
+          "xPt": 49.877,
+          "yPt": 331.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 54.537,
+          "yPt": 331.7
+        },
+        {
+          "glyphId": 107,
+          "xPt": 58.034,
+          "yPt": 331.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 90.434,
+        "top": 300.947,
+        "right": 119.856,
+        "bottom": 304.718
+      },
+      "glyphs": [
+        {
+          "glyphId": 5,
+          "xPt": 89.048,
+          "yPt": 324
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 101.401,
+        "top": 293.643,
+        "right": 111.768,
+        "bottom": 297.617
+      },
+      "glyphs": [
+        {
+          "glyphId": 24,
+          "xPt": 122.381,
+          "yPt": 324
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 100.113,
+        "top": 324.599,
+        "right": 110.177,
+        "bottom": 334.079
+      },
+      "glyphs": [
+        {
+          "glyphId": 118,
+          "xPt": 100.046,
+          "yPt": 331.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 102.964,
+          "yPt": 331.7
+        },
+        {
+          "glyphId": 1800,
+          "xPt": 106.46,
+          "yPt": 331.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 158.678,
+        "top": 298.487,
+        "right": 182.934,
+        "bottom": 306.662
+      },
+      "glyphs": [
+        {
+          "glyphId": 49,
+          "xPt": 157.023,
+          "yPt": 324
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 137.881,
+        "top": 308.155,
+        "right": 164.135,
+        "bottom": 314.482
+      },
+      "glyphs": [
+        {
+          "glyphId": 91,
+          "xPt": 184.373,
+          "yPt": 324
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 157.523,
+        "top": 324.599,
+        "right": 163.291,
+        "bottom": 334.069
+      },
+      "glyphs": [
+        {
+          "glyphId": 1802,
+          "xPt": 157.421,
+          "yPt": 331.7
+        },
+        {
+          "glyphId": 118,
+          "xPt": 160.338,
+          "yPt": 331.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 201.263,
+        "top": 298.659,
+        "right": 214.057,
+        "bottom": 306.404
+      },
+      "glyphs": [
+        {
+          "glyphId": 103,
+          "xPt": 199.447,
+          "yPt": 324
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 198.434,
+        "top": 322.507,
+        "right": 216.886,
+        "bottom": 331.7
+      },
+      "glyphs": [
+        {
+          "glyphId": 258,
+          "xPt": 198.352,
+          "yPt": 331.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 205.934,
+          "yPt": 331.7
+        },
+        {
+          "glyphId": 198,
+          "xPt": 209.431,
+          "yPt": 331.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 234.04,
+        "top": 298.477,
+        "right": 258.296,
+        "bottom": 306.662
+      },
+      "glyphs": [
+        {
+          "glyphId": 20,
+          "xPt": 232.386,
+          "yPt": 324
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 240.162,
+        "top": 322.507,
+        "right": 252.174,
+        "bottom": 334.079
+      },
+      "glyphs": [
+        {
+          "glyphId": 204,
+          "xPt": 239.905,
+          "yPt": 331.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 243.402,
+          "yPt": 331.7
+        },
+        {
+          "glyphId": 1799,
+          "xPt": 246.898,
+          "yPt": 331.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 277.04,
+        "top": 292.354,
+        "right": 306.463,
+        "bottom": 304.718
+      },
+      "glyphs": [
+        {
+          "glyphId": 11,
+          "xPt": 275.246,
+          "yPt": 324
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 298.073,
+        "top": 288.669,
+        "right": 304.98,
+        "bottom": 293.181
+      },
+      "glyphs": [
+        {
+          "glyphId": 93,
+          "xPt": 308.579,
+          "yPt": 324
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 286.383,
+        "top": 324.738,
+        "right": 297.119,
+        "bottom": 334.069
+      },
+      "glyphs": [
+        {
+          "glyphId": 1801,
+          "xPt": 286.065,
+          "yPt": 331.7
+        },
+        {
+          "glyphId": 259,
+          "xPt": 292.479,
+          "yPt": 331.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 325.615,
+        "top": 296.07,
+        "right": 355.468,
+        "bottom": 304.772
+      },
+      "glyphs": [
+        {
+          "glyphId": 76,
+          "xPt": 324.079,
+          "yPt": 324
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 339.365,
+        "top": 309.605,
+        "right": 342.405,
+        "bottom": 311.98
+      },
+      "glyphs": [
+        {
+          "glyphId": 69,
+          "xPt": 357.627,
+          "yPt": 324
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 334.507,
+        "top": 324.41,
+        "right": 346.576,
+        "bottom": 334.079
+      },
+      "glyphs": [
+        {
+          "glyphId": 1800,
+          "xPt": 333.994,
+          "yPt": 331.7
+        },
+        {
+          "glyphId": 87,
+          "xPt": 338.08,
+          "yPt": 331.7
+        },
+        {
+          "glyphId": 76,
+          "xPt": 340.998,
+          "yPt": 331.7
+        },
+        {
+          "glyphId": 76,
+          "xPt": 343.915,
+          "yPt": 331.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 41.536,
+        "top": 354.07,
+        "right": 71.389,
+        "bottom": 362.772
+      },
+      "glyphs": [
+        {
+          "glyphId": 76,
+          "xPt": 40,
+          "yPt": 382
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 48.621,
+        "top": 382.574,
+        "right": 64.304,
+        "bottom": 389.844
+      },
+      "glyphs": [
+        {
+          "glyphId": 512,
+          "xPt": 48.446,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 554,
+          "xPt": 56.029,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 61.228,
+          "yPt": 389.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 86.434,
+        "top": 358.947,
+        "right": 115.856,
+        "bottom": 362.718
+      },
+      "glyphs": [
+        {
+          "glyphId": 5,
+          "xPt": 85.048,
+          "yPt": 382
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 97.401,
+        "top": 351.643,
+        "right": 107.768,
+        "bottom": 355.617
+      },
+      "glyphs": [
+        {
+          "glyphId": 24,
+          "xPt": 118.381,
+          "yPt": 382
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 95.803,
+        "top": 384.865,
+        "right": 106.487,
+        "bottom": 391.946
+      },
+      "glyphs": [
+        {
+          "glyphId": 545,
+          "xPt": 95.346,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 538,
+          "xPt": 100.586,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 103.411,
+          "yPt": 389.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 131.696,
+        "top": 356.659,
+        "right": 144.49,
+        "bottom": 364.404
+      },
+      "glyphs": [
+        {
+          "glyphId": 103,
+          "xPt": 129.881,
+          "yPt": 382
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 135.025,
+        "top": 384.865,
+        "right": 141.162,
+        "bottom": 391.448
+      },
+      "glyphs": [
+        {
+          "glyphId": 304,
+          "xPt": 134.661,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 15,
+          "xPt": 139.07,
+          "yPt": 389.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 158.235,
+        "top": 358.947,
+        "right": 187.658,
+        "bottom": 362.718
+      },
+      "glyphs": [
+        {
+          "glyphId": 5,
+          "xPt": 156.85,
+          "yPt": 382
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 169.386,
+        "top": 382.322,
+        "right": 176.507,
+        "bottom": 389.844
+      },
+      "glyphs": [
+        {
+          "glyphId": 2597,
+          "xPt": 169.022,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 173.431,
+          "yPt": 389.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 222.48,
+        "top": 356.487,
+        "right": 246.735,
+        "bottom": 364.662
+      },
+      "glyphs": [
+        {
+          "glyphId": 49,
+          "xPt": 220.825,
+          "yPt": 382
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 201.683,
+        "top": 366.155,
+        "right": 227.937,
+        "bottom": 372.482
+      },
+      "glyphs": [
+        {
+          "glyphId": 91,
+          "xPt": 248.175,
+          "yPt": 382
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 217.985,
+        "top": 382.425,
+        "right": 230.433,
+        "bottom": 389.844
+      },
+      "glyphs": [
+        {
+          "glyphId": 540,
+          "xPt": 217.857,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 529,
+          "xPt": 222.948,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 227.357,
+          "yPt": 389.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 260.051,
+        "top": 356.659,
+        "right": 272.845,
+        "bottom": 364.404
+      },
+      "glyphs": [
+        {
+          "glyphId": 103,
+          "xPt": 258.235,
+          "yPt": 382
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 262.192,
+        "top": 384.865,
+        "right": 270.703,
+        "bottom": 391.946
+      },
+      "glyphs": [
+        {
+          "glyphId": 536,
+          "xPt": 262.136,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 267.627,
+          "yPt": 389.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 286.74,
+        "top": 354.07,
+        "right": 316.593,
+        "bottom": 362.772
+      },
+      "glyphs": [
+        {
+          "glyphId": 76,
+          "xPt": 285.204,
+          "yPt": 382
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 294.107,
+        "top": 384.865,
+        "right": 309.226,
+        "bottom": 389.844
+      },
+      "glyphs": [
+        {
+          "glyphId": 305,
+          "xPt": 293.748,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 544,
+          "xPt": 299.408,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 542,
+          "xPt": 304.658,
+          "yPt": 389.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 332.046,
+        "top": 350.354,
+        "right": 361.469,
+        "bottom": 362.718
+      },
+      "glyphs": [
+        {
+          "glyphId": 11,
+          "xPt": 330.252,
+          "yPt": 382
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 339.405,
+        "top": 384.865,
+        "right": 354.109,
+        "bottom": 391.946
+      },
+      "glyphs": [
+        {
+          "glyphId": 549,
+          "xPt": 339.262,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 547,
+          "xPt": 345.834,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 351.033,
+          "yPt": 389.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 376.471,
+        "top": 358.947,
+        "right": 405.894,
+        "bottom": 362.718
+      },
+      "glyphs": [
+        {
+          "glyphId": 5,
+          "xPt": 375.085,
+          "yPt": 382
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 387.438,
+        "top": 351.643,
+        "right": 397.805,
+        "bottom": 355.617
+      },
+      "glyphs": [
+        {
+          "glyphId": 24,
+          "xPt": 408.418,
+          "yPt": 382
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 383.174,
+        "top": 382.748,
+        "right": 399.19,
+        "bottom": 391.966
+      },
+      "glyphs": [
+        {
+          "glyphId": 548,
+          "xPt": 383.051,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 2805,
+          "xPt": 387.711,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 542,
+          "xPt": 394.622,
+          "yPt": 389.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 421.572,
+        "top": 356.477,
+        "right": 445.828,
+        "bottom": 364.662
+      },
+      "glyphs": [
+        {
+          "glyphId": 20,
+          "xPt": 419.918,
+          "yPt": 382
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 429.445,
+        "top": 382.322,
+        "right": 437.956,
+        "bottom": 391.946
+      },
+      "glyphs": [
+        {
+          "glyphId": 2610,
+          "xPt": 429.388,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 16,
+          "xPt": 434.879,
+          "yPt": 389.7
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 460.314,
+        "top": 354.07,
+        "right": 490.167,
+        "bottom": 362.772
+      },
+      "glyphs": [
+        {
+          "glyphId": 76,
+          "xPt": 458.778,
+          "yPt": 382
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 466.984,
+        "top": 382.748,
+        "right": 483.498,
+        "bottom": 391.966
+      },
+      "glyphs": [
+        {
+          "glyphId": 541,
+          "xPt": 466.389,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 2805,
+          "xPt": 472.018,
+          "yPt": 389.7
+        },
+        {
+          "glyphId": 542,
+          "xPt": 478.93,
+          "yPt": 389.7
+        }
+      ]
+    },
+    {
+      "runType": "heading",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 40.426,
+        "top": 422.709,
+        "right": 320.89,
+        "bottom": 432.246
+      },
+      "glyphs": [
+        {
+          "glyphId": 22,
+          "xPt": 40,
+          "yPt": 430
+        },
+        {
+          "glyphId": 17,
+          "xPt": 45.25,
+          "yPt": 430
+        },
+        {
+          "glyphId": 3,
+          "xPt": 47.875,
+          "yPt": 430
+        },
+        {
+          "glyphId": 48,
+          "xPt": 50.5,
+          "yPt": 430
+        },
+        {
+          "glyphId": 76,
+          "xPt": 59.836,
+          "yPt": 430
+        },
+        {
+          "glyphId": 91,
+          "xPt": 62.753,
+          "yPt": 430
+        },
+        {
+          "glyphId": 72,
+          "xPt": 68.003,
+          "yPt": 430
+        },
+        {
+          "glyphId": 71,
+          "xPt": 72.664,
+          "yPt": 430
+        },
+        {
+          "glyphId": 3,
+          "xPt": 77.914,
+          "yPt": 430
+        },
+        {
+          "glyphId": 47,
+          "xPt": 80.539,
+          "yPt": 430
+        },
+        {
+          "glyphId": 76,
+          "xPt": 86.953,
+          "yPt": 430
+        },
+        {
+          "glyphId": 81,
+          "xPt": 89.87,
+          "yPt": 430
+        },
+        {
+          "glyphId": 72,
+          "xPt": 95.12,
+          "yPt": 430
+        },
+        {
+          "glyphId": 3,
+          "xPt": 99.78,
+          "yPt": 430
+        },
+        {
+          "glyphId": 11,
+          "xPt": 102.405,
+          "yPt": 430
+        },
+        {
+          "glyphId": 49,
+          "xPt": 105.902,
+          "yPt": 430
+        },
+        {
+          "glyphId": 72,
+          "xPt": 113.485,
+          "yPt": 430
+        },
+        {
+          "glyphId": 88,
+          "xPt": 118.145,
+          "yPt": 430
+        },
+        {
+          "glyphId": 80,
+          "xPt": 123.395,
+          "yPt": 430
+        },
+        {
+          "glyphId": 72,
+          "xPt": 131.562,
+          "yPt": 430
+        },
+        {
+          "glyphId": 3,
+          "xPt": 136.223,
+          "yPt": 430
+        },
+        {
+          "glyphId": 314,
+          "xPt": 138.848,
+          "yPt": 430
+        },
+        {
+          "glyphId": 3,
+          "xPt": 149.348,
+          "yPt": 430
+        },
+        {
+          "glyphId": 41,
+          "xPt": 151.973,
+          "yPt": 430
+        },
+        {
+          "glyphId": 85,
+          "xPt": 157.812,
+          "yPt": 430
+        },
+        {
+          "glyphId": 72,
+          "xPt": 161.309,
+          "yPt": 430
+        },
+        {
+          "glyphId": 72,
+          "xPt": 165.969,
+          "yPt": 430
+        },
+        {
+          "glyphId": 3,
+          "xPt": 170.63,
+          "yPt": 430
+        },
+        {
+          "glyphId": 55,
+          "xPt": 173.065,
+          "yPt": 430
+        },
+        {
+          "glyphId": 72,
+          "xPt": 178.746,
+          "yPt": 430
+        },
+        {
+          "glyphId": 91,
+          "xPt": 183.406,
+          "yPt": 430
+        },
+        {
+          "glyphId": 87,
+          "xPt": 188.656,
+          "yPt": 430
+        },
+        {
+          "glyphId": 3,
+          "xPt": 191.573,
+          "yPt": 430
+        },
+        {
+          "glyphId": 314,
+          "xPt": 194.198,
+          "yPt": 430
+        },
+        {
+          "glyphId": 3,
+          "xPt": 204.698,
+          "yPt": 430
+        },
+        {
+          "glyphId": 49,
+          "xPt": 207.323,
+          "yPt": 430
+        },
+        {
+          "glyphId": 72,
+          "xPt": 214.906,
+          "yPt": 430
+        },
+        {
+          "glyphId": 88,
+          "xPt": 219.566,
+          "yPt": 430
+        },
+        {
+          "glyphId": 80,
+          "xPt": 224.816,
+          "yPt": 430
+        },
+        {
+          "glyphId": 72,
+          "xPt": 232.984,
+          "yPt": 430
+        },
+        {
+          "glyphId": 3,
+          "xPt": 237.644,
+          "yPt": 430
+        },
+        {
+          "glyphId": 82,
+          "xPt": 240.269,
+          "yPt": 430
+        },
+        {
+          "glyphId": 81,
+          "xPt": 245.519,
+          "yPt": 430
+        },
+        {
+          "glyphId": 3,
+          "xPt": 250.769,
+          "yPt": 430
+        },
+        {
+          "glyphId": 86,
+          "xPt": 253.394,
+          "yPt": 430
+        },
+        {
+          "glyphId": 75,
+          "xPt": 257.48,
+          "yPt": 430
+        },
+        {
+          "glyphId": 68,
+          "xPt": 262.73,
+          "yPt": 430
+        },
+        {
+          "glyphId": 85,
+          "xPt": 267.391,
+          "yPt": 430
+        },
+        {
+          "glyphId": 72,
+          "xPt": 270.887,
+          "yPt": 430
+        },
+        {
+          "glyphId": 71,
+          "xPt": 275.548,
+          "yPt": 430
+        },
+        {
+          "glyphId": 3,
+          "xPt": 280.798,
+          "yPt": 430
+        },
+        {
+          "glyphId": 69,
+          "xPt": 283.423,
+          "yPt": 430
+        },
+        {
+          "glyphId": 68,
+          "xPt": 288.673,
+          "yPt": 430
+        },
+        {
+          "glyphId": 86,
+          "xPt": 293.333,
+          "yPt": 430
+        },
+        {
+          "glyphId": 72,
+          "xPt": 297.419,
+          "yPt": 430
+        },
+        {
+          "glyphId": 79,
+          "xPt": 302.08,
+          "yPt": 430
+        },
+        {
+          "glyphId": 76,
+          "xPt": 304.997,
+          "yPt": 430
+        },
+        {
+          "glyphId": 81,
+          "xPt": 307.914,
+          "yPt": 430
+        },
+        {
+          "glyphId": 72,
+          "xPt": 313.164,
+          "yPt": 430
+        },
+        {
+          "glyphId": 12,
+          "xPt": 317.824,
+          "yPt": 430
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_special2",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 47.229,
+        "top": 442.934,
+        "right": 65.309,
+        "bottom": 461.378
+      },
+      "glyphs": [
+        {
+          "glyphId": 43,
+          "xPt": 40,
+          "yPt": 483.84
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 73.892,
+        "top": 455.91,
+        "right": 103.744,
+        "bottom": 464.611
+      },
+      "glyphs": [
+        {
+          "glyphId": 76,
+          "xPt": 72.355,
+          "yPt": 483.84
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_special2",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 81.1,
+        "top": 440.882,
+        "right": 97.181,
+        "bottom": 448.23
+      },
+      "glyphs": [
+        {
+          "glyphId": 41,
+          "xPt": 105.903,
+          "yPt": 483.84
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 74.539,
+        "top": 484.588,
+        "right": 103.096,
+        "bottom": 491.684
+      },
+      "glyphs": [
+        {
+          "glyphId": 39,
+          "xPt": 74.36,
+          "yPt": 491.54
+        },
+        {
+          "glyphId": 82,
+          "xPt": 81.943,
+          "yPt": 491.54
+        },
+        {
+          "glyphId": 68,
+          "xPt": 87.193,
+          "yPt": 491.54
+        },
+        {
+          "glyphId": 80,
+          "xPt": 91.853,
+          "yPt": 491.54
+        },
+        {
+          "glyphId": 16,
+          "xPt": 100.02,
+          "yPt": 491.54
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 112.789,
+        "top": 460.787,
+        "right": 142.212,
+        "bottom": 464.558
+      },
+      "glyphs": [
+        {
+          "glyphId": 5,
+          "xPt": 111.403,
+          "yPt": 483.84
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 123.757,
+        "top": 453.483,
+        "right": 134.123,
+        "bottom": 457.457
+      },
+      "glyphs": [
+        {
+          "glyphId": 24,
+          "xPt": 144.736,
+          "yPt": 483.84
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 122.725,
+        "top": 486.7,
+        "right": 132.276,
+        "bottom": 491.684
+      },
+      "glyphs": [
+        {
+          "glyphId": 81,
+          "xPt": 122.663,
+          "yPt": 491.54
+        },
+        {
+          "glyphId": 72,
+          "xPt": 127.913,
+          "yPt": 491.54
+        }
+      ]
+    },
+    {
+      "runType": "inline-text",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 11.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 156.708,
+        "top": 460.015,
+        "right": 262.763,
+        "bottom": 470.605
+      },
+      "glyphs": [
+        {
+          "glyphId": 11,
+          "xPt": 156.236,
+          "yPt": 468
+        },
+        {
+          "glyphId": 42,
+          "xPt": 160.066,
+          "yPt": 468
+        },
+        {
+          "glyphId": 79,
+          "xPt": 168.371,
+          "yPt": 468
+        },
+        {
+          "glyphId": 68,
+          "xPt": 171.566,
+          "yPt": 468
+        },
+        {
+          "glyphId": 86,
+          "xPt": 176.67,
+          "yPt": 468
+        },
+        {
+          "glyphId": 3,
+          "xPt": 181.146,
+          "yPt": 468
+        },
+        {
+          "glyphId": 20,
+          "xPt": 184.02,
+          "yPt": 468
+        },
+        {
+          "glyphId": 3,
+          "xPt": 189.77,
+          "yPt": 468
+        },
+        {
+          "glyphId": 178,
+          "xPt": 192.646,
+          "yPt": 468
+        },
+        {
+          "glyphId": 3,
+          "xPt": 204.146,
+          "yPt": 468
+        },
+        {
+          "glyphId": 1800,
+          "xPt": 207.02,
+          "yPt": 468
+        },
+        {
+          "glyphId": 18,
+          "xPt": 211.496,
+          "yPt": 468
+        },
+        {
+          "glyphId": 1802,
+          "xPt": 214.691,
+          "yPt": 468
+        },
+        {
+          "glyphId": 15,
+          "xPt": 217.886,
+          "yPt": 468
+        },
+        {
+          "glyphId": 3,
+          "xPt": 220.761,
+          "yPt": 468
+        },
+        {
+          "glyphId": 306,
+          "xPt": 223.636,
+          "yPt": 468
+        },
+        {
+          "glyphId": 2806,
+          "xPt": 228.257,
+          "yPt": 468
+        },
+        {
+          "glyphId": 3,
+          "xPt": 235.827,
+          "yPt": 468
+        },
+        {
+          "glyphId": 300,
+          "xPt": 238.702,
+          "yPt": 468
+        },
+        {
+          "glyphId": 304,
+          "xPt": 247.007,
+          "yPt": 468
+        },
+        {
+          "glyphId": 2806,
+          "xPt": 251.836,
+          "yPt": 468
+        },
+        {
+          "glyphId": 12,
+          "xPt": 259.405,
+          "yPt": 468
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 295.532,
+        "top": 458.327,
+        "right": 319.787,
+        "bottom": 466.502
+      },
+      "glyphs": [
+        {
+          "glyphId": 49,
+          "xPt": 293.877,
+          "yPt": 483.84
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 274.735,
+        "top": 467.995,
+        "right": 300.989,
+        "bottom": 474.322
+      },
+      "glyphs": [
+        {
+          "glyphId": 91,
+          "xPt": 321.227,
+          "yPt": 483.84
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 293.639,
+        "top": 484.249,
+        "right": 300.883,
+        "bottom": 491.637
+      },
+      "glyphs": [
+        {
+          "glyphId": 79,
+          "xPt": 293.326,
+          "yPt": 491.54
+        },
+        {
+          "glyphId": 68,
+          "xPt": 296.243,
+          "yPt": 491.54
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 327.103,
+        "top": 458.499,
+        "right": 339.897,
+        "bottom": 466.244
+      },
+      "glyphs": [
+        {
+          "glyphId": 103,
+          "xPt": 325.287,
+          "yPt": 483.84
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_fthora",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 331.529,
+        "top": 448.283,
+        "right": 338.79,
+        "bottom": 456.265
+      },
+      "glyphs": [
+        {
+          "glyphId": 10,
+          "xPt": 340.756,
+          "yPt": 483.84
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 327.64,
+        "top": 484.249,
+        "right": 339.36,
+        "bottom": 491.54
+      },
+      "glyphs": [
+        {
+          "glyphId": 55,
+          "xPt": 327.322,
+          "yPt": 491.54
+        },
+        {
+          "glyphId": 76,
+          "xPt": 333.366,
+          "yPt": 491.54
+        },
+        {
+          "glyphId": 16,
+          "xPt": 336.284,
+          "yPt": 491.54
+        }
+      ]
+    },
+    {
+      "runType": "notation",
+      "subFontId": "ez_psaltica",
+      "fontSizePt": 22,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 347.792,
+        "top": 455.91,
+        "right": 377.645,
+        "bottom": 464.611
+      },
+      "glyphs": [
+        {
+          "glyphId": 76,
+          "xPt": 346.256,
+          "yPt": 483.84
+        }
+      ]
+    },
+    {
+      "runType": "lyrics",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 10.5,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 357.943,
+        "top": 486.7,
+        "right": 367.494,
+        "bottom": 491.684
+      },
+      "glyphs": [
+        {
+          "glyphId": 81,
+          "xPt": 357.881,
+          "yPt": 491.54
+        },
+        {
+          "glyphId": 72,
+          "xPt": 363.131,
+          "yPt": 491.54
+        }
+      ]
+    },
+    {
+      "runType": "footer",
+      "subFontId": "system_unicode_text",
+      "fontSizePt": 8.8,
+      "notdefCount": 0,
+      "boundsPt": {
+        "left": 40.047,
+        "top": 767.78,
+        "right": 375.71,
+        "bottom": 775.789
+      },
+      "glyphs": [
+        {
+          "glyphId": 56,
+          "xPt": 40,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 81,
+          "xPt": 46.355,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 76,
+          "xPt": 50.755,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 73,
+          "xPt": 53.2,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 76,
+          "xPt": 56.13,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 72,
+          "xPt": 58.575,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 71,
+          "xPt": 62.481,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 3,
+          "xPt": 66.881,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 39,
+          "xPt": 69.081,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 76,
+          "xPt": 75.436,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 86,
+          "xPt": 77.881,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 83,
+          "xPt": 81.306,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 79,
+          "xPt": 85.706,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 68,
+          "xPt": 88.151,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 92,
+          "xPt": 92.057,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 47,
+          "xPt": 96.457,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 76,
+          "xPt": 101.832,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 86,
+          "xPt": 104.277,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 87,
+          "xPt": 107.702,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 29,
+          "xPt": 110.146,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 3,
+          "xPt": 112.591,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 20,
+          "xPt": 114.791,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 21,
+          "xPt": 119.191,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 24,
+          "xPt": 123.591,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 3,
+          "xPt": 127.991,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 85,
+          "xPt": 130.191,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 88,
+          "xPt": 133.122,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 81,
+          "xPt": 137.522,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 86,
+          "xPt": 141.922,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 3,
+          "xPt": 145.346,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 95,
+          "xPt": 147.546,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 3,
+          "xPt": 149.308,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 27,
+          "xPt": 151.508,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 24,
+          "xPt": 155.908,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 25,
+          "xPt": 160.308,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 3,
+          "xPt": 164.708,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 74,
+          "xPt": 166.908,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 79,
+          "xPt": 171.308,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 92,
+          "xPt": 173.753,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 83,
+          "xPt": 178.153,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 75,
+          "xPt": 182.553,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 86,
+          "xPt": 186.953,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 3,
+          "xPt": 190.378,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 95,
+          "xPt": 192.578,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 3,
+          "xPt": 194.339,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 17,
+          "xPt": 196.539,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 81,
+          "xPt": 198.739,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 82,
+          "xPt": 203.139,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 87,
+          "xPt": 207.539,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 71,
+          "xPt": 209.984,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 72,
+          "xPt": 214.384,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 73,
+          "xPt": 218.29,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 32,
+          "xPt": 221.221,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 19,
+          "xPt": 226.183,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 3,
+          "xPt": 230.583,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 95,
+          "xPt": 232.783,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 3,
+          "xPt": 234.545,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 61,
+          "xPt": 236.745,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 72,
+          "xPt": 242.121,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 85,
+          "xPt": 246.026,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 82,
+          "xPt": 248.957,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 36,
+          "xPt": 253.357,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 71,
+          "xPt": 259.712,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 89,
+          "xPt": 264.112,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 39,
+          "xPt": 268.512,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 85,
+          "xPt": 274.867,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 76,
+          "xPt": 277.798,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 73,
+          "xPt": 280.242,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 87,
+          "xPt": 283.173,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 32,
+          "xPt": 285.618,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 19,
+          "xPt": 290.581,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 83,
+          "xPt": 294.981,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 87,
+          "xPt": 299.381,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 3,
+          "xPt": 301.826,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 95,
+          "xPt": 304.026,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 3,
+          "xPt": 305.787,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 48,
+          "xPt": 307.987,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 76,
+          "xPt": 315.812,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 91,
+          "xPt": 318.257,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 72,
+          "xPt": 322.657,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 71,
+          "xPt": 326.563,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 38,
+          "xPt": 330.963,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 82,
+          "xPt": 336.832,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 79,
+          "xPt": 341.232,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 79,
+          "xPt": 343.677,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 76,
+          "xPt": 346.122,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 86,
+          "xPt": 348.567,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 76,
+          "xPt": 351.992,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 82,
+          "xPt": 354.437,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 81,
+          "xPt": 358.837,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 86,
+          "xPt": 363.237,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 32,
+          "xPt": 366.661,
+          "yPt": 773.89
+        },
+        {
+          "glyphId": 19,
+          "xPt": 371.624,
+          "yPt": 773.89
+        }
+      ]
+    }
+  ]
+}

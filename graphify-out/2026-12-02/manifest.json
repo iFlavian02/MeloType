@@ -126,15 +126,45 @@
     "semantic_hash": ""
   },
   "PLAN/status.md": {
-    "mtime": 1796227532.0,
-    "seen": 1796236765.01543,
-    "ast_hash": "b4eb0043ebe0d4685e345f58b7b74b39",
+    "mtime": 1796240192.9600208,
+    "seen": 1796245112.6247475,
+    "ast_hash": "f0d9239fb28bbff1cfe113cbb3432d23",
     "semantic_hash": ""
   },
   "Assets/fonts/EZ-CharacterTables.pdf": {
     "mtime": 1143045272.0,
     "seen": 1796238210.5232348,
     "ast_hash": "3d092d842a9373f3dda3d1344c1e652a",
+    "semantic_hash": ""
+  },
+  "docs/contracts/notation-font-profile.schema.json": {
+    "mtime": 1796240451.8114119,
+    "seen": 1796245112.624728,
+    "ast_hash": "094cf16bd94f157fd915644b9e8eab37",
+    "semantic_hash": ""
+  },
+  "spikes/font-inspect/ez-glyph-dump.json": {
+    "mtime": 1796240174.5997,
+    "seen": 1796245112.6247299,
+    "ast_hash": "2aeda1959da83086cd9c1581b0103097",
+    "semantic_hash": ""
+  },
+  "spikes/font-inspect/inspect_ez_fonts.py": {
+    "mtime": 1796240169.4491782,
+    "seen": 1796245112.624731,
+    "ast_hash": "43f9b2d5c59fec7f0c17ede578330381",
+    "semantic_hash": ""
+  },
+  "docs/fixtures.md": {
+    "mtime": 1796240189.2206368,
+    "seen": 1796245112.6247485,
+    "ast_hash": "8df20797e067f0c7b5b4d18d8892128a",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S00.2.md": {
+    "mtime": 1796240499.9177866,
+    "seen": 1796245112.62475,
+    "ast_hash": "b9b36bd31693822c2c88a851dc7b409e",
     "semantic_hash": ""
   }
 }
