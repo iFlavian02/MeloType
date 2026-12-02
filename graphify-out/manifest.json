@@ -1,0 +1,140 @@
+{
+  "App.axaml.cs": {
+    "mtime": 1792093724.9634047,
+    "seen": 1795430254.8356483,
+    "ast_hash": "28fb999e85639d3499a85b934611ca22",
+    "semantic_hash": "28fb999e85639d3499a85b934611ca22"
+  },
+  "ByzWrite.csproj": {
+    "mtime": 1792093724.9953551,
+    "seen": 1795430254.8356538,
+    "ast_hash": "4c12a9e4f0e8dd5ca1586f374e626ceb",
+    "semantic_hash": "4c12a9e4f0e8dd5ca1586f374e626ceb"
+  },
+  "Program.cs": {
+    "mtime": 1792093725.022849,
+    "seen": 1795430254.8356562,
+    "ast_hash": "b61e8bd8838e94fb9c7e0b92fee90e45",
+    "semantic_hash": "b61e8bd8838e94fb9c7e0b92fee90e45"
+  },
+  "ViewLocator.cs": {
+    "mtime": 1792093725.0274036,
+    "seen": 1795430254.8356574,
+    "ast_hash": "cb0f30312dfe97cfd5268a74590030cb",
+    "semantic_hash": "cb0f30312dfe97cfd5268a74590030cb"
+  },
+  "ViewModels/MainViewModel.cs": {
+    "mtime": 1792093725.0274036,
+    "seen": 1795430254.8356588,
+    "ast_hash": "87dcc2d6d88300b9e78e628f04068b44",
+    "semantic_hash": "87dcc2d6d88300b9e78e628f04068b44"
+  },
+  "ViewModels/ViewModelBase.cs": {
+    "mtime": 1792093725.0274036,
+    "seen": 1795430254.8356595,
+    "ast_hash": "d0899d4cc3c2bd75712430f99eddead5",
+    "semantic_hash": "d0899d4cc3c2bd75712430f99eddead5"
+  },
+  "Views/MainWindow.axaml.cs": {
+    "mtime": 1792093725.0274036,
+    "seen": 1795430254.8356607,
+    "ast_hash": "f8d0bf24898322618bc99981f72e5613",
+    "semantic_hash": "f8d0bf24898322618bc99981f72e5613"
+  },
+  "GEMINI.md": {
+    "mtime": 1796236594.3988407,
+    "seen": 1796236765.015415,
+    "ast_hash": "56f5dee1dda4c24ba0fdc6ce4f7f64a8",
+    "semantic_hash": ""
+  },
+  "PLAN/README.md": {
+    "mtime": 1796227532.0,
+    "seen": 1796236765.0154166,
+    "ast_hash": "4d4c091039db6cd226897489dd3ccb22",
+    "semantic_hash": ""
+  },
+  "PLAN/acceptance-criteria.md": {
+    "mtime": 1796227532.0,
+    "seen": 1796236765.015418,
+    "ast_hash": "03780aa6784b5d12b75c56a751d071f6",
+    "semantic_hash": ""
+  },
+  "PLAN/architecture.md": {
+    "mtime": 1796227532.0,
+    "seen": 1796236765.0154192,
+    "ast_hash": "798b0ca215f3cc01fb4695c857088190",
+    "semantic_hash": ""
+  },
+  "PLAN/contracts.md": {
+    "mtime": 1796227532.0,
+    "seen": 1796236765.0154204,
+    "ast_hash": "f4b58395a9b51133b14b6740cc7729f0",
+    "semantic_hash": ""
+  },
+  "PLAN/domain-model.md": {
+    "mtime": 1796227532.0,
+    "seen": 1796236765.0154214,
+    "ast_hash": "267f064fad9e48d031c5d65e9693ea36",
+    "semantic_hash": ""
+  },
+  "PLAN/edge-cases.md": {
+    "mtime": 1796227532.0,
+    "seen": 1796236765.0154226,
+    "ast_hash": "b1dbcb5263a4f2c7f3a449e441e1c06b",
+    "semantic_hash": ""
+  },
+  "PLAN/stages/S00-feasibility.md": {
+    "mtime": 1796227532.0,
+    "seen": 1796236765.0154233,
+    "ast_hash": "d6e008883879f2bb15d28a0034d4eb00",
+    "semantic_hash": ""
+  },
+  "PLAN/stages/S01-02-core.md": {
+    "mtime": 1796227532.0,
+    "seen": 1796236765.015424,
+    "ast_hash": "efa59474860e3da0f24acdb21d00da9c",
+    "semantic_hash": ""
+  },
+  "PLAN/stages/S03-04-editor.md": {
+    "mtime": 1796227532.0,
+    "seen": 1796236765.0154252,
+    "ast_hash": "0d5f5bbed24b589045e2b38b981cec7c",
+    "semantic_hash": ""
+  },
+  "PLAN/stages/S05-07-book-pdf.md": {
+    "mtime": 1796227532.0,
+    "seen": 1796236765.0154262,
+    "ast_hash": "12df5eaba662f7c004ed6f4e421964f7",
+    "semantic_hash": ""
+  },
+  "PLAN/stages/S08-09-playback.md": {
+    "mtime": 1796227532.0,
+    "seen": 1796236765.015427,
+    "ast_hash": "8cafdeeea31f6073b218bd7bc823a377",
+    "semantic_hash": ""
+  },
+  "PLAN/stages/S10-12-ai.md": {
+    "mtime": 1796227532.0,
+    "seen": 1796236765.015428,
+    "ast_hash": "f3b8e3134fc7a7835ca668b47f8f4beb",
+    "semantic_hash": ""
+  },
+  "PLAN/stages/S13-14-release.md": {
+    "mtime": 1796227532.0,
+    "seen": 1796236765.015429,
+    "ast_hash": "abe34ab289b6f1b2fe600d8ff189a206",
+    "semantic_hash": ""
+  },
+  "PLAN/status.md": {
+    "mtime": 1796227532.0,
+    "seen": 1796236765.01543,
+    "ast_hash": "b4eb0043ebe0d4685e345f58b7b74b39",
+    "semantic_hash": ""
+  },
+  "Assets/fonts/EZ-CharacterTables.pdf": {
+    "mtime": 1143045272.0,
+    "seen": 1796238210.5232348,
+    "ast_hash": "3d092d842a9373f3dda3d1344c1e652a",
+    "semantic_hash": ""
+  }
+}

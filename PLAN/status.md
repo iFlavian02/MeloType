@@ -1,0 +1,87 @@
+# Status implementare — ByzWrite
+
+Legenda status: `not started` | `in progress` | `blocked` | `done`
+
+„Done” cere îndeplinirea tuturor criteriilor de acceptare ale stepului și rularea verificărilor, nu doar cod care compilează.
+
+| ID | Titlu | Status | Commit / Ref | Verificări rulate | Limitări / Note |
+| --- | --- | --- | --- | --- | --- |
+| S00.1 | Corpus și inventar | not started | — | — | — |
+| S00.2 | Probă de fonturi și text | not started | — | — | — |
+| S00.3 | Probă AI timpurie | not started | — | — | — |
+| S00.4 | Alegerea dependențelor | not started | — | — | — |
+| S00.5 | Input și taste | not started | — | — | — |
+| S00.6 | Înghețarea primului catalog | not started | — | — | Poartă Stage 00 |
+| S01.1 | Soluție, reguli de build și NetArchTest | not started | — | — | — |
+| S01.2 | Fereastra aplicației | not started | — | — | — |
+| S01.3 | Composition root și servicii | not started | — | — | — |
+| S01.4 | CI Windows/macOS (build + teste headless) | not started | — | — | — |
+| S02.1 | Tipurile de document (imutabile) | not started | — | — | — |
+| S02.2 | Catalog și validatori | not started | — | — | — |
+| S02.3 | Contracte C#/JSON | not started | — | — | — |
+| S02.4 | Tranzacții de editare | not started | — | — | — |
+| S02.5 | Istoric Undo/Redo | not started | — | — | — |
+| S02.6 | Clipboard intern | not started | — | — | — |
+| S03.1 | Resolver de fonturi | not started | — | — | — |
+| S03.2 | Text shaping (HarfBuzz) | not started | — | — | — |
+| S03.3 | Compoziție de cluster + golden tests | not started | — | — | — |
+| S03.4 | Rând mixt și spațiere + golden tests | not started | — | — | — |
+| S03.5 | Preview, hit-test și randare headless PNG | not started | — | — | — |
+| S04.1 | Controller de input și caret | not started | — | — | — |
+| S04.2 | Neume Mode | not started | — | — | — |
+| S04.3 | Lyrics Mode | not started | — | — | — |
+| S04.4 | Ison Mode | not started | — | — | — |
+| S04.5 | Free Text Mode | not started | — | — | — |
+| S04.6 | Selecție, clipboard și ajustări | not started | — | — | Poartă Stage 04 |
+| S05.1 | Serializare versionată | not started | — | — | — |
+| S05.2 | Save/Open/Save As | not started | — | — | — |
+| S05.3 | Migrații și validarea arhivei | not started | — | — | — |
+| S05.4 | Autosave și recovery | not started | — | — | — |
+| S05.5 | Resurse și fonturi lipsă | not started | — | — | Poartă M1 |
+| S06.1 | Ruperea rândurilor | not started | — | — | — |
+| S06.2 | Paginare A4 | not started | — | — | — |
+| S06.3 | Pagini virtualizate | not started | — | — | — |
+| S06.4 | Reflow incremental și anulare | not started | — | — | — |
+| S06.5 | Navigare peste rânduri și pagini | not started | — | — | — |
+| S07.1 | Stiluri și capitole | not started | — | — | — |
+| S07.2 | Decorații și pagină | not started | — | — | — |
+| S07.3 | Cuprins opțional | not started | — | — | — |
+| S07.4 | Export vectorial PDF (glyph-uri unificate) | not started | — | — | — |
+| S07.5 | Verificare de carte | not started | — | — | Poartă M2 |
+| S08.1 | Interpretare minimă | not started | — | — | — |
+| S08.2 | Sinteză PCM și două voci | not started | — | — | — |
+| S08.3 | Transport și highlight | not started | — | — | — |
+| S08.4 | Play from neume | not started | — | — | — |
+| S08.5 | Dispozitive și editare în timpul audiției | not started | — | — | — |
+| S09.1 | Specificația muzicală | not started | — | — | — |
+| S09.2 | Profiluri de scară și stare | not started | — | — | — |
+| S09.3 | Mărturii și ftorale | not started | — | — | — |
+| S09.4 | Ritm și grupuri compuse | not started | — | — | — |
+| S09.5 | Acoperire muzicală și seek | not started | — | — | Poartă M3 |
+| S10.1 | Vizualizator PDF | not started | — | — | — |
+| S10.2 | Fotografii și snip-uri | not started | — | — | — |
+| S10.3 | Coordonatele selecției | not started | — | — | — |
+| S10.4 | Pregătirea imaginii | not started | — | — | — |
+| S10.5 | Cererea și bookmarkul | not started | — | — | — |
+| S11.1 | Dataset și protocol | not started | — | — | — |
+| S11.2 | Ground truth structurat | not started | — | — | — |
+| S11.3 | Baseline multimodal | not started | — | — | — |
+| S11.4 | Experiment specializat, condițional | not started | — | — | — |
+| S11.5 | Metrici și alegere | not started | — | — | — |
+| S11.6 | Poarta de utilitate | not started | — | — | — |
+| S12.1 | Joburi de transcriere | not started | — | — | — |
+| S12.2 | Validare în straturi | not started | — | — | — |
+| S12.3 | Preview comparabil | not started | — | — | — |
+| S12.4 | Inserare atomică | not started | — | — | — |
+| S12.5 | Distribuirea providerului | not started | — | — | — |
+| S12.6 | Flux complet | not started | — | — | Poartă M4 |
+| S13.1 | Benchmark reprezentativ | not started | — | — | — |
+| S13.2 | Optimizări măsurate | not started | — | — | — |
+| S13.3 | Recuperare și concurență | not started | — | — | — |
+| S13.4 | Platforme, tastatură și accesibilitate | not started | — | — | — |
+| S13.5 | Pilot cu cărți reale | not started | — | — | — |
+| S14.1 | Pachete desktop | not started | — | — | — |
+| S14.2 | Semnare și distribuire | not started | — | — | — |
+| S14.3 | Testul final înghețat | not started | — | — | — |
+| S14.4 | Documentație și demonstrație | not started | — | — | — |
+| S14.5 | Release candidate | not started | — | — | Poartă M5 |

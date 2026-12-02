@@ -1,0 +1,50 @@
+{
+  "App.axaml.cs": {
+    "mtime": 1792093724.9634047,
+    "seen": 1795430254.8356483,
+    "ast_hash": "28fb999e85639d3499a85b934611ca22",
+    "semantic_hash": "28fb999e85639d3499a85b934611ca22"
+  },
+  "ByzWrite.csproj": {
+    "mtime": 1792093724.9953551,
+    "seen": 1795430254.8356538,
+    "ast_hash": "4c12a9e4f0e8dd5ca1586f374e626ceb",
+    "semantic_hash": "4c12a9e4f0e8dd5ca1586f374e626ceb"
+  },
+  "Program.cs": {
+    "mtime": 1792093725.022849,
+    "seen": 1795430254.8356562,
+    "ast_hash": "b61e8bd8838e94fb9c7e0b92fee90e45",
+    "semantic_hash": "b61e8bd8838e94fb9c7e0b92fee90e45"
+  },
+  "ViewLocator.cs": {
+    "mtime": 1792093725.0274036,
+    "seen": 1795430254.8356574,
+    "ast_hash": "cb0f30312dfe97cfd5268a74590030cb",
+    "semantic_hash": "cb0f30312dfe97cfd5268a74590030cb"
+  },
+  "ViewModels/MainViewModel.cs": {
+    "mtime": 1792093725.0274036,
+    "seen": 1795430254.8356588,
+    "ast_hash": "87dcc2d6d88300b9e78e628f04068b44",
+    "semantic_hash": "87dcc2d6d88300b9e78e628f04068b44"
+  },
+  "ViewModels/ViewModelBase.cs": {
+    "mtime": 1792093725.0274036,
+    "seen": 1795430254.8356595,
+    "ast_hash": "d0899d4cc3c2bd75712430f99eddead5",
+    "semantic_hash": "d0899d4cc3c2bd75712430f99eddead5"
+  },
+  "Views/MainWindow.axaml.cs": {
+    "mtime": 1792093725.0274036,
+    "seen": 1795430254.8356607,
+    "ast_hash": "f8d0bf24898322618bc99981f72e5613",
+    "semantic_hash": "f8d0bf24898322618bc99981f72e5613"
+  },
+  "Plan_tehnic_editor_psaltic.md": {
+    "mtime": 1794660288.5094135,
+    "seen": 1795430254.8356616,
+    "ast_hash": "02560313e996c3a2ff8948f605e16339",
+    "semantic_hash": "02560313e996c3a2ff8948f605e16339"
+  }
+}
