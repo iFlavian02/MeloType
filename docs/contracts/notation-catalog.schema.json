@@ -1,0 +1,448 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byzwrite.dev/schemas/notation-catalog.schema.json",
+  "title": "ByzWrite NotationCatalog",
+  "description": "Frozen semantic catalog of modern Byzantine musical signs with vertical minimal tier, extended planned tier, 4-axis support status, compatibility rules, and explicit open issues.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "catalogVersion",
+    "catalogId",
+    "displayName",
+    "description",
+    "signs",
+    "openIssues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "catalogVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "catalogId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/CatalogSignEntry"
+      }
+    },
+    "openIssues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CatalogIssue"
+      }
+    }
+  },
+  "$defs": {
+    "CatalogTier": {
+      "type": "string",
+      "enum": [
+        "MinimalVertical",
+        "ExtendedPlanned"
+      ]
+    },
+    "SignCategory": {
+      "type": "string",
+      "enum": [
+        "IntervalBase",
+        "IntervalCompound",
+        "TimeSign",
+        "QualitySign",
+        "Fthora",
+        "Accidental",
+        "Martyria",
+        "IsonIndicator",
+        "MeasureAndBreath",
+        "TempoSign"
+      ]
+    },
+    "SemanticRole": {
+      "type": "string",
+      "enum": [
+        "BaseNeume",
+        "AttachedComponent",
+        "MartyriaBase",
+        "MartyriaComponent",
+        "IsonIndicator",
+        "StandaloneMark"
+      ]
+    },
+    "AnchorRole": {
+      "type": "string",
+      "enum": [
+        "above",
+        "below",
+        "right",
+        "left",
+        "center",
+        "topRight",
+        "bottomRight",
+        "ison",
+        "lyrics"
+      ]
+    },
+    "EditingSupportStatus": {
+      "type": "string",
+      "enum": [
+        "Supported",
+        "Planned",
+        "PendingSpec",
+        "Unsupported"
+      ]
+    },
+    "DisplaySupportStatus": {
+      "type": "string",
+      "enum": [
+        "Validated",
+        "MappedUnverified",
+        "Planned",
+        "Unsupported"
+      ]
+    },
+    "PlaybackSupportStatus": {
+      "type": "string",
+      "enum": [
+        "MinimalProfile",
+        "PlannedS09",
+        "NotApplicable",
+        "PendingSpec"
+      ]
+    },
+    "AiSupportStatus": {
+      "type": "string",
+      "enum": [
+        "TargetV1",
+        "PlannedExtended",
+        "OutOfScopeV1"
+      ]
+    },
+    "CompatibilityRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canBeClusterBase",
+        "canBeComponent",
+        "maxPerCluster",
+        "mutuallyExclusiveWith"
+      ],
+      "properties": {
+        "canBeClusterBase": {
+          "type": "boolean"
+        },
+        "canBeComponent": {
+          "type": "boolean"
+        },
+        "maxPerCluster": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mutuallyExclusiveWith": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(\\.[a-z0-9_-]+)+$"
+          }
+        },
+        "requiredBaseCategories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SignCategory"
+          }
+        }
+      }
+    },
+    "SupportStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "editing",
+        "display",
+        "playback",
+        "ai"
+      ],
+      "properties": {
+        "editing": {
+          "$ref": "#/$defs/EditingSupportStatus"
+        },
+        "display": {
+          "$ref": "#/$defs/DisplaySupportStatus"
+        },
+        "playback": {
+          "$ref": "#/$defs/PlaybackSupportStatus"
+        },
+        "ai": {
+          "$ref": "#/$defs/AiSupportStatus"
+        }
+      }
+    },
+    "MinimalPlaybackHint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stepDelta": {
+          "type": "integer"
+        },
+        "stepSequence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "beatsDelta": {
+          "type": "number"
+        },
+        "durationDivisor": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "isonPitch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "ShortcutHint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "physicalKey",
+        "modifiers",
+        "provisional"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "Neume",
+            "Ison"
+          ]
+        },
+        "physicalKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provisional": {
+          "type": "boolean"
+        }
+      }
+    },
+    "EzReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subFontId",
+        "char",
+        "charCode",
+        "verifiedInProbe"
+      ],
+      "properties": {
+        "subFontId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{1,31}$"
+        },
+        "char": {
+          "type": "string",
+          "minLength": 1
+        },
+        "charCode": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1114111
+        },
+        "contextualChars": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "verifiedInProbe": {
+          "type": "boolean"
+        }
+      }
+    },
+    "CatalogSignEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signId",
+        "tier",
+        "category",
+        "semanticRole",
+        "nameEn",
+        "nameRo",
+        "nameEl",
+        "visualExample",
+        "allowedAnchorRoles",
+        "compatibility",
+        "status",
+        "openIssueIds"
+      ],
+      "properties": {
+        "signId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(\\.[a-z0-9_-]+)+$"
+        },
+        "tier": {
+          "$ref": "#/$defs/CatalogTier"
+        },
+        "category": {
+          "$ref": "#/$defs/SignCategory"
+        },
+        "semanticRole": {
+          "$ref": "#/$defs/SemanticRole"
+        },
+        "nameEn": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nameRo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nameEl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "visualExample": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allowedAnchorRoles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AnchorRole"
+          }
+        },
+        "compatibility": {
+          "$ref": "#/$defs/CompatibilityRules"
+        },
+        "status": {
+          "$ref": "#/$defs/SupportStatus"
+        },
+        "openIssueIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^ISS-CAT-[0-9]{3}$"
+          }
+        },
+        "minimalPlaybackHint": {
+          "$ref": "#/$defs/MinimalPlaybackHint"
+        },
+        "defaultShortcut": {
+          "$ref": "#/$defs/ShortcutHint"
+        },
+        "ezReference": {
+          "$ref": "#/$defs/EzReference"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "IssueSeverity": {
+      "type": "string",
+      "enum": [
+        "BlockerForM0",
+        "RequiredBeforeS03",
+        "RequiredBeforeS09",
+        "RequiredBeforeS11",
+        "RequiredBeforeM5",
+        "Info"
+      ]
+    },
+    "IssueOwner": {
+      "type": "string",
+      "enum": [
+        "Author",
+        "Engineering",
+        "Joint"
+      ]
+    },
+    "IssueStatus": {
+      "type": "string",
+      "enum": [
+        "Open",
+        "Deferred",
+        "Resolved"
+      ]
+    },
+    "CatalogIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issueId",
+        "title",
+        "severity",
+        "owner",
+        "affectedSignIds",
+        "description",
+        "resolutionCriteria",
+        "status"
+      ],
+      "properties": {
+        "issueId": {
+          "type": "string",
+          "pattern": "^ISS-CAT-[0-9]{3}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "$ref": "#/$defs/IssueSeverity"
+        },
+        "owner": {
+          "$ref": "#/$defs/IssueOwner"
+        },
+        "affectedSignIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(\\*|[a-z0-9]+(\\.[a-z0-9_-]+)+)$"
+          }
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resolutionCriteria": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "$ref": "#/$defs/IssueStatus"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "1.0.0",
+  "profileId": "ez-psaltica",
+  "profileVersion": "1.0.0",
+  "allChecksPassed": true,
+  "totalSignCount": 113,
+  "minimalSignCount": 49,
+  "extendedSignCount": 64,
+  "openIssueCount": 10,
+  "profileSignCount": 49,
+  "minimalProfileCoveragePercent": 100,
+  "resolvedEzReferenceCount": 158,
+  "resolvedProfileGlyphCount": 81,
+  "specimenPageCount": 2,
+  "specimenTotalGlyphCount": 3821,
+  "notdefCount": 0,
+  "pdfIsVectorOnly": true,
+  "errors": []
+}

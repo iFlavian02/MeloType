@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "PLAN/status.md": {
-    "mtime": 1796248408.3760245,
-    "seen": 1796248413.020389,
-    "ast_hash": "320881bd1b39003dceeda2a3e9e005b1",
+    "mtime": 1796249450.9638689,
+    "seen": 1796249485.327962,
+    "ast_hash": "faf4b160eaaf3735b9b962c58e797b21",
     "semantic_hash": ""
   },
   "Assets/fonts/EZ-CharacterTables.pdf": {
@@ -417,6 +417,108 @@
     "mtime": 1796248342.9524522,
     "seen": 1796248413.020398,
     "ast_hash": "137abf0b41761613521cf8c0502dfcfa",
+    "semantic_hash": ""
+  },
+  "Assets/notation/catalog-v1.json": {
+    "mtime": 1796249448.2319355,
+    "seen": 1796249485.3278844,
+    "ast_hash": "a26792dedc3b1689ab317f4c7bddb665",
+    "semantic_hash": ""
+  },
+  "Assets/notation/profiles/ez-psaltica-v1.json": {
+    "mtime": 1796249200.9934733,
+    "seen": 1796249485.327888,
+    "ast_hash": "5138f8ddfaa3f81c277141bb20451291",
+    "semantic_hash": ""
+  },
+  "docs/contracts/notation-catalog.schema.json": {
+    "mtime": 1796249018.062026,
+    "seen": 1796249485.3279011,
+    "ast_hash": "2d6ab25e69315e586fc4d743e95cf447",
+    "semantic_hash": ""
+  },
+  "spikes/catalog-probe/CatalogProbe.csproj": {
+    "mtime": 1796249256.409973,
+    "seen": 1796249485.3279042,
+    "ast_hash": "4a2b0273d7b6de11eb15ec616e9169d6",
+    "semantic_hash": ""
+  },
+  "spikes/catalog-probe/Models/CatalogModels.cs": {
+    "mtime": 1796249257.4743333,
+    "seen": 1796249485.3279052,
+    "ast_hash": "0f6090644a1dc9d86829a3c4d3c61099",
+    "semantic_hash": ""
+  },
+  "spikes/catalog-probe/Models/FontProfileModels.cs": {
+    "mtime": 1796249258.1836238,
+    "seen": 1796249485.3279064,
+    "ast_hash": "672380208efb040c0ab28af94a883b38",
+    "semantic_hash": ""
+  },
+  "spikes/catalog-probe/Program.cs": {
+    "mtime": 1796249315.2521381,
+    "seen": 1796249485.327907,
+    "ast_hash": "ca6fcb2bc6e00cfd4d1dff014ade7302",
+    "semantic_hash": ""
+  },
+  "spikes/catalog-probe/Services/CatalogValidator.cs": {
+    "mtime": 1796249303.9333804,
+    "seen": 1796249485.3279083,
+    "ast_hash": "3ad9508fb350f6cdc04856c9a673ced6",
+    "semantic_hash": ""
+  },
+  "spikes/catalog-probe/Services/FontLoader.cs": {
+    "mtime": 1796249302.8105185,
+    "seen": 1796249485.3279095,
+    "ast_hash": "291997423132c09afcccd89e16f4a726",
+    "semantic_hash": ""
+  },
+  "spikes/catalog-probe/Services/SpecimenRenderer.cs": {
+    "mtime": 1796249405.2521973,
+    "seen": 1796249485.3279102,
+    "ast_hash": "ee74bd18cea3bfb72a43c86ce22b67d5",
+    "semantic_hash": ""
+  },
+  "spikes/catalog-probe/out/catalog-probe-report.json": {
+    "mtime": 1796249458.9820309,
+    "seen": 1796249485.327911,
+    "ast_hash": "444634eafc5c707b433bae48cc523707",
+    "semantic_hash": ""
+  },
+  "docs/notation-catalog.md": {
+    "mtime": 1796249449.1657968,
+    "seen": 1796249485.3279662,
+    "ast_hash": "442bc92a1458618dc64e562d51271e62",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S00.6.md": {
+    "mtime": 1796249450.0933208,
+    "seen": 1796249485.3279703,
+    "ast_hash": "7d307981e30522e5d9e81fd4a1ea07d4",
+    "semantic_hash": ""
+  },
+  "spikes/catalog-probe/README.md": {
+    "mtime": 1796249316.4314654,
+    "seen": 1796249485.327971,
+    "ast_hash": "62ebd6d619877f231a7f1f9ddf353802",
+    "semantic_hash": ""
+  },
+  "spikes/catalog-probe/out/catalog-minimal-specimen.pdf": {
+    "mtime": 1796249458.8232348,
+    "seen": 1796249485.3279753,
+    "ast_hash": "a0c228940bb5c0ea1ed648fd48f3125f",
+    "semantic_hash": ""
+  },
+  "spikes/catalog-probe/out/catalog-minimal-specimen-p1.png": {
+    "mtime": 1796249458.907831,
+    "seen": 1796249485.3279772,
+    "ast_hash": "7a6d3e5b82683820425fb1def2193fc8",
+    "semantic_hash": ""
+  },
+  "spikes/catalog-probe/out/catalog-minimal-specimen-p2.png": {
+    "mtime": 1796249458.9663737,
+    "seen": 1796249485.3279793,
+    "ast_hash": "8d8b8d53633c2ba21ff15125022343ec",
     "semantic_hash": ""
   }
 }
