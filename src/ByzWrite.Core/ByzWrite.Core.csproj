@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ByzWrite.Core</RootNamespace>
+    <AssemblyName>ByzWrite.Core</AssemblyName>
+  </PropertyGroup>
+</Project>

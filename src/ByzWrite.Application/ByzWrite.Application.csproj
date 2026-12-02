@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ByzWrite.Application</RootNamespace>
+    <AssemblyName>ByzWrite.Application</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ByzWrite.Core\ByzWrite.Core.csproj" />
+  </ItemGroup>
+</Project>

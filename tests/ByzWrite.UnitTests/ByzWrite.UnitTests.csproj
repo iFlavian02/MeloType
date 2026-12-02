@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>ByzWrite.UnitTests</RootNamespace>
+    <AssemblyName>ByzWrite.UnitTests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ByzWrite.Core\ByzWrite.Core.csproj" />
+    <ProjectReference Include="..\..\src\ByzWrite.Application\ByzWrite.Application.csproj" />
+    <ProjectReference Include="..\..\src\ByzWrite.Layout\ByzWrite.Layout.csproj" />
+    <ProjectReference Include="..\..\src\ByzWrite.Playback\ByzWrite.Playback.csproj" />
+    <ProjectReference Include="..\..\src\ByzWrite.Infrastructure\ByzWrite.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\ByzWrite.Desktop\ByzWrite.Desktop.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+</Project>

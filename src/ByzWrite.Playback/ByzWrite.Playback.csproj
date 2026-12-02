@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ByzWrite.Playback</RootNamespace>
+    <AssemblyName>ByzWrite.Playback</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ByzWrite.Core\ByzWrite.Core.csproj" />
+  </ItemGroup>
+</Project>

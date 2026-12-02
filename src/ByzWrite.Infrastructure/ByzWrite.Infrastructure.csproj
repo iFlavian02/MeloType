@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ByzWrite.Infrastructure</RootNamespace>
+    <AssemblyName>ByzWrite.Infrastructure</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ByzWrite.Core\ByzWrite.Core.csproj" />
+    <ProjectReference Include="..\ByzWrite.Application\ByzWrite.Application.csproj" />
+    <ProjectReference Include="..\ByzWrite.Layout\ByzWrite.Layout.csproj" />
+    <ProjectReference Include="..\ByzWrite.Playback\ByzWrite.Playback.csproj" />
+  </ItemGroup>
+</Project>
