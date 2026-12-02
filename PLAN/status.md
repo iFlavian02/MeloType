@@ -6,7 +6,7 @@ Legenda status: `not started` | `in progress` | `blocked` | `done`
 
 | ID | Titlu | Status | Commit / Ref | Verificări rulate | Limitări / Note |
 | --- | --- | --- | --- | --- | --- |
-| S00.1 | Corpus și inventar | not started | — | — | — |
+| S00.1 | Corpus și inventar | in progress | — | `spikes/font-inspect/inspect_ez_fonts.py` | EZ glyph dump (`spikes/font-inspect/ez-glyph-dump.json`) + `docs/fixtures.md` scaffold; așteaptă fixtures reale și `INSTRUCTIONS.doc`/`martyrias.doc` |
 | S00.2 | Probă de fonturi și text | not started | — | — | — |
 | S00.3 | Probă AI timpurie | not started | — | — | — |
 | S00.4 | Alegerea dependențelor | not started | — | — | — |

@@ -1,17 +1,17 @@
 # Graph Report - ByzWrite  (2026-12-02)
 
 ## Corpus Check
-- 22 files · ~11,993 words
+- 27 files · ~40,126 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 5 file(s) not represented in the graph (top: .axaml 2, (none) 1, .ico 1)
+- Unclassified: 11 file(s) not represented in the graph (top: .TTF 4, .axaml 2, .ttf 2)
 
 ## Summary
-- 202 nodes · 196 edges · 19 communities (16 shown, 3 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.85)
+- 234 nodes · 235 edges · 21 communities (18 shown, 3 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6b8c5cac`
+- Built from commit: `50414f8e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,7 +22,7 @@
 - Stage 04 — Editor interactiv și cele patru moduri
 - Project SDK & NuGet
 - Stage 02 — Model semantic, contracte și Undo/Redo
-- MVVM ViewModels
+- inspect_ez_fonts.py
 - Stage 08 — Audiție instrumentală de bază
 - Stage 13 — Performanță, robustețe și consistență
 - 3. Politici și algoritmi
@@ -35,18 +35,20 @@
 - Modelul documentului — ByzWrite
 - edge-cases.md
 - status.md
+- Task: S00.2 — Probă de fonturi, compunere psaltică și text
+- ByzWrite — Corpus și Fixtures (`S00.1`)
 
 ## God Nodes (most connected - your core abstractions)
-1. `GEMINI.md — ByzWrite Project Instructions` - 7 edges
-2. `Cerințe, jaloane și criterii de acceptare — ByzWrite` - 7 edges
-3. `Stage 00 — Exemple, riscuri și decizii verificabile` - 7 edges
-4. `Stage 02 — Model semantic, contracte și Undo/Redo` - 7 edges
-5. `Stage 04 — Editor interactiv și cele patru moduri` - 7 edges
-6. `Stage 11 — Recunoaștere AI: evaluare și alegerea abordării` - 7 edges
-7. `Stage 12 — Integrarea AI în editor` - 7 edges
-8. `Stage 03 — Fonturi și randare deterministă pe un rând` - 6 edges
-9. `Stage 05 — Salvare, recuperare și proiecte portabile` - 6 edges
-10. `Stage 06 — Rânduri, paginare și documente lungi` - 6 edges
+1. `Task: S00.2 — Probă de fonturi, compunere psaltică și text` - 9 edges
+2. `inspect_font()` - 7 edges
+3. `Stage 11 — Recunoaștere AI: evaluare și alegerea abordării` - 7 edges
+4. `Stage 12 — Integrarea AI în editor` - 7 edges
+5. `GEMINI.md — ByzWrite Project Instructions` - 7 edges
+6. `Cerințe, jaloane și criterii de acceptare — ByzWrite` - 7 edges
+7. `Stage 00 — Exemple, riscuri și decizii verificabile` - 7 edges
+8. `Stage 04 — Editor interactiv și cele patru moduri` - 7 edges
+9. `Stage 02 — Model semantic, contracte și Undo/Redo` - 7 edges
+10. `Stage 10 — PDF, imagini și selecția pasajului` - 6 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `MainViewModel` --inherits--> `ViewModelBase`  [EXTRACTED]
@@ -55,7 +57,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (19 total, 3 thin omitted)
+## Communities (21 total, 3 thin omitted)
 
 ### Community 0 - "Stage 11 — Recunoaștere AI: evaluare și alegerea abordării"
 Cohesion: 0.09
@@ -66,8 +68,8 @@ Cohesion: 0.10
 Nodes (19): S05.1 — Serializare versionată, S05.2 — Save/Open/Save As, S05.3 — Migrații și validarea arhivei, S05.4 — Autosave și recovery, S05.5 — Resurse și fonturi lipsă, S06.1 — Ruperea rândurilor, S06.2 — Paginare A4, S06.3 — Pagini virtualizate (+11 more)
 
 ### Community 2 - "Avalonia XAML & Namespaces"
-Cohesion: 0.10
-Nodes (5): App, ByzWrite.Views, ByzWrite, Program, MainWindow
+Cohesion: 0.08
+Nodes (9): App, ByzWrite.ViewModels, ByzWrite.Views, ByzWrite, Program, MainViewModel, Greeting, ViewModelBase (+1 more)
 
 ### Community 3 - "Stage 04 — Editor interactiv și cele patru moduri"
 Cohesion: 0.13
@@ -81,9 +83,9 @@ Nodes (8): net10.0, Avalonia (12.1.4), Avalonia.Desktop (12.1.4), Avalonia.Fonts
 Cohesion: 0.14
 Nodes (13): S01.1 — Soluție, reguli de build și teste de arhitectură, S01.2 — Fereastra aplicației, S01.3 — Composition root și servicii, S01.4 — CI Windows și macOS (build + teste headless), S02.1 — Tipurile de document (strict imutabile), S02.2 — Catalog și validatori, S02.3 — Contracte C#/JSON, S02.4 — Tranzacții de editare (+5 more)
 
-### Community 6 - "MVVM ViewModels"
-Cohesion: 0.32
-Nodes (4): ByzWrite.ViewModels, MainViewModel, Greeting, ViewModelBase
+### Community 6 - "inspect_ez_fonts.py"
+Cohesion: 0.22
+Nodes (5): extract_cmap(), get_glyph_bbox(), get_name_record(), inspect_font(), main()
 
 ### Community 7 - "Stage 08 — Audiție instrumentală de bază"
 Cohesion: 0.14
@@ -121,16 +123,22 @@ Nodes (5): 1. Decizii de arhitectură, 2. Convenții obligatorii de cod (înghe�
 Cohesion: 0.33
 Nodes (5): 1. Structură semantică (tipuri imutabile), 2. Paragraf mixt și secțiune muzicală, 3. Ancore, selecție și editare, 4. Fonturi și poziționare, Modelul documentului — ByzWrite
 
+### Community 19 - "Task: S00.2 — Probă de fonturi, compunere psaltică și text"
+Cohesion: 0.20
+Nodes (9): Comenzi de verificare, Constrângeri tehnice critice (din `ez-glyph-dump.json`), Context verificat, Criterii de acceptare, Obiectiv observabil, Pași, Raport final, Scop (+1 more)
+
+### Community 20 - "ByzWrite — Corpus și Fixtures (`S00.1`)"
+Cohesion: 0.29
+Nodes (6): 1.1 Fonturi EZ (`Assets/fonts/`), 1.2 Documentație EZ, 1. Materiale de referință EZ disponibile în repository, 2. Fixtures reale necesare de la autor (`S00.1`), 3. Date sintetice (etichetate separat), ByzWrite — Corpus și Fixtures (`S00.1`)
+
 ## Knowledge Gaps
 - **9 isolated node(s):** `Avalonia (12.1.4)`, `Avalonia.Desktop (12.1.4)`, `Avalonia.Fonts.Inter (12.1.4)`, `Avalonia.Themes.Fluent (12.1.4)`, `AvaloniaUI.DiagnosticsSupport (2.2.3)` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 147 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 165 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ByzWrite.ViewModels` connect `MVVM ViewModels` to `Avalonia XAML & Namespaces`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **What connects `Avalonia (12.1.4)`, `Avalonia.Desktop (12.1.4)`, `Avalonia.Fonts.Inter (12.1.4)` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Stage 11 — Recunoaștere AI: evaluare și alegerea abordării` be split into smaller, more focused modules?**
@@ -138,8 +146,10 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Stage 05 — Salvare, recuperare și proiecte portabile` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
 - **Should `Avalonia XAML & Namespaces` be split into smaller, more focused modules?**
-  _Cohesion score 0.10333333333333333 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08143939393939394 - nodes in this community are weakly interconnected._
 - **Should `Stage 04 — Editor interactiv și cele patru moduri` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
 - **Should `Stage 02 — Model semantic, contracte și Undo/Redo` be split into smaller, more focused modules?**
+  _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
+- **Should `Stage 08 — Audiție instrumentală de bază` be split into smaller, more focused modules?**
   _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._

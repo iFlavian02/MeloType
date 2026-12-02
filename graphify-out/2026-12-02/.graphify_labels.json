@@ -1,1 +1,6 @@
-{"0": "Document Model & Storage", "1": "Editor Modes & Neumes", "2": "Avalonia XAML & Namespaces", "3": "Desktop App & Window", "4": "Project SDK & NuGet", "5": "Layered Solution Architecture", "6": "MVVM ViewModels", "7": "Layout & Audio Playback", "8": "AI Transcription Pipeline", "9": "Delivery Milestones M0-M5", "10": "ViewLocator Data Template", "11": ".NET 10 LTS Policy", "12": "Plan & Neanes Reference", "13": "AI Recognition Lab"}
+{
+  "2": "Avalonia XAML & Namespaces",
+  "4": "Project SDK & NuGet",
+  "6": "MVVM ViewModels",
+  "10": "ViewLocator Data Template"
+}

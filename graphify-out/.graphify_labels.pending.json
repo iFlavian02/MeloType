@@ -3,6 +3,7 @@
   "1": "Stage 05 — Salvare, recuperare și proiecte portabile",
   "3": "Stage 04 — Editor interactiv și cele patru moduri",
   "5": "Stage 02 — Model semantic, contracte și Undo/Redo",
+  "6": "inspect_ez_fonts.py",
   "7": "Stage 08 — Audiție instrumentală de bază",
   "8": "Stage 13 — Performanță, robustețe și consistență",
   "9": "3. Politici și algoritmi",
@@ -13,5 +14,7 @@
   "15": "Arhitectură — ByzWrite",
   "16": "Modelul documentului — ByzWrite",
   "17": "edge-cases.md",
-  "18": "status.md"
+  "18": "status.md",
+  "19": "Task: S00.2 — Probă de fonturi, compunere psaltică și text",
+  "20": "ByzWrite — Corpus și Fixtures (`S00.1`)"
 }

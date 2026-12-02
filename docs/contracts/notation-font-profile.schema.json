@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byzwrite.dev/schemas/notation-font-profile.schema.json",
+  "title": "ByzWrite NotationFontProfile",
+  "description": "Multi-font profile mapping semantic Byzantine SignIds to font glyphs, contextual variants, geometric anchors, composition strategy, and licensing metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "profileVersion",
+    "displayName",
+    "compositionStrategy",
+    "licensing",
+    "subFonts",
+    "metrics",
+    "signs"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "SemVer of this NotationFontProfile contract."
+    },
+    "profileId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$",
+      "description": "Stable identifier referenced by NeumeCluster.MusicFontProfileId and document manifests."
+    },
+    "profileVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "SemVer of this specific font profile mapping."
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "compositionStrategy": {
+      "$ref": "#/$defs/CompositionStrategy"
+    },
+    "licensing": {
+      "$ref": "#/$defs/LicensingMetadata"
+    },
+    "subFonts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/SubFontDescriptor"
+      },
+      "description": "Physical font files belonging to this notation family (e.g., the 6-file EZ package)."
+    },
+    "metrics": {
+      "$ref": "#/$defs/ProfileMetrics"
+    },
+    "signs": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+(\\.[a-z0-9_-]+)+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/SignMapping"
+      },
+      "description": "Map of semantic SignId (e.g. 'neume.oligon', 'time.klasma', 'quality.omalon') to glyph/anchor rules."
+    }
+  },
+  "$defs": {
+    "CompositionStrategy": {
+      "type": "string",
+      "enum": [
+        "GeometricAnchors",
+        "OpenTypeGpos",
+        "Hybrid"
+      ],
+      "description": "Declared positioning strategy consumed by ByzWrite.Layout: pure JSON geometric anchors/backstrike rules, pure OpenType GPOS/GSUB via HarfBuzz, or hybrid."
+    },
+    "LicensingMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "licenseName",
+        "allowRedistribution",
+        "allowDocumentEmbedding",
+        "allowPdfEmbedding"
+      ],
+      "properties": {
+        "licenseName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "licenseUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "allowRedistribution": {
+          "type": "boolean",
+          "description": "True if the font files may be bundled with the ByzWrite application installer (S00.4)."
+        },
+        "allowDocumentEmbedding": {
+          "type": "boolean",
+          "description": "True if the font files may be embedded inside .psbook archives (S05.5)."
+        },
+        "allowPdfEmbedding": {
+          "type": "boolean",
+          "description": "True if the font may be subset-embedded in exported vector PDFs."
+        },
+        "attributionNotice": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "SubFontDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subFontId",
+        "fileName",
+        "familyName",
+        "role",
+        "unitsPerEm",
+        "cmapMode"
+      ],
+      "properties": {
+        "subFontId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{1,31}$"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "familyName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "PrimaryNotation",
+            "Fthora",
+            "Special",
+            "Martyria",
+            "Ison",
+            "LyricsText"
+          ]
+        },
+        "unitsPerEm": {
+          "type": "integer",
+          "minimum": 16
+        },
+        "ascenderUnits": {
+          "type": "integer"
+        },
+        "descenderUnits": {
+          "type": "integer"
+        },
+        "cmapMode": {
+          "type": "string",
+          "enum": [
+            "Unicode",
+            "LegacyAscii",
+            "SymbolPua"
+          ]
+        },
+        "scaleFactor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1.0
+        },
+        "baselineShiftEm": {
+          "type": "number",
+          "default": 0.0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "ProfileMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultFontSizePt",
+        "defaultClusterGapEm",
+        "lyricsBaselineOffsetEm",
+        "isonBaselineOffsetEm"
+      ],
+      "properties": {
+        "defaultFontSizePt": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "defaultClusterGapEm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lyricsBaselineOffsetEm": {
+          "type": "number",
+          "description": "Vertical offset in em from notation baseline to lyrics baseline (typically negative/below)."
+        },
+        "isonBaselineOffsetEm": {
+          "type": "number",
+          "description": "Vertical offset in em from notation baseline to ison indicator baseline (typically positive/above)."
+        },
+        "martyriaBaselineOffsetEm": {
+          "type": "number",
+          "default": 0.0
+        }
+      }
+    },
+    "GlyphRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subFontId"
+      ],
+      "anyOf": [
+        { "required": ["charCode"] },
+        { "required": ["glyphId"] },
+        { "required": ["sequence"] }
+      ],
+      "properties": {
+        "subFontId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{1,31}$"
+        },
+        "charCode": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1114111,
+          "description": "Unicode/ASCII codepoint integer passed to HarfBuzz cmap resolution (e.g. 65 for 'A')."
+        },
+        "charHex": {
+          "type": "string",
+          "pattern": "^U\\+[0-9A-F]{4,6}$",
+          "description": "Human-readable hex representation of charCode (informational)."
+        },
+        "glyphId": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Direct font glyph index when bypassing or pinning cmap resolution."
+        },
+        "sequence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1114111
+          },
+          "description": "Ordered codepoint sequence for multi-glyph signs."
+        }
+      }
+    },
+    "AnchorRole": {
+      "type": "string",
+      "enum": [
+        "above",
+        "below",
+        "right",
+        "left",
+        "center",
+        "topRight",
+        "bottomRight",
+        "ison",
+        "lyrics"
+      ]
+    },
+    "CoordinatePoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["em", "pt"],
+          "default": "em",
+          "description": "Coordinate unit: 'em' scales linearly with fontSizePt (recommended); 'pt' is fixed typographic points (1 pt = 1/72 in)."
+        }
+      }
+    },
+    "PlacementMode": {
+      "type": "string",
+      "enum": [
+        "Advance",
+        "BackstrikeFromBaseEnd",
+        "BackstrikeFromBaseOrigin",
+        "AnchorToBase",
+        "OpenTypeMark"
+      ],
+      "description": "How this glyph is positioned relative to the cluster cursor or base sign."
+    },
+    "AdvancePolicy": {
+      "type": "string",
+      "enum": [
+        "UseFontAdvance",
+        "ZeroAdvance",
+        "ExplicitEm"
+      ],
+      "description": "Controls horizontal advance contribution (ZeroAdvance handles EZ backstrikes with tiny non-zero advances such as 10/2048 em)."
+    },
+    "ContextualCondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "baseSignIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "presentComponentSignIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "previousSignIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "anchorRole": {
+          "$ref": "#/$defs/AnchorRole"
+        },
+        "baseWidthClass": {
+          "type": "string",
+          "enum": ["Narrow", "Medium", "Wide"]
+        }
+      }
+    },
+    "ContextualVariantRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "when",
+        "glyph"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "integer",
+          "default": 0,
+          "description": "Higher priority wins when multiple contextual rules match."
+        },
+        "when": {
+          "$ref": "#/$defs/ContextualCondition"
+        },
+        "glyph": {
+          "$ref": "#/$defs/GlyphRef"
+        },
+        "placementMode": {
+          "$ref": "#/$defs/PlacementMode"
+        },
+        "advancePolicy": {
+          "$ref": "#/$defs/AdvancePolicy"
+        },
+        "offset": {
+          "$ref": "#/$defs/CoordinatePoint"
+        }
+      }
+    },
+    "SignMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultGlyph",
+        "placementMode"
+      ],
+      "properties": {
+        "defaultGlyph": {
+          "$ref": "#/$defs/GlyphRef"
+        },
+        "placementMode": {
+          "$ref": "#/$defs/PlacementMode"
+        },
+        "advancePolicy": {
+          "$ref": "#/$defs/AdvancePolicy",
+          "default": "UseFontAdvance"
+        },
+        "explicitAdvanceEm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "widthClass": {
+          "type": "string",
+          "enum": ["Narrow", "Medium", "Wide"],
+          "description": "Optional width classification used by contextual variant rules (e.g. EZ klasma A/a/Z/z)."
+        },
+        "offset": {
+          "$ref": "#/$defs/CoordinatePoint"
+        },
+        "attachPoint": {
+          "$ref": "#/$defs/CoordinatePoint",
+          "description": "Point on this component glyph aligned to the target anchor on the base sign when placementMode is AnchorToBase."
+        },
+        "anchors": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/AnchorRole"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/CoordinatePoint"
+          },
+          "description": "Named anchor points provided by this sign for attaching above/below/right components, ison, and lyrics."
+        },
+        "contextualVariants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContextualVariantRule"
+          }
+        },
+        "defaultColorRole": {
+          "type": "string",
+          "enum": ["PrimaryInk", "RubricRed", "Accent"],
+          "default": "PrimaryInk"
+        }
+      }
+    }
+  }
+}
