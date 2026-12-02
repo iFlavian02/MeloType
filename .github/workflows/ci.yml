@@ -1,0 +1,73 @@
+name: ByzWrite CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'stage*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build, Test & Publish (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+            artifact: byzwrite-desktop-win-x64
+          - os: macos-latest
+            rid: osx-arm64
+            artifact: byzwrite-desktop-osx-arm64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 LTS
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Print .NET SDK info
+        run: dotnet --info
+
+      - name: Restore solution
+        run: dotnet restore ByzWrite.sln
+
+      - name: Build solution (Release)
+        run: dotnet build ByzWrite.sln --configuration Release --no-restore
+
+      - name: Run UnitTests
+        run: dotnet test tests/ByzWrite.UnitTests/ByzWrite.UnitTests.csproj --configuration Release --no-build --logger trx --results-directory TestResults/unit
+
+      - name: Run IntegrationTests
+        run: dotnet test tests/ByzWrite.IntegrationTests/ByzWrite.IntegrationTests.csproj --configuration Release --no-build --logger trx --results-directory TestResults/integration
+
+      - name: Run DesktopTests (Headless)
+        run: dotnet test tests/ByzWrite.DesktopTests/ByzWrite.DesktopTests.csproj --configuration Release --no-build --logger trx --results-directory TestResults/desktop
+
+      - name: Publish Desktop artifact
+        run: dotnet publish src/ByzWrite.Desktop/ByzWrite.Desktop.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained false --output artifacts/${{ matrix.artifact }}
+
+      - name: Upload Desktop artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: artifacts/${{ matrix.artifact }}
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.rid }}
+          path: TestResults/

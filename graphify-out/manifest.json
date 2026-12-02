@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "PLAN/status.md": {
-    "mtime": 1796251338.1462438,
-    "seen": 1796251343.6852543,
-    "ast_hash": "09fcb8a5a4c82102589ed07f10fd094f",
+    "mtime": 1796251440.1286564,
+    "seen": 1796251447.0645614,
+    "ast_hash": "f8a66bf8a09342958f11fc34e24575e0",
     "semantic_hash": ""
   },
   "Assets/fonts/EZ-CharacterTables.pdf": {
@@ -879,6 +879,18 @@
     "mtime": 1796251138.1110404,
     "seen": 1796251343.685268,
     "ast_hash": "f6219ec6421bbae528cb360a011ec043",
+    "semantic_hash": ""
+  },
+  ".github/workflows/ci.yml": {
+    "mtime": 1796251360.2671392,
+    "seen": 1796251447.0643969,
+    "ast_hash": "4fa9f01b94f15ca02aaa1ade6417a74b",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S01.4.md": {
+    "mtime": 1796251359.3520107,
+    "seen": 1796251447.0645747,
+    "ast_hash": "6ce716295da585af3c1d79a7dcdf2c82",
     "semantic_hash": ""
   }
 }
