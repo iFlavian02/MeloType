@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "PLAN/status.md": {
-    "mtime": 1796251831.293936,
-    "seen": 1796252722.1123693,
-    "ast_hash": "f8a66bf8a09342958f11fc34e24575e0",
+    "mtime": 1796254147.1466794,
+    "seen": 1796254163.83497,
+    "ast_hash": "9c38f03e391c49e3ea34da181e5be091",
     "semantic_hash": ""
   },
   "Assets/fonts/EZ-CharacterTables.pdf": {
@@ -648,15 +648,15 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Architecture/ArchitectureTests.cs": {
-    "mtime": 1796251831.383427,
-    "seen": 1796252722.1123466,
-    "ast_hash": "ddbeba4efb205671117344e15296f285",
+    "mtime": 1796253710.4574907,
+    "seen": 1796254163.8349288,
+    "ast_hash": "80945d7c7100ec569c6a74b8f6981dc8",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/ByzWrite.UnitTests.csproj": {
-    "mtime": 1796251831.383427,
-    "seen": 1796252722.1123476,
-    "ast_hash": "6f3b900730ba4cc0e6a5e972e1c5ee99",
+    "mtime": 1796253708.5053442,
+    "seen": 1796254163.8349297,
+    "ast_hash": "5db22f1ae93c2c74582a7cc206f19a70",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Results/ResultTests.cs": {
@@ -891,6 +891,474 @@
     "mtime": 1796251831.2949424,
     "seen": 1796252722.1123817,
     "ast_hash": "7888f0e94536f85396d4cf38315c4e27",
+    "semantic_hash": ""
+  },
+  "docs/contracts/book-document.schema.json": {
+    "mtime": 1796253542.0763147,
+    "seen": 1796254163.8347695,
+    "ast_hash": "10bf8c205fbd9ab044ec693cb824a224",
+    "semantic_hash": ""
+  },
+  "docs/contracts/transcription-proposal.schema.json": {
+    "mtime": 1796253544.2381306,
+    "seen": 1796254163.8347743,
+    "ast_hash": "c263b329b75cdf920e386951bf8078c9",
+    "semantic_hash": ""
+  },
+  "docs/contracts/transcription-request.schema.json": {
+    "mtime": 1796253543.127616,
+    "seen": 1796254163.8347752,
+    "ast_hash": "268768b8c2ac8d0882845eb17473290d",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Contracts/IPdfRasterizer.cs": {
+    "mtime": 1796253746.6837559,
+    "seen": 1796254163.834824,
+    "ast_hash": "0c061da23c6f2a408d125df83b1276eb",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Contracts/IProjectStore.cs": {
+    "mtime": 1796253668.6564906,
+    "seen": 1796254163.8348255,
+    "ast_hash": "6aa2d209b6a99576c46a3f43cb437c88",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Contracts/ITranscriptionImporter.cs": {
+    "mtime": 1796253898.0746787,
+    "seen": 1796254163.8348265,
+    "ast_hash": "11858416f99e8e3d05d3bfe9cd6ca954",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Contracts/ITranscriptionProvider.cs": {
+    "mtime": 1796253670.1087492,
+    "seen": 1796254163.8348274,
+    "ast_hash": "6a16396a94a9000e370008ec2047690f",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Contracts/TranscriptionImporter.cs": {
+    "mtime": 1796253900.0209568,
+    "seen": 1796254163.8348286,
+    "ast_hash": "4d5d0f000d4d0beed9a731cc6b3e02b4",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Editing/EditorSession.cs": {
+    "mtime": 1796254105.1838627,
+    "seen": 1796254163.8348315,
+    "ast_hash": "da3395b2faa35cb82b91278cc66e7674",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Editing/IInternalClipboard.cs": {
+    "mtime": 1796254092.4588807,
+    "seen": 1796254163.8348353,
+    "ast_hash": "efee9b99c88b07544d79f79677f59d19",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Editing/InMemoryClipboard.cs": {
+    "mtime": 1796254093.2171688,
+    "seen": 1796254163.8348365,
+    "ast_hash": "d572faf1f206c771b3b0ae39ef135fdd",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Editing/UndoRedoHistory.cs": {
+    "mtime": 1796253990.0691314,
+    "seen": 1796254163.8348372,
+    "ast_hash": "4f610e97561709b059d1c9c6af248d94",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Catalog/CatalogTypes.cs": {
+    "mtime": 1796253489.241974,
+    "seen": 1796254163.83485,
+    "ast_hash": "0bb46df15c7b7142a098b20eee5b9ef8",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Catalog/NotationCatalogLoader.cs": {
+    "mtime": 1796253490.2874885,
+    "seen": 1796254163.8348513,
+    "ast_hash": "c52d2c23b2178d4be998e8cbeec97094",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/BookDocumentJsonCodec.cs": {
+    "mtime": 1796253639.1319602,
+    "seen": 1796254163.834852,
+    "ast_hash": "b665ef33e51bcd1282123d50282022ef",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/ChangeSet.cs": {
+    "mtime": 1796253563.2126992,
+    "seen": 1796254163.8348532,
+    "ast_hash": "ea42ae73eccc7c71727bc23aada026e1",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/ContractVersions.cs": {
+    "mtime": 1796253562.586448,
+    "seen": 1796254163.834854,
+    "ast_hash": "a1ace118f0476ff435f5e7a06c0cb80e",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/DocumentContractValidator.cs": {
+    "mtime": 1796253639.8385224,
+    "seen": 1796254163.8348546,
+    "ast_hash": "6dafc99bb0a45428809be8a027e474f0",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/InsertionBookmark.cs": {
+    "mtime": 1796253564.9716504,
+    "seen": 1796254163.8348558,
+    "ast_hash": "8669e1ce16da16368424221b10858a73",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/TranscriptionContractValidator.cs": {
+    "mtime": 1796253641.70963,
+    "seen": 1796254163.8348567,
+    "ast_hash": "0a8b856bca67b187f3bc4fe5c3d71c9a",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/TranscriptionContracts.cs": {
+    "mtime": 1796253566.007449,
+    "seen": 1796254163.8348575,
+    "ast_hash": "1f5a4db5a680b4d0418200ba78736359",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/TranscriptionJsonCodec.cs": {
+    "mtime": 1796253640.6271906,
+    "seen": 1796254163.8348584,
+    "ast_hash": "a86fed0e094e3134e389b70a42fa3e44",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/UndoData.cs": {
+    "mtime": 1796253747.2589476,
+    "seen": 1796254163.834861,
+    "ast_hash": "42eeb5d2d7513ae6d9f8de0d4ebfe484",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Documents/BookDocument.cs": {
+    "mtime": 1796253317.7883065,
+    "seen": 1796254163.8348618,
+    "ast_hash": "11d7ee6e99a109100a5a5125813d9640",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Documents/CaretPosition.cs": {
+    "mtime": 1796253318.8394694,
+    "seen": 1796254163.8348627,
+    "ast_hash": "1298984963abcab7f38494f37f84c806",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Documents/DocumentBlocks.cs": {
+    "mtime": 1796253316.7728143,
+    "seen": 1796254163.834864,
+    "ast_hash": "a62356009a3e037c913d3091305f7343",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Documents/DocumentIds.cs": {
+    "mtime": 1796253272.6029303,
+    "seen": 1796254163.8348646,
+    "ast_hash": "9c3734b9b76ba7703fa5bb53d29cb726",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Documents/DocumentMetadata.cs": {
+    "mtime": 1796253273.7548819,
+    "seen": 1796254163.8348653,
+    "ast_hash": "05a5e1a8506d6e3cf66c4bd09bb17622",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Documents/DocumentStyles.cs": {
+    "mtime": 1796253291.4017599,
+    "seen": 1796254163.8348663,
+    "ast_hash": "5c89d41f673a43829b71e98eb7002e55",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Documents/GraphemeHelper.cs": {
+    "mtime": 1796253319.849361,
+    "seen": 1796254163.8348672,
+    "ast_hash": "f61e55e57b38b5c8799d5c7a618c5b82",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Documents/ImmutableArrayEquality.cs": {
+    "mtime": 1796253271.9095411,
+    "seen": 1796254163.8348682,
+    "ast_hash": "53a065b6cff7874e94f0fcb362291469",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Documents/InlineNodes.cs": {
+    "mtime": 1796253315.8466353,
+    "seen": 1796254163.834869,
+    "ast_hash": "af789ebcd49ba44ab5a7ec44fd62e091",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Documents/MusicSection.cs": {
+    "mtime": 1796253292.06212,
+    "seen": 1796254163.83487,
+    "ast_hash": "a87a70b2ad9e4918b569f224dd0740e7",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Documents/NeumeAttachments.cs": {
+    "mtime": 1796253293.6793365,
+    "seen": 1796254163.8348708,
+    "ast_hash": "400ce93f5f5ac43fc58eee76e9e219ac",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Documents/NotationRoles.cs": {
+    "mtime": 1796253273.1629558,
+    "seen": 1796254163.8348715,
+    "ast_hash": "1c6c52260bfc1d5b41b54ca938838673",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Documents/VisualOverrides.cs": {
+    "mtime": 1796253292.763017,
+    "seen": 1796254163.8348722,
+    "ast_hash": "ee2951b6941a7aeea8b65132c49593f3",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Editing/ClipboardCodec.cs": {
+    "mtime": 1796254070.1105857,
+    "seen": 1796254163.8348734,
+    "ast_hash": "9823a8c333d09a40af5394bd037f0464",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Editing/ClipboardFragment.cs": {
+    "mtime": 1796254069.4564645,
+    "seen": 1796254163.8348744,
+    "ast_hash": "2740ada606de626fd1c734a544ccb6e7",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Editing/ClipboardPlanner.cs": {
+    "mtime": 1796254118.7215135,
+    "seen": 1796254163.834875,
+    "ast_hash": "f55c93fd8f3251fa75f8b89a9e8b6e7c",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Editing/DocumentReducer.cs": {
+    "mtime": 1796253868.3622007,
+    "seen": 1796254163.8348758,
+    "ast_hash": "298553f0f61efaf47d031fcd6b84b26a",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Editing/EditOperations.cs": {
+    "mtime": 1796253803.07926,
+    "seen": 1796254163.8348768,
+    "ast_hash": "6b87b421779a8a8753a7fb14fb1dc9d2",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Editing/EditTransaction.cs": {
+    "mtime": 1796253916.3861542,
+    "seen": 1796254163.8348775,
+    "ast_hash": "a49be9f0b7178855b7f4c515faddfdb2",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Validation/DiagnosticCodes.cs": {
+    "mtime": 1796253431.1535854,
+    "seen": 1796254163.8348825,
+    "ast_hash": "b68c27d59cd94ec262bb1dac4a829626",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Validation/DocumentValidator.cs": {
+    "mtime": 1796253471.3584697,
+    "seen": 1796254163.8348837,
+    "ast_hash": "c776cadf16360153fcb96b26e4b190f2",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Layout/Contracts/GeometryTypes.cs": {
+    "mtime": 1796253653.6373355,
+    "seen": 1796254163.8349044,
+    "ast_hash": "33b0f0ca2e4394a33b3b9feb79cecf0f",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Layout/Contracts/ILayoutEngine.cs": {
+    "mtime": 1796253655.93912,
+    "seen": 1796254163.8349051,
+    "ast_hash": "15384482366b9415fd1a64cdb8eaebef",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Layout/Contracts/INotationMetrics.cs": {
+    "mtime": 1796253654.919752,
+    "seen": 1796254163.834906,
+    "ast_hash": "35fad79794eebe2c64e40d68591a7edb",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Layout/Contracts/IPdfExporter.cs": {
+    "mtime": 1796253656.628793,
+    "seen": 1796254163.8349068,
+    "ast_hash": "d42ec6c7f32ef7a2ef77e0906d4e7122",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Layout/Contracts/ITextShaper.cs": {
+    "mtime": 1796253654.2392845,
+    "seen": 1796254163.834908,
+    "ast_hash": "c0c093e9091c6a5808eba6343c9adf56",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Playback/Contracts/IAudioOutput.cs": {
+    "mtime": 1796253668.0818672,
+    "seen": 1796254163.8349106,
+    "ast_hash": "df3e352c46ceb63ca621c6da7e8e02af",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Playback/Contracts/IScoreInterpreter.cs": {
+    "mtime": 1796253667.1320305,
+    "seen": 1796254163.8349116,
+    "ast_hash": "e02c76f9b6a8baa939fab1df16a92fe8",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Playback/Contracts/PerformanceTimeline.cs": {
+    "mtime": 1796253666.210965,
+    "seen": 1796254163.8349125,
+    "ast_hash": "57ec439d9fc4c7958d38ab586aec3ee1",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Catalog/NotationCatalogLoaderTests.cs": {
+    "mtime": 1796253473.3446436,
+    "seen": 1796254163.8349307,
+    "ast_hash": "a61c0f4cc9106ad55351713abe59d923",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Contracts/ContractValidationTests.cs": {
+    "mtime": 1796253711.3923182,
+    "seen": 1796254163.8349316,
+    "ast_hash": "7ce16129e6d217e12415a6adb66502a7",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Documents/DocumentModelTests.cs": {
+    "mtime": 1796253335.66945,
+    "seen": 1796254163.8349326,
+    "ast_hash": "3329eaabb81cb9239c860dcda25a4338",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Documents/GraphemeHelperTests.cs": {
+    "mtime": 1796253336.72921,
+    "seen": 1796254163.8349335,
+    "ast_hash": "d3da69f6aecbf76566dc7091d5684a38",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Editing/DocumentReducerTests.cs": {
+    "mtime": 1796253946.6888218,
+    "seen": 1796254163.8349342,
+    "ast_hash": "33d32c5ce6f412cfc485b5cba4b59f15",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Editing/EdgeCasesEC01ToEC09Tests.cs": {
+    "mtime": 1796253945.765873,
+    "seen": 1796254163.834935,
+    "ast_hash": "292c184b2d2535fd15a995e35126a9da",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Editing/EditorSessionTests.cs": {
+    "mtime": 1796254004.0480177,
+    "seen": 1796254163.8349361,
+    "ast_hash": "11629446d4d3a1f038a4e557156d59a2",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Editing/InternalClipboardTests.cs": {
+    "mtime": 1796254105.9093904,
+    "seen": 1796254163.834938,
+    "ast_hash": "0c6874aaf91f31d61e998c832cfcec14",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Editing/UndoRedoHistoryTests.cs": {
+    "mtime": 1796254035.6548054,
+    "seen": 1796254163.8349402,
+    "ast_hash": "317b1477bef342dbf200777cde397e29",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Fixtures/Contracts/invalid-book-document-missing-field.json": {
+    "mtime": 1796253689.850755,
+    "seen": 1796254163.834941,
+    "ast_hash": "da64e132b1072436bcade5e542969cd3",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Fixtures/Contracts/invalid-book-document-unknown-sign.json": {
+    "mtime": 1796253690.4743474,
+    "seen": 1796254163.8349419,
+    "ast_hash": "0fe2b753d2eb27418dfa7e46b29a6f0c",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Fixtures/Contracts/invalid-book-document-unsupported-version.json": {
+    "mtime": 1796253689.174786,
+    "seen": 1796254163.8349428,
+    "ast_hash": "00931583970c1c878d62701d868fcaa2",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Fixtures/Contracts/invalid-transcription-proposal-missing-field.json": {
+    "mtime": 1796253693.8419936,
+    "seen": 1796254163.8349435,
+    "ast_hash": "1ba9f055df99c75cda96ff87060301a5",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Fixtures/Contracts/invalid-transcription-proposal-unknown-sign.json": {
+    "mtime": 1796253694.7088733,
+    "seen": 1796254163.8349442,
+    "ast_hash": "28c4c7d1fd18f1635256a470b57180dc",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Fixtures/Contracts/invalid-transcription-proposal-unsupported-version.json": {
+    "mtime": 1796253692.8856442,
+    "seen": 1796254163.834945,
+    "ast_hash": "ecd236a3120e386f352638e0993b44be",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Fixtures/Contracts/valid-book-document-v1.json": {
+    "mtime": 1796253688.5029716,
+    "seen": 1796254163.8349457,
+    "ast_hash": "55f2d31237fbc6ab9480f50fa35342b0",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Fixtures/Contracts/valid-transcription-proposal-v1.json": {
+    "mtime": 1796253691.8874514,
+    "seen": 1796254163.8349469,
+    "ast_hash": "2245bcb0907359dd2e195e67ee88c8e5",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Fixtures/Contracts/valid-transcription-request-v1.json": {
+    "mtime": 1796253691.028791,
+    "seen": 1796254163.8349476,
+    "ast_hash": "29dbec0ac6e3b3f848b32b69c28b4e94",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Fixtures/MixedDocumentFixture.cs": {
+    "mtime": 1796253334.7502878,
+    "seen": 1796254163.8349485,
+    "ast_hash": "a9c22f6d8d0fbe49010a22f172da5487",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Validation/DocumentValidatorTests.cs": {
+    "mtime": 1796253474.3370936,
+    "seen": 1796254163.8349538,
+    "ast_hash": "3189e0ec04039812282562615217c7d3",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S02.1.md": {
+    "mtime": 1796253271.2083082,
+    "seen": 1796254163.8349824,
+    "ast_hash": "007b714c35fa7543afe47c5d65587f9a",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S02.2.md": {
+    "mtime": 1796253429.08741,
+    "seen": 1796254163.8349833,
+    "ast_hash": "2dff9ebe092e8c12fe7e183c56d15aab",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S02.3.md": {
+    "mtime": 1796253540.9914527,
+    "seen": 1796254163.8349845,
+    "ast_hash": "ca51830f2ad64d3e3a2feebf4ff0d464",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S02.4.md": {
+    "mtime": 1796253802.0934534,
+    "seen": 1796254163.8349853,
+    "ast_hash": "949c69bc1fd1a182eb59e8f3bdec81e6",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S02.5.md": {
+    "mtime": 1796253989.4926202,
+    "seen": 1796254163.8349862,
+    "ast_hash": "eeba61bb5da44710146938b89d4530ff",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S02.6.md": {
+    "mtime": 1796254068.5663435,
+    "seen": 1796254163.834987,
+    "ast_hash": "f1c9ecaffe6c4833e95197805c06fb34",
     "semantic_hash": ""
   }
 }
