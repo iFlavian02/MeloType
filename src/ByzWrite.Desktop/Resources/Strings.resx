@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>ByzWrite</value>
+  </data>
+  <data name="MenuFile" xml:space="preserve">
+    <value>_File</value>
+  </data>
+  <data name="MenuFileNew" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="MenuFileOpen" xml:space="preserve">
+    <value>Open...</value>
+  </data>
+  <data name="MenuFileSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="MenuFileSaveAs" xml:space="preserve">
+    <value>Save As...</value>
+  </data>
+  <data name="MenuFileExportPdf" xml:space="preserve">
+    <value>Export PDF...</value>
+  </data>
+  <data name="MenuFileExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="MenuEdit" xml:space="preserve">
+    <value>_Edit</value>
+  </data>
+  <data name="MenuEditUndo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="MenuEditRedo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="MenuEditCut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="MenuEditCopy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="MenuEditPaste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>_View</value>
+  </data>
+  <data name="MenuViewToggleSidePanel" xml:space="preserve">
+    <value>Side Panel</value>
+  </data>
+  <data name="MenuViewModeNeume" xml:space="preserve">
+    <value>Neume Mode (F9)</value>
+  </data>
+  <data name="MenuViewModeIson" xml:space="preserve">
+    <value>Ison Mode (F10)</value>
+  </data>
+  <data name="MenuViewModeFreeText" xml:space="preserve">
+    <value>Free Text Mode (F11)</value>
+  </data>
+  <data name="MenuViewModeLyrics" xml:space="preserve">
+    <value>Lyrics Mode (F12)</value>
+  </data>
+  <data name="MenuPlayback" xml:space="preserve">
+    <value>_Playback</value>
+  </data>
+  <data name="MenuPlaybackPlay" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="MenuPlaybackPlayFromNeume" xml:space="preserve">
+    <value>Play from Selected Neume</value>
+  </data>
+  <data name="MenuPlaybackStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="MenuTools" xml:space="preserve">
+    <value>_Tools</value>
+  </data>
+  <data name="MenuToolsImportPdfImage" xml:space="preserve">
+    <value>Import PDF / Image...</value>
+  </data>
+  <data name="MenuToolsValidateBook" xml:space="preserve">
+    <value>Validate Document</value>
+  </data>
+  <data name="ToolbarModeLabel" xml:space="preserve">
+    <value>Mode:</value>
+  </data>
+  <data name="ModeNeumeLabel" xml:space="preserve">
+    <value>Neume (F9)</value>
+  </data>
+  <data name="ModeIsonLabel" xml:space="preserve">
+    <value>Ison (F10)</value>
+  </data>
+  <data name="ModeFreeTextLabel" xml:space="preserve">
+    <value>Free Text (F11)</value>
+  </data>
+  <data name="ModeLyricsLabel" xml:space="preserve">
+    <value>Lyrics (F12)</value>
+  </data>
+  <data name="ModeNeumeDescription" xml:space="preserve">
+    <value>Enter Byzantine neume clusters and associated signs.</value>
+  </data>
+  <data name="ModeIsonDescription" xml:space="preserve">
+    <value>Assign or stop the single-voice ison pitch on neumes.</value>
+  </data>
+  <data name="ModeFreeTextDescription" xml:space="preserve">
+    <value>Type inline prose, headings, or mixed-line text.</value>
+  </data>
+  <data name="ModeLyricsDescription" xml:space="preserve">
+    <value>Enter syllables under neumes; Space confirms and advances.</value>
+  </data>
+  <data name="ToolbarToggleSidePanel" xml:space="preserve">
+    <value>Inspector</value>
+  </data>
+  <data name="EmptyDocumentTitle" xml:space="preserve">
+    <value>No document open</value>
+  </data>
+  <data name="EmptyDocumentSubtitle" xml:space="preserve">
+    <value>Create or open a .psbook project to begin writing Byzantine music and text.</value>
+  </data>
+  <data name="EmptyDocumentModeHintPrefix" xml:space="preserve">
+    <value>Active mode:</value>
+  </data>
+  <data name="EmptyDocumentShortcutHint" xml:space="preserve">
+    <value>Switch editing modes anytime with F9 (Neume), F10 (Ison), F11 (Free Text), or F12 (Lyrics).</value>
+  </data>
+  <data name="SidePanelTitle" xml:space="preserve">
+    <value>Inspector</value>
+  </data>
+  <data name="SidePanelCloseTooltip" xml:space="preserve">
+    <value>Collapse side panel</value>
+  </data>
+  <data name="SidePanelModeSectionTitle" xml:space="preserve">
+    <value>Editing Mode</value>
+  </data>
+  <data name="SidePanelDocumentSectionTitle" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="DocumentStatusNone" xml:space="preserve">
+    <value>No document</value>
+  </data>
+  <data name="StatusModePrefix" xml:space="preserve">
+    <value>Mode:</value>
+  </data>
+  <data name="StatusRevisionPrefix" xml:space="preserve">
+    <value>Rev:</value>
+  </data>
+</root>

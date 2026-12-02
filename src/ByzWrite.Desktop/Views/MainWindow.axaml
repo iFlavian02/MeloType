@@ -1,20 +1,252 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ByzWrite.Desktop.ViewModels"
+        xmlns:res="using:ByzWrite.Desktop.Resources"
+        xmlns:editing="using:ByzWrite.Application.Editing"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="1120" d:DesignHeight="720"
+        Width="1120" Height="720"
+        MinWidth="760" MinHeight="480"
         x:Class="ByzWrite.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="ByzWrite">
+        Title="{x:Static res:UiStrings.AppTitle}">
 
   <Design.DataContext>
     <vm:MainViewModel />
   </Design.DataContext>
 
-  <TextBlock Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+  <Window.KeyBindings>
+    <KeyBinding Gesture="F9" Command="{Binding SwitchModeCommand}" CommandParameter="{x:Static editing:EditorMode.Neume}" />
+    <KeyBinding Gesture="F10" Command="{Binding SwitchModeCommand}" CommandParameter="{x:Static editing:EditorMode.Ison}" />
+    <KeyBinding Gesture="F11" Command="{Binding SwitchModeCommand}" CommandParameter="{x:Static editing:EditorMode.FreeText}" />
+    <KeyBinding Gesture="F12" Command="{Binding SwitchModeCommand}" CommandParameter="{x:Static editing:EditorMode.Lyrics}" />
+  </Window.KeyBindings>
 
+  <DockPanel LastChildFill="True">
+    <!-- Main Menu -->
+    <Menu Name="MainMenu" DockPanel.Dock="Top">
+      <MenuItem Name="MenuFileItem" Header="{x:Static res:UiStrings.MenuFile}">
+        <MenuItem Header="{x:Static res:UiStrings.MenuFileNew}" IsEnabled="False" />
+        <MenuItem Header="{x:Static res:UiStrings.MenuFileOpen}" IsEnabled="False" />
+        <Separator />
+        <MenuItem Header="{x:Static res:UiStrings.MenuFileSave}" IsEnabled="{Binding HasOpenDocument}" />
+        <MenuItem Header="{x:Static res:UiStrings.MenuFileSaveAs}" IsEnabled="{Binding HasOpenDocument}" />
+        <MenuItem Header="{x:Static res:UiStrings.MenuFileExportPdf}" IsEnabled="{Binding HasOpenDocument}" />
+        <Separator />
+        <MenuItem Name="MenuFileExitItem" Header="{x:Static res:UiStrings.MenuFileExit}" Click="OnExitMenuClick" />
+      </MenuItem>
+
+      <MenuItem Name="MenuEditItem" Header="{x:Static res:UiStrings.MenuEdit}">
+        <MenuItem Header="{x:Static res:UiStrings.MenuEditUndo}" IsEnabled="{Binding HasOpenDocument}" />
+        <MenuItem Header="{x:Static res:UiStrings.MenuEditRedo}" IsEnabled="{Binding HasOpenDocument}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:UiStrings.MenuEditCut}" IsEnabled="{Binding HasOpenDocument}" />
+        <MenuItem Header="{x:Static res:UiStrings.MenuEditCopy}" IsEnabled="{Binding HasOpenDocument}" />
+        <MenuItem Header="{x:Static res:UiStrings.MenuEditPaste}" IsEnabled="{Binding HasOpenDocument}" />
+      </MenuItem>
+
+      <MenuItem Name="MenuViewItem" Header="{x:Static res:UiStrings.MenuView}">
+        <MenuItem Name="MenuViewSidePanelItem"
+                  Header="{x:Static res:UiStrings.MenuViewToggleSidePanel}"
+                  ToggleType="CheckBox"
+                  IsChecked="{Binding IsSidePanelOpen, Mode=OneWay}"
+                  Command="{Binding ToggleSidePanelCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:UiStrings.MenuViewModeNeume}"
+                  Command="{Binding SwitchModeCommand}"
+                  CommandParameter="{x:Static editing:EditorMode.Neume}" />
+        <MenuItem Header="{x:Static res:UiStrings.MenuViewModeIson}"
+                  Command="{Binding SwitchModeCommand}"
+                  CommandParameter="{x:Static editing:EditorMode.Ison}" />
+        <MenuItem Header="{x:Static res:UiStrings.MenuViewModeFreeText}"
+                  Command="{Binding SwitchModeCommand}"
+                  CommandParameter="{x:Static editing:EditorMode.FreeText}" />
+        <MenuItem Header="{x:Static res:UiStrings.MenuViewModeLyrics}"
+                  Command="{Binding SwitchModeCommand}"
+                  CommandParameter="{x:Static editing:EditorMode.Lyrics}" />
+      </MenuItem>
+
+      <MenuItem Name="MenuPlaybackItem" Header="{x:Static res:UiStrings.MenuPlayback}">
+        <MenuItem Header="{x:Static res:UiStrings.MenuPlaybackPlay}" IsEnabled="{Binding HasOpenDocument}" />
+        <MenuItem Header="{x:Static res:UiStrings.MenuPlaybackPlayFromNeume}" IsEnabled="{Binding HasOpenDocument}" />
+        <MenuItem Header="{x:Static res:UiStrings.MenuPlaybackStop}" IsEnabled="{Binding HasOpenDocument}" />
+      </MenuItem>
+
+      <MenuItem Name="MenuToolsItem" Header="{x:Static res:UiStrings.MenuTools}">
+        <MenuItem Header="{x:Static res:UiStrings.MenuToolsImportPdfImage}" IsEnabled="{Binding HasOpenDocument}" />
+        <MenuItem Header="{x:Static res:UiStrings.MenuToolsValidateBook}" IsEnabled="{Binding HasOpenDocument}" />
+      </MenuItem>
+    </Menu>
+
+    <!-- Mode Toolbar -->
+    <Border Name="ModeToolbar"
+            DockPanel.Dock="Top"
+            Padding="12,8"
+            BorderThickness="0,0,0,1"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+            Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <TextBlock Text="{x:Static res:UiStrings.ToolbarModeLabel}"
+                     VerticalAlignment="Center"
+                     FontWeight="SemiBold"
+                     Margin="0,0,4,0" />
+
+          <ToggleButton Name="ModeNeumeButton"
+                        Focusable="False"
+                        Content="{x:Static res:UiStrings.ModeNeumeLabel}"
+                        IsChecked="{Binding IsNeumeMode, Mode=OneWay}"
+                        Command="{Binding SwitchModeCommand}"
+                        CommandParameter="{x:Static editing:EditorMode.Neume}" />
+
+          <ToggleButton Name="ModeIsonButton"
+                        Focusable="False"
+                        Content="{x:Static res:UiStrings.ModeIsonLabel}"
+                        IsChecked="{Binding IsIsonMode, Mode=OneWay}"
+                        Command="{Binding SwitchModeCommand}"
+                        CommandParameter="{x:Static editing:EditorMode.Ison}" />
+
+          <ToggleButton Name="ModeFreeTextButton"
+                        Focusable="False"
+                        Content="{x:Static res:UiStrings.ModeFreeTextLabel}"
+                        IsChecked="{Binding IsFreeTextMode, Mode=OneWay}"
+                        Command="{Binding SwitchModeCommand}"
+                        CommandParameter="{x:Static editing:EditorMode.FreeText}" />
+
+          <ToggleButton Name="ModeLyricsButton"
+                        Focusable="False"
+                        Content="{x:Static res:UiStrings.ModeLyricsLabel}"
+                        IsChecked="{Binding IsLyricsMode, Mode=OneWay}"
+                        Command="{Binding SwitchModeCommand}"
+                        CommandParameter="{x:Static editing:EditorMode.Lyrics}" />
+        </StackPanel>
+
+        <ToggleButton Name="ToggleSidePanelButton"
+                      Grid.Column="1"
+                      Focusable="False"
+                      Content="{x:Static res:UiStrings.ToolbarToggleSidePanel}"
+                      IsChecked="{Binding IsSidePanelOpen, Mode=OneWay}"
+                      Command="{Binding ToggleSidePanelCommand}" />
+      </Grid>
+    </Border>
+
+    <!-- Status Bar -->
+    <Border Name="StatusBar"
+            DockPanel.Dock="Bottom"
+            Padding="12,6"
+            BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+            Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Name="StatusModeText"
+                   Grid.Column="0"
+                   Text="{Binding ActiveModeStatusText}"
+                   FontWeight="SemiBold" />
+        <TextBlock Name="StatusDocumentText"
+                   Grid.Column="1"
+                   Margin="16,0,16,0"
+                   Text="{Binding DocumentStatusText}"
+                   Opacity="0.8" />
+        <TextBlock Name="StatusRevisionText"
+                   Grid.Column="2"
+                   Text="{Binding RevisionStatusText}"
+                   Opacity="0.8" />
+      </Grid>
+    </Border>
+
+    <!-- Main Workspace + Collapsible Side Panel -->
+    <Grid ColumnDefinitions="*,Auto">
+      <!-- Empty Document Area -->
+      <Border Name="EmptyDocumentSurface"
+              Grid.Column="0"
+              Padding="32"
+              Background="{DynamicResource SystemControlPageBackgroundChromeLowBrush}">
+        <Border MaxWidth="540"
+                Padding="28"
+                CornerRadius="8"
+                BorderThickness="1"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{x:Static res:UiStrings.EmptyDocumentTitle}"
+                       FontSize="20"
+                       FontWeight="SemiBold" />
+            <TextBlock Text="{x:Static res:UiStrings.EmptyDocumentSubtitle}"
+                       TextWrapping="Wrap"
+                       Opacity="0.85" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{x:Static res:UiStrings.EmptyDocumentModeHintPrefix}"
+                         FontWeight="SemiBold" />
+              <TextBlock Name="EmptySurfaceActiveModeText"
+                         Text="{Binding ActiveModeLabel}"
+                         FontWeight="SemiBold" />
+            </StackPanel>
+            <TextBlock Text="{Binding ActiveModeDescription}"
+                       TextWrapping="Wrap"
+                       Opacity="0.8" />
+            <TextBlock Text="{x:Static res:UiStrings.EmptyDocumentShortcutHint}"
+                       TextWrapping="Wrap"
+                       FontSize="12"
+                       Opacity="0.7" />
+          </StackPanel>
+        </Border>
+      </Border>
+
+      <!-- Collapsible Side Panel -->
+      <Border Name="SidePanel"
+              Grid.Column="1"
+              Width="280"
+              IsVisible="{Binding IsSidePanelOpen}"
+              BorderThickness="1,0,0,0"
+              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+              Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+              Padding="16">
+        <StackPanel Spacing="16">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0"
+                       Text="{x:Static res:UiStrings.SidePanelTitle}"
+                       FontSize="16"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center" />
+            <Button Name="SidePanelCloseButton"
+                    Grid.Column="1"
+                    Focusable="False"
+                    Content="×"
+                    ToolTip.Tip="{x:Static res:UiStrings.SidePanelCloseTooltip}"
+                    Command="{Binding ToggleSidePanelCommand}" />
+          </Grid>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="{x:Static res:UiStrings.SidePanelModeSectionTitle}"
+                       FontWeight="SemiBold"
+                       FontSize="12"
+                       Opacity="0.75" />
+            <TextBlock Name="SidePanelModeLabel"
+                       Text="{Binding ActiveModeLabel}"
+                       FontWeight="SemiBold" />
+            <TextBlock Text="{Binding ActiveModeDescription}"
+                       TextWrapping="Wrap"
+                       FontSize="12"
+                       Opacity="0.85" />
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="{x:Static res:UiStrings.SidePanelDocumentSectionTitle}"
+                       FontWeight="SemiBold"
+                       FontSize="12"
+                       Opacity="0.75" />
+            <TextBlock Text="{Binding DocumentStatusText}"
+                       FontSize="13" />
+            <TextBlock Text="{Binding RevisionStatusText}"
+                       FontSize="12"
+                       Opacity="0.75" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
 </Window>

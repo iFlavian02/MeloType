@@ -1,0 +1,95 @@
+using System.Globalization;
+using System.Resources;
+using ByzWrite.Application.Editing;
+
+namespace ByzWrite.Desktop.Resources;
+
+/// <summary>
+/// Strongly typed accessor for localized UI strings (English default).
+/// </summary>
+public static class UiStrings
+{
+    private static readonly ResourceManager ResourceManager =
+        new("ByzWrite.Desktop.Resources.Strings", typeof(UiStrings).Assembly);
+
+    public static string AppTitle => Get(nameof(AppTitle));
+
+    public static string MenuFile => Get(nameof(MenuFile));
+    public static string MenuFileNew => Get(nameof(MenuFileNew));
+    public static string MenuFileOpen => Get(nameof(MenuFileOpen));
+    public static string MenuFileSave => Get(nameof(MenuFileSave));
+    public static string MenuFileSaveAs => Get(nameof(MenuFileSaveAs));
+    public static string MenuFileExportPdf => Get(nameof(MenuFileExportPdf));
+    public static string MenuFileExit => Get(nameof(MenuFileExit));
+
+    public static string MenuEdit => Get(nameof(MenuEdit));
+    public static string MenuEditUndo => Get(nameof(MenuEditUndo));
+    public static string MenuEditRedo => Get(nameof(MenuEditRedo));
+    public static string MenuEditCut => Get(nameof(MenuEditCut));
+    public static string MenuEditCopy => Get(nameof(MenuEditCopy));
+    public static string MenuEditPaste => Get(nameof(MenuEditPaste));
+
+    public static string MenuView => Get(nameof(MenuView));
+    public static string MenuViewToggleSidePanel => Get(nameof(MenuViewToggleSidePanel));
+    public static string MenuViewModeNeume => Get(nameof(MenuViewModeNeume));
+    public static string MenuViewModeIson => Get(nameof(MenuViewModeIson));
+    public static string MenuViewModeFreeText => Get(nameof(MenuViewModeFreeText));
+    public static string MenuViewModeLyrics => Get(nameof(MenuViewModeLyrics));
+
+    public static string MenuPlayback => Get(nameof(MenuPlayback));
+    public static string MenuPlaybackPlay => Get(nameof(MenuPlaybackPlay));
+    public static string MenuPlaybackPlayFromNeume => Get(nameof(MenuPlaybackPlayFromNeume));
+    public static string MenuPlaybackStop => Get(nameof(MenuPlaybackStop));
+
+    public static string MenuTools => Get(nameof(MenuTools));
+    public static string MenuToolsImportPdfImage => Get(nameof(MenuToolsImportPdfImage));
+    public static string MenuToolsValidateBook => Get(nameof(MenuToolsValidateBook));
+
+    public static string ToolbarModeLabel => Get(nameof(ToolbarModeLabel));
+    public static string ModeNeumeLabel => Get(nameof(ModeNeumeLabel));
+    public static string ModeIsonLabel => Get(nameof(ModeIsonLabel));
+    public static string ModeFreeTextLabel => Get(nameof(ModeFreeTextLabel));
+    public static string ModeLyricsLabel => Get(nameof(ModeLyricsLabel));
+    public static string ModeNeumeDescription => Get(nameof(ModeNeumeDescription));
+    public static string ModeIsonDescription => Get(nameof(ModeIsonDescription));
+    public static string ModeFreeTextDescription => Get(nameof(ModeFreeTextDescription));
+    public static string ModeLyricsDescription => Get(nameof(ModeLyricsDescription));
+    public static string ToolbarToggleSidePanel => Get(nameof(ToolbarToggleSidePanel));
+
+    public static string EmptyDocumentTitle => Get(nameof(EmptyDocumentTitle));
+    public static string EmptyDocumentSubtitle => Get(nameof(EmptyDocumentSubtitle));
+    public static string EmptyDocumentModeHintPrefix => Get(nameof(EmptyDocumentModeHintPrefix));
+    public static string EmptyDocumentShortcutHint => Get(nameof(EmptyDocumentShortcutHint));
+
+    public static string SidePanelTitle => Get(nameof(SidePanelTitle));
+    public static string SidePanelCloseTooltip => Get(nameof(SidePanelCloseTooltip));
+    public static string SidePanelModeSectionTitle => Get(nameof(SidePanelModeSectionTitle));
+    public static string SidePanelDocumentSectionTitle => Get(nameof(SidePanelDocumentSectionTitle));
+
+    public static string DocumentStatusNone => Get(nameof(DocumentStatusNone));
+    public static string StatusModePrefix => Get(nameof(StatusModePrefix));
+    public static string StatusRevisionPrefix => Get(nameof(StatusRevisionPrefix));
+
+    public static string GetModeLabel(EditorMode mode) => mode switch
+    {
+        EditorMode.Neume => ModeNeumeLabel,
+        EditorMode.Ison => ModeIsonLabel,
+        EditorMode.FreeText => ModeFreeTextLabel,
+        EditorMode.Lyrics => ModeLyricsLabel,
+        _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown editor mode."),
+    };
+
+    public static string GetModeDescription(EditorMode mode) => mode switch
+    {
+        EditorMode.Neume => ModeNeumeDescription,
+        EditorMode.Ison => ModeIsonDescription,
+        EditorMode.FreeText => ModeFreeTextDescription,
+        EditorMode.Lyrics => ModeLyricsDescription,
+        _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown editor mode."),
+    };
+
+    private static string Get(string name)
+        => ResourceManager.GetString(name, CultureInfo.CurrentUICulture)
+            ?? ResourceManager.GetString(name, CultureInfo.InvariantCulture)
+            ?? name;
+}

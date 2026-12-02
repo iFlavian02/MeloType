@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "PLAN/status.md": {
-    "mtime": 1796250966.79941,
-    "seen": 1796250974.18327,
-    "ast_hash": "52160ed61ff4761e8a83ec922da94375",
+    "mtime": 1796251085.5698054,
+    "seen": 1796251090.7185175,
+    "ast_hash": "76378a1842670eebd1275b13eea0dd61",
     "semantic_hash": ""
   },
   "Assets/fonts/EZ-CharacterTables.pdf": {
@@ -558,9 +558,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/ViewModels/MainViewModel.cs": {
-    "mtime": 1796250497.7492206,
-    "seen": 1796250974.1832387,
-    "ast_hash": "ce894ecf113016c785e7bf9e1b5f09c0",
+    "mtime": 1796251040.6829035,
+    "seen": 1796251090.71847,
+    "ast_hash": "5676599b31104220a6216b030b915e2a",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/ViewModels/ViewModelBase.cs": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Views/MainWindow.axaml.cs": {
-    "mtime": 1796250499.624212,
-    "seen": 1796250974.1832404,
-    "ast_hash": "0d70fde0d2e4e2b22e806fc50ea13389",
+    "mtime": 1796251042.8655107,
+    "seen": 1796251090.718473,
+    "ast_hash": "3ab9ef5662452791b65307dad6ff9994",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/ByzWrite.Infrastructure.csproj": {
@@ -669,6 +669,60 @@
     "mtime": 1796250446.7317636,
     "seen": 1796250974.1832795,
     "ast_hash": "6e6ebccae65c7f5e7a2054a5273c3306",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Editing/EditorMode.cs": {
+    "mtime": 1796251005.3263447,
+    "seen": 1796251090.7184498,
+    "ast_hash": "41e5bad6754281b86472b0159cfaa48d",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Editing/EditorShellController.cs": {
+    "mtime": 1796251007.487917,
+    "seen": 1796251090.7184522,
+    "ast_hash": "5531155d2039c58dcbf4e3a68db8eddf",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Editing/EditorShellState.cs": {
+    "mtime": 1796251006.1641297,
+    "seen": 1796251090.7184534,
+    "ast_hash": "6158f06af451bfb20f7e268a9773d56d",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Editing/IEditorShellController.cs": {
+    "mtime": 1796251006.815368,
+    "seen": 1796251090.7184548,
+    "ast_hash": "218c6d8a8ff38a5cddf57b24c6e1b9b6",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Desktop/Resources/UiStrings.cs": {
+    "mtime": 1796251023.81452,
+    "seen": 1796251090.7184672,
+    "ast_hash": "6822bce7b19960d0c44c38767286692c",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.DesktopTests/MainWindowShellTests.cs": {
+    "mtime": 1796251054.8440256,
+    "seen": 1796251090.7184849,
+    "ast_hash": "fcda0a655f6c4084d0fc1af677c14072",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Editing/EditorShellControllerTests.cs": {
+    "mtime": 1796251053.275169,
+    "seen": 1796251090.718494,
+    "ast_hash": "cab38ce000cea563f61db26daefe42b2",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Editing/MainViewModelTests.cs": {
+    "mtime": 1796251053.8875082,
+    "seen": 1796251090.718495,
+    "ast_hash": "220aef05f985205b2c565cfe87699ef4",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S01.2.md": {
+    "mtime": 1796251004.4147031,
+    "seen": 1796251090.7185307,
+    "ast_hash": "9dbec1398fd527bd8ec22def511a9ac9",
     "semantic_hash": ""
   }
 }
