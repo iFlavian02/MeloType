@@ -1,0 +1,35 @@
+{
+  "stage": "S00.4",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "architecture": "X64",
+  "pdfRasterizer": {
+    "probePdfPageCount": 1,
+    "probePdfWidthPt": 595,
+    "probePdfHeightPt": 842,
+    "rasterizedWidthPx": 1190,
+    "rasterizedHeightPx": 1684,
+    "referenceWidthPx": 1191,
+    "referenceHeightPx": 1684,
+    "inkPixelRatio": 0.03476,
+    "ezTablePageCount": 5,
+    "ezTableRot90WidthPx": 1649,
+    "ezTableRot90HeightPx": 1275
+  },
+  "dualToneAudio": {
+    "sampleRateHz": 48000,
+    "channels": 2,
+    "durationSeconds": 1.2,
+    "peakAmplitude": 0.5188,
+    "isonFreqHz": 293.66,
+    "melodyFinalFreqHz": 349.23,
+    "goertzelIsonMag": 0.2131,
+    "goertzelMelodyMag": 0.2546,
+    "goertzelControl440HzMag": 0.0014,
+    "simultaneousDualToneVerified": true,
+    "playbackDeviceCount": 2,
+    "defaultDeviceName": "Speakers (Senary Audio)",
+    "audioPlaybackDeviceAvailable": true,
+    "audioPlaybackSucceeded": true,
+    "playbackNote": "Played 1.2s dual-tone PCM (Ison D4 \u002B Melody D4-E4-F4) through MiniAudioEngine."
+  }
+}

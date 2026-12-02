@@ -1,17 +1,17 @@
 # Graph Report - ByzWrite  (2026-12-02)
 
 ## Corpus Check
-- 43 files · ~57,557 words
+- 50 files · ~60,410 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: .axaml 4, .TTF 4, .ttf 2)
 
 ## Summary
-- 464 nodes · 691 edges · 33 communities (31 shown, 2 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 39 edges (avg confidence: 0.88)
+- 512 nodes · 757 edges · 34 communities (29 shown, 5 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 42 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cf78801b`
+- Built from commit: `5f08fdb1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -35,49 +35,49 @@
 - Modelul documentului — ByzWrite
 - edge-cases.md
 - ByzWrite.Spikes.FontProbe.Models
-- ProbeDisplayList
+- NotationFontProfile
 - LoadedFont
 - ClusterComposer.Compose
+- DualToneAudioProbe.cs
+- ADR 001: Platform Dependencies for Shaping, Vector PDF, PDF Rasterization, and PCM Audio
 - FontProfileModels.cs
-- NotationFontProfile
-- SignMapping
-- AnchorRole
+- ProbeDisplayList
 - ProfileValidator
-- WidthClass
+- ViewLocator
 - FontProbe.csproj
 - SubFontRole
-- ContextualVariantRule
-- PlacementMode
-- CompositionStrategy
+- Task: S00.4 — Alegerea dependențelor și probe PDF / Audio
+- DisplayListControl
+- ByzWrite `S00.2` — Font Composition, Text Shaping & Unified Screen/PDF Probe
 
 ## God Nodes (most connected - your core abstractions)
 1. `LoadedFont` - 29 edges
-2. `ProbeDisplayList` - 19 edges
-3. `AnchorRole` - 17 edges
-4. `NotationFontProfile` - 17 edges
-5. `SignMapping` - 17 edges
+2. `ProbeDisplayList` - 20 edges
+3. `NotationFontProfile` - 17 edges
+4. `SignMapping` - 17 edges
+5. `AnchorRole` - 17 edges
 6. `FontRegistry` - 15 edges
-7. `PositionedGlyphRun` - 13 edges
+7. `PositionedGlyphRun` - 14 edges
 8. `ByzWrite.Spikes.FontProbe.Models` - 12 edges
-9. `ProfileValidator` - 11 edges
+9. `DisplayListDrawOp` - 11 edges
 10. `ClusterComposer` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Obiectiv observabil` --references--> `NotationFontProfile`  [INFERRED]
-  docs/tasks/S00.2.md → spikes/font-probe/Models/FontProfileModels.cs
+- `Context verificat` --references--> `ProbeDisplayList`  [INFERRED]
+  docs/tasks/S00.4.md → spikes/font-probe/Models/ProbeDisplayList.cs
 - `Context verificat` --references--> `ProbeDisplayList`  [INFERRED]
   docs/tasks/S00.2.md → spikes/font-probe/Models/ProbeDisplayList.cs
 - `Status implementare — ByzWrite` --references--> `ProbeDisplayList`  [INFERRED]
   PLAN/status.md → spikes/font-probe/Models/ProbeDisplayList.cs
-- `Pași` --references--> `DisplayListRenderer`  [INFERRED]
-  docs/tasks/S00.2.md → spikes/font-probe/Rendering/DisplayListRenderer.cs
-- `Pași` --references--> `ClusterComposer`  [INFERRED]
-  docs/tasks/S00.2.md → spikes/font-probe/Services/ClusterComposer.cs
+- `3. Mandatory Invariant: Unified Shaping (Editor = PDF)` --references--> `PositionedGlyphRun`  [INFERRED]
+  docs/adr/001-platform-dependencies.md → spikes/font-probe/Models/ProbeDisplayList.cs
+- `3. Mandatory Invariant: Unified Shaping (Editor = PDF)` --references--> `DisplayListRenderer`  [INFERRED]
+  docs/adr/001-platform-dependencies.md → spikes/font-probe/Rendering/DisplayListRenderer.cs
 
 ## Import Cycles
 - None detected.
 
-## Communities (33 total, 2 thin omitted)
+## Communities (34 total, 5 thin omitted)
 
 ### Community 0 - "Stage 11 — Recunoaștere AI: evaluare și alegerea abordării"
 Cohesion: 0.09
@@ -88,8 +88,8 @@ Cohesion: 0.10
 Nodes (19): S05.1 — Serializare versionată, S05.2 — Save/Open/Save As, S05.3 — Migrații și validarea arhivei, S05.4 — Autosave și recovery, S05.5 — Resurse și fonturi lipsă, S06.1 — Ruperea rândurilor, S06.2 — Paginare A4, S06.3 — Pagini virtualizate (+11 more)
 
 ### Community 2 - "Avalonia XAML & Namespaces"
-Cohesion: 0.11
-Nodes (8): App, ByzWrite.ViewModels, Program, MainWindow, MainViewModel, Greeting, ViewModelBase, MainWindow
+Cohesion: 0.09
+Nodes (9): App, ByzWrite.ViewModels, Program, App, MainWindow, MainViewModel, Greeting, ViewModelBase (+1 more)
 
 ### Community 3 - "Stage 04 — Editor interactiv și cele patru moduri"
 Cohesion: 0.13
@@ -119,10 +119,6 @@ Nodes (13): S13.1 — Benchmark reprezentativ, S13.2 — Optimizări măsurate, 
 Cohesion: 0.22
 Nodes (8): 1. Contracte între module, 2. Tipuri comune, 3.1 Layout, 3.2 Audiție și pornire din mijloc, 3.3 AI, 3.4 Persistență, 3. Politici și algoritmi, Contracte și politici de execuție — ByzWrite
 
-### Community 10 - "DisplayListDrawOp"
-Cohesion: 0.08
-Nodes (10): ByzWrite `S00.2` — Font Composition, Text Shaping & Unified Screen/PDF Probe, Chosen Composition Strategy: `GeometricAnchors`, Commands, Observations for `S00.4` (Platform Dependencies), Platform Verification Status, DisplayListControl, DisplayList, DisplayListDrawOp (+2 more)
-
 ### Community 11 - "GEMINI.md — ByzWrite Project Instructions"
 Cohesion: 0.25
 Nodes (7): 1. Identity & Stack, 2. Context Routing (Token-Efficient), 3. `agy` Orchestrator Routing (`Neon` vs `Hydrogen`), 4. Hard Architectural Invariants, 5. Anti-Drift & Execution Rules, 6. Standard Verification Commands, GEMINI.md — ByzWrite Project Instructions
@@ -148,79 +144,75 @@ Cohesion: 0.33
 Nodes (5): 1. Structură semantică (tipuri imutabile), 2. Paragraf mixt și secțiune muzicală, 3. Ancore, selecție și editare, 4. Fonturi și poziționare, Modelul documentului — ByzWrite
 
 ### Community 18 - "ByzWrite.Spikes.FontProbe.Models"
-Cohesion: 0.08
-Nodes (10): ByzWrite.Spikes.FontProbe, ByzWrite.Spikes.FontProbe.UI, ByzWrite.Spikes.FontProbe.Models, ByzWrite.Spikes.FontProbe.Rendering, ByzWrite.Spikes.FontProbe.Export, ByzWrite.Views, ByzWrite.Spikes.FontProbe.Services, ByzWrite (+2 more)
+Cohesion: 0.09
+Nodes (8): ByzWrite.Spikes.FontProbe, ByzWrite.Spikes.FontProbe.UI, ByzWrite.Spikes.FontProbe.Models, ByzWrite.Spikes.FontProbe.Rendering, ByzWrite.Views, ByzWrite.Spikes.FontProbe.Services, ByzWrite, Program
 
-### Community 19 - "ProbeDisplayList"
-Cohesion: 0.08
-Nodes (16): Comenzi de verificare, Constrângeri tehnice critice (din `ez-glyph-dump.json`), Context verificat, Criterii de acceptare, Obiectiv observabil, Raport final, Scop, Task: S00.2 — Probă de fonturi, compunere psaltică și text (+8 more)
+### Community 19 - "NotationFontProfile"
+Cohesion: 0.09
+Nodes (18): Comenzi de verificare, Constrângeri tehnice critice (din `ez-glyph-dump.json`), Context verificat, Criterii de acceptare, Obiectiv observabil, Pași, Raport final, Scop (+10 more)
 
 ### Community 20 - "LoadedFont"
-Cohesion: 0.08
-Nodes (16): CmapMode, LegacyAscii, SymbolPua, Unicode, FontRegistry, TextFont, LoadedFont, CmapMode (+8 more)
+Cohesion: 0.10
+Nodes (12): FontRegistry, TextFont, LoadedFont, CmapMode, FamilyName, FilePath, FontId, HbFace (+4 more)
 
 ### Community 21 - "ClusterComposer.Compose"
-Cohesion: 0.21
-Nodes (6): PositionedGlyphRun, ComponentSpec, ComposedCluster, ProbeClusterSpec, ProbeSceneBuilder, ShapedTextResult
+Cohesion: 0.17
+Nodes (8): GuideLine, MeasuredInlineItem, PositionedGlyphRun, ProbeSummary, ComponentSpec, ProbeClusterSpec, ProbeSceneBuilder, ShapedTextResult
 
-### Community 22 - "FontProfileModels.cs"
-Cohesion: 0.15
-Nodes (7): CoordinatePoint, CoordinateUnit, Em, Pt, LicensingMetadata, ProfileMetrics, SubFontDescriptor
+### Community 22 - "DualToneAudioProbe.cs"
+Cohesion: 0.08
+Nodes (8): ByzWrite.Spikes.PlatformProbe, ByzWrite.Spikes.FontProbe.Export, GeometryReportWriter, DualToneAudioProbe, DualToneAudioReport, PdfRasterProbe, PdfRasterReport, Program
 
-### Community 23 - "NotationFontProfile"
-Cohesion: 0.25
-Nodes (4): Pași, GlyphRef, NotationFontProfile, ProfileLoader
-
-### Community 24 - "SignMapping"
-Cohesion: 0.22
-Nodes (6): ColorRole, Accent, PrimaryInk, RubricRed, SignMapping, ClusterComposer
-
-### Community 25 - "AnchorRole"
+### Community 23 - "ADR 001: Platform Dependencies for Shaping, Vector PDF, PDF Rasterization, and PCM Audio"
 Cohesion: 0.20
-Nodes (10): AnchorRole, Above, Below, BottomRight, Center, Ison, Left, Lyrics (+2 more)
+Nodes (9): 1. Context, 2. Decision Summary, 3. Mandatory Invariant: Unified Shaping (Editor = PDF), 4. Exact APIs Consumed, 5. Native Assets & Supported Platforms Matrix, 6. Licensing Audit, 7. Rejected Alternatives, 8. Verification Evidence (+1 more)
 
-### Community 27 - "WidthClass"
-Cohesion: 0.31
-Nodes (5): ContextualCondition, WidthClass, Medium, Narrow, Wide
+### Community 24 - "FontProfileModels.cs"
+Cohesion: 0.06
+Nodes (38): AdvancePolicy, ExplicitEm, UseFontAdvance, ZeroAdvance, AnchorRole, Above, Below, BottomRight (+30 more)
+
+### Community 25 - "ProbeDisplayList"
+Cohesion: 0.33
+Nodes (3): Status implementare — ByzWrite, ProbeDisplayList, DisplayListRenderer
 
 ### Community 28 - "FontProbe.csproj"
-Cohesion: 0.25
-Nodes (7): HarfBuzzSharp (8.3.1.3), SkiaSharp (3.119.4), net10.0, Avalonia (12.1.4), Avalonia.Desktop (12.1.4), Avalonia.Themes.Fluent (12.1.4), Microsoft.NET.Sdk
+Cohesion: 0.17
+Nodes (11): net10.0, HarfBuzzSharp (8.3.1.3), PDFtoImage (5.2.1), SkiaSharp (3.119.4), SoundFlow (1.4.2), Microsoft.NET.Sdk, net10.0, Avalonia (12.1.4) (+3 more)
 
 ### Community 29 - "SubFontRole"
-Cohesion: 0.29
-Nodes (7): SubFontRole, Fthora, Ison, LyricsText, Martyria, PrimaryNotation, Special
+Cohesion: 0.15
+Nodes (12): CmapMode, LegacyAscii, SymbolPua, Unicode, SubFontDescriptor, SubFontRole, Fthora, Ison (+4 more)
 
-### Community 30 - "ContextualVariantRule"
-Cohesion: 0.33
-Nodes (5): AdvancePolicy, ExplicitEm, UseFontAdvance, ZeroAdvance, ContextualVariantRule
+### Community 30 - "Task: S00.4 — Alegerea dependențelor și probe PDF / Audio"
+Cohesion: 0.40
+Nodes (4): Context verificat, Criterii de acceptare, Obiectiv observabil, Task: S00.4 — Alegerea dependențelor și probe PDF / Audio
 
-### Community 31 - "PlacementMode"
-Cohesion: 0.33
-Nodes (6): PlacementMode, Advance, AnchorToBase, BackstrikeFromBaseEnd, BackstrikeFromBaseOrigin, OpenTypeMark
+### Community 31 - "DisplayListControl"
+Cohesion: 0.40
+Nodes (3): Observations for `S00.4` (Platform Dependencies), DisplayListControl, DisplayList
 
-### Community 32 - "CompositionStrategy"
-Cohesion: 0.50
-Nodes (4): CompositionStrategy, GeometricAnchors, Hybrid, OpenTypeGpos
+### Community 32 - "ByzWrite `S00.2` — Font Composition, Text Shaping & Unified Screen/PDF Probe"
+Cohesion: 0.40
+Nodes (4): ByzWrite `S00.2` — Font Composition, Text Shaping & Unified Screen/PDF Probe, Chosen Composition Strategy: `GeometricAnchors`, Commands, Platform Verification Status
 
 ## Knowledge Gaps
-- **65 isolated node(s):** `net10.0`, `Avalonia (12.1.4)`, `Avalonia.Desktop (12.1.4)`, `Avalonia.Themes.Fluent (12.1.4)`, `Avalonia.Fonts.Inter (12.1.4)` (+60 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 253 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **67 isolated node(s):** `net10.0`, `PDFtoImage (5.2.1)`, `SoundFlow (1.4.2)`, `Microsoft.NET.Sdk`, `DisplayList` (+62 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 272 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ByzWrite.Spikes.FontProbe.Models` connect `ByzWrite.Spikes.FontProbe.Models` to `ProbeDisplayList`, `ClusterComposer.Compose`, `FontProfileModels.cs`?**
-  _High betweenness centrality (0.103) - this node is a cross-community bridge._
-- **Are the 4 inferred relationships involving `ProbeDisplayList` (e.g. with `Context verificat` and `Obiectiv observabil`) actually correct?**
-  _`ProbeDisplayList` has 4 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `net10.0`, `Avalonia (12.1.4)`, `Avalonia.Desktop (12.1.4)` to the rest of the system?**
-  _65 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `ByzWrite.Spikes.FontProbe.Models` connect `ByzWrite.Spikes.FontProbe.Models` to `FontProfileModels.cs`, `DualToneAudioProbe.cs`?**
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
+- **Are the 5 inferred relationships involving `ProbeDisplayList` (e.g. with `Context verificat` and `Obiectiv observabil`) actually correct?**
+  _`ProbeDisplayList` has 5 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `net10.0`, `PDFtoImage (5.2.1)`, `SoundFlow (1.4.2)` to the rest of the system?**
+  _67 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Stage 11 — Recunoaștere AI: evaluare și alegerea abordării` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
-- **Why does `ProbeDisplayList` connect `ProbeDisplayList` to `DisplayListDrawOp`, `ClusterComposer.Compose`, `NotationFontProfile`?**
-  _High betweenness centrality (0.079) - this node is a cross-community bridge._
+- **Why does `ProbeDisplayList` connect `ProbeDisplayList` to `Avalonia XAML & Namespaces`, `DisplayListDrawOp`, `ByzWrite.Spikes.FontProbe.Models`, `NotationFontProfile`, `ClusterComposer.Compose`, `DualToneAudioProbe.cs`, `FontProfileModels.cs`, `Task: S00.4 — Alegerea dependențelor și probe PDF / Audio`, `DisplayListControl`?**
+  _High betweenness centrality (0.091) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `NotationFontProfile` (e.g. with `Obiectiv observabil` and `Pași`) actually correct?**
   _`NotationFontProfile` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Stage 05 — Salvare, recuperare și proiecte portabile` be split into smaller, more focused modules?**

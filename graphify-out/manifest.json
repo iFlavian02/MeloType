@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "PLAN/status.md": {
-    "mtime": 1796246202.7980344,
-    "seen": 1796246214.7111034,
-    "ast_hash": "3f54ab6a9df20797673fae3e020ec9f1",
+    "mtime": 1796247829.8628519,
+    "seen": 1796247849.0700285,
+    "ast_hash": "eeb47900a9866747c9720c676c0d07a8",
     "semantic_hash": ""
   },
   "Assets/fonts/EZ-CharacterTables.pdf": {
@@ -273,6 +273,66 @@
     "mtime": 1796246167.0852284,
     "seen": 1796246214.7111096,
     "ast_hash": "0606e756e95058296e3b0af294d22343",
+    "semantic_hash": ""
+  },
+  "spikes/platform-probe/DualToneAudioProbe.cs": {
+    "mtime": 1796247753.9901724,
+    "seen": 1796247849.0700033,
+    "ast_hash": "aa54bb350351592c0ddb475cd43301ef",
+    "semantic_hash": ""
+  },
+  "spikes/platform-probe/PdfRasterProbe.cs": {
+    "mtime": 1796247793.5777063,
+    "seen": 1796247849.0700052,
+    "ast_hash": "45fbc6b7e6ff7bf2f390d34cd5dc9181",
+    "semantic_hash": ""
+  },
+  "spikes/platform-probe/PlatformProbe.csproj": {
+    "mtime": 1796247678.0010233,
+    "seen": 1796247849.0700066,
+    "ast_hash": "b76c23bb264c1381a23aa526e8e11d5b",
+    "semantic_hash": ""
+  },
+  "spikes/platform-probe/Program.cs": {
+    "mtime": 1796247809.6280253,
+    "seen": 1796247849.0700078,
+    "ast_hash": "9009d2af16b68c32c349efdb512f5d2c",
+    "semantic_hash": ""
+  },
+  "spikes/platform-probe/out/platform-probe-report.json": {
+    "mtime": 1796247841.111424,
+    "seen": 1796247849.0700088,
+    "ast_hash": "6a032a6dbb2a3806cf4b39b63a6e1208",
+    "semantic_hash": ""
+  },
+  "docs/adr/001-platform-dependencies.md": {
+    "mtime": 1796247829.0763116,
+    "seen": 1796247849.0700297,
+    "ast_hash": "0483e0ce07e7d3135421dc60f53a4fbb",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S00.4.md": {
+    "mtime": 1796247624.2487662,
+    "seen": 1796247849.0700336,
+    "ast_hash": "8a2585e2e5c7b2c1aab110b484c57ada",
+    "semantic_hash": ""
+  },
+  "spikes/platform-probe/out/rasterized-ez-table-rot90.png": {
+    "mtime": 1796247839.4734151,
+    "seen": 1796247849.0700395,
+    "ast_hash": "0664900e8b7f29fe0ea970916ed4cb99",
+    "semantic_hash": ""
+  },
+  "spikes/platform-probe/out/rasterized-probe-page0.png": {
+    "mtime": 1796247839.3787003,
+    "seen": 1796247849.0700405,
+    "ast_hash": "18c731649fe2050d02c3548ae72879cd",
+    "semantic_hash": ""
+  },
+  "spikes/platform-probe/out/dual-tone-probe.wav": {
+    "mtime": 1796247839.4832919,
+    "seen": 1796247849.0700417,
+    "ast_hash": "ace5e156f96d480671d648b6bb27842a",
     "semantic_hash": ""
   }
 }

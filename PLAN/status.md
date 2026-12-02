@@ -8,8 +8,8 @@ Legenda status: `not started` | `in progress` | `blocked` | `done`
 | --- | --- | --- | --- | --- | --- |
 | S00.1 | Corpus și inventar | in progress | — | `spikes/font-inspect/inspect_ez_fonts.py` | EZ glyph dump (`spikes/font-inspect/ez-glyph-dump.json`) + `docs/fixtures.md` scaffold; așteaptă fixtures reale și `INSTRUCTIONS.doc`/`martyrias.doc` |
 | S00.2 | Probă de fonturi și text | done | — | `dotnet build spikes\font-probe\FontProbe.csproj --no-restore`; `dotnet run --project spikes\font-probe\FontProbe.csproj --no-build -- --headless --out spikes\font-probe\out`; `dotnet build ByzWrite.csproj --no-restore` | Strategia `GeometricAnchors` validată (15 combinații EZ, RO+EL politonic, rând mixt, `notdefCount=0`, `zeroAdvanceBackstrikeDriftPt=0`, `mixedLineCollisionCount=0`, PDF vectorial din același `ProbeDisplayList`). Testat pe Windows; captura macOS lipsește (neaccesibil local). |
-| S00.3 | Probă AI timpurie | not started | — | — | — |
-| S00.4 | Alegerea dependențelor | not started | — | — | — |
+| S00.3 | Probă AI timpurie | blocked | — | — | Pus pe pauză la cererea utilizatorului în așteptarea fixtures reale (`S00.1`) și a cheii/providerului AI. |
+| S00.4 | Alegerea dependențelor | done | — | `dotnet build spikes\platform-probe\PlatformProbe.csproj --no-restore`; `dotnet run --project spikes\platform-probe\PlatformProbe.csproj --no-build -- --out spikes\platform-probe\out`; `dotnet build ByzWrite.csproj --no-restore` | `docs/adr/001-platform-dependencies.md` înghețat: `HarfBuzzSharp 8.3.1.3`, `SkiaSharp 3.119.4`, `PDFtoImage 5.2.1`, `SoundFlow 1.4.2`. Verificat pe Windows (rasterizare PDF + redare audio dual-tone reală); verificarea macOS rămâne pending hardware Mac. |
 | S00.5 | Input și taste | not started | — | — | — |
 | S00.6 | Înghețarea primului catalog | not started | — | — | Poartă Stage 00 |
 | S01.1 | Soluție, reguli de build și NetArchTest | not started | — | — | — |
