@@ -5,7 +5,9 @@ using ByzWrite.Core.Results;
 using ByzWrite.Desktop;
 using ByzWrite.Infrastructure;
 using ByzWrite.Layout;
+using ByzWrite.Layout.Contracts;
 using ByzWrite.Playback;
+using ByzWrite.Playback.Contracts;
 using NetArchTest.Rules;
 using Xunit;
 
@@ -135,6 +137,31 @@ public sealed class ArchitectureTests
         var publicTypes = CoreAssembly.GetExportedTypes()
             .Where(static t => !(t.IsAbstract && t.IsSealed) && !t.IsEnum);
 
+        AssertTypesAreStrictlyImmutable(publicTypes);
+    }
+
+    [Fact]
+    public void LayoutSnapshot_and_PerformanceTimeline_types_must_be_strictly_immutable()
+    {
+        Type[] derivedModelTypes =
+        [
+            typeof(LayoutSnapshot),
+            typeof(PageLayout),
+            typeof(LineLayout),
+            typeof(DisplayGlyphRun),
+            typeof(DisplayGlyph),
+            typeof(HitTestIndex),
+            typeof(HitTestTarget),
+            typeof(PerformanceTimeline),
+            typeof(PerformanceEvent),
+            typeof(RationalBeat),
+        ];
+
+        AssertTypesAreStrictlyImmutable(derivedModelTypes);
+    }
+
+    private static void AssertTypesAreStrictlyImmutable(IEnumerable<Type> publicTypes)
+    {
         foreach (var type in publicTypes)
         {
             foreach (var prop in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))

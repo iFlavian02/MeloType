@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byzwrite.dev/schemas/book-document.schema.json",
+  "title": "ByzWrite BookDocument",
+  "description": "Versioned semantic document contract for ByzWrite (.psbook document.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "documentId",
+    "metadata",
+    "pageSettings",
+    "styles",
+    "musicSections",
+    "blocks",
+    "assets"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "documentId": { "type": "string", "minLength": 1 },
+    "metadata": {
+      "type": "object",
+      "required": ["title", "primaryLanguage"],
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": ["string", "null"] },
+        "composer": { "type": ["string", "null"] },
+        "author": { "type": ["string", "null"] },
+        "primaryLanguage": { "type": "string", "minLength": 1 },
+        "notes": { "type": ["string", "null"] }
+      }
+    },
+    "pageSettings": {
+      "type": "object",
+      "required": ["widthPt", "heightPt", "topMarginPt", "bottomMarginPt", "innerMarginPt", "outerMarginPt"],
+      "properties": {
+        "widthPt": { "type": "number", "exclusiveMinimum": 0 },
+        "heightPt": { "type": "number", "exclusiveMinimum": 0 },
+        "topMarginPt": { "type": "number", "minimum": 0 },
+        "bottomMarginPt": { "type": "number", "minimum": 0 },
+        "innerMarginPt": { "type": "number", "minimum": 0 },
+        "outerMarginPt": { "type": "number", "minimum": 0 },
+        "mirrorMargins": { "type": "boolean" },
+        "headerTemplate": { "type": ["string", "null"] },
+        "footerTemplate": { "type": ["string", "null"] },
+        "showPageNumbers": { "type": "boolean" }
+      }
+    },
+    "styles": {
+      "type": "object",
+      "required": ["paragraphStyles", "textStyles", "musicStyles", "defaultParagraphStyleId", "defaultTextStyleId", "defaultMusicStyleId"]
+    },
+    "musicSections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "initialPitch", "scaleProfile", "tempoBpm"]
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "id"]
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "relativePath", "mediaType"]
+      }
+    }
+  }
+}

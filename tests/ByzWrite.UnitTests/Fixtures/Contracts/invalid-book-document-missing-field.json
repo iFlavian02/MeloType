@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentId": "doc_missing_field",
+  "metadata": { "title": "Missing PageSettings", "primaryLanguage": "ro" },
+  "styles": {
+    "defaultParagraphStyleId": "para.body",
+    "defaultTextStyleId": "text.body",
+    "defaultMusicStyleId": "music.default",
+    "paragraphStyles": [],
+    "textStyles": [],
+    "musicStyles": []
+  },
+  "musicSections": [],
+  "blocks": [],
+  "assets": []
+}

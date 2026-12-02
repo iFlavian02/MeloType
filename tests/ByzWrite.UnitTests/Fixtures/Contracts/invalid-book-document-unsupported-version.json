@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "9.0.0",
+  "documentId": "doc_bad_ver",
+  "metadata": { "title": "Bad Version", "primaryLanguage": "ro" },
+  "pageSettings": {
+    "widthPt": 595.28,
+    "heightPt": 841.89,
+    "topMarginPt": 56.69,
+    "bottomMarginPt": 56.69,
+    "innerMarginPt": 56.69,
+    "outerMarginPt": 56.69
+  },
+  "styles": {
+    "defaultParagraphStyleId": "para.body",
+    "defaultTextStyleId": "text.body",
+    "defaultMusicStyleId": "music.default",
+    "paragraphStyles": [{ "id": "para.body", "name": "Body", "alignment": "Left" }],
+    "textStyles": [{ "id": "text.body", "name": "Body Text", "fontFamily": "Noto Serif", "fontSizePt": 11, "colorHex": "#1A1A1A" }],
+    "musicStyles": [{ "id": "music.default", "name": "Default", "fontProfileId": "ez-psaltica", "fontSizePt": 24 }]
+  },
+  "musicSections": [],
+  "blocks": [],
+  "assets": []
+}

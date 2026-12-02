@@ -1,0 +1,10 @@
+{
+  "requestId": "req_003",
+  "contractVersion": "1.0.0",
+  "notationCatalogVersion": "1.0.0",
+  "providerId": "test-provider",
+  "hasLeadingContext": true,
+  "lines": [],
+  "unknowns": [],
+  "diagnostics": []
+}

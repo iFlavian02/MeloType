@@ -1,0 +1,54 @@
+{
+  "requestId": "req_001",
+  "contractVersion": "1.0.0",
+  "notationCatalogVersion": "1.0.0",
+  "providerId": "test-provider",
+  "modelId": "test-model-v1",
+  "hasLeadingContext": false,
+  "lines": [
+    {
+      "lineIndex": 0,
+      "martyrias": [
+        {
+          "orderIndex": 0,
+          "noteSignId": "martyria.pa_note",
+          "modeSignId": "martyria.pa_sign",
+          "targetPitch": { "stepName": "Pa", "octaveOffset": 0 },
+          "musicalRole": "SectionOpening",
+          "bounds": { "x": 5, "y": 10, "width": 20, "height": 30 }
+        }
+      ],
+      "clusters": [
+        {
+          "orderIndex": 1,
+          "baseSignId": "neume.oligon",
+          "components": [
+            {
+              "signId": "time.klasma",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above",
+              "bounds": { "x": 30, "y": 5, "width": 14, "height": 10 }
+            }
+          ],
+          "lyrics": "Κύ",
+          "isonChange": {
+            "kind": "Set",
+            "pitch": { "stepName": "Pa", "octaveOffset": 0 },
+            "signId": "ison.pa"
+          },
+          "bounds": { "x": 28, "y": 10, "width": 25, "height": 30 },
+          "confidence": 0.91
+        }
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "reason": "Smudged ornament above third neume",
+      "bounds": { "x": 90, "y": 12, "width": 18, "height": 18 },
+      "candidateText": null
+    }
+  ],
+  "diagnostics": [],
+  "confidence": 0.88
+}

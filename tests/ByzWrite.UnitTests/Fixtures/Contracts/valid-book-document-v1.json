@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentId": "doc_valid_v1",
+  "metadata": {
+    "title": "Valid Chant Book",
+    "subtitle": null,
+    "composer": null,
+    "author": "Test",
+    "primaryLanguage": "ro",
+    "notes": null
+  },
+  "pageSettings": {
+    "widthPt": 595.28,
+    "heightPt": 841.89,
+    "topMarginPt": 56.69,
+    "bottomMarginPt": 56.69,
+    "innerMarginPt": 56.69,
+    "outerMarginPt": 56.69,
+    "mirrorMargins": false,
+    "headerTemplate": null,
+    "footerTemplate": null,
+    "showPageNumbers": true
+  },
+  "styles": {
+    "defaultParagraphStyleId": "para.body",
+    "defaultTextStyleId": "text.body",
+    "defaultMusicStyleId": "music.default",
+    "paragraphStyles": [
+      {
+        "id": "para.body",
+        "name": "Body",
+        "alignment": "Left",
+        "lineHeightMultiplier": 1.35,
+        "spaceBeforePt": 0,
+        "spaceAfterPt": 6,
+        "firstLineIndentPt": 0,
+        "defaultTextStyleId": "text.body",
+        "defaultMusicStyleId": "music.default"
+      }
+    ],
+    "textStyles": [
+      {
+        "id": "text.body",
+        "name": "Body Text",
+        "fontFamily": "Noto Serif",
+        "fontSizePt": 11,
+        "colorHex": "#1A1A1A",
+        "isBold": false,
+        "isItalic": false,
+        "isUnderline": false,
+        "language": "ro"
+      },
+      {
+        "id": "text.lyrics",
+        "name": "Lyrics",
+        "fontFamily": "Noto Serif",
+        "fontSizePt": 10,
+        "colorHex": "#1A1A1A",
+        "isBold": false,
+        "isItalic": false,
+        "isUnderline": false,
+        "language": "ro"
+      }
+    ],
+    "musicStyles": [
+      {
+        "id": "music.default",
+        "name": "Default Chant",
+        "fontProfileId": "ez-psaltica",
+        "fontSizePt": 24,
+        "primaryColorHex": "#111111",
+        "rubricColorHex": "#B3261E",
+        "clusterGapEm": 0.25,
+        "lyricsTextStyleId": "text.lyrics"
+      }
+    ]
+  },
+  "musicSections": [
+    {
+      "id": "sec_1",
+      "name": "Chant 1",
+      "initialPitch": { "stepName": "Pa", "octaveOffset": 0, "referenceHz": null },
+      "scaleProfile": { "profileId": "scale.diatonic.default", "displayName": "Diatonic" },
+      "tempoBpm": 72,
+      "isonPolicy": {
+        "isEnabled": true,
+        "initialIsonPitch": { "stepName": "Pa", "octaveOffset": 0, "referenceHz": null },
+        "allowImplicitStart": false
+      },
+      "defaultMusicStyleId": "music.default",
+      "defaultFontProfileId": "ez-psaltica"
+    }
+  ],
+  "blocks": [
+    {
+      "kind": "FlowParagraph",
+      "id": "blk_1",
+      "paragraphStyleId": "para.body",
+      "headingLevel": null,
+      "keepWithNext": false,
+      "inlines": [
+        {
+          "kind": "NeumeCluster",
+          "id": "inl_1",
+          "musicSectionId": "sec_1",
+          "baseSignId": "neume.oligon",
+          "components": [
+            {
+              "id": "cmp_1",
+              "signId": "time.klasma",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above"
+            }
+          ],
+          "lyrics": { "text": "Doa", "textStyleId": "text.lyrics", "language": "ro" },
+          "isonChange": null,
+          "musicFontProfileId": "ez-psaltica",
+          "musicStyleId": "music.default",
+          "visualOverrides": {
+            "baseOffsetEm": { "x": 0, "y": 0 },
+            "lyricsOffsetEm": { "x": 0, "y": 0 },
+            "isonOffsetEm": { "x": 0, "y": 0 },
+            "extraSpaceBeforeEm": 0,
+            "extraSpaceAfterEm": 0,
+            "componentOverrides": []
+          }
+        },
+        {
+          "kind": "TextRun",
+          "id": "inl_2",
+          "text": " mne ",
+          "textStyleId": "text.body"
+        }
+      ]
+    }
+  ],
+  "assets": []
+}

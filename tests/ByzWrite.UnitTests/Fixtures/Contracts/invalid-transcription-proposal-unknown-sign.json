@@ -1,0 +1,23 @@
+{
+  "requestId": "req_004",
+  "contractVersion": "1.0.0",
+  "notationCatalogVersion": "1.0.0",
+  "providerId": "test-provider",
+  "modelId": "test-model-v1",
+  "hasLeadingContext": true,
+  "lines": [
+    {
+      "lineIndex": 0,
+      "martyrias": [],
+      "clusters": [
+        {
+          "orderIndex": 0,
+          "baseSignId": "neume.unknown_ai_sign",
+          "components": []
+        }
+      ]
+    }
+  ],
+  "unknowns": [],
+  "diagnostics": []
+}

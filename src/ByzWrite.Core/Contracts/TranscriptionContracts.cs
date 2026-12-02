@@ -1,0 +1,330 @@
+using System.Collections.Immutable;
+using ByzWrite.Core.Documents;
+using ByzWrite.Core.Results;
+
+namespace ByzWrite.Core.Contracts;
+
+public sealed record BoundingBox(double X, double Y, double Width, double Height);
+
+public sealed record TranscriptionRegion(
+    double X,
+    double Y,
+    double Width,
+    double Height,
+    double RotationDegrees = 0.0);
+
+public sealed record TranscriptionOptions(
+    bool ExpectPolytonicGreek = false,
+    bool DetectIson = true,
+    bool DetectMartyria = true);
+
+public sealed record TranscriptionRequest
+{
+    public TranscriptionRequest(
+        string requestId,
+        string contractVersion,
+        string notationCatalogVersion,
+        int sourcePage,
+        TranscriptionRegion region,
+        string imageMediaType,
+        string imageBase64,
+        ImmutableArray<string> languages,
+        TranscriptionOptions? hints = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(requestId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(contractVersion);
+        ArgumentException.ThrowIfNullOrWhiteSpace(notationCatalogVersion);
+        ArgumentNullException.ThrowIfNull(region);
+        ArgumentException.ThrowIfNullOrWhiteSpace(imageMediaType);
+        ArgumentException.ThrowIfNullOrWhiteSpace(imageBase64);
+
+        RequestId = requestId;
+        ContractVersion = contractVersion;
+        NotationCatalogVersion = notationCatalogVersion;
+        SourcePage = sourcePage;
+        Region = region;
+        ImageMediaType = imageMediaType;
+        ImageBase64 = imageBase64;
+        Languages = ImmutableArrayEquality.Normalize(languages);
+        Hints = hints;
+    }
+
+    public string RequestId { get; init; }
+
+    public string ContractVersion { get; init; }
+
+    public string NotationCatalogVersion { get; init; }
+
+    public int SourcePage { get; init; }
+
+    public TranscriptionRegion Region { get; init; }
+
+    public string ImageMediaType { get; init; }
+
+    public string ImageBase64 { get; init; }
+
+    public ImmutableArray<string> Languages { get; init; }
+
+    public TranscriptionOptions? Hints { get; init; }
+
+    public bool Equals(TranscriptionRequest? other)
+    {
+        if (other is null)
+        {
+            return false;
+        }
+
+        if (ReferenceEquals(this, other))
+        {
+            return true;
+        }
+
+        return string.Equals(RequestId, other.RequestId, StringComparison.Ordinal)
+            && string.Equals(ContractVersion, other.ContractVersion, StringComparison.Ordinal)
+            && string.Equals(NotationCatalogVersion, other.NotationCatalogVersion, StringComparison.Ordinal)
+            && SourcePage == other.SourcePage
+            && Equals(Region, other.Region)
+            && string.Equals(ImageMediaType, other.ImageMediaType, StringComparison.Ordinal)
+            && string.Equals(ImageBase64, other.ImageBase64, StringComparison.Ordinal)
+            && ImmutableArrayEquality.SequenceEqual(Languages, other.Languages)
+            && Equals(Hints, other.Hints);
+    }
+
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(RequestId, StringComparer.Ordinal);
+        hash.Add(ContractVersion, StringComparer.Ordinal);
+        hash.Add(NotationCatalogVersion, StringComparer.Ordinal);
+        hash.Add(SourcePage);
+        hash.Add(Region);
+        hash.Add(ImageMediaType, StringComparer.Ordinal);
+        hash.Add(ImageBase64, StringComparer.Ordinal);
+        hash.Add(ImmutableArrayEquality.GetHashCode(Languages));
+        hash.Add(Hints);
+        return hash.ToHashCode();
+    }
+}
+
+public sealed record TranscriptionComponentProposal(
+    SignId SignId,
+    SemanticRole SemanticRole,
+    AnchorRole AnchorRole,
+    BoundingBox? Bounds = null);
+
+public sealed record TranscriptionClusterProposal
+{
+    public TranscriptionClusterProposal(
+        int orderIndex,
+        SignId baseSignId,
+        ImmutableArray<TranscriptionComponentProposal> components = default,
+        string? lyrics = null,
+        IsonChange? isonChange = null,
+        BoundingBox? bounds = null,
+        double? confidence = null)
+    {
+        OrderIndex = orderIndex;
+        BaseSignId = baseSignId;
+        Components = ImmutableArrayEquality.Normalize(components);
+        Lyrics = lyrics;
+        IsonChange = isonChange;
+        Bounds = bounds;
+        Confidence = confidence;
+    }
+
+    public int OrderIndex { get; init; }
+
+    public SignId BaseSignId { get; init; }
+
+    public ImmutableArray<TranscriptionComponentProposal> Components { get; init; }
+
+    public string? Lyrics { get; init; }
+
+    public IsonChange? IsonChange { get; init; }
+
+    public BoundingBox? Bounds { get; init; }
+
+    public double? Confidence { get; init; }
+
+    public bool Equals(TranscriptionClusterProposal? other)
+    {
+        if (other is null)
+        {
+            return false;
+        }
+
+        if (ReferenceEquals(this, other))
+        {
+            return true;
+        }
+
+        return OrderIndex == other.OrderIndex
+            && BaseSignId == other.BaseSignId
+            && ImmutableArrayEquality.SequenceEqual(Components, other.Components)
+            && string.Equals(Lyrics, other.Lyrics, StringComparison.Ordinal)
+            && Equals(IsonChange, other.IsonChange)
+            && Equals(Bounds, other.Bounds)
+            && Nullable.Equals(Confidence, other.Confidence);
+    }
+
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(OrderIndex);
+        hash.Add(BaseSignId);
+        hash.Add(ImmutableArrayEquality.GetHashCode(Components));
+        hash.Add(Lyrics, StringComparer.Ordinal);
+        hash.Add(IsonChange);
+        hash.Add(Bounds);
+        hash.Add(Confidence);
+        return hash.ToHashCode();
+    }
+}
+
+public sealed record TranscriptionMartyriaProposal(
+    int OrderIndex,
+    SignId NoteSignId,
+    SignId? ModeSignId,
+    PitchDescriptor TargetPitch,
+    MartyriaRole MusicalRole,
+    BoundingBox? Bounds = null);
+
+public sealed record TranscriptionUnknown(
+    string Reason,
+    BoundingBox Bounds,
+    string? CandidateText = null);
+
+public sealed record TranscriptionLineProposal
+{
+    public TranscriptionLineProposal(
+        int lineIndex,
+        ImmutableArray<TranscriptionClusterProposal> clusters = default,
+        ImmutableArray<TranscriptionMartyriaProposal> martyrias = default)
+    {
+        LineIndex = lineIndex;
+        Clusters = ImmutableArrayEquality.Normalize(clusters);
+        Martyrias = ImmutableArrayEquality.Normalize(martyrias);
+    }
+
+    public int LineIndex { get; init; }
+
+    public ImmutableArray<TranscriptionClusterProposal> Clusters { get; init; }
+
+    public ImmutableArray<TranscriptionMartyriaProposal> Martyrias { get; init; }
+
+    public bool Equals(TranscriptionLineProposal? other)
+    {
+        if (other is null)
+        {
+            return false;
+        }
+
+        if (ReferenceEquals(this, other))
+        {
+            return true;
+        }
+
+        return LineIndex == other.LineIndex
+            && ImmutableArrayEquality.SequenceEqual(Clusters, other.Clusters)
+            && ImmutableArrayEquality.SequenceEqual(Martyrias, other.Martyrias);
+    }
+
+    public override int GetHashCode()
+        => HashCode.Combine(
+            LineIndex,
+            ImmutableArrayEquality.GetHashCode(Clusters),
+            ImmutableArrayEquality.GetHashCode(Martyrias));
+}
+
+public sealed record TranscriptionProposal
+{
+    public TranscriptionProposal(
+        string requestId,
+        string contractVersion,
+        string notationCatalogVersion,
+        string providerId,
+        string modelId,
+        bool hasLeadingContext,
+        ImmutableArray<TranscriptionLineProposal> lines,
+        ImmutableArray<TranscriptionUnknown> unknowns = default,
+        ImmutableArray<Diagnostic> diagnostics = default,
+        double? confidence = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(requestId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(contractVersion);
+        ArgumentException.ThrowIfNullOrWhiteSpace(notationCatalogVersion);
+        ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(modelId);
+
+        RequestId = requestId;
+        ContractVersion = contractVersion;
+        NotationCatalogVersion = notationCatalogVersion;
+        ProviderId = providerId;
+        ModelId = modelId;
+        HasLeadingContext = hasLeadingContext;
+        Lines = ImmutableArrayEquality.Normalize(lines);
+        Unknowns = ImmutableArrayEquality.Normalize(unknowns);
+        Diagnostics = ImmutableArrayEquality.Normalize(diagnostics);
+        Confidence = confidence;
+    }
+
+    public string RequestId { get; init; }
+
+    public string ContractVersion { get; init; }
+
+    public string NotationCatalogVersion { get; init; }
+
+    public string ProviderId { get; init; }
+
+    public string ModelId { get; init; }
+
+    public bool HasLeadingContext { get; init; }
+
+    public ImmutableArray<TranscriptionLineProposal> Lines { get; init; }
+
+    public ImmutableArray<TranscriptionUnknown> Unknowns { get; init; }
+
+    public ImmutableArray<Diagnostic> Diagnostics { get; init; }
+
+    public double? Confidence { get; init; }
+
+    public bool Equals(TranscriptionProposal? other)
+    {
+        if (other is null)
+        {
+            return false;
+        }
+
+        if (ReferenceEquals(this, other))
+        {
+            return true;
+        }
+
+        return string.Equals(RequestId, other.RequestId, StringComparison.Ordinal)
+            && string.Equals(ContractVersion, other.ContractVersion, StringComparison.Ordinal)
+            && string.Equals(NotationCatalogVersion, other.NotationCatalogVersion, StringComparison.Ordinal)
+            && string.Equals(ProviderId, other.ProviderId, StringComparison.Ordinal)
+            && string.Equals(ModelId, other.ModelId, StringComparison.Ordinal)
+            && HasLeadingContext == other.HasLeadingContext
+            && ImmutableArrayEquality.SequenceEqual(Lines, other.Lines)
+            && ImmutableArrayEquality.SequenceEqual(Unknowns, other.Unknowns)
+            && ImmutableArrayEquality.SequenceEqual(Diagnostics, other.Diagnostics)
+            && Nullable.Equals(Confidence, other.Confidence);
+    }
+
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(RequestId, StringComparer.Ordinal);
+        hash.Add(ContractVersion, StringComparer.Ordinal);
+        hash.Add(NotationCatalogVersion, StringComparer.Ordinal);
+        hash.Add(ProviderId, StringComparer.Ordinal);
+        hash.Add(ModelId, StringComparer.Ordinal);
+        hash.Add(HasLeadingContext);
+        hash.Add(ImmutableArrayEquality.GetHashCode(Lines));
+        hash.Add(ImmutableArrayEquality.GetHashCode(Unknowns));
+        hash.Add(ImmutableArrayEquality.GetHashCode(Diagnostics));
+        hash.Add(Confidence);
+        return hash.ToHashCode();
+    }
+}
