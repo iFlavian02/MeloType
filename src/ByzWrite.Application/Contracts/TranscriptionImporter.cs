@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using ByzWrite.Core.Catalog;
 using ByzWrite.Core.Contracts;
 using ByzWrite.Core.Documents;
+using ByzWrite.Core.Editing;
 using ByzWrite.Core.Results;
 using ByzWrite.Core.Validation;
 
@@ -94,5 +95,36 @@ public sealed class TranscriptionImporter : ITranscriptionImporter
             proposal.Unknowns,
             bookmark,
             !proposal.HasLeadingContext));
+    }
+
+    public Result<TranscriptionImportTransactionResult, Diagnostic> BuildImportTransaction(
+        TranscriptionProposal proposal,
+        InsertionBookmark bookmark,
+        MusicSectionId targetSectionId,
+        NotationCatalog catalog,
+        FontProfileId? fontProfileId = null,
+        StyleId? musicStyleId = null)
+    {
+        var prepared = PrepareImport(proposal, bookmark, targetSectionId, catalog, fontProfileId, musicStyleId);
+        if (prepared.IsFailure)
+        {
+            return Result.Fail<TranscriptionImportTransactionResult>(prepared.Error);
+        }
+
+        var caret = bookmark.LeftInlineId is { } leftId
+            ? CaretPosition.AfterInline(bookmark.BlockId, leftId)
+            : bookmark.RightInlineId is { } rightId
+                ? CaretPosition.BeforeInline(bookmark.BlockId, rightId)
+                : CaretPosition.AtBlockStart(bookmark.BlockId);
+
+        var transaction = new EditTransaction(
+            "Import AI Transcription",
+            [new InsertInlinesAtCaretOperation(caret, prepared.Value.ImportedNodes, remapMusicalSectionToContext: true)],
+            DocumentSelection.Collapsed(caret));
+
+        return Result.Ok(new TranscriptionImportTransactionResult(
+            transaction,
+            prepared.Value.Unknowns,
+            prepared.Value.RequiresDestinationContext));
     }
 }
