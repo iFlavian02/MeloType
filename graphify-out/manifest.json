@@ -84,8 +84,8 @@
     "semantic_hash": ""
   },
   "PLAN/status.md": {
-    "mtime": 1796251440.1286564,
-    "seen": 1796251447.0645614,
+    "mtime": 1796251831.293936,
+    "seen": 1796252722.1123693,
     "ast_hash": "f8a66bf8a09342958f11fc34e24575e0",
     "semantic_hash": ""
   },
@@ -480,417 +480,417 @@
     "semantic_hash": ""
   },
   "ByzWrite.sln": {
-    "mtime": 1796250543.4468336,
-    "seen": 1796250974.183174,
+    "mtime": 1796251831.2908382,
+    "seen": 1796252722.1122403,
     "ast_hash": "88615913898192a70aa32794a6f9b94a",
     "semantic_hash": ""
   },
   "global.json": {
-    "mtime": 1796250447.4978044,
-    "seen": 1796250974.1831806,
-    "ast_hash": "be898355a76bba7c9e864e085e83a229",
+    "mtime": 1796251831.2959425,
+    "seen": 1796252722.1122463,
+    "ast_hash": "fbd59c1fa28c395781b7134d4765efa0",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/ApplicationAssemblyMarker.cs": {
-    "mtime": 1796250475.7471297,
-    "seen": 1796250974.1832275,
-    "ast_hash": "626dd6c5233a6adf4bb8cc61d94a715e",
+    "mtime": 1796251831.3604212,
+    "seen": 1796252722.112292,
+    "ast_hash": "e4d4c61bcd5e06b3851953de0a43ce9c",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/ByzWrite.Application.csproj": {
-    "mtime": 1796250473.792169,
-    "seen": 1796250974.183229,
-    "ast_hash": "396a134723d9e3b0fb2f24f8eaf69ba9",
+    "mtime": 1796251831.36143,
+    "seen": 1796252722.112293,
+    "ast_hash": "7f3f4df598b7c875df82c842fedd789d",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/ByzWrite.Core.csproj": {
-    "mtime": 1796250913.6754367,
-    "seen": 1796250974.1832297,
-    "ast_hash": "ace67a9a69de22c2165585869f4cbb12",
+    "mtime": 1796251831.3706722,
+    "seen": 1796252722.1123097,
+    "ast_hash": "30b06912e9692fb2129d46cd93cc1d60",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Results/Diagnostic.cs": {
-    "mtime": 1796250466.168665,
-    "seen": 1796250974.1832306,
-    "ast_hash": "eae1aa0a3335b6c5cef3e5938671e6d7",
+    "mtime": 1796251831.3706722,
+    "seen": 1796252722.1123104,
+    "ast_hash": "cdff32b6c5b5cde4a114d93d980ad6b2",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Results/DiagnosticSeverity.cs": {
-    "mtime": 1796250465.08514,
-    "seen": 1796250974.1832325,
-    "ast_hash": "6d1e50f26d63d9bc80ecc46c4ce0e6ea",
+    "mtime": 1796251831.3716638,
+    "seen": 1796252722.1123116,
+    "ast_hash": "1a0d13173971fe4c032d7dd15286238c",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Results/Result.cs": {
-    "mtime": 1796250588.9883327,
-    "seen": 1796250974.1832333,
-    "ast_hash": "1930e015b81851c513411b02f75719ad",
+    "mtime": 1796251831.3716638,
+    "seen": 1796252722.1123128,
+    "ast_hash": "3c0e724d01329e924b61b0e551cb023a",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Results/Unit.cs": {
-    "mtime": 1796250466.7611237,
-    "seen": 1796250974.183234,
-    "ast_hash": "cda72ab04844cb4404a4959d04fbb915",
+    "mtime": 1796251831.3716638,
+    "seen": 1796252722.1123137,
+    "ast_hash": "cc0750f9f50404ba82d6219230ec222a",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/App.axaml.cs": {
-    "mtime": 1796251190.879011,
-    "seen": 1796251343.685186,
-    "ast_hash": "80ba1a14385a9030a3e04b68c8639baf",
+    "mtime": 1796251831.3726668,
+    "seen": 1796252722.1123147,
+    "ast_hash": "1779860dc84c0a5d07e4b8a9c448047c",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/ByzWrite.Desktop.csproj": {
-    "mtime": 1796251188.892799,
-    "seen": 1796251343.6851869,
-    "ast_hash": "d536caec4fe45c0775b9e323bbefe02d",
+    "mtime": 1796251831.3726668,
+    "seen": 1796252722.1123157,
+    "ast_hash": "a34a6b301d91538bd2d6f97b7a6481c2",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Program.cs": {
-    "mtime": 1796250494.5719137,
-    "seen": 1796250974.183237,
-    "ast_hash": "1a443f77b8a976b35a2ec199645a531b",
+    "mtime": 1796251831.3726668,
+    "seen": 1796252722.1123173,
+    "ast_hash": "ce2b4c1ff81c0e447763248ae39d7e3d",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/ViewLocator.cs": {
-    "mtime": 1796250495.6856074,
-    "seen": 1796250974.1832378,
-    "ast_hash": "28af550a84e196e1fb481b31a6f92e50",
+    "mtime": 1796251831.3742833,
+    "seen": 1796252722.1123192,
+    "ast_hash": "412ad04097c945bc5adf36bb5fb6f0e9",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/ViewModels/MainViewModel.cs": {
-    "mtime": 1796251191.928634,
-    "seen": 1796251343.6851938,
-    "ast_hash": "7e07d55acfda2981afddc7d795028676",
+    "mtime": 1796251831.374603,
+    "seen": 1796252722.1123202,
+    "ast_hash": "346eebedfd9fe3e8303e326f37b854cd",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/ViewModels/ViewModelBase.cs": {
-    "mtime": 1796250496.6401794,
-    "seen": 1796250974.1832395,
-    "ast_hash": "08fc838d6c7b4837f84f63ec0114b005",
+    "mtime": 1796251831.374603,
+    "seen": 1796252722.1123211,
+    "ast_hash": "9854de80b0be7b8c210315544ac42f47",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Views/MainWindow.axaml.cs": {
-    "mtime": 1796251193.736742,
-    "seen": 1796251343.685196,
-    "ast_hash": "fc8faaaf26922d249783a67a21ffaee3",
+    "mtime": 1796251831.3757303,
+    "seen": 1796252722.1123219,
+    "ast_hash": "7712c99a78c593258272040c5edc70a4",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/ByzWrite.Infrastructure.csproj": {
-    "mtime": 1796251170.5240428,
-    "seen": 1796251343.6851988,
-    "ast_hash": "7fd76b488b23a17903559fe05a01efe6",
+    "mtime": 1796251831.3757303,
+    "seen": 1796252722.112324,
+    "ast_hash": "c5543c3d893f3789299c098cd04b6ffb",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/InfrastructureAssemblyMarker.cs": {
-    "mtime": 1796250480.6038318,
-    "seen": 1796250974.1832423,
-    "ast_hash": "0d490fa8de37048104c2170f8dc6616b",
+    "mtime": 1796251831.377732,
+    "seen": 1796252722.1123273,
+    "ast_hash": "eac9f883c09e853f564519d3f66ebe5f",
     "semantic_hash": ""
   },
   "src/ByzWrite.Layout/ByzWrite.Layout.csproj": {
-    "mtime": 1796250476.426467,
-    "seen": 1796250974.183243,
-    "ast_hash": "2c9254bf8b15e26199d4c350eb3978ef",
+    "mtime": 1796251831.3793538,
+    "seen": 1796252722.1123328,
+    "ast_hash": "f28ee03a1b07575d8756ff8a572c1502",
     "semantic_hash": ""
   },
   "src/ByzWrite.Layout/LayoutAssemblyMarker.cs": {
-    "mtime": 1796250477.1873465,
-    "seen": 1796250974.183244,
-    "ast_hash": "76f4dce0f8126e4225329183c4884479",
+    "mtime": 1796251831.3793538,
+    "seen": 1796252722.1123338,
+    "ast_hash": "193e8a2d3c10e167523fe269b81c0b63",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/ByzWrite.Playback.csproj": {
-    "mtime": 1796250477.9205468,
-    "seen": 1796250974.1832447,
-    "ast_hash": "a1ab47202a6e872b8b02daaa52c26cb6",
+    "mtime": 1796251831.3793538,
+    "seen": 1796252722.112335,
+    "ast_hash": "cc642a31da2a549bd30d3a72cacd219e",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/PlaybackAssemblyMarker.cs": {
-    "mtime": 1796250478.8815284,
-    "seen": 1796250974.183246,
-    "ast_hash": "fba368de53940f1a5ef7398e16887b39",
+    "mtime": 1796251831.3793538,
+    "seen": 1796252722.112336,
+    "ast_hash": "700f3be9b40a7f96d0672b74ea156d2f",
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/ByzWrite.DesktopTests.csproj": {
-    "mtime": 1796250699.153509,
-    "seen": 1796250974.1832466,
-    "ast_hash": "8c5cda0e2f99896ff81536c9ebb3dbde",
+    "mtime": 1796251831.38028,
+    "seen": 1796252722.1123374,
+    "ast_hash": "0e9750333234a72a3b43cbc47b1b433d",
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/DesktopSmokeTests.cs": {
-    "mtime": 1796251226.5236614,
-    "seen": 1796251343.6852157,
-    "ast_hash": "3db6f9f63dd8bddbde28fdbe6073efd5",
+    "mtime": 1796251831.38028,
+    "seen": 1796252722.1123393,
+    "ast_hash": "078795e925d2db74de83c31404565e31",
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/TestAppBuilder.cs": {
-    "mtime": 1796250533.161135,
-    "seen": 1796250974.1832483,
-    "ast_hash": "19a79c254c823c04e2d0e1a50d782b01",
+    "mtime": 1796251831.3814192,
+    "seen": 1796252722.1123421,
+    "ast_hash": "6ad3d462223daee3e4d02b137a57277c",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/ByzWrite.IntegrationTests.csproj": {
-    "mtime": 1796250698.5701373,
-    "seen": 1796250974.1832492,
-    "ast_hash": "23232d669e07111a6669b7f7c1c217f9",
+    "mtime": 1796251831.3814192,
+    "seen": 1796252722.112343,
+    "ast_hash": "2d44b0eb113c074f02da22970fc94adb",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/IntegrationSmokeTests.cs": {
-    "mtime": 1796250531.629389,
-    "seen": 1796250974.18325,
-    "ast_hash": "a08d4de3d55344098290f8eb0cd1aa67",
+    "mtime": 1796251831.3824258,
+    "seen": 1796252722.1123447,
+    "ast_hash": "7b48008c7a0bc1da25d885032ed330b2",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Architecture/ArchitectureRuleValidator.cs": {
-    "mtime": 1796250516.5722623,
-    "seen": 1796250974.183251,
-    "ast_hash": "9ea05b1f40129507c50052698b3a2cce",
+    "mtime": 1796251831.3824258,
+    "seen": 1796252722.1123457,
+    "ast_hash": "344896e4d52ee6cb5498354c97949014",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Architecture/ArchitectureTests.cs": {
-    "mtime": 1796251320.4513414,
-    "seen": 1796251343.6852255,
-    "ast_hash": "d3382429e421a66a7c220f85a7688340",
+    "mtime": 1796251831.383427,
+    "seen": 1796252722.1123466,
+    "ast_hash": "ddbeba4efb205671117344e15296f285",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/ByzWrite.UnitTests.csproj": {
-    "mtime": 1796250697.7735462,
-    "seen": 1796250974.1832526,
-    "ast_hash": "88afb488ef627c814e4558c77daae10b",
+    "mtime": 1796251831.383427,
+    "seen": 1796252722.1123476,
+    "ast_hash": "6f3b900730ba4cc0e6a5e972e1c5ee99",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Results/ResultTests.cs": {
-    "mtime": 1796250518.6633606,
-    "seen": 1796250974.1832533,
-    "ast_hash": "67385cd4a7d594a3946971ded7498bc8",
+    "mtime": 1796251831.3850598,
+    "seen": 1796252722.112352,
+    "ast_hash": "115f0a13c94da321aeec3876d7d7a400",
     "semantic_hash": ""
   },
   "docs/tasks/S01.1.md": {
-    "mtime": 1796250446.7317636,
-    "seen": 1796250974.1832795,
-    "ast_hash": "6e6ebccae65c7f5e7a2054a5273c3306",
+    "mtime": 1796251831.293936,
+    "seen": 1796252722.1123786,
+    "ast_hash": "5f71456176e67e1aebdfaff2c0b7204c",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/EditorMode.cs": {
-    "mtime": 1796251005.3263447,
-    "seen": 1796251090.7184498,
-    "ast_hash": "41e5bad6754281b86472b0159cfaa48d",
+    "mtime": 1796251831.36143,
+    "seen": 1796252722.112295,
+    "ast_hash": "d444349d86a11641ce2f42751c78c14b",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/EditorShellController.cs": {
-    "mtime": 1796251156.722479,
-    "seen": 1796251343.6851616,
-    "ast_hash": "dac6d480fea068cc56f72873bfd64b6a",
+    "mtime": 1796251831.3630495,
+    "seen": 1796252722.112296,
+    "ast_hash": "15d3d760d591458897b4574fb4f9bfda",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/EditorShellState.cs": {
-    "mtime": 1796251006.1641297,
-    "seen": 1796251090.7184534,
-    "ast_hash": "6158f06af451bfb20f7e268a9773d56d",
+    "mtime": 1796251831.36365,
+    "seen": 1796252722.1122973,
+    "ast_hash": "30b55e191b023d2fd9a563a950f63e60",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/IEditorShellController.cs": {
-    "mtime": 1796251006.815368,
-    "seen": 1796251090.7184548,
-    "ast_hash": "218c6d8a8ff38a5cddf57b24c6e1b9b6",
+    "mtime": 1796251831.36365,
+    "seen": 1796252722.1122983,
+    "ast_hash": "069a4f114ffb3c414c9fb2217c63b2fd",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Resources/UiStrings.cs": {
-    "mtime": 1796251023.81452,
-    "seen": 1796251090.7184672,
-    "ast_hash": "6822bce7b19960d0c44c38767286692c",
+    "mtime": 1796251831.3736475,
+    "seen": 1796252722.1123185,
+    "ast_hash": "7e17659397e7a5d4809a39e9f8028823",
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/MainWindowShellTests.cs": {
-    "mtime": 1796251227.4756465,
-    "seen": 1796251343.6852171,
-    "ast_hash": "fedef94a894ef3f3f7874d6864ba6641",
+    "mtime": 1796251831.3814192,
+    "seen": 1796252722.1123402,
+    "ast_hash": "a15beeb0a3087228acea74da8900e5e2",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Editing/EditorShellControllerTests.cs": {
-    "mtime": 1796251209.118155,
-    "seen": 1796251343.6852279,
-    "ast_hash": "58b9fee83e242c11c73f45e594839c2a",
+    "mtime": 1796251831.383427,
+    "seen": 1796252722.1123483,
+    "ast_hash": "308e958e57f75713a34e90172db7c22c",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Editing/MainViewModelTests.cs": {
-    "mtime": 1796251210.1095362,
-    "seen": 1796251343.685229,
-    "ast_hash": "38c050004d3c49766fe8d0d91182062e",
+    "mtime": 1796251831.383427,
+    "seen": 1796252722.1123495,
+    "ast_hash": "12bd58842056fa985159f97b5d6a4a63",
     "semantic_hash": ""
   },
   "docs/tasks/S01.2.md": {
-    "mtime": 1796251004.4147031,
-    "seen": 1796251090.7185307,
-    "ast_hash": "9dbec1398fd527bd8ec22def511a9ac9",
+    "mtime": 1796251831.2949424,
+    "seen": 1796252722.1123798,
+    "ast_hash": "e1a9af2b0b3357ad4b1dc63930238f96",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Logging/IOperationLogger.cs": {
-    "mtime": 1796251140.3905914,
-    "seen": 1796251343.6851661,
-    "ast_hash": "152af77570aea6660877efa5a217d129",
+    "mtime": 1796251831.36365,
+    "seen": 1796252722.1122992,
+    "ast_hash": "76f0e3848a4188779dbf3eba5feac0fd",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Logging/LogSanitizer.cs": {
-    "mtime": 1796251139.6934292,
-    "seen": 1796251343.6851673,
-    "ast_hash": "dec1894679fe7f41aba3d74a2267f083",
+    "mtime": 1796251831.3654923,
+    "seen": 1796252722.1123004,
+    "ast_hash": "1db15a0aa87c8c16c79696f6a0816804",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Logging/OperationId.cs": {
-    "mtime": 1796251138.7921891,
-    "seen": 1796251343.6851687,
-    "ast_hash": "1dcfad842d17eef811014e3df101d3cd",
+    "mtime": 1796251831.3654923,
+    "seen": 1796252722.1123013,
+    "ast_hash": "929f2e623e95c40a9fb001180a8ee592",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Services/BackendRuntimeInfo.cs": {
-    "mtime": 1796251149.6182444,
-    "seen": 1796251343.68517,
-    "ast_hash": "89df33abbc9aed712acd974c6927aafe",
+    "mtime": 1796251831.3654923,
+    "seen": 1796252722.112302,
+    "ast_hash": "416ce960ae8363b5732a9e73d100e7a3",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Services/BackendRuntimeRegistry.cs": {
-    "mtime": 1796251155.9227934,
-    "seen": 1796251343.685171,
-    "ast_hash": "bd5b619360ea4b6bd47470528b685eba",
+    "mtime": 1796251831.3667295,
+    "seen": 1796252722.112303,
+    "ast_hash": "64857132cf85626f79470c466aede9a7",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Services/IAudioBackendService.cs": {
-    "mtime": 1796251153.1999202,
-    "seen": 1796251343.6851723,
-    "ast_hash": "b3710ea7fd47cb976ab6cf53ff281085",
+    "mtime": 1796251831.3667295,
+    "seen": 1796252722.1123042,
+    "ast_hash": "46d46238d0a5542bf271e5112e5cd5f7",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Services/IBackendRuntimeRegistry.cs": {
-    "mtime": 1796251154.903841,
-    "seen": 1796251343.6851733,
-    "ast_hash": "c5c404c448056095d8eed1a04a150ee4",
+    "mtime": 1796251831.3667295,
+    "seen": 1796252722.112305,
+    "ast_hash": "7fb07d8e6d4bc5be21294ee78907315f",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Services/IFileSystemService.cs": {
-    "mtime": 1796251150.5013072,
-    "seen": 1796251343.6851742,
-    "ast_hash": "e26ae4580fc2e60fdeb5457be4eeb6f2",
+    "mtime": 1796251831.3683712,
+    "seen": 1796252722.1123059,
+    "ast_hash": "7ca9a9801b2411643f91b2b0181dbafe",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Services/IFontAssetDiscoveryService.cs": {
-    "mtime": 1796251151.4315743,
-    "seen": 1796251343.6851752,
-    "ast_hash": "d596c7a03a494c6fde353d0a18aa1b7d",
+    "mtime": 1796251831.3695242,
+    "seen": 1796252722.1123068,
+    "ast_hash": "58684f34a983b3eecde5a39281da61fb",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Services/IPdfRuntimeService.cs": {
-    "mtime": 1796251152.30966,
-    "seen": 1796251343.6851764,
-    "ast_hash": "060d19f6299d020a7a314b578f1c6f9c",
+    "mtime": 1796251831.3695242,
+    "seen": 1796252722.1123078,
+    "ast_hash": "ced71a67c3c4965e50edc92d99ea54db",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Services/IRecognitionBackendService.cs": {
-    "mtime": 1796251154.13969,
-    "seen": 1796251343.6851776,
-    "ast_hash": "81be27104ca84cca677b13584ad44841",
+    "mtime": 1796251831.3695242,
+    "seen": 1796252722.1123087,
+    "ast_hash": "04292081933b44711806ee677b570056",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Composition/CompositionRoot.cs": {
-    "mtime": 1796251189.846892,
-    "seen": 1796251343.685188,
-    "ast_hash": "4824eb2d5283c17a1167b07308e58980",
+    "mtime": 1796251831.3726668,
+    "seen": 1796252722.1123164,
+    "ast_hash": "dc25f4f71ffe98213339d089032d8cb1",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Audio/SoundFlowAudioBackendService.cs": {
-    "mtime": 1796251175.3778932,
-    "seen": 1796251343.6851974,
-    "ast_hash": "6ba488485cb81be5170cdbab12ee1c08",
+    "mtime": 1796251831.3757303,
+    "seen": 1796252722.112323,
+    "ast_hash": "47fda6f629d7588420f4cc246f380abc",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/DependencyInjection/InfrastructureServiceCollectionExtensions.cs": {
-    "mtime": 1796251177.4076397,
-    "seen": 1796251343.6852,
-    "ast_hash": "e8e173f5a7a0fb3e6d662d1b289d8cad",
+    "mtime": 1796251831.3767462,
+    "seen": 1796252722.1123252,
+    "ast_hash": "50aa68d18eb7e7df90498e3f91bce62b",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Fonts/HarfBuzzFontAssetDiscoveryService.cs": {
-    "mtime": 1796251173.3499277,
-    "seen": 1796251343.6852012,
-    "ast_hash": "b9c95df84d74cfb2f3cf5d19fc09f809",
+    "mtime": 1796251831.3767462,
+    "seen": 1796252722.1123261,
+    "ast_hash": "9217423cbcf59ee5106506cd19936a84",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Logging/StructuredOperationLogger.cs": {
-    "mtime": 1796251288.9398477,
-    "seen": 1796251343.6852038,
-    "ast_hash": "ab0072b6902d035e2a92746fa8ab802f",
+    "mtime": 1796251831.377732,
+    "seen": 1796252722.1123285,
+    "ast_hash": "06bccaa34b6cfa7e2931420d81b5980b",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Pdf/SkiaPdfRuntimeService.cs": {
-    "mtime": 1796251174.3186376,
-    "seen": 1796251343.6852047,
-    "ast_hash": "14290f7468228851d8aaade2410120d3",
+    "mtime": 1796251831.377732,
+    "seen": 1796252722.1123297,
+    "ast_hash": "5a253ed104bede6ef3c26b9d25b0ac3a",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Recognition/DefaultRecognitionBackendService.cs": {
-    "mtime": 1796251176.4028795,
-    "seen": 1796251343.685206,
-    "ast_hash": "20bb7215101f46dead212aaf51406b50",
+    "mtime": 1796251831.377732,
+    "seen": 1796252722.1123307,
+    "ast_hash": "f273ebc52ce3ed4745c9bdb82935ff6d",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Storage/LocalFileSystemService.cs": {
-    "mtime": 1796251172.342384,
-    "seen": 1796251343.685207,
-    "ast_hash": "538b305d22ea72fae4a5f53ba9cac32d",
+    "mtime": 1796251831.377732,
+    "seen": 1796252722.1123316,
+    "ast_hash": "02cafd03522138712e17cd1c1cb8c58b",
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/CompositionStartupTests.cs": {
-    "mtime": 1796251228.4420948,
-    "seen": 1796251343.6852148,
-    "ast_hash": "358f76cabcf099a543e3949ca64f790d",
+    "mtime": 1796251831.38028,
+    "seen": 1796252722.112338,
+    "ast_hash": "fc89673110e7e5febac7f56a7e1e1840",
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/Stubs/DesktopTestStubs.cs": {
-    "mtime": 1796251225.4420521,
-    "seen": 1796251343.685218,
-    "ast_hash": "c10c378236a5dbb6aaa0e67c7650e9d3",
+    "mtime": 1796251831.3814192,
+    "seen": 1796252722.112341,
+    "ast_hash": "c7349d01d5ea263da2b2971d90e59278",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Composition/CompositionRootTests.cs": {
-    "mtime": 1796251224.3689022,
-    "seen": 1796251343.6852217,
-    "ast_hash": "7f993c9c3cf4db649c0ce912685dcccc",
+    "mtime": 1796251831.3824258,
+    "seen": 1796252722.1123438,
+    "ast_hash": "ea23c45591a10d456c69611cfef08262",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Logging/LogSanitizerTests.cs": {
-    "mtime": 1796251207.0926282,
-    "seen": 1796251343.68523,
-    "ast_hash": "5c4cbeb22f80ba3ffb066f5d7583774c",
+    "mtime": 1796251831.383427,
+    "seen": 1796252722.1123502,
+    "ast_hash": "51dc2faa0427d61b938bb3596e067a00",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Logging/StructuredOperationLoggerTests.cs": {
-    "mtime": 1796251208.077855,
-    "seen": 1796251343.6852312,
-    "ast_hash": "ac4ae9d7cc4d5488a78caf5259ab12af",
+    "mtime": 1796251831.3850598,
+    "seen": 1796252722.112351,
+    "ast_hash": "17ccd2da362b6ef1d0f9cf458acc7827",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/TestDoubles/TestStubs.cs": {
-    "mtime": 1796251206.0831382,
-    "seen": 1796251343.6852334,
-    "ast_hash": "66bf292eef953dda39c9853b7128d9b7",
+    "mtime": 1796251831.385806,
+    "seen": 1796252722.1123528,
+    "ast_hash": "0f15a9b8bf2d2dd115d7bf33d5f91ff8",
     "semantic_hash": ""
   },
   "docs/tasks/S01.3.md": {
-    "mtime": 1796251138.1110404,
-    "seen": 1796251343.685268,
-    "ast_hash": "f6219ec6421bbae528cb360a011ec043",
+    "mtime": 1796251831.2949424,
+    "seen": 1796252722.1123807,
+    "ast_hash": "ad539ef73c40c8e20c004dc5b67f2933",
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1796251360.2671392,
-    "seen": 1796251447.0643969,
-    "ast_hash": "4fa9f01b94f15ca02aaa1ade6417a74b",
+    "mtime": 1796251831.2880423,
+    "seen": 1796252722.1122234,
+    "ast_hash": "03cf486ae08a3d7172ad081adfb0a47f",
     "semantic_hash": ""
   },
   "docs/tasks/S01.4.md": {
-    "mtime": 1796251359.3520107,
-    "seen": 1796251447.0645747,
-    "ast_hash": "6ce716295da585af3c1d79a7dcdf2c82",
+    "mtime": 1796251831.2949424,
+    "seen": 1796252722.1123817,
+    "ast_hash": "7888f0e94536f85396d4cf38315c4e27",
     "semantic_hash": ""
   }
 }
