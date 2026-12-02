@@ -1,0 +1,65 @@
+namespace ByzWrite.Core.Validation;
+
+/// <summary>
+/// Stable diagnostic codes for document validation, catalog loading, contracts, transactions, and clipboard operations.
+/// </summary>
+public static class DiagnosticCodes
+{
+    // Document & structural invariants
+    public const string DocUnsupportedSchemaVersion = "DOC_UNSUPPORTED_SCHEMA_VERSION";
+    public const string DocInvalidPageSettings = "DOC_INVALID_PAGE_SETTINGS";
+    public const string DocDuplicateId = "DOC_DUPLICATE_ID";
+    public const string DocEmptyTextRun = "DOC_EMPTY_TEXT_RUN";
+    public const string DocWhitespaceLyrics = "DOC_WHITESPACE_LYRICS";
+    public const string DocInvalidHeadingLevel = "DOC_INVALID_HEADING_LEVEL";
+    public const string DocInvalidTempo = "DOC_INVALID_TEMPO";
+    public const string DocInvalidDimensions = "DOC_INVALID_DIMENSIONS";
+
+    // Cross-reference integrity
+    public const string RefMissingStyle = "REF_MISSING_STYLE";
+    public const string RefMissingMusicSection = "REF_MISSING_MUSIC_SECTION";
+    public const string RefMissingAsset = "REF_MISSING_ASSET";
+
+    // MusicSection ordering & contiguity
+    public const string SecNonContiguousReentry = "SEC_NON_CONTIGUOUS_REENTRY";
+
+    // Catalog & sign compatibility
+    public const string CatInvalidJson = "CAT_INVALID_JSON";
+    public const string CatUnsupportedSchemaVersion = "CAT_UNSUPPORTED_SCHEMA_VERSION";
+    public const string CatMissingRequiredField = "CAT_MISSING_REQUIRED_FIELD";
+    public const string CatInvalidEnum = "CAT_INVALID_ENUM";
+    public const string CatDuplicateSignId = "CAT_DUPLICATE_SIGN_ID";
+    public const string CatEmptySigns = "CAT_EMPTY_SIGNS";
+    public const string CatUnknownSignId = "CAT_UNKNOWN_SIGN_ID";
+    public const string CatInvalidClusterBase = "CAT_INVALID_CLUSTER_BASE";
+    public const string CatInvalidComponentSign = "CAT_INVALID_COMPONENT_SIGN";
+    public const string CatRoleMismatch = "CAT_ROLE_MISMATCH";
+    public const string CatDisallowedAnchorRole = "CAT_DISALLOWED_ANCHOR_ROLE";
+    public const string CatIncompatibleBaseCategory = "CAT_INCOMPATIBLE_BASE_CATEGORY";
+    public const string CatMaxPerClusterExceeded = "CAT_MAX_PER_CLUSTER_EXCEEDED";
+    public const string CatMutuallyExclusiveComponents = "CAT_MUTUALLY_EXCLUSIVE_COMPONENTS";
+    public const string CatInvalidMartyriaSign = "CAT_INVALID_MARTYRIA_SIGN";
+    public const string CatInvalidIsonChange = "CAT_INVALID_ISON_CHANGE";
+
+    // JSON / C# contracts
+    public const string ContractInvalidJson = "CONTRACT_INVALID_JSON";
+    public const string ContractUnsupportedVersion = "CONTRACT_UNSUPPORTED_VERSION";
+    public const string ContractMissingRequiredField = "CONTRACT_MISSING_REQUIRED_FIELD";
+    public const string ContractInvalidFieldValue = "CONTRACT_INVALID_FIELD_VALUE";
+
+    // Editing transactions & reducer
+    public const string EditEmptyTransaction = "EDIT_EMPTY_TRANSACTION";
+    public const string EditTargetNotFound = "EDIT_TARGET_NOT_FOUND";
+    public const string EditInvalidTargetType = "EDIT_INVALID_TARGET_TYPE";
+    public const string EditInvalidRange = "EDIT_INVALID_RANGE";
+    public const string EditInvalidCaret = "EDIT_INVALID_CARET";
+    public const string EditCannotMergeParagraphs = "EDIT_CANNOT_MERGE_PARAGRAPHS";
+    public const string EditCannotDeleteLastBlock = "EDIT_CANNOT_DELETE_LAST_BLOCK";
+    public const string EditCannotDeleteLastMusicSection = "EDIT_CANNOT_DELETE_LAST_MUSIC_SECTION";
+
+    // Clipboard
+    public const string ClipInvalidFormat = "CLIP_INVALID_FORMAT";
+    public const string ClipUnsupportedVersion = "CLIP_UNSUPPORTED_VERSION";
+    public const string ClipEmptySelection = "CLIP_EMPTY_SELECTION";
+    public const string ClipEmptyPayload = "CLIP_EMPTY_PAYLOAD";
+}

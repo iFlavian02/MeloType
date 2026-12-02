@@ -25,4 +25,10 @@
     </PackageReference>
     <PackageReference Include="NetArchTest.Rules" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\Assets\notation\catalog-v1.json" Link="Assets\notation\catalog-v1.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
 </Project>
