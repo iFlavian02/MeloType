@@ -62,6 +62,8 @@ public sealed class EditorSession : IDisposable
 
     public NeumeCluster? ActiveCluster => TryResolveActiveCluster(out _, out var cluster) ? cluster : null;
 
+    public ActiveIsonStatus ActiveIsonStatus => IsonKeyMap.ResolveActiveIsonStatus(CurrentSnapshot.Document, ActiveCluster);
+
     public string PreeditText { get; private set; } = string.Empty;
 
     public int? PreeditCursorOffset { get; private set; }
@@ -741,6 +743,418 @@ public sealed class EditorSession : IDisposable
             DiagnosticCodes.CatInvalidComponentSign,
             $"Sign '{signId.Value}' cannot be applied in Neume mode.",
             signId.Value);
+    }
+
+    public Result<DocumentEditResult, Diagnostic> SetIsonOnActiveCluster(
+        PitchDescriptor pitch,
+        SignId? signId = null,
+        bool advanceToNextCluster = false)
+    {
+        ArgumentNullException.ThrowIfNull(pitch);
+
+        if (!TryResolveActiveCluster(out var blockId, out var cluster))
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before setting ison.");
+        }
+
+        var effectiveSignId = signId ?? new SignId($"ison.{pitch.StepName.ToLowerInvariant()}");
+        var validation = ValidateIsonTargetCluster(cluster, effectiveSignId, IsonChangeKind.Set);
+        if (validation.IsFailure)
+        {
+            return Result.Fail<DocumentEditResult>(validation.Error);
+        }
+
+        ClearPreeditCore();
+        var result = ApplyTransaction(new EditTransaction(
+            $"Set Ison {pitch.StepName}",
+            [new SetIsonOperation(blockId, cluster.Id, IsonChange.Set(pitch, effectiveSignId))],
+            Selection));
+
+        if (result.IsSuccess && advanceToNextCluster)
+        {
+            _ = MoveToNextClusterInSection();
+        }
+
+        return result;
+    }
+
+    public Result<DocumentEditResult, Diagnostic> StopIsonOnActiveCluster(
+        SignId? signId = null,
+        bool advanceToNextCluster = false)
+    {
+        if (!TryResolveActiveCluster(out var blockId, out var cluster))
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before stopping ison.");
+        }
+
+        var effectiveSignId = signId ?? new SignId("ison.stop");
+        var validation = ValidateIsonTargetCluster(cluster, effectiveSignId, IsonChangeKind.Stop);
+        if (validation.IsFailure)
+        {
+            return Result.Fail<DocumentEditResult>(validation.Error);
+        }
+
+        ClearPreeditCore();
+        var result = ApplyTransaction(new EditTransaction(
+            "Stop Ison",
+            [new SetIsonOperation(blockId, cluster.Id, IsonChange.Stop(effectiveSignId))],
+            Selection));
+
+        if (result.IsSuccess && advanceToNextCluster)
+        {
+            _ = MoveToNextClusterInSection();
+        }
+
+        return result;
+    }
+
+    public Result<DocumentEditResult, Diagnostic> ClearIsonOnActiveCluster()
+    {
+        if (!TryResolveActiveCluster(out var blockId, out var cluster))
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before clearing ison.");
+        }
+
+        if (cluster.IsonChange is null)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Active NeumeCluster has no local ison marker to clear.",
+                cluster.Id.Value);
+        }
+
+        ClearPreeditCore();
+        return ApplyTransaction(new EditTransaction(
+            "Clear Ison",
+            [new SetIsonOperation(blockId, cluster.Id, null)],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> ApplyIsonSign(
+        SignId signId,
+        bool advanceToNextCluster = false)
+    {
+        var resolved = IsonKeyMap.ResolveIsonChange(_catalog, signId);
+        if (resolved.IsFailure)
+        {
+            return Result.Fail<DocumentEditResult>(resolved.Error);
+        }
+
+        var change = resolved.Value;
+        return change.Kind == IsonChangeKind.Stop
+            ? StopIsonOnActiveCluster(change.SignId, advanceToNextCluster)
+            : SetIsonOnActiveCluster(change.Pitch!, change.SignId, advanceToNextCluster);
+    }
+
+    /// <summary>
+    /// Advances to the next ison-eligible <see cref="NeumeCluster"/> in the active <see cref="MusicSection"/>
+    /// without mutating the document or adding an Undo entry.
+    /// </summary>
+    public IsonNavigationResult MoveToNextClusterInSection()
+    {
+        ClearPreeditCore();
+        _history.BreakCoalescing();
+
+        var doc = CurrentSnapshot.Document;
+        var currentCaret = CaretNavigator.Normalize(doc, Selection.Active);
+        var sectionClusters = CollectIsonClustersInActiveSection(doc, currentCaret, out var currentIndexInSection);
+
+        if (sectionClusters.Count == 0)
+        {
+            IsEndOfSectionIndicatorVisible = false;
+            StateChanged?.Invoke(this, EventArgs.Empty);
+            return new IsonNavigationResult(IsonNavigationOutcome.NoClusterInSection, currentCaret, false);
+        }
+
+        if (currentIndexInSection >= 0 && currentIndexInSection < sectionClusters.Count - 1)
+        {
+            var next = sectionClusters[currentIndexInSection + 1];
+            var nextCaret = CaretPosition.AfterInline(next.BlockId, next.Cluster.Id);
+            Selection = DocumentSelection.Collapsed(nextCaret);
+            IsEndOfSectionIndicatorVisible = false;
+            StateChanged?.Invoke(this, EventArgs.Empty);
+            return new IsonNavigationResult(IsonNavigationOutcome.Moved, nextCaret, false);
+        }
+
+        if (currentIndexInSection < 0)
+        {
+            var following = FindFirstIsonClusterAfterCaret(doc, currentCaret, sectionClusters);
+            if (following is not null)
+            {
+                var nextCaret = CaretPosition.AfterInline(following.Value.BlockId, following.Value.Cluster.Id);
+                Selection = DocumentSelection.Collapsed(nextCaret);
+                IsEndOfSectionIndicatorVisible = false;
+                StateChanged?.Invoke(this, EventArgs.Empty);
+                return new IsonNavigationResult(IsonNavigationOutcome.Moved, nextCaret, false);
+            }
+
+            IsEndOfSectionIndicatorVisible = false;
+            StateChanged?.Invoke(this, EventArgs.Empty);
+            return new IsonNavigationResult(IsonNavigationOutcome.NoClusterInSection, currentCaret, false);
+        }
+
+        var last = sectionClusters[^1];
+        var lastCaret = CaretPosition.AfterInline(last.BlockId, last.Cluster.Id);
+        Selection = DocumentSelection.Collapsed(lastCaret);
+        IsEndOfSectionIndicatorVisible = true;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        return new IsonNavigationResult(IsonNavigationOutcome.ReachedEndOfSection, lastCaret, true);
+    }
+
+    /// <summary>
+    /// Moves to the previous ison-eligible <see cref="NeumeCluster"/> in the active <see cref="MusicSection"/>
+    /// without mutating the document or adding an Undo entry.
+    /// </summary>
+    public IsonNavigationResult MoveToPreviousClusterInSection()
+    {
+        ClearPreeditCore();
+        _history.BreakCoalescing();
+
+        var doc = CurrentSnapshot.Document;
+        var currentCaret = CaretNavigator.Normalize(doc, Selection.Active);
+        var sectionClusters = CollectIsonClustersInActiveSection(doc, currentCaret, out var currentIndexInSection);
+
+        if (sectionClusters.Count == 0)
+        {
+            IsEndOfSectionIndicatorVisible = false;
+            StateChanged?.Invoke(this, EventArgs.Empty);
+            return new IsonNavigationResult(IsonNavigationOutcome.NoClusterInSection, currentCaret, false);
+        }
+
+        if (currentIndexInSection > 0)
+        {
+            var prev = sectionClusters[currentIndexInSection - 1];
+            var prevCaret = CaretPosition.AfterInline(prev.BlockId, prev.Cluster.Id);
+            Selection = DocumentSelection.Collapsed(prevCaret);
+            IsEndOfSectionIndicatorVisible = false;
+            StateChanged?.Invoke(this, EventArgs.Empty);
+            return new IsonNavigationResult(IsonNavigationOutcome.Moved, prevCaret, false);
+        }
+
+        if (currentIndexInSection < 0)
+        {
+            var preceding = FindLastIsonClusterBeforeCaret(doc, currentCaret, sectionClusters);
+            if (preceding is not null)
+            {
+                var prevCaret = CaretPosition.AfterInline(preceding.Value.BlockId, preceding.Value.Cluster.Id);
+                Selection = DocumentSelection.Collapsed(prevCaret);
+                IsEndOfSectionIndicatorVisible = false;
+                StateChanged?.Invoke(this, EventArgs.Empty);
+                return new IsonNavigationResult(IsonNavigationOutcome.Moved, prevCaret, false);
+            }
+
+            IsEndOfSectionIndicatorVisible = false;
+            StateChanged?.Invoke(this, EventArgs.Empty);
+            return new IsonNavigationResult(IsonNavigationOutcome.NoClusterInSection, currentCaret, false);
+        }
+
+        var first = sectionClusters[0];
+        var firstCaret = CaretPosition.AfterInline(first.BlockId, first.Cluster.Id);
+        Selection = DocumentSelection.Collapsed(firstCaret);
+        IsEndOfSectionIndicatorVisible = false;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        return new IsonNavigationResult(IsonNavigationOutcome.ReachedStartOfSection, firstCaret, false);
+    }
+
+    private Result<Unit, Diagnostic> ValidateIsonTargetCluster(
+        NeumeCluster cluster,
+        SignId isonSignId,
+        IsonChangeKind expectedKind)
+    {
+        if (!_catalog.TryGetSign(isonSignId, out var isonEntry) || isonEntry is null)
+        {
+            return Result.Fail<Unit>(
+                DiagnosticCodes.CatUnknownSignId,
+                $"Unknown ison sign '{isonSignId.Value}'.",
+                isonSignId.Value);
+        }
+
+        if (isonEntry.Category != SignCategory.IsonIndicator ||
+            (expectedKind == IsonChangeKind.Set && string.Equals(isonSignId.Value, "ison.stop", StringComparison.Ordinal)) ||
+            (expectedKind == IsonChangeKind.Stop && !string.Equals(isonSignId.Value, "ison.stop", StringComparison.Ordinal)))
+        {
+            return Result.Fail<Unit>(
+                DiagnosticCodes.CatInvalidIsonChange,
+                $"Sign '{isonSignId.Value}' is not valid for IsonChange.{expectedKind}.",
+                isonSignId.Value);
+        }
+
+        if (_catalog.TryGetSign(cluster.BaseSignId, out var baseEntry) && baseEntry is not null)
+        {
+            var baseAllowsIson = baseEntry.AllowedAnchorRoles.Contains(AnchorRole.Ison);
+            var categoryAllowed = isonEntry.Compatibility.RequiredBaseCategories.IsEmpty ||
+                                  isonEntry.Compatibility.RequiredBaseCategories.Contains(baseEntry.Category);
+            if (!baseAllowsIson || !categoryAllowed)
+            {
+                return Result.Fail<Unit>(
+                    DiagnosticCodes.CatIncompatibleBaseCategory,
+                    $"Ison cannot be attached to '{cluster.BaseSignId.Value}' ({baseEntry.Category}).",
+                    cluster.Id.Value);
+            }
+        }
+
+        return Result.Ok();
+    }
+
+    private bool SupportsIsonAnchor(NeumeCluster cluster)
+    {
+        if (!_catalog.TryGetSign(cluster.BaseSignId, out var baseEntry) || baseEntry is null)
+        {
+            return true;
+        }
+
+        return baseEntry.AllowedAnchorRoles.Contains(AnchorRole.Ison);
+    }
+
+    private List<(BlockId BlockId, NeumeCluster Cluster)> CollectIsonClustersInActiveSection(
+        BookDocument doc,
+        CaretPosition caret,
+        out int currentIndexInSection)
+    {
+        currentIndexInSection = -1;
+        var activeSectionId = ResolveActiveSectionId(doc, caret);
+        var result = new List<(BlockId BlockId, NeumeCluster Cluster)>();
+        if (activeSectionId is null)
+        {
+            return result;
+        }
+
+        var activeClusterId = TryResolveActiveCluster(out _, out var activeCluster)
+            ? (InlineId?)activeCluster.Id
+            : null;
+
+        foreach (var block in doc.Blocks)
+        {
+            if (block is not FlowParagraph para)
+            {
+                continue;
+            }
+
+            foreach (var inline in para.Inlines)
+            {
+                if (inline is NeumeCluster cluster &&
+                    cluster.MusicSectionId == activeSectionId.Value &&
+                    SupportsIsonAnchor(cluster))
+                {
+                    if (activeClusterId == cluster.Id)
+                    {
+                        currentIndexInSection = result.Count;
+                    }
+
+                    result.Add((para.Id, cluster));
+                }
+            }
+        }
+
+        return result;
+    }
+
+    private static (BlockId BlockId, NeumeCluster Cluster)? FindFirstIsonClusterAfterCaret(
+        BookDocument doc,
+        CaretPosition caret,
+        List<(BlockId BlockId, NeumeCluster Cluster)> sectionClusters)
+    {
+        var eligibleIds = new HashSet<InlineId>(sectionClusters.Count);
+        foreach (var item in sectionClusters)
+        {
+            eligibleIds.Add(item.Cluster.Id);
+        }
+
+        var caretPassed = false;
+        foreach (var block in doc.Blocks)
+        {
+            var isCaretBlockWithoutInline = block.Id == caret.BlockId && caret.InlineId is null;
+            if (isCaretBlockWithoutInline && caret.Boundary == InlineBoundary.Before)
+            {
+                caretPassed = true;
+            }
+
+            if (block is FlowParagraph para)
+            {
+                foreach (var inline in para.Inlines)
+                {
+                    var isCaretInline = block.Id == caret.BlockId && caret.InlineId == inline.Id;
+                    if (isCaretInline && caret.Boundary == InlineBoundary.Before)
+                    {
+                        caretPassed = true;
+                    }
+
+                    if (caretPassed && inline is NeumeCluster nc && eligibleIds.Contains(nc.Id))
+                    {
+                        return (para.Id, nc);
+                    }
+
+                    if (isCaretInline)
+                    {
+                        caretPassed = true;
+                    }
+                }
+            }
+
+            if (isCaretBlockWithoutInline && caret.Boundary == InlineBoundary.After)
+            {
+                caretPassed = true;
+            }
+        }
+
+        return null;
+    }
+
+    private static (BlockId BlockId, NeumeCluster Cluster)? FindLastIsonClusterBeforeCaret(
+        BookDocument doc,
+        CaretPosition caret,
+        List<(BlockId BlockId, NeumeCluster Cluster)> sectionClusters)
+    {
+        var eligibleIds = new HashSet<InlineId>(sectionClusters.Count);
+        foreach (var item in sectionClusters)
+        {
+            eligibleIds.Add(item.Cluster.Id);
+        }
+
+        (BlockId BlockId, NeumeCluster Cluster)? lastSeen = null;
+        foreach (var block in doc.Blocks)
+        {
+            var isCaretBlockWithoutInline = block.Id == caret.BlockId && caret.InlineId is null;
+            if (isCaretBlockWithoutInline && caret.Boundary == InlineBoundary.Before)
+            {
+                return lastSeen;
+            }
+
+            if (block is FlowParagraph para)
+            {
+                foreach (var inline in para.Inlines)
+                {
+                    var isCaretInline = block.Id == caret.BlockId && caret.InlineId == inline.Id;
+                    if (isCaretInline && caret.Boundary == InlineBoundary.Before)
+                    {
+                        return lastSeen;
+                    }
+
+                    if (inline is NeumeCluster nc && eligibleIds.Contains(nc.Id))
+                    {
+                        lastSeen = (para.Id, nc);
+                    }
+
+                    if (isCaretInline)
+                    {
+                        return lastSeen;
+                    }
+                }
+            }
+
+            if (isCaretBlockWithoutInline && caret.Boundary == InlineBoundary.After)
+            {
+                return lastSeen;
+            }
+        }
+
+        return lastSeen;
     }
 
     private Result<DocumentEditResult, Diagnostic> InsertInlineNodeAtSelection(string description, InlineNode node)

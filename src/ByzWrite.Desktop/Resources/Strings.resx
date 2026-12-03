@@ -259,4 +259,49 @@
   <data name="LyricsSpaceHint" xml:space="preserve">
     <value>Type syllable under the active neume; press Space to commit and advance.</value>
   </data>
+  <data name="IsonPaletteSectionTitle" xml:space="preserve">
+    <value>Ison Palette</value>
+  </data>
+  <data name="IsonPaletteHint" xml:space="preserve">
+    <value>1-7 set ison, 0 stops ison, Space/Tab next cluster, Backspace/Del clears local change.</value>
+  </data>
+  <data name="IsonAdvanceToggle" xml:space="preserve">
+    <value>Advance to next cluster after setting ison</value>
+  </data>
+  <data name="IsonLocalMarkerTitle" xml:space="preserve">
+    <value>Local Ison Marker</value>
+  </data>
+  <data name="IsonStateNone" xml:space="preserve">
+    <value>No local marker</value>
+  </data>
+  <data name="IsonStateSetPrefix" xml:space="preserve">
+    <value>New Ison:</value>
+  </data>
+  <data name="IsonStateStop" xml:space="preserve">
+    <value>Stop Ison (Melos)</value>
+  </data>
+  <data name="IsonEffectiveContinuesPrefix" xml:space="preserve">
+    <value>Effective ison:</value>
+  </data>
+  <data name="IsonEffectiveStopped" xml:space="preserve">
+    <value>Effective ison: Stopped</value>
+  </data>
+  <data name="IsonEffectiveNone" xml:space="preserve">
+    <value>Effective ison: None</value>
+  </data>
+  <data name="IsonClearButton" xml:space="preserve">
+    <value>Clear Local Ison</value>
+  </data>
+  <data name="IsonPrevClusterButton" xml:space="preserve">
+    <value>Prev Cluster</value>
+  </data>
+  <data name="IsonNextClusterButton" xml:space="preserve">
+    <value>Next Cluster</value>
+  </data>
+  <data name="IsonEndOfSectionNotice" xml:space="preserve">
+    <value>Reached last neume in current chant section.</value>
+  </data>
+  <data name="ActiveClusterIsonPrefix" xml:space="preserve">
+    <value>Ison:</value>
+  </data>
 </root>

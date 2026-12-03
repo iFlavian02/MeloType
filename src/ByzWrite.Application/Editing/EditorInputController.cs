@@ -17,7 +17,8 @@ public sealed class EditorInputController
         EditorShortcutMap? shortcuts = null,
         IInternalClipboard? clipboard = null,
         bool? isMacOs = null,
-        NeumeKeyMap? neumeKeys = null)
+        NeumeKeyMap? neumeKeys = null,
+        IsonKeyMap? isonKeys = null)
     {
         ArgumentNullException.ThrowIfNull(session);
 
@@ -26,6 +27,7 @@ public sealed class EditorInputController
         _isMacOs = isMacOs ?? OperatingSystem.IsMacOS();
         Shortcuts = shortcuts ?? EditorShortcutMap.CreateDefault(ShortcutPreset.StandardFunctionKeys, _isMacOs);
         NeumeKeys = neumeKeys ?? NeumeKeyMap.FromCatalog(session.Catalog);
+        IsonKeys = isonKeys ?? IsonKeyMap.FromCatalog(session.Catalog);
     }
 
     public EditorSession Session { get; }
@@ -33,6 +35,8 @@ public sealed class EditorInputController
     public EditorShortcutMap Shortcuts { get; private set; }
 
     public NeumeKeyMap NeumeKeys { get; }
+
+    public IsonKeyMap IsonKeys { get; }
 
     public EditorInputDispatchResult? LastResult { get; private set; }
 
@@ -50,6 +54,48 @@ public sealed class EditorInputController
         return RecordAndReturn(result.IsSuccess
             ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
             : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, result.Error));
+    }
+
+    public EditorInputDispatchResult ApplyIsonSign(SignId signId, bool advanceToNextCluster = false)
+    {
+        var result = Session.ApplyIsonSign(signId, advanceToNextCluster);
+        return RecordAndReturn(result.IsSuccess
+            ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+            : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, result.Error));
+    }
+
+    public EditorInputDispatchResult ClearActiveIson()
+    {
+        var result = Session.ClearIsonOnActiveCluster();
+        return RecordAndReturn(result.IsSuccess
+            ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+            : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, result.Error));
+    }
+
+    public EditorInputDispatchResult MoveToNextIsonCluster()
+    {
+        var nav = Session.MoveToNextClusterInSection();
+        return RecordAndReturn(nav.Outcome == IsonNavigationOutcome.NoClusterInSection
+            ? new EditorInputDispatchResult(
+                EditorInputDispatchOutcome.RejectedWithDiagnostic,
+                true,
+                Diagnostic.Warning(
+                    Core.Validation.DiagnosticCodes.EditTargetNotFound,
+                    "No NeumeCluster available ahead in the current chant section."))
+            : new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
+    }
+
+    public EditorInputDispatchResult MoveToPreviousIsonCluster()
+    {
+        var nav = Session.MoveToPreviousClusterInSection();
+        return RecordAndReturn(nav.Outcome == IsonNavigationOutcome.NoClusterInSection
+            ? new EditorInputDispatchResult(
+                EditorInputDispatchOutcome.RejectedWithDiagnostic,
+                true,
+                Diagnostic.Warning(
+                    Core.Validation.DiagnosticCodes.EditTargetNotFound,
+                    "No NeumeCluster available before the caret in the current chant section."))
+            : new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
     }
 
     public EditorInputDispatchResult HandleKeyDown(EditorKeyEvent keyEvent)
@@ -193,6 +239,42 @@ public sealed class EditorInputController
                 {
                     Session.MoveCaretToDocumentEnd(hasShift);
                     return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
+                }
+            }
+        }
+
+        // 7a. Ison Mode commands: local clear (Backspace/Delete), cluster navigation (Space/Tab/Enter), and mapped PhysicalKeys.
+        if (Session.Mode == EditorMode.Ison)
+        {
+            if (keyEvent.Modifiers == EditorKeyModifiers.None &&
+                keyEvent.Key is EditorKey.Backspace or EditorKey.Delete &&
+                Session.Selection.IsCollapsed)
+            {
+                return ClearActiveIson();
+            }
+
+            if (keyEvent.Modifiers == EditorKeyModifiers.None &&
+                keyEvent.Key is EditorKey.Space or EditorKey.Tab or EditorKey.Enter)
+            {
+                return MoveToNextIsonCluster();
+            }
+
+            if (keyEvent.Modifiers == EditorKeyModifiers.Shift &&
+                keyEvent.Key is EditorKey.Space or EditorKey.Tab)
+            {
+                return MoveToPreviousIsonCluster();
+            }
+
+            if (keyEvent.Modifiers is EditorKeyModifiers.None or EditorKeyModifiers.Shift)
+            {
+                var effectivePhysical = ResolveEffectivePhysicalKey(keyEvent.PhysicalKey, keyEvent.Key);
+                if (effectivePhysical != EditorPhysicalKey.None &&
+                    IsonKeys.TryResolve(effectivePhysical, EditorKeyModifiers.None, out var isonItem) &&
+                    isonItem is not null)
+                {
+                    return ApplyIsonSign(
+                        isonItem.SignId,
+                        advanceToNextCluster: keyEvent.Modifiers == EditorKeyModifiers.Shift);
                 }
             }
         }

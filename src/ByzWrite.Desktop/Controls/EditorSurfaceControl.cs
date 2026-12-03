@@ -54,8 +54,21 @@ public sealed class EditorSurfaceControl : Control
             (o, v) => o.PaddingPt = v);
 
     private static readonly Typeface PreeditTypeface = new("Times New Roman", FontStyle.Normal, FontWeight.Normal);
+    private static readonly Typeface IsonBadgeTypeface = new("Segoe UI", FontStyle.Normal, FontWeight.SemiBold);
     private static readonly IBrush ActiveClusterFill = new SolidColorBrush(Color.FromArgb(32, 37, 99, 235));
     private static readonly IPen ActiveClusterPen = new Pen(new SolidColorBrush(Color.FromArgb(140, 37, 99, 235)), 1.0);
+    private static readonly IBrush IsonNoneFill = new SolidColorBrush(Color.FromArgb(24, 100, 116, 139));
+    private static readonly IPen IsonNonePen = new Pen(new SolidColorBrush(Color.FromArgb(170, 100, 116, 139)), 1.2, DashStyle.Dash);
+    private static readonly IBrush IsonNoneBadgeFill = new SolidColorBrush(Color.FromRgb(241, 245, 249));
+    private static readonly IBrush IsonNoneBadgeText = new SolidColorBrush(Color.FromRgb(71, 85, 105));
+    private static readonly IBrush IsonSetFill = new SolidColorBrush(Color.FromArgb(30, 185, 28, 28));
+    private static readonly IPen IsonSetPen = new Pen(new SolidColorBrush(Color.FromArgb(180, 185, 28, 28)), 1.4);
+    private static readonly IBrush IsonSetBadgeFill = new SolidColorBrush(Color.FromRgb(254, 226, 226));
+    private static readonly IBrush IsonSetBadgeText = new SolidColorBrush(Color.FromRgb(153, 27, 27));
+    private static readonly IBrush IsonStopFill = new SolidColorBrush(Color.FromArgb(34, 217, 119, 6));
+    private static readonly IPen IsonStopPen = new Pen(new SolidColorBrush(Color.FromArgb(190, 217, 119, 6)), 1.4);
+    private static readonly IBrush IsonStopBadgeFill = new SolidColorBrush(Color.FromRgb(254, 243, 199));
+    private static readonly IBrush IsonStopBadgeText = new SolidColorBrush(Color.FromRgb(146, 64, 14));
 
     private EditorInputController? _inputController;
     private SingleLineLayoutResult? _layoutResult;
@@ -156,6 +169,11 @@ public sealed class EditorSurfaceControl : Control
     }
 
     public EditorInputDispatchResult? LastDispatchResult { get; private set; }
+
+    public IsonLocalMarkerState? ActiveClusterIsonVisualState
+        => _inputController?.Session.ActiveCluster is not null
+            ? _inputController.Session.ActiveIsonStatus.LocalState
+            : null;
 
     public Rect CaretRectDip => ComputeCaretRectDip();
 
@@ -300,7 +318,54 @@ public sealed class EditorSurfaceControl : Control
                         topLeftDip.Y,
                         Math.Max(4.0, bottomRightDip.X - topLeftDip.X),
                         Math.Max(4.0, bottomRightDip.Y - topLeftDip.Y));
-                    context.DrawRectangle(ActiveClusterFill, ActiveClusterPen, highlightRect, 3, 3);
+
+                    if (_inputController.Session.Mode == EditorMode.Ison)
+                    {
+                        var isonStatus = _inputController.Session.ActiveIsonStatus;
+                        var (fill, pen, badgeFill, badgeTextBrush, badgeLabel) = isonStatus.LocalState switch
+                        {
+                            IsonLocalMarkerState.Set => (
+                                IsonSetFill,
+                                IsonSetPen,
+                                IsonSetBadgeFill,
+                                IsonSetBadgeText,
+                                $"Set: {isonStatus.LocalPitch?.StepName ?? "?"}"),
+                            IsonLocalMarkerState.Stop => (
+                                IsonStopFill,
+                                IsonStopPen,
+                                IsonStopBadgeFill,
+                                IsonStopBadgeText,
+                                "Stop"),
+                            _ => (
+                                IsonNoneFill,
+                                IsonNonePen,
+                                IsonNoneBadgeFill,
+                                IsonNoneBadgeText,
+                                "No marker"),
+                        };
+
+                        context.DrawRectangle(fill, pen, highlightRect, 3, 3);
+
+                        var badgeText = new FormattedText(
+                            badgeLabel,
+                            CultureInfo.CurrentUICulture,
+                            FlowDirection.LeftToRight,
+                            IsonBadgeTypeface,
+                            10.0,
+                            badgeTextBrush);
+                        var badgeWidth = Math.Max(26.0, badgeText.Width + 8.0);
+                        var badgeHeight = Math.Max(14.0, badgeText.Height + 2.0);
+                        var badgeX = Math.Max(2.0, highlightRect.X);
+                        var badgeY = Math.Max(2.0, highlightRect.Y - badgeHeight - 3.0);
+                        var badgeRect = new Rect(badgeX, badgeY, badgeWidth, badgeHeight);
+                        context.DrawRectangle(badgeFill, pen, badgeRect, 3, 3);
+                        context.DrawText(badgeText, new Point(badgeRect.X + 4.0, badgeRect.Y + 1.0));
+                    }
+                    else
+                    {
+                        context.DrawRectangle(ActiveClusterFill, ActiveClusterPen, highlightRect, 3, 3);
+                    }
+
                     break;
                 }
             }

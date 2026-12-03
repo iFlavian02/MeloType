@@ -91,6 +91,22 @@ public static class UiStrings
     public static string LyricsSelectNeumeHint => Get(nameof(LyricsSelectNeumeHint));
     public static string LyricsSpaceHint => Get(nameof(LyricsSpaceHint));
 
+    public static string IsonPaletteSectionTitle => Get(nameof(IsonPaletteSectionTitle));
+    public static string IsonPaletteHint => Get(nameof(IsonPaletteHint));
+    public static string IsonAdvanceToggle => Get(nameof(IsonAdvanceToggle));
+    public static string IsonLocalMarkerTitle => Get(nameof(IsonLocalMarkerTitle));
+    public static string IsonStateNone => Get(nameof(IsonStateNone));
+    public static string IsonStateSetPrefix => Get(nameof(IsonStateSetPrefix));
+    public static string IsonStateStop => Get(nameof(IsonStateStop));
+    public static string IsonEffectiveContinuesPrefix => Get(nameof(IsonEffectiveContinuesPrefix));
+    public static string IsonEffectiveStopped => Get(nameof(IsonEffectiveStopped));
+    public static string IsonEffectiveNone => Get(nameof(IsonEffectiveNone));
+    public static string IsonClearButton => Get(nameof(IsonClearButton));
+    public static string IsonPrevClusterButton => Get(nameof(IsonPrevClusterButton));
+    public static string IsonNextClusterButton => Get(nameof(IsonNextClusterButton));
+    public static string IsonEndOfSectionNotice => Get(nameof(IsonEndOfSectionNotice));
+    public static string ActiveClusterIsonPrefix => Get(nameof(ActiveClusterIsonPrefix));
+
     public static string GetModeLabel(EditorMode mode) => mode switch
     {
         EditorMode.Neume => ModeNeumeLabel,

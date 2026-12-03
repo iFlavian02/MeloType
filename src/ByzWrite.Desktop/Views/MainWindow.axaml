@@ -498,6 +498,126 @@
                 </StackPanel>
               </StackPanel>
 
+              <!-- Ison Mode Palette & Local/Effective Ison State -->
+              <StackPanel Name="IsonPalettePanel" Spacing="8" IsVisible="{Binding IsIsonMode}">
+                <TextBlock Text="{x:Static res:UiStrings.IsonPaletteSectionTitle}"
+                           FontWeight="SemiBold"
+                           FontSize="13" />
+                <TextBlock Text="{x:Static res:UiStrings.IsonPaletteHint}"
+                           TextWrapping="Wrap"
+                           FontSize="11"
+                           Opacity="0.75" />
+
+                <StackPanel Name="IsonLocalStatusCard" Spacing="4">
+                  <TextBlock Text="{x:Static res:UiStrings.IsonLocalMarkerTitle}"
+                             FontWeight="SemiBold"
+                             FontSize="11"
+                             Opacity="0.75" />
+
+                  <Border Name="IsonStateNoneBadge"
+                          Padding="8,5"
+                          CornerRadius="4"
+                          Background="#F1F5F9"
+                          BorderBrush="#94A3B8"
+                          BorderThickness="1"
+                          IsVisible="{Binding IsLocalIsonNone}">
+                    <TextBlock Text="{Binding ActiveIsonLocalStateLabel}"
+                               Foreground="#334155"
+                               FontWeight="SemiBold"
+                               FontSize="12" />
+                  </Border>
+
+                  <Border Name="IsonStateSetBadge"
+                          Padding="8,5"
+                          CornerRadius="4"
+                          Background="#FEE2E2"
+                          BorderBrush="#DC2626"
+                          BorderThickness="1"
+                          IsVisible="{Binding IsLocalIsonSet}">
+                    <TextBlock Text="{Binding ActiveIsonLocalStateLabel}"
+                               Foreground="#991B1B"
+                               FontWeight="SemiBold"
+                               FontSize="12" />
+                  </Border>
+
+                  <Border Name="IsonStateStopBadge"
+                          Padding="8,5"
+                          CornerRadius="4"
+                          Background="#FEF3C7"
+                          BorderBrush="#D97706"
+                          BorderThickness="1"
+                          IsVisible="{Binding IsLocalIsonStop}">
+                    <TextBlock Text="{Binding ActiveIsonLocalStateLabel}"
+                               Foreground="#92400E"
+                               FontWeight="SemiBold"
+                               FontSize="12" />
+                  </Border>
+
+                  <TextBlock Name="IsonEffectiveStateText"
+                             Text="{Binding ActiveIsonEffectiveStateLabel}"
+                             IsVisible="{Binding HasActiveCluster}"
+                             FontSize="11"
+                             Opacity="0.8" />
+                </StackPanel>
+
+                <ItemsControl Name="IsonPaletteItemsControl" ItemsSource="{Binding IsonPaletteItems}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="editing:IsonPaletteItem">
+                      <Button Focusable="False"
+                              Margin="0,0,4,4"
+                              Padding="8,4"
+                              FontSize="11"
+                              Click="OnIsonPaletteSignClick"
+                              Tag="{Binding SignId}"
+                              ToolTip.Tip="{Binding NameEn}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <TextBlock Text="{Binding ShortLabel}" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding ShortcutLabel}" Opacity="0.6" />
+                        </StackPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <CheckBox Name="IsonAdvanceCheckBox"
+                          Focusable="False"
+                          FontSize="11"
+                          Content="{x:Static res:UiStrings.IsonAdvanceToggle}"
+                          IsChecked="{Binding AdvanceAfterIsonChange, Mode=TwoWay}" />
+
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Name="PrevIsonClusterButton"
+                          Focusable="False"
+                          FontSize="11"
+                          Content="{x:Static res:UiStrings.IsonPrevClusterButton}"
+                          Command="{Binding MoveToPreviousIsonClusterCommand}" />
+                  <Button Name="NextIsonClusterButton"
+                          Focusable="False"
+                          FontSize="11"
+                          Content="{x:Static res:UiStrings.IsonNextClusterButton}"
+                          Command="{Binding MoveToNextIsonClusterCommand}" />
+                </StackPanel>
+
+                <Button Name="ClearIsonButton"
+                        Focusable="False"
+                        FontSize="11"
+                        IsEnabled="{Binding HasLocalIsonMarker}"
+                        Content="{x:Static res:UiStrings.IsonClearButton}"
+                        Command="{Binding ClearActiveIsonCommand}" />
+
+                <TextBlock Name="IsonEndOfSectionText"
+                           Text="{x:Static res:UiStrings.IsonEndOfSectionNotice}"
+                           IsVisible="{Binding IsIsonEndOfSectionVisible}"
+                           Foreground="#92400E"
+                           FontSize="11"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+
               <!-- Active Cluster Inspector -->
               <StackPanel Name="ActiveClusterPanel" Spacing="6">
                 <TextBlock Text="{x:Static res:UiStrings.ActiveClusterSectionTitle}"
@@ -508,6 +628,18 @@
                            Text="{Binding ActiveClusterLabel}"
                            FontSize="12"
                            FontWeight="SemiBold" />
+
+                <StackPanel Orientation="Horizontal"
+                            Spacing="4"
+                            IsVisible="{Binding HasActiveCluster}">
+                  <TextBlock Text="{x:Static res:UiStrings.ActiveClusterIsonPrefix}"
+                             FontSize="11"
+                             Opacity="0.75" />
+                  <TextBlock Name="ActiveClusterIsonText"
+                             Text="{Binding ActiveIsonLocalStateLabel}"
+                             FontSize="11"
+                             FontWeight="SemiBold" />
+                </StackPanel>
 
                 <ItemsControl ItemsSource="{Binding ActiveClusterComponents}">
                   <ItemsControl.ItemTemplate>

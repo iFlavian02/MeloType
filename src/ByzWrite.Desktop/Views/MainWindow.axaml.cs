@@ -67,6 +67,14 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnIsonPaletteSignClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is Control { Tag: SignId signId })
+        {
+            vm.ApplyIsonSignCommand.Execute(signId);
+        }
+    }
+
     private void OnRemoveComponentClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is MainViewModel vm && sender is Control { Tag: ComponentId componentId })

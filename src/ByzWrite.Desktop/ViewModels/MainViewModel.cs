@@ -154,6 +154,36 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string LyricsStatusHint { get; private set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial bool AdvanceAfterIsonChange { get; set; }
+
+    [ObservableProperty]
+    public partial ImmutableArray<IsonPaletteItem> IsonPaletteItems { get; private set; } = ImmutableArray<IsonPaletteItem>.Empty;
+
+    [ObservableProperty]
+    public partial IsonLocalMarkerState ActiveIsonLocalState { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsLocalIsonNone { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsLocalIsonSet { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsLocalIsonStop { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasLocalIsonMarker { get; private set; }
+
+    [ObservableProperty]
+    public partial string ActiveIsonLocalStateLabel { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ActiveIsonEffectiveStateLabel { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool IsIsonEndOfSectionVisible { get; private set; }
+
     [RelayCommand]
     private void SwitchMode(EditorMode mode)
     {
@@ -200,6 +230,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         ActiveInputController = controller;
 
         PopulatePalette(controller.NeumeKeys);
+        IsonPaletteItems = controller.IsonKeys.PaletteItems;
 
         HasOpenDocument = true;
         DocumentStatusText = doc.Metadata.Title;
@@ -217,6 +248,54 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
 
         _ = ActiveInputController.ApplyNeumeSign(signId, ReplaceConflictingComponents);
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void ApplyIsonSign(SignId signId)
+    {
+        if (ActiveInputController is null)
+        {
+            return;
+        }
+
+        _ = ActiveInputController.ApplyIsonSign(signId, AdvanceAfterIsonChange);
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void ClearActiveIson()
+    {
+        if (ActiveInputController is null)
+        {
+            return;
+        }
+
+        _ = ActiveInputController.ClearActiveIson();
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void MoveToNextIsonCluster()
+    {
+        if (ActiveInputController is null)
+        {
+            return;
+        }
+
+        _ = ActiveInputController.MoveToNextIsonCluster();
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void MoveToPreviousIsonCluster()
+    {
+        if (ActiveInputController is null)
+        {
+            return;
+        }
+
+        _ = ActiveInputController.MoveToPreviousIsonCluster();
         FocusEditorRequested?.Invoke(this, EventArgs.Empty);
     }
 
@@ -496,6 +575,14 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             HasActiveCluster = false;
             ActiveClusterLabel = UiStrings.ActiveClusterNone;
             ActiveClusterComponents = ImmutableArray<ActiveClusterComponentItem>.Empty;
+            ActiveIsonLocalState = IsonLocalMarkerState.None;
+            IsLocalIsonNone = false;
+            IsLocalIsonSet = false;
+            IsLocalIsonStop = false;
+            HasLocalIsonMarker = false;
+            ActiveIsonLocalStateLabel = UiStrings.ActiveClusterNone;
+            ActiveIsonEffectiveStateLabel = string.Empty;
+            IsIsonEndOfSectionVisible = false;
             return;
         }
 
@@ -515,6 +602,25 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
 
         ActiveClusterComponents = items.ToImmutable();
+
+        var isonStatus = ActiveSession.ActiveIsonStatus;
+        ActiveIsonLocalState = isonStatus.LocalState;
+        IsLocalIsonNone = isonStatus.LocalState == IsonLocalMarkerState.None;
+        IsLocalIsonSet = isonStatus.LocalState == IsonLocalMarkerState.Set;
+        IsLocalIsonStop = isonStatus.LocalState == IsonLocalMarkerState.Stop;
+        HasLocalIsonMarker = isonStatus.LocalState != IsonLocalMarkerState.None;
+        ActiveIsonLocalStateLabel = isonStatus.LocalState switch
+        {
+            IsonLocalMarkerState.Set => $"{UiStrings.IsonStateSetPrefix} {isonStatus.LocalPitch?.StepName ?? string.Empty}",
+            IsonLocalMarkerState.Stop => UiStrings.IsonStateStop,
+            _ => UiStrings.IsonStateNone,
+        };
+        ActiveIsonEffectiveStateLabel = isonStatus.IsEffectiveStopped
+            ? UiStrings.IsonEffectiveStopped
+            : isonStatus.EffectivePitch is { } effPitch
+                ? $"{UiStrings.IsonEffectiveContinuesPrefix} {effPitch.StepName}"
+                : UiStrings.IsonEffectiveNone;
+        IsIsonEndOfSectionVisible = ActiveSession.Mode == EditorMode.Ison && ActiveSession.IsEndOfSectionIndicatorVisible;
     }
 
     private void RefreshLineLayout()
