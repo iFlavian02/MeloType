@@ -25,4 +25,19 @@
     </PackageReference>
     <PackageReference Include="Avalonia.Headless.XUnit" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\Assets\notation\catalog-v1.json" Link="Assets\notation\catalog-v1.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\Assets\notation\profiles\*.json" Link="Assets\notation\profiles\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\Assets\fonts\*.TTF" Link="Assets\fonts\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\Assets\fonts\*.ttf" Link="Assets\fonts\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
 </Project>

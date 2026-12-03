@@ -6,6 +6,7 @@ using ByzWrite.Infrastructure.Logging;
 using ByzWrite.Infrastructure.Pdf;
 using ByzWrite.Infrastructure.Recognition;
 using ByzWrite.Infrastructure.Storage;
+using ByzWrite.Layout.Contracts;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ByzWrite.Infrastructure.DependencyInjection;
@@ -22,6 +23,10 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IOperationLogger, StructuredOperationLogger>();
         services.AddSingleton<IFileSystemService, LocalFileSystemService>();
         services.AddSingleton<IFontAssetDiscoveryService, HarfBuzzFontAssetDiscoveryService>();
+        services.AddSingleton(_ => FontResolverOptions.CreateDefault());
+        services.AddSingleton<DefaultFontResolver>();
+        services.AddSingleton<IFontResolver>(static sp => sp.GetRequiredService<DefaultFontResolver>());
+        services.AddSingleton<ILoadedFontProvider>(static sp => sp.GetRequiredService<DefaultFontResolver>());
         services.AddSingleton<IPdfRuntimeService, SkiaPdfRuntimeService>();
         services.AddSingleton<IAudioBackendService, SoundFlowAudioBackendService>();
         services.AddSingleton<IRecognitionBackendService, DefaultRecognitionBackendService>();

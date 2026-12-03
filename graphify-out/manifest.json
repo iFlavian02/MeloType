@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "PLAN/status.md": {
-    "mtime": 1796254847.3073754,
-    "seen": 1796254873.3481638,
-    "ast_hash": "9c38f03e391c49e3ea34da181e5be091",
+    "mtime": 1796256056.3037925,
+    "seen": 1796256062.9312549,
+    "ast_hash": "c9571cbb5d31f00235f66b3468fa453e",
     "semantic_hash": ""
   },
   "Assets/fonts/EZ-CharacterTables.pdf": {
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/ByzWrite.IntegrationTests.csproj": {
-    "mtime": 1796251831.3814192,
-    "seen": 1796252722.112343,
-    "ast_hash": "2d44b0eb113c074f02da22970fc94adb",
+    "mtime": 1796255813.3690164,
+    "seen": 1796256062.9312053,
+    "ast_hash": "5f245b3329a9aa0c5106cc182bb1d64e",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/IntegrationSmokeTests.cs": {
@@ -648,15 +648,15 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Architecture/ArchitectureTests.cs": {
-    "mtime": 1796254847.4010592,
-    "seen": 1796254873.3481207,
-    "ast_hash": "80945d7c7100ec569c6a74b8f6981dc8",
+    "mtime": 1796255815.0839734,
+    "seen": 1796256062.93121,
+    "ast_hash": "e351203f76c87376ae535805e8f85eba",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/ByzWrite.UnitTests.csproj": {
-    "mtime": 1796254847.4022138,
-    "seen": 1796254873.3481214,
-    "ast_hash": "5db22f1ae93c2c74582a7cc206f19a70",
+    "mtime": 1796255812.4606097,
+    "seen": 1796256062.931211,
+    "ast_hash": "4f46750057e65634c541765bc19a0017",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Results/ResultTests.cs": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/DependencyInjection/InfrastructureServiceCollectionExtensions.cs": {
-    "mtime": 1796251831.3767462,
-    "seen": 1796252722.1123252,
-    "ast_hash": "50aa68d18eb7e7df90498e3f91bce62b",
+    "mtime": 1796255805.093735,
+    "seen": 1796256062.9311738,
+    "ast_hash": "1ddd268e7af6ef8ab8715a6e32e6c112",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Fonts/HarfBuzzFontAssetDiscoveryService.cs": {
@@ -1146,9 +1146,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Validation/DiagnosticCodes.cs": {
-    "mtime": 1796254847.3994339,
-    "seen": 1796254873.3480763,
-    "ast_hash": "6d89fc5f8b197391f99ab3e6fa8602ce",
+    "mtime": 1796255711.4370546,
+    "seen": 1796256062.93116,
+    "ast_hash": "7dd234ff013cbb151af0fb7d5aef5859",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Validation/DocumentValidator.cs": {
@@ -1359,6 +1359,72 @@
     "mtime": 1796254847.310381,
     "seen": 1796254873.3481822,
     "ast_hash": "a2b83e48f69ca428427d3d8b77448e1b",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Fonts/NotationFontProfileLoader.cs": {
+    "mtime": 1796255756.8548183,
+    "seen": 1796256062.9311526,
+    "ast_hash": "5ae67bcb0d7f148cfe5e1e39776e2232",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Fonts/NotationFontProfileTypes.cs": {
+    "mtime": 1796255712.3913455,
+    "seen": 1796256062.9311545,
+    "ast_hash": "a9606ba28f5bd942322d59d64d3b743b",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Infrastructure/Fonts/DefaultFontResolver.cs": {
+    "mtime": 1796255873.9784214,
+    "seen": 1796256062.931175,
+    "ast_hash": "46e1a1e1630693299f656af160b41f87",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Infrastructure/Fonts/FontBinaryInspector.cs": {
+    "mtime": 1796255774.6780105,
+    "seen": 1796256062.9311757,
+    "ast_hash": "e6cfa5c678fde9fae41da9bbbb02876c",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Infrastructure/Fonts/FontResolverOptions.cs": {
+    "mtime": 1796255777.4928207,
+    "seen": 1796256062.9311767,
+    "ast_hash": "1c4b626146ce488896ff9ff4e5bd0f07",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Infrastructure/Fonts/ILoadedFontProvider.cs": {
+    "mtime": 1796255776.6724224,
+    "seen": 1796256062.9311786,
+    "ast_hash": "04c0953d69d4be43edebf8d76c79f4ef",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Infrastructure/Fonts/LoadedFontHandle.cs": {
+    "mtime": 1796255775.617107,
+    "seen": 1796256062.9311795,
+    "ast_hash": "f91e26b3327bed2580d8f4a19852d197",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Layout/Contracts/IFontResolver.cs": {
+    "mtime": 1796255860.2072914,
+    "seen": 1796256062.9311876,
+    "ast_hash": "9967c0a1a32692d63795fe05a81ea7b3",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.IntegrationTests/Fonts/FontResolverTests.cs": {
+    "mtime": 1796256039.633487,
+    "seen": 1796256062.9312072,
+    "ast_hash": "11108e3a1ea358170334c20b892621bd",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Fonts/NotationFontProfileLoaderTests.cs": {
+    "mtime": 1796255835.5101132,
+    "seen": 1796256062.9312327,
+    "ast_hash": "74c20f1a9deb7a50a0d7c678bfee65d0",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S03.1.md": {
+    "mtime": 1796255710.4721272,
+    "seen": 1796256062.9312727,
+    "ast_hash": "f1624ee785fbb78558f47857bf5e620d",
     "semantic_hash": ""
   }
 }

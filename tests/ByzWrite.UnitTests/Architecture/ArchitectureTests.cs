@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Reflection;
 using ByzWrite.Application;
+using ByzWrite.Core.Fonts;
 using ByzWrite.Core.Results;
 using ByzWrite.Desktop;
 using ByzWrite.Infrastructure;
@@ -152,6 +153,12 @@ public sealed class ArchitectureTests
             typeof(DisplayGlyph),
             typeof(HitTestIndex),
             typeof(HitTestTarget),
+            typeof(NotationFontProfile),
+            typeof(ResolvedNotationProfile),
+            typeof(ResolvedTextFont),
+            typeof(FontIdentity),
+            typeof(ShapedTextResult),
+            typeof(ShapedGlyph),
             typeof(PerformanceTimeline),
             typeof(PerformanceEvent),
             typeof(RationalBeat),

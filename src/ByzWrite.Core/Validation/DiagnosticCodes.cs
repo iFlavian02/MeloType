@@ -62,4 +62,22 @@ public static class DiagnosticCodes
     public const string ClipUnsupportedVersion = "CLIP_UNSUPPORTED_VERSION";
     public const string ClipEmptySelection = "CLIP_EMPTY_SELECTION";
     public const string ClipEmptyPayload = "CLIP_EMPTY_PAYLOAD";
+
+    // Fonts & text shaping
+    public const string FontProfileInvalidJson = "FONT_PROFILE_INVALID_JSON";
+    public const string FontProfileUnsupportedSchemaVersion = "FONT_PROFILE_UNSUPPORTED_SCHEMA_VERSION";
+    public const string FontProfileMissingRequiredField = "FONT_PROFILE_MISSING_REQUIRED_FIELD";
+    public const string FontProfileInvalidFieldValue = "FONT_PROFILE_INVALID_FIELD_VALUE";
+    public const string FontProfileDuplicateSubFontId = "FONT_PROFILE_DUPLICATE_SUBFONT_ID";
+    public const string FontProfileUnknownSubFontRef = "FONT_PROFILE_UNKNOWN_SUBFONT_REF";
+    public const string FontProfileNotFound = "FONT_PROFILE_NOT_FOUND";
+    public const string FontMusicFontIncompatible = "FONT_MUSIC_FONT_INCOMPATIBLE";
+    public const string FontSubFontFileMissing = "FONT_SUBFONT_FILE_MISSING";
+    public const string FontSubFontHashMismatch = "FONT_SUBFONT_HASH_MISMATCH";
+    public const string FontSubFontLoadFailed = "FONT_SUBFONT_LOAD_FAILED";
+    public const string FontTextFallbackUsed = "FONT_TEXT_FALLBACK_USED";
+    public const string FontTextNotFound = "FONT_TEXT_NOT_FOUND";
+    public const string FontSignNotMapped = "FONT_SIGN_NOT_MAPPED";
+    public const string FontGlyphMissing = "FONT_GLYPH_MISSING";
+    public const string FontShapingFailed = "FONT_SHAPING_FAILED";
 }
