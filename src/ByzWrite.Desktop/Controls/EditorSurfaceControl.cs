@@ -1,0 +1,351 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.TextInput;
+using Avalonia.Media;
+using Avalonia.Platform;
+using Avalonia.Rendering.SceneGraph;
+using Avalonia.Skia;
+using ByzWrite.Application.Editing;
+using ByzWrite.Desktop.Input;
+using ByzWrite.Layout.Contracts;
+using ByzWrite.Layout.HitTesting;
+using ByzWrite.Layout.Lines;
+using SkiaSharp;
+
+namespace ByzWrite.Desktop.Controls;
+
+/// <summary>
+/// Interactive editor surface control bridging Avalonia keyboard, IME, and pointer events
+/// to <see cref="EditorInputController"/> and rendering the line layout + caret.
+/// </summary>
+public sealed class EditorSurfaceControl : Control
+{
+    private static readonly Typeface PreeditTypeface = new("Times New Roman", FontStyle.Normal, FontWeight.Normal);
+
+    private EditorInputController? _inputController;
+    private SingleLineLayoutResult? _layoutResult;
+    private ILinePreviewPainter? _painter;
+    private EditorTextInputMethodClient? _imeClient;
+    private double _zoomFactor = 1.0;
+    private double _paddingPt = 8.0;
+
+    public EditorSurfaceControl()
+    {
+        Focusable = true;
+        ClipToBounds = true;
+        AddHandler(TextInputMethodClientRequestedEvent, OnTextInputMethodClientRequested);
+    }
+
+    public EditorInputController? InputController
+    {
+        get => _inputController;
+        set
+        {
+            if (ReferenceEquals(_inputController, value))
+            {
+                return;
+            }
+
+            if (_inputController is not null)
+            {
+                _inputController.Session.StateChanged -= OnSessionStateChanged;
+            }
+
+            _inputController = value;
+            _imeClient = null;
+
+            if (_inputController is not null)
+            {
+                _inputController.Session.StateChanged += OnSessionStateChanged;
+                _imeClient = new EditorTextInputMethodClient(this, _inputController, () => CaretRectDip);
+            }
+
+            InvalidateVisual();
+        }
+    }
+
+    public SingleLineLayoutResult? LayoutResult
+    {
+        get => _layoutResult;
+        set
+        {
+            _layoutResult = value;
+            _imeClient?.NotifyUpdated();
+            InvalidateMeasure();
+            InvalidateVisual();
+        }
+    }
+
+    public ILinePreviewPainter? Painter
+    {
+        get => _painter;
+        set
+        {
+            _painter = value;
+            InvalidateVisual();
+        }
+    }
+
+    public double ZoomFactor
+    {
+        get => _zoomFactor;
+        set
+        {
+            if (!double.IsFinite(value) || value <= 0.0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, "ZoomFactor must be positive.");
+            }
+
+            _zoomFactor = value;
+            _imeClient?.NotifyUpdated();
+            InvalidateMeasure();
+            InvalidateVisual();
+        }
+    }
+
+    public double PaddingPt
+    {
+        get => _paddingPt;
+        set
+        {
+            if (!double.IsFinite(value) || value < 0.0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, "PaddingPt must be non-negative.");
+            }
+
+            _paddingPt = value;
+            _imeClient?.NotifyUpdated();
+            InvalidateMeasure();
+            InvalidateVisual();
+        }
+    }
+
+    public EditorInputDispatchResult? LastDispatchResult { get; private set; }
+
+    public Rect CaretRectDip => ComputeCaretRectDip();
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var scale = ViewportCoordinateTransform.DipPerPt * _zoomFactor;
+        if (_layoutResult is null)
+        {
+            return new Size(320.0 * scale, 64.0 * scale);
+        }
+
+        var widthPt = Math.Max(1.0, _layoutResult.Line.BoundsPt.Width + (_paddingPt * 2.0));
+        var heightPt = Math.Max(1.0, _layoutResult.Line.BoundsPt.Height + (_paddingPt * 2.0));
+        return new Size(widthPt * scale, heightPt * scale);
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        ArgumentNullException.ThrowIfNull(e);
+
+        Focus();
+
+        if (_inputController is not null && _layoutResult is not null)
+        {
+            var dip = e.GetPosition(this);
+            var originOffset = new PointPt(
+                _paddingPt - _layoutResult.Line.BoundsPt.Left,
+                _paddingPt - _layoutResult.Line.BoundsPt.Top);
+            var pointPt = ViewportCoordinateTransform.DipToPointPt(dip.X, dip.Y, _zoomFactor, originOffset);
+            var hit = LineHitTester.HitTest(_layoutResult, pointPt, snapToNearest: true);
+            if (hit is not null)
+            {
+                _inputController.Session.HandleClick(hit.CaretPosition);
+            }
+        }
+
+        e.Handled = true;
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        ArgumentNullException.ThrowIfNull(e);
+
+        if (_inputController is null)
+        {
+            return;
+        }
+
+        var mapped = AvaloniaInputMapper.FromKeyEvent(e);
+        var result = _inputController.HandleKeyDown(mapped);
+        LastDispatchResult = result;
+        if (result.Handled)
+        {
+            e.Handled = true;
+        }
+    }
+
+    protected override void OnTextInput(TextInputEventArgs e)
+    {
+        base.OnTextInput(e);
+        ArgumentNullException.ThrowIfNull(e);
+
+        if (_inputController is null)
+        {
+            return;
+        }
+
+        var result = _inputController.HandleTextInput(new EditorTextInputEvent(e.Text ?? string.Empty));
+        LastDispatchResult = result;
+        if (result.Handled)
+        {
+            e.Handled = true;
+        }
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        base.Render(context);
+        ArgumentNullException.ThrowIfNull(context);
+
+        if (_layoutResult is not null && _painter is not null)
+        {
+            context.Custom(new EditorSurfaceDrawOp(
+                new Rect(Bounds.Size),
+                _layoutResult.Line,
+                _painter,
+                _zoomFactor,
+                _paddingPt));
+        }
+
+        if (_inputController is null)
+        {
+            return;
+        }
+
+        var caretRect = CaretRectDip;
+        var caretBrush = GetCaretBrush(_inputController.Session.Mode);
+        context.FillRectangle(caretBrush, caretRect);
+
+        if (_inputController.Session.IsComposing)
+        {
+            var preeditText = new FormattedText(
+                _inputController.Session.PreeditText,
+                CultureInfo.CurrentUICulture,
+                FlowDirection.LeftToRight,
+                PreeditTypeface,
+                14.0 * _zoomFactor,
+                Brushes.Purple);
+            var badgeRect = new Rect(
+                caretRect.X + 3,
+                caretRect.Y,
+                Math.Max(12, preeditText.Width + 6),
+                Math.Max(18, preeditText.Height + 2));
+            context.DrawRectangle(Brushes.Lavender, new Pen(Brushes.Purple, 1), badgeRect, 2, 2);
+            context.DrawText(preeditText, new Point(badgeRect.X + 3, badgeRect.Y + 1));
+        }
+    }
+
+    private void OnTextInputMethodClientRequested(object? sender, TextInputMethodClientRequestedEventArgs e)
+    {
+        if (_inputController is null)
+        {
+            return;
+        }
+
+        _imeClient ??= new EditorTextInputMethodClient(this, _inputController, () => CaretRectDip);
+        e.Client = _imeClient;
+    }
+
+    private void OnSessionStateChanged(object? sender, EventArgs e)
+    {
+        _imeClient?.NotifyUpdated();
+        InvalidateVisual();
+    }
+
+    private Rect ComputeCaretRectDip()
+    {
+        var scale = ViewportCoordinateTransform.DipPerPt * _zoomFactor;
+        if (_layoutResult is null || _inputController is null)
+        {
+            return new Rect(_paddingPt * scale, _paddingPt * scale, Math.Max(2.0, 1.5 * scale), 16.0 * scale);
+        }
+
+        var originOffset = new PointPt(
+            _paddingPt - _layoutResult.Line.BoundsPt.Left,
+            _paddingPt - _layoutResult.Line.BoundsPt.Top);
+
+        var rectPt = LineHitTester.ResolveCaretRectPt(_layoutResult, _inputController.Session.Caret);
+        var topLeftDip = ViewportCoordinateTransform.PointPtToDip(
+            new PointPt(rectPt.Left, rectPt.Top),
+            _zoomFactor,
+            originOffset);
+
+        return new Rect(
+            topLeftDip.X,
+            topLeftDip.Y,
+            Math.Max(2.0, rectPt.Width * scale),
+            Math.Max(12.0, rectPt.Height * scale));
+    }
+
+    private static IBrush GetCaretBrush(EditorMode mode)
+        => mode switch
+        {
+            EditorMode.Neume => Brushes.RoyalBlue,
+            EditorMode.Ison => Brushes.Crimson,
+            EditorMode.FreeText => Brushes.SeaGreen,
+            EditorMode.Lyrics => Brushes.BlueViolet,
+            _ => Brushes.Black,
+        };
+
+    private sealed class EditorSurfaceDrawOp(
+        Rect bounds,
+        LineLayout line,
+        ILinePreviewPainter painter,
+        double zoomFactor,
+        double paddingPt) : ICustomDrawOperation
+    {
+        public Rect Bounds { get; } = bounds;
+
+        private LineLayout Line { get; } = line;
+
+        private ILinePreviewPainter Painter { get; } = painter;
+
+        private double ZoomFactor { get; } = zoomFactor;
+
+        private double PaddingPt { get; } = paddingPt;
+
+        public void Dispose()
+        {
+        }
+
+        public bool Equals(ICustomDrawOperation? other)
+            => other is EditorSurfaceDrawOp op
+                && ReferenceEquals(op.Line, Line)
+                && ReferenceEquals(op.Painter, Painter)
+                && op.ZoomFactor.Equals(ZoomFactor)
+                && op.PaddingPt.Equals(PaddingPt)
+                && op.Bounds == Bounds;
+
+        public bool HitTest(Point p) => Bounds.Contains(p);
+
+        public void Render(ImmediateDrawingContext context)
+        {
+            var leaseFeature = context.TryGetFeature<ISkiaSharpApiLeaseFeature>();
+            if (leaseFeature is null)
+            {
+                return;
+            }
+
+            using var lease = leaseFeature.Lease();
+            var canvas = lease.SkCanvas;
+            canvas.Save();
+
+            var scale = (float)(ViewportCoordinateTransform.DipPerPt * ZoomFactor);
+            canvas.Scale(scale);
+            canvas.Translate(
+                (float)(PaddingPt - Line.BoundsPt.Left),
+                (float)(PaddingPt - Line.BoundsPt.Top));
+
+            Painter.Paint(canvas, Line);
+            canvas.Restore();
+        }
+    }
+}

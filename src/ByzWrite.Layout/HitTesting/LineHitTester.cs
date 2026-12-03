@@ -87,6 +87,93 @@ public static class LineHitTester
             SignId: nearest.BaseSignId);
     }
 
+    /// <summary>
+    /// Resolves the visual caret rectangle in typographic points (<c>pt</c>) for a logical <see cref="CaretPosition"/>.
+    /// </summary>
+    public static RectPt ResolveCaretRectPt(SingleLineLayoutResult layout, CaretPosition caret)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(caret);
+
+        const double caretWidthPt = 1.5;
+
+        if (layout.Fragments.IsEmpty)
+        {
+            return new RectPt(
+                layout.Line.BoundsPt.Left,
+                layout.Line.BoundsPt.Top,
+                caretWidthPt,
+                Math.Max(14.0, layout.Line.BoundsPt.Height));
+        }
+
+        if (caret.InlineId is { } inlineId)
+        {
+            foreach (var fragment in layout.Fragments)
+            {
+                if (fragment.BlockId == caret.BlockId && fragment.InlineId == inlineId)
+                {
+                    if (fragment.Kind == LineFragmentKind.TextRun && fragment.ShapedText is not null)
+                    {
+                        var offset = caret.Boundary switch
+                        {
+                            InlineBoundary.Before => 0,
+                            InlineBoundary.After => fragment.GraphemeLength,
+                            _ => Math.Clamp(caret.GraphemeOffset, 0, fragment.GraphemeLength),
+                        };
+
+                        var xPt = fragment.OriginPt.X + ShapedTextMetrics.GetCaretXPt(fragment.ShapedText, offset);
+                        return new RectPt(
+                            xPt,
+                            fragment.BoundsPt.Top,
+                            caretWidthPt,
+                            Math.Max(12.0, fragment.BoundsPt.Height));
+                    }
+
+                    var clusterXPt = caret.Boundary == InlineBoundary.Before
+                        ? fragment.CoreBoundsPt.Left
+                        : fragment.CoreBoundsPt.Right;
+                    return new RectPt(
+                        clusterXPt,
+                        fragment.CoreBoundsPt.Top,
+                        caretWidthPt,
+                        Math.Max(14.0, fragment.CoreBoundsPt.Height));
+                }
+            }
+        }
+
+        LineFragment? blockMatch = null;
+        if (caret.Boundary == InlineBoundary.Before)
+        {
+            foreach (var fragment in layout.Fragments)
+            {
+                if (fragment.BlockId == caret.BlockId)
+                {
+                    blockMatch = fragment;
+                    break;
+                }
+            }
+
+            var target = blockMatch ?? layout.Fragments[0];
+            var xPt = target.Kind == LineFragmentKind.TextRun ? target.BoundsPt.Left : target.CoreBoundsPt.Left;
+            var rect = target.Kind == LineFragmentKind.TextRun ? target.BoundsPt : target.CoreBoundsPt;
+            return new RectPt(xPt, rect.Top, caretWidthPt, Math.Max(14.0, rect.Height));
+        }
+
+        for (var i = layout.Fragments.Length - 1; i >= 0; i--)
+        {
+            if (layout.Fragments[i].BlockId == caret.BlockId)
+            {
+                blockMatch = layout.Fragments[i];
+                break;
+            }
+        }
+
+        var endTarget = blockMatch ?? layout.Fragments[^1];
+        var endXPt = endTarget.Kind == LineFragmentKind.TextRun ? endTarget.BoundsPt.Right : endTarget.CoreBoundsPt.Right;
+        var endRect = endTarget.Kind == LineFragmentKind.TextRun ? endTarget.BoundsPt : endTarget.CoreBoundsPt;
+        return new RectPt(endXPt, endRect.Top, caretWidthPt, Math.Max(14.0, endRect.Height));
+    }
+
     private static LineHitTestResult? HitTestClusterFragment(LineFragment fragment, PointPt pointPt)
     {
         // Prioritize attached components in reverse order (topmost drawn last).

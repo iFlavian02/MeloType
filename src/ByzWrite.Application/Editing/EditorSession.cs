@@ -41,7 +41,8 @@ public sealed class EditorSession : IDisposable
         var firstBlockId = initialDocument.Blocks.Length > 0
             ? initialDocument.Blocks[0].Id
             : BlockId.New();
-        Selection = DocumentSelection.Collapsed(CaretPosition.AtBlockStart(firstBlockId));
+        Selection = DocumentSelection.Collapsed(
+            CaretNavigator.Normalize(initialDocument, CaretPosition.AtBlockStart(firstBlockId)));
         ActiveMode = EditorMode.Neume;
     }
 
@@ -50,6 +51,18 @@ public sealed class EditorSession : IDisposable
     public DocumentSelection Selection { get; private set; }
 
     public EditorMode ActiveMode { get; private set; }
+
+    public EditorMode Mode => ActiveMode;
+
+    public CaretPosition Caret => Selection.Active;
+
+    public DocumentRevision DocumentRevision => CurrentSnapshot.Revision;
+
+    public string PreeditText { get; private set; } = string.Empty;
+
+    public int? PreeditCursorOffset { get; private set; }
+
+    public bool IsComposing => !string.IsNullOrEmpty(PreeditText);
 
     public UndoRedoHistory History => _history;
 
@@ -61,19 +74,28 @@ public sealed class EditorSession : IDisposable
 
     public event EventHandler<DocumentSnapshot>? SnapshotChanged;
 
+    public event EventHandler? StateChanged;
+
     /// <summary>
     /// Switches the active editing mode without modifying the document or creating an Undo entry (EC13).
     /// </summary>
     public void SwitchMode(EditorMode mode)
     {
+        var preeditCleared = ClearPreeditCore();
         if (ActiveMode == mode)
         {
+            if (preeditCleared)
+            {
+                StateChanged?.Invoke(this, EventArgs.Empty);
+            }
+
             return;
         }
 
         ActiveMode = mode;
         IsEndOfSectionIndicatorVisible = false;
         _history.BreakCoalescing();
+        StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
@@ -82,20 +104,299 @@ public sealed class EditorSession : IDisposable
     public void MoveCaret(CaretPosition caret)
     {
         ArgumentNullException.ThrowIfNull(caret);
-        Selection = DocumentSelection.Collapsed(caret);
+        ClearPreeditCore();
+        Selection = DocumentSelection.Collapsed(CaretNavigator.Normalize(CurrentSnapshot.Document, caret));
         IsEndOfSectionIndicatorVisible = false;
         _history.BreakCoalescing();
+        StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void SetSelection(DocumentSelection selection)
     {
         ArgumentNullException.ThrowIfNull(selection);
-        Selection = selection;
+        ClearPreeditCore();
+        Selection = CaretNavigator.NormalizeSelection(CurrentSnapshot.Document, selection);
         IsEndOfSectionIndicatorVisible = false;
         _history.BreakCoalescing();
+        StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void HandleClick(CaretPosition caret) => MoveCaret(caret);
+
+    public void MoveCaretLeft(bool extendSelection = false)
+    {
+        ClearPreeditCore();
+        var nextActive = CaretNavigator.MoveLeft(CurrentSnapshot.Document, Selection.Active);
+        UpdateNavigationSelection(nextActive, extendSelection);
+    }
+
+    public void MoveCaretRight(bool extendSelection = false)
+    {
+        ClearPreeditCore();
+        var nextActive = CaretNavigator.MoveRight(CurrentSnapshot.Document, Selection.Active);
+        UpdateNavigationSelection(nextActive, extendSelection);
+    }
+
+    public void MoveCaretHome(bool extendSelection = false)
+    {
+        ClearPreeditCore();
+        var nextActive = CaretNavigator.MoveToParagraphStart(CurrentSnapshot.Document, Selection.Active);
+        UpdateNavigationSelection(nextActive, extendSelection);
+    }
+
+    public void MoveCaretEnd(bool extendSelection = false)
+    {
+        ClearPreeditCore();
+        var nextActive = CaretNavigator.MoveToParagraphEnd(CurrentSnapshot.Document, Selection.Active);
+        UpdateNavigationSelection(nextActive, extendSelection);
+    }
+
+    public void MoveCaretToDocumentStart(bool extendSelection = false)
+    {
+        ClearPreeditCore();
+        var nextActive = CaretNavigator.MoveToDocumentStart(CurrentSnapshot.Document);
+        UpdateNavigationSelection(nextActive, extendSelection);
+    }
+
+    public void MoveCaretToDocumentEnd(bool extendSelection = false)
+    {
+        ClearPreeditCore();
+        var nextActive = CaretNavigator.MoveToDocumentEnd(CurrentSnapshot.Document);
+        UpdateNavigationSelection(nextActive, extendSelection);
+    }
+
+    public void SetCaretFromUtf16Offset(
+        BlockId blockId,
+        InlineId textRunId,
+        int utf16Offset,
+        TextAffinity affinity = TextAffinity.Leading)
+    {
+        var caret = CaretNavigator.FromUtf16Offset(CurrentSnapshot.Document, blockId, textRunId, utf16Offset, affinity);
+        MoveCaret(caret);
+    }
+
+    public void CollapseSelection(bool toActive = true)
+    {
+        ClearPreeditCore();
+        var target = toActive ? Selection.Active : Selection.Anchor;
+        Selection = DocumentSelection.Collapsed(CaretNavigator.Normalize(CurrentSnapshot.Document, target));
+        IsEndOfSectionIndicatorVisible = false;
+        _history.BreakCoalescing();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void SetPreeditText(string? preeditText, int? cursorOffset = null)
+    {
+        var normalized = preeditText ?? string.Empty;
+        if (string.Equals(PreeditText, normalized, StringComparison.Ordinal) && PreeditCursorOffset == cursorOffset)
+        {
+            return;
+        }
+
+        PreeditText = normalized;
+        PreeditCursorOffset = string.IsNullOrEmpty(normalized) ? null : cursorOffset;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void ClearPreedit()
+    {
+        if (ClearPreeditCore())
+        {
+            StateChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    public string GetSurroundingTextForIme(out int caretUtf16Offset)
+    {
+        caretUtf16Offset = 0;
+        var doc = CurrentSnapshot.Document;
+        var caret = CaretNavigator.Normalize(doc, Selection.Active);
+
+        FlowParagraph? paragraph = null;
+        foreach (var block in doc.Blocks)
+        {
+            if (block.Id == caret.BlockId && block is FlowParagraph fp)
+            {
+                paragraph = fp;
+                break;
+            }
+        }
+
+        if (paragraph is null)
+        {
+            return string.Empty;
+        }
+
+        if (ActiveMode == EditorMode.Lyrics)
+        {
+            if (caret.InlineId is { } inlineId)
+            {
+                foreach (var inline in paragraph.Inlines)
+                {
+                    if (inline.Id == inlineId && inline is NeumeCluster cluster)
+                    {
+                        var lyrics = cluster.Lyrics?.Text ?? string.Empty;
+                        caretUtf16Offset = lyrics.Length;
+                        return lyrics;
+                    }
+                }
+            }
+
+            return string.Empty;
+        }
+
+        if (ActiveMode == EditorMode.FreeText)
+        {
+            TextRun? targetRun = null;
+            var graphemeOffset = 0;
+
+            if (caret.InlineId is { } inlineId)
+            {
+                foreach (var inline in paragraph.Inlines)
+                {
+                    if (inline.Id == inlineId && inline is TextRun tr)
+                    {
+                        targetRun = tr;
+                        var len = GraphemeHelper.GetGraphemeLength(tr.Text);
+                        graphemeOffset = caret.Boundary switch
+                        {
+                            InlineBoundary.Before => 0,
+                            InlineBoundary.After => len,
+                            _ => Math.Clamp(caret.GraphemeOffset, 0, len),
+                        };
+                        break;
+                    }
+                }
+            }
+            else if (paragraph.Inlines.Length > 0)
+            {
+                if (caret.Boundary == InlineBoundary.After && paragraph.Inlines[^1] is TextRun lastRun)
+                {
+                    targetRun = lastRun;
+                    graphemeOffset = GraphemeHelper.GetGraphemeLength(lastRun.Text);
+                }
+                else if (caret.Boundary == InlineBoundary.Before && paragraph.Inlines[0] is TextRun firstRun)
+                {
+                    targetRun = firstRun;
+                    graphemeOffset = 0;
+                }
+            }
+
+            if (targetRun is not null)
+            {
+                caretUtf16Offset = GraphemeHelper.GraphemeToUtf16Index(targetRun.Text, graphemeOffset);
+                return targetRun.Text;
+            }
+        }
+
+        return string.Empty;
+    }
+
+    public Result<DocumentEditResult, Diagnostic> DeleteBackward()
+    {
+        ClearPreeditCore();
+        if (!Selection.IsCollapsed)
+        {
+            return ApplyTransaction(new EditTransaction(
+                "Delete Selection",
+                [new DeleteSelectionOperation(Selection)],
+                Selection));
+        }
+
+        return ApplyTransaction(new EditTransaction(
+            "Delete Backward",
+            [new DeleteBackwardOperation(Caret)],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> DeleteForward()
+    {
+        ClearPreeditCore();
+        if (!Selection.IsCollapsed)
+        {
+            return ApplyTransaction(new EditTransaction(
+                "Delete Selection",
+                [new DeleteSelectionOperation(Selection)],
+                Selection));
+        }
+
+        return ApplyTransaction(new EditTransaction(
+            "Delete Forward",
+            [new DeleteForwardOperation(Caret)],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> InsertText(string text, string? coalesceKey = null)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditInvalidRange,
+                "Inserted text cannot be empty.");
+        }
+
+        ClearPreeditCore();
+        var typedGraphemes = GraphemeHelper.GetGraphemeLength(text);
+
+        if (!Selection.IsCollapsed)
+        {
+            if (Selection.Anchor.BlockId == Selection.Active.BlockId &&
+                Selection.Anchor.InlineId is { } anchorInlineId &&
+                Selection.Active.InlineId is { } activeInlineId &&
+                anchorInlineId == activeInlineId &&
+                Selection.Anchor.Boundary == InlineBoundary.TextOffset &&
+                Selection.Active.Boundary == InlineBoundary.TextOffset)
+            {
+                var start = Math.Min(Selection.Anchor.GraphemeOffset, Selection.Active.GraphemeOffset);
+                var end = Math.Max(Selection.Anchor.GraphemeOffset, Selection.Active.GraphemeOffset);
+                var replaceTx = new EditTransaction(
+                    "Replace Text",
+                    [new ReplaceTextOperation(Selection.Anchor.BlockId, anchorInlineId, start, end - start, text)],
+                    Selection);
+                return ApplyTransaction(replaceTx);
+            }
+
+            var deleteOnlyTx = new EditTransaction(
+                "Delete Selection",
+                [new DeleteSelectionOperation(Selection)],
+                Selection);
+            var dryRun = DocumentReducer.Apply(CurrentSnapshot, deleteOnlyTx, _catalog);
+            if (dryRun.IsFailure)
+            {
+                return dryRun;
+            }
+
+            var insertAfterDelete = BuildInsertTextOperation(
+                dryRun.Value.Snapshot.Document,
+                dryRun.Value.SelectionRemap.SelectionAfter.Active,
+                text);
+            if (insertAfterDelete.IsFailure)
+            {
+                return Result.Fail<DocumentEditResult>(insertAfterDelete.Error);
+            }
+
+            return ApplyTransaction(new EditTransaction(
+                "Replace Selection",
+                [new DeleteSelectionOperation(Selection), insertAfterDelete.Value],
+                Selection));
+        }
+
+        var insertOp = BuildInsertTextOperation(CurrentSnapshot.Document, Caret, text);
+        if (insertOp.IsFailure)
+        {
+            return Result.Fail<DocumentEditResult>(insertOp.Error);
+        }
+
+        var key = coalesceKey ?? $"typing:{insertOp.Value.BlockId.Value}:{ActiveMode}";
+        return ApplyTransaction(
+            new EditTransaction(
+                "Insert Text",
+                [insertOp.Value],
+                Selection,
+                isTypingCoalesceable: true),
+            key,
+            typedGraphemes);
+    }
 
     /// <summary>
     /// Space navigation in Lyrics Mode (EC10, EC12): never inserts whitespace, never creates Undo entries,
@@ -124,6 +425,7 @@ public sealed class EditorSession : IDisposable
             var nextCaret = CaretPosition.AfterInline(next.BlockId, next.Cluster.Id);
             Selection = DocumentSelection.Collapsed(nextCaret);
             IsEndOfSectionIndicatorVisible = false;
+            StateChanged?.Invoke(this, EventArgs.Empty);
             return new LyricsNavigationResult(LyricsNavigationOutcome.Moved, nextCaret, false);
         }
 
@@ -136,10 +438,12 @@ public sealed class EditorSession : IDisposable
                 var nextCaret = CaretPosition.AfterInline(following.Value.BlockId, following.Value.Cluster.Id);
                 Selection = DocumentSelection.Collapsed(nextCaret);
                 IsEndOfSectionIndicatorVisible = false;
+                StateChanged?.Invoke(this, EventArgs.Empty);
                 return new LyricsNavigationResult(LyricsNavigationOutcome.Moved, nextCaret, false);
             }
 
             IsEndOfSectionIndicatorVisible = false;
+            StateChanged?.Invoke(this, EventArgs.Empty);
             return new LyricsNavigationResult(LyricsNavigationOutcome.NoClusterInSection, currentCaret, false);
         }
 
@@ -148,6 +452,7 @@ public sealed class EditorSession : IDisposable
         var lastCaret = CaretPosition.AfterInline(last.BlockId, last.Cluster.Id);
         Selection = DocumentSelection.Collapsed(lastCaret);
         IsEndOfSectionIndicatorVisible = true;
+        StateChanged?.Invoke(this, EventArgs.Empty);
         return new LyricsNavigationResult(LyricsNavigationOutcome.ReachedEndOfSection, lastCaret, true);
     }
 
@@ -165,6 +470,7 @@ public sealed class EditorSession : IDisposable
         }
 
         CancelActiveLayout();
+        ClearPreeditCore();
         var editResult = result.Value;
         _history.Record(
             editResult.UndoData,
@@ -176,6 +482,7 @@ public sealed class EditorSession : IDisposable
         Selection = editResult.SelectionRemap.SelectionAfter;
         IsEndOfSectionIndicatorVisible = false;
         SnapshotChanged?.Invoke(this, CurrentSnapshot);
+        StateChanged?.Invoke(this, EventArgs.Empty);
         return result;
     }
 
@@ -188,10 +495,12 @@ public sealed class EditorSession : IDisposable
         }
 
         CancelActiveLayout();
+        ClearPreeditCore();
         CurrentSnapshot = new DocumentSnapshot(transition.Document, CurrentSnapshot.Revision.Next());
         Selection = transition.Selection;
         IsEndOfSectionIndicatorVisible = false;
         SnapshotChanged?.Invoke(this, CurrentSnapshot);
+        StateChanged?.Invoke(this, EventArgs.Empty);
         return Result.Ok(CurrentSnapshot);
     }
 
@@ -204,10 +513,12 @@ public sealed class EditorSession : IDisposable
         }
 
         CancelActiveLayout();
+        ClearPreeditCore();
         CurrentSnapshot = new DocumentSnapshot(transition.Document, CurrentSnapshot.Revision.Next());
         Selection = transition.Selection;
         IsEndOfSectionIndicatorVisible = false;
         SnapshotChanged?.Invoke(this, CurrentSnapshot);
+        StateChanged?.Invoke(this, EventArgs.Empty);
         return Result.Ok(CurrentSnapshot);
     }
 
@@ -288,6 +599,132 @@ public sealed class EditorSession : IDisposable
             _activeLayoutCts.Dispose();
             _activeLayoutCts = null;
         }
+    }
+
+    private bool ClearPreeditCore()
+    {
+        if (string.IsNullOrEmpty(PreeditText) && PreeditCursorOffset is null)
+        {
+            return false;
+        }
+
+        PreeditText = string.Empty;
+        PreeditCursorOffset = null;
+        return true;
+    }
+
+    private void UpdateNavigationSelection(CaretPosition nextActive, bool extendSelection)
+    {
+        Selection = extendSelection
+            ? new DocumentSelection(Selection.Anchor, nextActive)
+            : DocumentSelection.Collapsed(nextActive);
+        IsEndOfSectionIndicatorVisible = false;
+        _history.BreakCoalescing();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static Result<InsertTextOperation, Diagnostic> BuildInsertTextOperation(
+        BookDocument document,
+        CaretPosition caret,
+        string text)
+    {
+        var normalized = CaretNavigator.Normalize(document, caret);
+
+        FlowParagraph? paragraph = null;
+        foreach (var block in document.Blocks)
+        {
+            if (block.Id == normalized.BlockId)
+            {
+                if (block is FlowParagraph fp)
+                {
+                    paragraph = fp;
+                }
+
+                break;
+            }
+        }
+
+        if (paragraph is null)
+        {
+            return Result.Fail<InsertTextOperation>(
+                DiagnosticCodes.EditInvalidTargetType,
+                $"Block '{normalized.BlockId.Value}' is not a FlowParagraph.",
+                normalized.BlockId.Value);
+        }
+
+        if (normalized.InlineId is { } inlineId)
+        {
+            var idx = -1;
+            for (var i = 0; i < paragraph.Inlines.Length; i++)
+            {
+                if (paragraph.Inlines[i].Id == inlineId)
+                {
+                    idx = i;
+                    break;
+                }
+            }
+
+            if (idx >= 0)
+            {
+                var inline = paragraph.Inlines[idx];
+                if (inline is TextRun run)
+                {
+                    var len = GraphemeHelper.GetGraphemeLength(run.Text);
+                    var offset = normalized.Boundary switch
+                    {
+                        InlineBoundary.Before => 0,
+                        InlineBoundary.After => len,
+                        _ => Math.Clamp(normalized.GraphemeOffset, 0, len),
+                    };
+
+                    return Result.Ok(new InsertTextOperation(paragraph.Id, run.Id, idx, offset, text));
+                }
+
+                var insertIdx = normalized.Boundary == InlineBoundary.Before ? idx : idx + 1;
+                if (insertIdx > 0 && paragraph.Inlines[insertIdx - 1] is TextRun prevRun)
+                {
+                    return Result.Ok(new InsertTextOperation(
+                        paragraph.Id,
+                        prevRun.Id,
+                        insertIdx - 1,
+                        GraphemeHelper.GetGraphemeLength(prevRun.Text),
+                        text));
+                }
+
+                if (insertIdx < paragraph.Inlines.Length && paragraph.Inlines[insertIdx] is TextRun nextRun)
+                {
+                    return Result.Ok(new InsertTextOperation(
+                        paragraph.Id,
+                        nextRun.Id,
+                        insertIdx,
+                        0,
+                        text));
+                }
+
+                return Result.Ok(new InsertTextOperation(paragraph.Id, null, insertIdx, 0, text));
+            }
+        }
+
+        if (paragraph.Inlines.Length > 0)
+        {
+            if (normalized.Boundary == InlineBoundary.Before && paragraph.Inlines[0] is TextRun firstRun)
+            {
+                return Result.Ok(new InsertTextOperation(paragraph.Id, firstRun.Id, 0, 0, text));
+            }
+
+            if (normalized.Boundary == InlineBoundary.After && paragraph.Inlines[^1] is TextRun lastRun)
+            {
+                return Result.Ok(new InsertTextOperation(
+                    paragraph.Id,
+                    lastRun.Id,
+                    paragraph.Inlines.Length - 1,
+                    GraphemeHelper.GetGraphemeLength(lastRun.Text),
+                    text));
+            }
+        }
+
+        var fallbackIdx = normalized.Boundary == InlineBoundary.Before ? 0 : paragraph.Inlines.Length;
+        return Result.Ok(new InsertTextOperation(paragraph.Id, null, fallbackIdx, 0, text));
     }
 
     private static List<(BlockId BlockId, NeumeCluster Cluster)> CollectClustersInActiveSection(
