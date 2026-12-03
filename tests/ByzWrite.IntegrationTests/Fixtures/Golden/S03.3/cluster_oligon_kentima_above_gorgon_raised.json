@@ -1,0 +1,118 @@
+{
+  "fixture": "cluster_oligon_kentima_above_gorgon_raised",
+  "clusterId": "inl_c8",
+  "profileId": "ez-psaltica",
+  "profileVersion": "1.0.0",
+  "strategy": "GeometricAnchors",
+  "advanceWidthPt": 33.333,
+  "leftOverhangPt": 0,
+  "rightOverhangPt": 0,
+  "zeroAdvanceBackstrikeDriftPt": 0,
+  "baseBoundsPt": {
+    "x": 1.794,
+    "y": -31.646,
+    "width": 29.423,
+    "height": 12.364,
+    "right": 31.217,
+    "bottom": -19.282
+  },
+  "neumeBoundsPt": {
+    "x": 1.794,
+    "y": -35.331,
+    "width": 29.423,
+    "height": 23.311,
+    "right": 31.217,
+    "bottom": -12.021
+  },
+  "isonBoundsPt": null,
+  "lyricsBoundsPt": {
+    "x": 8.878,
+    "y": 1.079,
+    "width": 15.254,
+    "height": 8.779,
+    "right": 24.132,
+    "bottom": 9.858
+  },
+  "combinedBoundsPt": {
+    "x": 1.794,
+    "y": -35.331,
+    "width": 29.423,
+    "height": 45.189,
+    "right": 31.217,
+    "bottom": 9.858
+  },
+  "notationParts": [
+    {
+      "kind": "Base",
+      "signId": "neume.oligon_kentima_above",
+      "anchorRole": null,
+      "subFontId": "ez_psaltica",
+      "glyphId": 11,
+      "xPt": 0,
+      "yPt": -0,
+      "advanceXPt": 33.333,
+      "colorHex": "#111111",
+      "boundsPt": {
+        "x": 1.794,
+        "y": -31.646,
+        "width": 29.423,
+        "height": 12.364,
+        "right": 31.217,
+        "bottom": -19.282
+      }
+    },
+    {
+      "kind": "Component",
+      "signId": "time.gorgon",
+      "anchorRole": "Above",
+      "subFontId": "ez_psaltica",
+      "glyphId": 93,
+      "xPt": 33.333,
+      "yPt": -0,
+      "advanceXPt": 0,
+      "colorHex": "#111111",
+      "boundsPt": {
+        "x": 22.827,
+        "y": -35.331,
+        "width": 6.907,
+        "height": 4.512,
+        "right": 29.734,
+        "bottom": -30.819
+      }
+    },
+    {
+      "kind": "Component",
+      "signId": "time.hapli",
+      "anchorRole": "Below",
+      "subFontId": "ez_psaltica",
+      "glyphId": 69,
+      "xPt": 33.333,
+      "yPt": -0,
+      "advanceXPt": 0,
+      "colorHex": "#111111",
+      "boundsPt": {
+        "x": 15.071,
+        "y": -14.395,
+        "width": 3.04,
+        "height": 2.374,
+        "right": 18.111,
+        "bottom": -12.021
+      }
+    }
+  ],
+  "lyrics": {
+    "text": "\u03C7\u1FF6\u03BD",
+    "originXPt": 8.761,
+    "originYPt": 7.7,
+    "totalAdvancePt": 15.542,
+    "glyphCount": 3,
+    "boundsPt": {
+      "x": 8.878,
+      "y": 1.079,
+      "width": 15.254,
+      "height": 8.779,
+      "right": 24.132,
+      "bottom": 9.858
+    }
+  }
+}

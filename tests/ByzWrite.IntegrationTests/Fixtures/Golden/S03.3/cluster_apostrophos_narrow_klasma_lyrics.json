@@ -1,0 +1,99 @@
+{
+  "fixture": "cluster_apostrophos_narrow_klasma_lyrics",
+  "clusterId": "inl_c2",
+  "profileId": "ez-psaltica",
+  "profileVersion": "1.0.0",
+  "strategy": "GeometricAnchors",
+  "advanceWidthPt": 15.469,
+  "leftOverhangPt": 0,
+  "rightOverhangPt": 0,
+  "zeroAdvanceBackstrikeDriftPt": 0,
+  "baseBoundsPt": {
+    "x": 1.815,
+    "y": -25.341,
+    "width": 12.794,
+    "height": 7.745,
+    "right": 14.609,
+    "bottom": -17.596
+  },
+  "neumeBoundsPt": {
+    "x": 1.815,
+    "y": -31.657,
+    "width": 12.794,
+    "height": 14.062,
+    "right": 14.609,
+    "bottom": -17.596
+  },
+  "isonBoundsPt": null,
+  "lyricsBoundsPt": {
+    "x": 4.567,
+    "y": 3.096,
+    "width": 7.29,
+    "height": 6.743,
+    "right": 11.857,
+    "bottom": 9.839
+  },
+  "combinedBoundsPt": {
+    "x": 1.815,
+    "y": -31.657,
+    "width": 12.794,
+    "height": 41.496,
+    "right": 14.609,
+    "bottom": 9.839
+  },
+  "notationParts": [
+    {
+      "kind": "Base",
+      "signId": "neume.apostrophos",
+      "anchorRole": null,
+      "subFontId": "ez_psaltica",
+      "glyphId": 103,
+      "xPt": 0,
+      "yPt": -0,
+      "advanceXPt": 15.469,
+      "colorHex": "#111111",
+      "boundsPt": {
+        "x": 1.815,
+        "y": -25.341,
+        "width": 12.794,
+        "height": 7.745,
+        "right": 14.609,
+        "bottom": -17.596
+      }
+    },
+    {
+      "kind": "Component",
+      "signId": "time.klasma",
+      "anchorRole": "Above",
+      "subFontId": "ez_psaltica",
+      "glyphId": 34,
+      "xPt": 15.469,
+      "yPt": -0,
+      "advanceXPt": 0,
+      "colorHex": "#111111",
+      "boundsPt": {
+        "x": 1.88,
+        "y": -31.657,
+        "width": 10.388,
+        "height": 3.964,
+        "right": 12.268,
+        "bottom": -27.693
+      }
+    }
+  ],
+  "lyrics": {
+    "text": "\u03C1\u03B9",
+    "originXPt": 4.133,
+    "originYPt": 7.7,
+    "totalAdvancePt": 7.681,
+    "glyphCount": 2,
+    "boundsPt": {
+      "x": 4.567,
+      "y": 3.096,
+      "width": 7.29,
+      "height": 6.743,
+      "right": 11.857,
+      "bottom": 9.839
+    }
+  }
+}

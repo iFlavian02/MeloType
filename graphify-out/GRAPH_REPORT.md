@@ -1,17 +1,17 @@
 # Graph Report - ByzWrite  (2026-12-03)
 
 ## Corpus Check
-- 236 files · ~140,513 words
+- 252 files · ~146,424 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 22 file(s) not represented in the graph (top: .axaml 6, .TTF 4, .props 4)
 
 ## Summary
-- 3099 nodes · 7837 edges · 178 communities (154 shown, 24 thin omitted)
-- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 1103 edges (avg confidence: 0.86)
+- 3224 nodes · 8200 edges · 179 communities (155 shown, 24 thin omitted)
+- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 1153 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `259186b5`
+- Built from commit: `68cae75e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,7 +26,7 @@
 - Stage 08 — Audiție instrumentală de bază
 - Stage 13 — Performanță, robustețe și consistență
 - 3. Politici și algoritmi
-- ProbeDisplayList
+- DisplayListDrawOp
 - GEMINI.md — ByzWrite Project Instructions
 - Cerințe, jaloane și criterii de acceptare — ByzWrite
 - Stage 00 — Exemple, riscuri și decizii verificabile
@@ -39,7 +39,7 @@
 - LoadedFont
 - EditorMode
 - DualToneAudioProbe.cs
-- ADR 001: Platform Dependencies for Shaping, Vector PDF, PDF Rasterization, and PCM Audio
+- Program.Main
 - NotationFontProfile
 - ArchitectureTests.cs
 - Regex
@@ -54,7 +54,7 @@
 - Task: S01.1 — Soluție, reguli de build și teste de arhitectură
 - InputModels.cs
 - MainWindowShellTests.cs
-- DocumentReducer.Apply
+- Fact
 - InputProbeController.HandleKeyDown
 - LayoutSnapshot
 - UiStrings
@@ -63,14 +63,13 @@
 - AssetReference
 - ByzWrite — S00.5 Input, Modes & IME Probe
 - PlatformProbe.csproj
-- CatalogIssue
-- HarfBuzzTextShaper.Shape
-- DisplaySupportStatus
-- CatalogModels.cs
-- catalog-probe/Models/FontProfileModels.cs
-- MainViewModel.cs
-- InlineImage
-- IBackendRuntimeRegistry
+- Task: S00.6 — Înghețarea primului catalog (Poartă Stage 00 / M0)
+- DefaultFontResolver.ResolveAndCacheTextFont
+- ComposedCluster
+- ImmutableArray
+- ContextualVariantRule
+- ClusterComposer.Compose
+- SignId
 - UndoRedoHistory
 - Diagnostic.Error
 - AnchorRole
@@ -83,7 +82,7 @@
 - ByzWrite.Spikes.FontProbe.Models
 - Task: S02.6 — Clipboard intern
 - MusicSection
-- Fact
+- NeumeCluster
 - ByzWrite — `CatalogProbe` (`S00.6`)
 - DocumentRevision
 - InputModels.cs
@@ -95,13 +94,14 @@
 - CatalogIssue
 - BookDocument
 - SpecimenRenderer.RenderMinimalSpecimen
+- Result.Fail
 - OperationId
 - ClusterComposer.Compose
 - ByzWrite.Core.Results
 - Task: S01.4 — CI Windows și macOS (build + teste headless)
-- DocumentSelection
+- Status implementare — ByzWrite
 - CatalogTypes.cs
-- NotationCatalogLoader.LoadFromJson
+- ProbeTextInputMethodClient
 - InputProbeController.SetPreeditText
 - MusicSectionId
 - ImmutableArrayEquality.Normalize
@@ -109,13 +109,13 @@
 - CatalogSignEntry
 - ByzWrite.IntegrationTests.csproj
 - Builder
-- system_collections_immutable
+- NotationFontProfileTypes.cs
 - BookDocument
 - InputProbe.csproj
 - SignCategory
 - AnchorRole
 - ChangeSet
-- SignId
+- MusicContextNode
 - Obiectiv observabil
 - TranscriptionClusterProposal
 - ArchitectureTests.cs
@@ -137,8 +137,9 @@
 - EditorSession
 - EzReference
 - PageLayout
-- LyricsNavigationOutcome
-- MartyriaNode
+- ClusterComposerTests
+- ContextualVariantRule
+- ClusterGoldenTests.Cluster_composition_matches_geometric_golden_and_anti_collision_invariants
 - TextAffinity
 - PointPt
 - ShapedTextResult
@@ -146,48 +147,50 @@
 - SubFontDescriptor
 - ResolvedSubFont
 - FontResolverOptions
-- ArchitectureTests
+- Obiectiv observabil
 - RectPt
 - LineLayout
 - NotationFontProfile
 - Task: S02.1 — Tipurile de document (strict imutabile)
 - Diagnostic
 - HarfBuzzTextShaper
-- SubFontRole
+- NotationFontProfileLoader.LoadFromJson
 - BlockId
-- ContextualCondition
-- ResolvedNotationProfile
+- ShapedTextResult
+- catalog-probe/Models/FontProfileModels.cs
 - InsertionBookmark
-- TranscriptionRequest
-- SignCategory
+- SubFontRole
+- ByzWrite.IntegrationTests.csproj
 - NotationFontProfile
 - UndoData
 - NotationFontPickerEntry
-- ByzWrite.Application.Contracts
+- CmapMode
+- IPdfRasterizer.cs
 - InfrastructureServiceCollectionExtensions.cs
 - ReducerContext
 - GlyphRef
 - DocumentBlock
 - LicensingMetadata
-- SKTypeface
-- TranscriptionImporter.BuildImportTransaction
-- ShortcutHint
+- ContextualCondition
+- PlacementMode
+- ImmutableArrayEquality.SequenceEqual
 - GraphemeHelper
 - ViewLocator.cs
 - ProfileMetrics
 - Task: S00.5 — Input și taste
 - ILoadedFontProvider
-- ArchitectureRuleValidator.FindDisallowedCoreReferences
-- ByzWrite.UnitTests.csproj
-- SemanticRole
-- MusicContextChangeKind
+- ByzWrite `S00.2` — Font Composition, Text Shaping & Unified Screen/PDF Probe
+- PlacementMode
+- Task: S00.4 — Alegerea dependențelor și probe PDF / Audio
+- INotationGlyphMetricsProvider.MeasureGlyph
 - ResolvedFontRef
 - ContractValidationTests
-- MainWindow
-- EditingSupportStatus
-- LyricsAttachment
-- IssueStatus
-- UndoTransition
+- ColorRole
+- CompositionStrategy
+- NotationColorRole
+- WidthClass
+- IPdfExporter.cs
+- ContractVersions.cs
 
 ## God Nodes (most connected - your core abstractions)
 1. `InputProbeController` - 70 edges
@@ -198,25 +201,25 @@
 6. `InlineId` - 52 edges
 7. `ByzWrite.Core.Documents` - 51 edges
 8. `FlowParagraph` - 49 edges
-9. `CaretPosition` - 47 edges
-10. `DefaultFontResolver` - 47 edges
+9. `DefaultFontResolver` - 47 edges
+10. `CaretPosition` - 47 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Status implementare — ByzWrite` --references--> `DiagnosticCodes`  [INFERRED]
-  PLAN/status.md → src/ByzWrite.Core/Validation/DiagnosticCodes.cs
 - `7. Evaluarea Porții Stage 00 (`M0`)` --references--> `ProbeDisplayList`  [INFERRED]
   docs/notation-catalog.md → spikes/font-probe/Models/ProbeDisplayList.cs
 - `Context verificat` --references--> `ProbeDisplayList`  [INFERRED]
   docs/tasks/S00.2.md → spikes/font-probe/Models/ProbeDisplayList.cs
 - `Context verificat` --references--> `ProbeDisplayList`  [INFERRED]
+  docs/tasks/S00.4.md → spikes/font-probe/Models/ProbeDisplayList.cs
+- `Context verificat` --references--> `ProbeDisplayList`  [INFERRED]
   docs/tasks/S00.6.md → spikes/font-probe/Models/ProbeDisplayList.cs
-- `Obiectiv observabil` --references--> `ShapingCacheStatistics`  [INFERRED]
-  docs/tasks/S03.2.md → src/ByzWrite.Infrastructure/Fonts/ShapingCacheStatistics.cs
+- `Obiectiv observabil` --references--> `NotationCatalog`  [INFERRED]
+  docs/tasks/S00.6.md → spikes/catalog-probe/Models/CatalogModels.cs
 
 ## Import Cycles
 - None detected.
 
-## Communities (178 total, 24 thin omitted)
+## Communities (179 total, 24 thin omitted)
 
 ### Community 0 - "Stage 11 — Recunoaștere AI: evaluare și alegerea abordării"
 Cohesion: 0.09
@@ -236,7 +239,7 @@ Nodes (14): S03.1 — Resolver de fonturi, S03.2 — Text shaping (HarfBuzz), S0
 
 ### Community 4 - "InputProbeController"
 Cohesion: 0.10
-Nodes (17): ProbeEventLogEntry, InputProbeController, ActiveNodeIndex, ActiveParagraphIndex, DocumentRevision, EventLog, IsComposing, Mode (+9 more)
+Nodes (16): ProbeEventLogEntry, InputProbeController, ActiveNodeIndex, ActiveParagraphIndex, DocumentRevision, EventLog, IsComposing, Mode (+8 more)
 
 ### Community 5 - "Stage 02 — Model semantic, contracte și Undo/Redo"
 Cohesion: 0.14
@@ -258,9 +261,9 @@ Nodes (13): S13.1 — Benchmark reprezentativ, S13.2 — Optimizări măsurate, 
 Cohesion: 0.22
 Nodes (8): 1. Contracte între module, 2. Tipuri comune, 3.1 Layout, 3.2 Audiție și pornire din mijloc, 3.3 AI, 3.4 Persistență, 3. Politici și algoritmi, Contracte și politici de execuție — ByzWrite
 
-### Community 10 - "ProbeDisplayList"
-Cohesion: 0.06
-Nodes (18): Context verificat, Criterii de acceptare, Obiectiv observabil, Task: S00.4 — Alegerea dependențelor și probe PDF / Audio, App, GeometryReportWriter, GuideLine, ProbeDisplayList (+10 more)
+### Community 10 - "DisplayListDrawOp"
+Cohesion: 0.14
+Nodes (4): DisplayListControl, DisplayList, DisplayListDrawOp, Bounds
 
 ### Community 11 - "GEMINI.md — ByzWrite Project Instructions"
 Cohesion: 0.25
@@ -292,59 +295,55 @@ Nodes (4): OperationId, StubOperationLogger, NullOperationLogger, Instance
 
 ### Community 19 - "ByzWrite.Core.Documents"
 Cohesion: 0.12
-Nodes (14): ByzWrite.UnitTests.Editing, ByzWrite.Core.Catalog, ByzWrite.Core.Documents, ByzWrite.UnitTests.Contracts, ByzWrite.Application.Editing, ByzWrite.UnitTests.Fixtures, ByzWrite.UnitTests.Documents, ByzWrite.Core.Contracts (+6 more)
+Nodes (14): ByzWrite.UnitTests.Editing, ByzWrite.Core.Catalog, ByzWrite.Core.Validation, ByzWrite.Core.Documents, ByzWrite.Application.Contracts, ByzWrite.UnitTests.Contracts, ByzWrite.UnitTests.Fixtures, ByzWrite.Core.Contracts (+6 more)
 
 ### Community 20 - "LoadedFont"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (12): FontRegistry, TextFont, LoadedFont, CmapMode, FamilyName, FilePath, FontId, HbFace (+4 more)
 
 ### Community 21 - "EditorMode"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (14): 1. Moduri de editare și comutare (`R02`, `R03`, `S00.5`), Reguli de paritate Toolbar ↔ Tastatură și `EC13`, Schema de scurtături remapabile (`ShortcutMap`), EditorMode, FreeText, Ison, Lyrics, Neume (+6 more)
 
 ### Community 22 - "DualToneAudioProbe.cs"
-Cohesion: 0.10
-Nodes (7): ByzWrite.Infrastructure.Pdf, ByzWrite.Spikes.PlatformProbe, DualToneAudioProbe, DualToneAudioReport, PdfRasterProbe, PdfRasterReport, Program
+Cohesion: 0.09
+Nodes (8): ByzWrite.Infrastructure.Pdf, ByzWrite.Spikes.PlatformProbe, ByzWrite.Infrastructure.Audio, DualToneAudioProbe, DualToneAudioReport, PdfRasterProbe, PdfRasterReport, Program
 
-### Community 23 - "ADR 001: Platform Dependencies for Shaping, Vector PDF, PDF Rasterization, and PCM Audio"
-Cohesion: 0.20
-Nodes (9): 1. Context, 2. Decision Summary, 3. Mandatory Invariant: Unified Shaping (Editor = PDF), 4. Exact APIs Consumed, 5. Native Assets & Supported Platforms Matrix, 6. Licensing Audit, 7. Rejected Alternatives, 8. Verification Evidence (+1 more)
+### Community 23 - "Program.Main"
+Cohesion: 0.10
+Nodes (12): 1. Context, 2. Decision Summary, 3. Mandatory Invariant: Unified Shaping (Editor = PDF), 4. Exact APIs Consumed, 5. Native Assets & Supported Platforms Matrix, 6. Licensing Audit, 7. Rejected Alternatives, 8. Verification Evidence (+4 more)
 
 ### Community 24 - "NotationFontProfile"
-Cohesion: 0.10
-Nodes (17): Comenzi de verificare, Constrângeri tehnice critice (din `ez-glyph-dump.json`), Context verificat, Criterii de acceptare, Obiectiv observabil, Pași, Raport final, Scop (+9 more)
+Cohesion: 0.06
+Nodes (30): Comenzi de verificare, Constrângeri tehnice critice (din `ez-glyph-dump.json`), Context verificat, Criterii de acceptare, Obiectiv observabil, Pași, Raport final, Scop (+22 more)
 
 ### Community 25 - "ArchitectureTests.cs"
 Cohesion: 0.12
 Nodes (10): ByzWrite.Infrastructure, ByzWrite.IntegrationTests, ByzWrite.Playback, ByzWrite.Layout, ByzWrite.Application, ApplicationAssemblyMarker, InfrastructureAssemblyMarker, LayoutAssemblyMarker (+2 more)
 
 ### Community 26 - "Regex"
-Cohesion: 0.18
-Nodes (3): CatalogValidator, ProfileValidator, LogSanitizer
-
-### Community 27 - "EditorInputSurface"
-Cohesion: 0.09
-Nodes (8): EditorInputSurface, Controller, ProbeTextInputMethodClient, CursorRectangle, Selection, SupportsPreedit, SupportsSurroundingText, TextViewVisual
+Cohesion: 0.13
+Nodes (4): CatalogValidator, ValidationSummary, ProfileValidator, LogSanitizer
 
 ### Community 28 - "ByzWrite.sln"
 Cohesion: 0.25
 Nodes (6): Microsoft.NET.Sdk, Avalonia.Headless.XUnit, Microsoft.NET.Test.Sdk, xunit.runner.visualstudio, xunit.v3, Microsoft.NET.Sdk
 
 ### Community 29 - "NotationCatalog"
-Cohesion: 0.15
-Nodes (13): NotationCatalog, CatalogId, CatalogVersion, Description, DisplayName, OpenIssues, SchemaVersion, Signs (+5 more)
+Cohesion: 0.17
+Nodes (10): NotationCatalog, CatalogId, CatalogVersion, Description, DisplayName, OpenIssues, SchemaVersion, Signs (+2 more)
 
 ### Community 30 - "MixedDocumentFixture.Create"
-Cohesion: 0.08
-Nodes (18): ComponentId, Value, SoftLineBreak, ComponentVisualOverride, ColorHexOverride, ComponentId, OffsetEm, OffsetEm (+10 more)
+Cohesion: 0.07
+Nodes (24): ComponentId, Value, InlineImage, Alignment, AltText, AssetId, HeightPt, WidthPt (+16 more)
 
 ### Community 31 - "BookDocumentJsonCodec.ParseInlines"
-Cohesion: 0.22
-Nodes (4): BookDocumentJsonCodec, FontProfileId, DefaultEzPsaltica, Value
+Cohesion: 0.14
+Nodes (6): BookDocumentJsonCodec, AssetId, Value, FontProfileId, DefaultEzPsaltica, Value
 
 ### Community 33 - "LoadedFont"
-Cohesion: 0.09
-Nodes (15): Program, ValidationSummary, FontLoader, TextFont, LoadedFont, ActualSha256, CmapMode, FamilyName (+7 more)
+Cohesion: 0.10
+Nodes (13): FontLoader, TextFont, LoadedFont, ActualSha256, CmapMode, FamilyName, FilePath, FontId (+5 more)
 
 ### Community 34 - "4. Semantica tastelor pe fiecare mod (`R02–R05`, `R08`, `EC01–EC13`)"
 Cohesion: 0.20
@@ -359,20 +358,20 @@ Cohesion: 0.25
 Nodes (5): IProbeNode, Id, ProbeNeumeNode, ProbeParagraph, ProbeTextNode
 
 ### Community 37 - "MainWindowShellTests.cs"
-Cohesion: 0.18
-Nodes (8): ByzWrite.Application.Services, ByzWrite.Desktop.Views, ByzWrite.Desktop, ByzWrite.Desktop.ViewModels, ByzWrite.DesktopTests.Stubs, ByzWrite.DesktopTests, ByzWrite.Desktop.Composition, ByzWrite.IntegrationTests.Composition
+Cohesion: 0.10
+Nodes (11): ByzWrite.Application.Services, ByzWrite.Desktop.Views, ByzWrite.Desktop.Resources, ByzWrite.Application.Editing, ByzWrite.Desktop, ByzWrite.Desktop.ViewModels, ByzWrite.DesktopTests.Stubs, ByzWrite.DesktopTests (+3 more)
 
-### Community 38 - "DocumentReducer.Apply"
-Cohesion: 0.22
-Nodes (12): TextRun, Text, TextStyleId, DeleteBackwardOperation, DeleteSelectionOperation, EditTransaction, Description, IsTypingCoalesceable (+4 more)
+### Community 38 - "Fact"
+Cohesion: 0.15
+Nodes (21): FlowParagraph, HeadingLevel, Inlines, KeepWithNext, ParagraphStyleId, InlineId, Value, SignId (+13 more)
 
 ### Community 39 - "InputProbeController.HandleKeyDown"
 Cohesion: 0.41
 Nodes (3): HeadlessProbeRunner, InputProbeReport, ScenarioResult
 
 ### Community 40 - "LayoutSnapshot"
-Cohesion: 0.13
-Nodes (16): Context verificat, Criterii de acceptare, Obiectiv observabil, Scop, Task: S02.3 — Contracte C#/JSON, LayoutSnapshot, Diagnostics, FontProfileVersions (+8 more)
+Cohesion: 0.06
+Nodes (22): Context verificat, Criterii de acceptare, Scop, Task: S02.1 — Tipurile de document (strict imutabile), Context verificat, Criterii de acceptare, Obiectiv observabil, Scop (+14 more)
 
 ### Community 41 - "UiStrings"
 Cohesion: 0.07
@@ -398,40 +397,32 @@ Nodes (4): ByzWrite — S00.5 Input, Modes & IME Probe, Checklist verificare man
 Cohesion: 0.17
 Nodes (11): HarfBuzzSharp, Microsoft.Extensions.DependencyInjection.Abstractions, Microsoft.Extensions.Logging.Abstractions, PDFtoImage, SkiaSharp, SoundFlow, net10.0, HarfBuzzSharp (8.3.1.3) (+3 more)
 
-### Community 47 - "CatalogIssue"
-Cohesion: 0.09
-Nodes (19): Comenzi de verificare, Context verificat, Criterii de acceptare, Obiectiv observabil, Scop, Task: S00.6 — Înghețarea primului catalog (Poartă Stage 00 / M0), CatalogIssue, IssueOwner (+11 more)
+### Community 47 - "Task: S00.6 — Înghețarea primului catalog (Poartă Stage 00 / M0)"
+Cohesion: 0.29
+Nodes (6): Comenzi de verificare, Context verificat, Criterii de acceptare, Obiectiv observabil, Scop, Task: S00.6 — Înghețarea primului catalog (Poartă Stage 00 / M0)
 
-### Community 48 - "HarfBuzzTextShaper.Shape"
-Cohesion: 0.17
-Nodes (6): CachedTextFontEntry, TextFontCacheKey, ShapingCacheKey, TextShaperOptions, MaxCacheEntries, HarfBuzzTextShaperTests
+### Community 49 - "ComposedCluster"
+Cohesion: 0.08
+Nodes (21): ComposedCluster, AdvanceWidthPt, BaseAdvancePt, BaseBoundsPt, ClusterId, CombinedBoundsPt, Diagnostics, IsonAnchorPt (+13 more)
 
-### Community 49 - "DisplaySupportStatus"
-Cohesion: 0.40
-Nodes (5): DisplaySupportStatus, MappedUnverified, Planned, Unsupported, Validated
+### Community 50 - "ImmutableArray"
+Cohesion: 0.05
+Nodes (48): AiSupportStatus, OutOfScopeV1, PlannedExtended, TargetV1, CatalogIssue, CatalogSignEntry, CatalogTier, ExtendedPlanned (+40 more)
 
-### Community 50 - "CatalogModels.cs"
-Cohesion: 0.11
-Nodes (18): AiSupportStatus, OutOfScopeV1, PlannedExtended, TargetV1, CatalogSignEntry, CatalogTier, ExtendedPlanned, MinimalVertical (+10 more)
+### Community 51 - "ContextualVariantRule"
+Cohesion: 0.25
+Nodes (6): AdvancePolicy, ExplicitEm, UseFontAdvance, ZeroAdvance, ContextualVariantRule, GlyphRef
 
-### Community 51 - "catalog-probe/Models/FontProfileModels.cs"
-Cohesion: 0.09
-Nodes (26): AdvancePolicy, ExplicitEm, UseFontAdvance, ZeroAdvance, ColorRole, Accent, PrimaryInk, RubricRed (+18 more)
-
-### Community 53 - "InlineImage"
-Cohesion: 0.18
-Nodes (11): InlineImage, Alignment, AltText, AssetId, HeightPt, WidthPt, InlineVerticalAlignment, Baseline (+3 more)
-
-### Community 54 - "IBackendRuntimeRegistry"
-Cohesion: 0.24
-Nodes (4): IBackendRuntimeRegistry, CompositionRootTests, StubAudioBackendService, StubBackendRuntimeRegistry
+### Community 54 - "SignId"
+Cohesion: 0.16
+Nodes (5): ClusterPartKind, Base, Component, Ison, ComposedClusterPart
 
 ### Community 55 - "UndoRedoHistory"
-Cohesion: 0.22
-Nodes (7): UndoEntry, UndoRedoHistory, CanRedo, CanUndo, RedoCount, TotalEstimatedMemoryBytes, UndoCount
+Cohesion: 0.18
+Nodes (8): UndoEntry, UndoRedoHistory, CanRedo, CanUndo, RedoCount, TotalEstimatedMemoryBytes, UndoCount, UndoTransition
 
 ### Community 56 - "Diagnostic.Error"
-Cohesion: 0.23
+Cohesion: 0.26
 Nodes (5): NotationFontProfileLoader, CoordinatePoint, CoordinateUnit, Em, Pt
 
 ### Community 57 - "AnchorRole"
@@ -442,129 +433,141 @@ Nodes (10): AnchorRole, Above, Below, BottomRight, Center, Ison, Left, Lyrics (+
 Cohesion: 0.40
 Nodes (4): net10.0, HarfBuzzSharp (8.3.1.3), SkiaSharp (3.119.4), Microsoft.NET.Sdk
 
+### Community 59 - "Program.BuildAvaloniaApp"
+Cohesion: 0.18
+Nodes (3): App, Program, TestAppBuilder
+
 ### Community 60 - "SubFontRole"
-Cohesion: 0.15
-Nodes (12): CmapMode, LegacyAscii, SymbolPua, Unicode, SubFontDescriptor, SubFontRole, Fthora, Ison (+4 more)
+Cohesion: 0.29
+Nodes (7): SubFontRole, Fthora, Ison, LyricsText, Martyria, PrimaryNotation, Special
 
 ### Community 61 - "ImmutableArray"
-Cohesion: 0.10
-Nodes (7): DocumentContractValidator, BoundingBox, TranscriptionMartyriaProposal, TranscriptionOptions, TranscriptionRegion, TranscriptionContractValidator, TranscriptionJsonCodec
+Cohesion: 0.09
+Nodes (14): BoundingBox, TranscriptionOptions, TranscriptionRegion, TranscriptionRequest, ContractVersion, Hints, ImageBase64, ImageMediaType (+6 more)
 
 ### Community 62 - "CaretPosition"
-Cohesion: 0.14
-Nodes (12): CaretPosition, Affinity, BlockId, Boundary, GraphemeOffset, InlineId, InlineNode, Id (+4 more)
+Cohesion: 0.16
+Nodes (10): CaretPosition, Affinity, BlockId, Boundary, GraphemeOffset, InlineId, DeleteBlockOperation, DeleteInlineOperation (+2 more)
 
 ### Community 63 - "Diagnostic"
-Cohesion: 0.09
-Nodes (15): Obiectiv observabil, Status implementare — ByzWrite, IProjectStore, IInternalClipboard, CurrentPayload, DocumentSnapshot, Document, Revision (+7 more)
+Cohesion: 0.10
+Nodes (9): IProjectStore, ITranscriptionImporter, TranscriptionImportResult, TranscriptionImportTransactionResult, TranscriptionImporter, TranscriptionUnknown, IAudioOutput, CurrentSamplePosition (+1 more)
 
 ### Community 65 - "ByzWrite.Spikes.FontProbe.Models"
-Cohesion: 0.10
-Nodes (10): ByzWrite.Spikes.FontProbe, ByzWrite.Spikes.FontProbe.UI, ByzWrite.Spikes.FontProbe.Models, ByzWrite.Spikes.FontProbe.Rendering, ByzWrite.Spikes.CatalogProbe.Models, ByzWrite.Spikes.FontProbe.Export, ByzWrite.Spikes.CatalogProbe, ByzWrite.Spikes.FontProbe.Services (+2 more)
+Cohesion: 0.15
+Nodes (7): ByzWrite.Spikes.FontProbe, ByzWrite.Spikes.FontProbe.Models, ByzWrite.Spikes.FontProbe.Rendering, ByzWrite.Spikes.FontProbe.Export, ByzWrite.Spikes.FontProbe.Services, GeometryReportWriter, Program
 
 ### Community 67 - "Task: S02.6 — Clipboard intern"
 Cohesion: 0.50
 Nodes (3): Context verificat, Scop, Task: S02.6 — Clipboard intern
 
 ### Community 69 - "MusicSection"
-Cohesion: 0.07
-Nodes (29): IsonPolicy, AllowImplicitStart, Default, InitialIsonPitch, IsEnabled, MusicSection, DefaultFontProfileId, DefaultMusicStyleId (+21 more)
+Cohesion: 0.05
+Nodes (36): IsonPolicy, AllowImplicitStart, Default, InitialIsonPitch, IsEnabled, MusicSection, DefaultFontProfileId, DefaultMusicStyleId (+28 more)
 
-### Community 70 - "Fact"
-Cohesion: 0.13
-Nodes (21): Criterii de acceptare, FlowParagraph, HeadingLevel, Inlines, KeepWithNext, ParagraphStyleId, NeumeCluster, BaseSignId (+13 more)
+### Community 70 - "NeumeCluster"
+Cohesion: 0.11
+Nodes (19): Criterii de acceptare, NeumeCluster, BaseSignId, Components, IsonChange, Lyrics, MusicFontProfileId, MusicSectionId (+11 more)
 
 ### Community 72 - "DocumentRevision"
-Cohesion: 0.12
-Nodes (7): Obiectiv observabil, DocumentRevision, Initial, Value, SelectionRemap, SelectionAfter, SplitRightInlineIds
+Cohesion: 0.09
+Nodes (10): Context verificat, Criterii de acceptare, Scop, Task: S02.5 — Istoric Undo/Redo, DocumentSnapshot, Document, Revision, DocumentRevision (+2 more)
 
 ### Community 73 - "InputModels.cs"
-Cohesion: 0.13
-Nodes (6): ByzWrite.Spikes.InputProbe, ByzWrite.Spikes.InputProbe.UI, ByzWrite.Spikes.InputProbe.Services, ByzWrite.Spikes.InputProbe.Models, App, Program
+Cohesion: 0.12
+Nodes (6): ByzWrite.Spikes.InputProbe, ByzWrite.Spikes.FontProbe.UI, ByzWrite.Spikes.InputProbe.UI, ByzWrite.Spikes.InputProbe.Services, ByzWrite.Spikes.InputProbe.Models, Program
 
 ### Community 74 - "MainWindowShellTests.MainWindow_renders_all_menus_empty_document_area_and_collapsible_side_panel"
 Cohesion: 0.12
 Nodes (6): App, Services, MainWindow, CompositionStartupTests, DesktopSmokeTests, MainWindowShellTests
 
 ### Community 75 - "MainViewModel"
-Cohesion: 0.08
-Nodes (21): EditorMode, FreeText, Ison, Lyrics, Neume, MainViewModel, ActiveMode, ActiveModeDescription (+13 more)
+Cohesion: 0.11
+Nodes (16): MainViewModel, ActiveMode, ActiveModeDescription, ActiveModeLabel, ActiveModeStatusText, DocumentRevision, DocumentStatusText, HasOpenDocument (+8 more)
 
 ### Community 76 - "BackendRuntimeInfo"
 Cohesion: 0.06
-Nodes (25): ByzWrite.Infrastructure.Storage, ByzWrite.Infrastructure.Audio, Context verificat, Criterii de acceptare, Obiectiv observabil, Scop, Task: S01.3 — Composition root și servicii, BackendRuntimeInfo (+17 more)
+Nodes (27): Context verificat, Criterii de acceptare, Obiectiv observabil, Scop, Task: S01.3 — Composition root și servicii, BackendRuntimeInfo, BackendRuntimeRegistry, IAudioBackendService (+19 more)
 
 ### Community 77 - "EditorShellController"
-Cohesion: 0.15
-Nodes (9): Obiectiv observabil, EditorShellController, CurrentState, EditorShellState, Empty, IEditorShellController, CurrentState, IOperationLogger (+1 more)
+Cohesion: 0.10
+Nodes (14): Obiectiv observabil, EditorMode, FreeText, Ison, Lyrics, Neume, EditorShellController, CurrentState (+6 more)
 
 ### Community 78 - "LoadedFontHandle"
-Cohesion: 0.13
-Nodes (10): LoadedFontHandle, CacheKey, CmapMode, HbFace, HbFont, Identity, ScaleFactor, SkTypeface (+2 more)
+Cohesion: 0.11
+Nodes (11): FontBinaryInspector, LoadedFontHandle, CacheKey, CmapMode, HbFace, HbFont, Identity, ScaleFactor (+3 more)
 
 ### Community 79 - "CatalogIssue"
 Cohesion: 0.07
 Nodes (24): CatalogIssue, AffectedSignIds, Description, IssueId, Owner, ResolutionCriteria, Severity, Status (+16 more)
 
 ### Community 80 - "BookDocument"
-Cohesion: 0.19
-Nodes (7): ClipboardPlanner, InsertBlockOperation, InsertInlinesAtCaretOperation, Caret, Inlines, RemapMusicalSectionToContext, UpdateDocumentStylesOperation
+Cohesion: 0.20
+Nodes (9): InlineNode, Id, ClipboardPlanner, InsertBlockOperation, InsertInlinesAtCaretOperation, Caret, Inlines, RemapMusicalSectionToContext (+1 more)
 
 ### Community 81 - "SpecimenRenderer.RenderMinimalSpecimen"
-Cohesion: 0.27
-Nodes (3): SpecimenGlyphRun, SpecimenRenderer, SpecimenRenderResult
+Cohesion: 0.10
+Nodes (18): DisplaySupportStatus, MappedUnverified, Planned, Unsupported, Validated, EditingSupportStatus, PendingSpec, Planned (+10 more)
 
 ### Community 83 - "OperationId"
-Cohesion: 0.22
-Nodes (3): StructuredOperationLogger, InMemoryLogger, Entries
+Cohesion: 0.20
+Nodes (4): StructuredOperationLogger, StructuredOperationLoggerTests, InMemoryLogger, Entries
 
 ### Community 84 - "ClusterComposer.Compose"
-Cohesion: 0.06
-Nodes (38): AdvancePolicy, ExplicitEm, UseFontAdvance, ZeroAdvance, AnchorRole, Above, Below, BottomRight (+30 more)
+Cohesion: 0.07
+Nodes (37): AdvancePolicy, ExplicitEm, UseFontAdvance, ZeroAdvance, AnchorRole, Above, Below, BottomRight (+29 more)
 
 ### Community 85 - "ByzWrite.Core.Results"
-Cohesion: 0.11
-Nodes (9): ByzWrite.Core.Results, ByzWrite.Application.Logging, ByzWrite.Infrastructure.Recognition, ByzWrite.Infrastructure.Logging, ByzWrite.UnitTests.Logging, ByzWrite.UnitTests.Results, DefaultRecognitionBackendService, LogSanitizerTests (+1 more)
+Cohesion: 0.08
+Nodes (12): ByzWrite.Core.Results, ByzWrite.Application.Logging, ByzWrite.Infrastructure.Recognition, ByzWrite.Infrastructure.Logging, ByzWrite.UnitTests.Documents, ByzWrite.IntegrationTests.Layout, ByzWrite.UnitTests.Logging, ByzWrite.UnitTests.TestDoubles (+4 more)
 
 ### Community 86 - "Task: S01.4 — CI Windows și macOS (build + teste headless)"
 Cohesion: 0.33
 Nodes (5): Context verificat, Criterii de acceptare, Obiectiv observabil, Scop, Task: S01.4 — CI Windows și macOS (build + teste headless)
 
-### Community 87 - "DocumentSelection"
-Cohesion: 0.19
-Nodes (9): InMemoryClipboard, CurrentPayload, DocumentSelection, Active, Anchor, IsCollapsed, ClipboardPayload, IsEmpty (+1 more)
+### Community 87 - "Status implementare — ByzWrite"
+Cohesion: 0.17
+Nodes (11): Obiectiv observabil, Status implementare — ByzWrite, IInternalClipboard, CurrentPayload, InMemoryClipboard, CurrentPayload, ClipboardCodec, ClipboardPayload (+3 more)
 
 ### Community 88 - "CatalogTypes.cs"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (20): AiSupportStatus, OutOfScopeV1, PlannedExtended, TargetV1, DisplaySupportStatus, MappedUnverified, Planned, Unsupported (+12 more)
 
+### Community 89 - "ProbeTextInputMethodClient"
+Cohesion: 0.14
+Nodes (8): Controller, ProbeTextInputMethodClient, CursorRectangle, Selection, SupportsPreedit, SupportsSurroundingText, SurroundingText, TextViewVisual
+
 ### Community 91 - "MusicSectionId"
-Cohesion: 0.15
-Nodes (5): DocumentId, Value, IdFactory, MusicSectionId, Value
+Cohesion: 0.09
+Nodes (14): DocumentId, Value, IdFactory, MusicSectionId, Value, MartyriaNode, ModeSignId, MusicalRole (+6 more)
 
 ### Community 92 - "ImmutableArrayEquality.Normalize"
-Cohesion: 0.11
-Nodes (3): ImmutableArrayEquality, ImportAssetsOperation, Assets
+Cohesion: 0.08
+Nodes (9): ImmutableArrayEquality, ImportAssetsOperation, Assets, ContextualCondition, AnchorRole, BaseSignIds, BaseWidthClass, PresentComponentSignIds (+1 more)
 
 ### Community 93 - "ByzWrite.Desktop.csproj"
 Cohesion: 0.18
 Nodes (10): Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, AvaloniaUI.DiagnosticsSupport, CommunityToolkit.Mvvm, Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.Logging, Microsoft.Extensions.Logging.Console (+2 more)
 
 ### Community 94 - "CatalogSignEntry"
-Cohesion: 0.10
+Cohesion: 0.09
 Nodes (20): CatalogSignEntry, AllowedAnchorRoles, Category, Compatibility, DefaultShortcut, EzReference, MinimalPlaybackHint, NameEl (+12 more)
 
 ### Community 95 - "ByzWrite.IntegrationTests.csproj"
 Cohesion: 0.18
-Nodes (8): Avalonia.Headless.XUnit, Microsoft.NET.Sdk, Microsoft.NET.Sdk, Microsoft.NET.Sdk, Microsoft.NET.Test.Sdk, xunit.runner.visualstudio, xunit.v3, Microsoft.NET.Sdk
+Nodes (8): NetArchTest.Rules, Microsoft.NET.Sdk, Microsoft.NET.Sdk, Microsoft.NET.Sdk, Microsoft.NET.Test.Sdk, xunit.runner.visualstudio, xunit.v3, Microsoft.NET.Sdk
 
-### Community 97 - "system_collections_immutable"
-Cohesion: 0.09
-Nodes (9): ByzWrite.UnitTests.Fonts, ByzWrite.Core.Validation, ByzWrite.Infrastructure.Fonts, ByzWrite.Core.Fonts, ByzWrite.Layout.Contracts, DiagnosticCodes, INotationMetrics, IPdfExporter (+1 more)
+### Community 96 - "Builder"
+Cohesion: 0.20
+Nodes (3): Obiectiv observabil, NotationCatalogLoader, NotationCatalogLoaderTests
+
+### Community 97 - "NotationFontProfileTypes.cs"
+Cohesion: 0.12
+Nodes (8): ByzWrite.UnitTests.Fonts, ByzWrite.Infrastructure.Fonts, ByzWrite.Layout.Text, ByzWrite.IntegrationTests.Fonts, ByzWrite.Core.Fonts, ByzWrite.UnitTests.Layout, ByzWrite.Layout.Composition, ByzWrite.Layout.Contracts
 
 ### Community 98 - "BookDocument"
-Cohesion: 0.14
-Nodes (13): Context verificat, Criterii de acceptare, Scop, Task: S02.5 — Istoric Undo/Redo, BookDocument, Assets, Blocks, DocumentId (+5 more)
+Cohesion: 0.12
+Nodes (14): LyricsNavigationOutcome, Moved, NoClusterInSection, ReachedEndOfSection, LyricsNavigationResult, BookDocument, Assets, Blocks (+6 more)
 
 ### Community 99 - "InputProbe.csproj"
 Cohesion: 0.29
@@ -582,13 +585,13 @@ Nodes (18): TranscriptionComponentProposal, AnchorRole, Above, Below, BottomRigh
 Cohesion: 0.09
 Nodes (19): ChangeFlags, Assets, Layout, None, Semantic, Styles, ChangeSet, AffectedAssetIds (+11 more)
 
-### Community 103 - "SignId"
-Cohesion: 0.10
-Nodes (17): SignId, Value, MusicContextNode, ChangeKind, IsonChange, MusicSectionId, Pitch, ScaleProfile (+9 more)
+### Community 103 - "MusicContextNode"
+Cohesion: 0.08
+Nodes (25): TranscriptionMartyriaProposal, InlineVerticalAlignment, Baseline, Bottom, Middle, Top, MartyriaRole, Cadence (+17 more)
 
 ### Community 104 - "Obiectiv observabil"
-Cohesion: 0.14
-Nodes (13): Obiectiv observabil, FontIdentity, HashVerificationStatus, FileMissing, Mismatch, NotDeclared, Verified, ResolvedTextFont (+5 more)
+Cohesion: 0.12
+Nodes (15): Criterii de acceptare, Obiectiv observabil, Scop, Task: S03.1 — Resolver de fonturi, FontIdentity, NotationFallbackMode, DiagnosticPlaceholder, None (+7 more)
 
 ### Community 105 - "TranscriptionClusterProposal"
 Cohesion: 0.11
@@ -607,15 +610,15 @@ Cohesion: 0.14
 Nodes (11): TranscriptionProposal, Confidence, ContractVersion, Diagnostics, HasLeadingContext, Lines, ModelId, NotationCatalogVersion (+3 more)
 
 ### Community 110 - "SignMapping"
-Cohesion: 0.05
-Nodes (38): AdvancePolicy, ExplicitEm, UseFontAdvance, ZeroAdvance, ContextualVariantRule, AdvancePolicy, Description, Glyph (+30 more)
+Cohesion: 0.13
+Nodes (12): SignMapping, AdvancePolicy, Anchors, AttachPoint, ContextualVariants, DefaultColorRole, DefaultGlyph, ExplicitAdvanceEm (+4 more)
 
 ### Community 111 - "DocumentStyles"
 Cohesion: 0.13
 Nodes (11): DocumentStyles, BuiltinLyricsTextStyleId, BuiltinMusicStyleId, BuiltinParagraphStyleId, BuiltinTextStyleId, DefaultMusicStyleId, DefaultParagraphStyleId, DefaultTextStyleId (+3 more)
 
 ### Community 112 - "ImmutableArrayEquality.Normalize"
-Cohesion: 0.17
+Cohesion: 0.15
 Nodes (9): ClipboardFragment, Blocks, FormatVersion, PlainTextFallback, ReferencedAssets, ReferencedMusicStyles, ReferencedParagraphStyles, ReferencedTextStyles (+1 more)
 
 ### Community 113 - "ParagraphAlignment"
@@ -638,6 +641,10 @@ Nodes (8): DisplayGlyphRun, BlockId, BoundsPt, ColorHex, Font, Glyphs, InlineId,
 Cohesion: 0.12
 Nodes (11): ByzWrite.Playback.Contracts, AudioDeviceConfig, IScoreInterpreter, ScoreInterpretationOptions, PerformanceEvent, PerformanceVoice, Ison, Melody (+3 more)
 
+### Community 118 - "Program.Main"
+Cohesion: 0.14
+Nodes (6): ByzWrite.Spikes.CatalogProbe.Models, ByzWrite.Spikes.CatalogProbe, ByzWrite.Spikes.CatalogProbe.Services, CatalogLoader, FontProfileLoader, Program
+
 ### Community 119 - "MinimalPlaybackHint"
 Cohesion: 0.20
 Nodes (7): MinimalPlaybackHint, BeatsDelta, DurationDivisor, IsonPitch, Notes, StepDelta, StepSequence
@@ -651,8 +658,8 @@ Cohesion: 0.20
 Nodes (9): MeasuredClusterResult, AdvanceWidthPt, CombinedBoundsPt, Glyphs, IsonAnchorPt, LeftOverhangPt, LyricsAnchorPt, NeumeBoundsPt (+1 more)
 
 ### Community 122 - "EditorSession"
-Cohesion: 0.13
-Nodes (11): Obiectiv observabil, EditorSession, ActiveMode, CanRedo, CanUndo, CurrentSnapshot, History, IsEndOfSectionIndicatorVisible (+3 more)
+Cohesion: 0.14
+Nodes (15): Obiectiv observabil, EditorSession, ActiveMode, CanRedo, CanUndo, CurrentSnapshot, History, IsEndOfSectionIndicatorVisible (+7 more)
 
 ### Community 123 - "EzReference"
 Cohesion: 0.22
@@ -662,13 +669,13 @@ Nodes (6): EzReference, Character, CharCode, ContextualChars, SubFontId, Verifie
 Cohesion: 0.22
 Nodes (6): SizePt, Empty, PageLayout, Lines, PageIndex, SizePt
 
-### Community 125 - "LyricsNavigationOutcome"
-Cohesion: 0.50
-Nodes (4): LyricsNavigationOutcome, Moved, NoClusterInSection, ReachedEndOfSection
+### Community 125 - "ClusterComposerTests"
+Cohesion: 0.27
+Nodes (5): ClusterComposerTests, FakeFontResolver, LoadDiagnostics, FakeGlyphMetrics, FakeTextShaper
 
-### Community 127 - "MartyriaNode"
-Cohesion: 0.14
-Nodes (14): MartyriaNode, ModeSignId, MusicalRole, MusicFontProfileId, MusicSectionId, MusicStyleId, NoteSignId, TargetPitch (+6 more)
+### Community 126 - "ContextualVariantRule"
+Cohesion: 0.15
+Nodes (12): AdvancePolicy, ExplicitEm, UseFontAdvance, ZeroAdvance, ContextualVariantRule, AdvancePolicy, Description, Glyph (+4 more)
 
 ### Community 128 - "TextAffinity"
 Cohesion: 0.25
@@ -683,20 +690,24 @@ Cohesion: 0.25
 Nodes (6): ShapedGlyph, ShapedTextResult, BoundingBoxPt, Glyphs, GraphemeToFirstGlyphIndex, TotalAdvancePt
 
 ### Community 131 - "ProbeDisplayList"
-Cohesion: 0.18
-Nodes (8): MeasuredInlineItem, PositionedGlyphRun, ProbeSummary, ComponentSpec, ComposedCluster, ProbeClusterSpec, ProbeSceneBuilder, ShapedTextResult
+Cohesion: 0.16
+Nodes (10): GuideLine, MeasuredInlineItem, PositionedGlyphRun, ProbeDisplayList, ProbeSummary, ComponentSpec, ComposedCluster, ProbeClusterSpec (+2 more)
 
 ### Community 132 - "SubFontDescriptor"
-Cohesion: 0.08
-Nodes (23): CmapMode, LegacyAscii, SymbolPua, Unicode, SubFontDescriptor, AscenderUnits, BaselineShiftEm, CmapMode (+15 more)
+Cohesion: 0.11
+Nodes (16): CmapMode, LegacyAscii, SymbolPua, Unicode, SubFontDescriptor, AscenderUnits, BaselineShiftEm, CmapMode (+8 more)
 
 ### Community 133 - "ResolvedSubFont"
-Cohesion: 0.18
-Nodes (7): LoadedProfileEntry, ResolvedSubFont, ActualIdentity, Descriptor, Diagnostics, HashStatus, IsLoaded
+Cohesion: 0.12
+Nodes (12): LoadedProfileEntry, HashVerificationStatus, FileMissing, Mismatch, NotDeclared, Verified, ResolvedSubFont, ActualIdentity (+4 more)
 
 ### Community 134 - "FontResolverOptions"
-Cohesion: 0.14
-Nodes (9): DefaultFontResolver, LoadDiagnostics, FontResolverOptions, AdditionalFontSearchDirectories, DefaultFallbackNotationProfileId, FallbackTextFontFamilies, FontsDirectory, ProfilesDirectory (+1 more)
+Cohesion: 0.09
+Nodes (19): DefaultFontResolver, LoadDiagnostics, FontResolverOptions, AdditionalFontSearchDirectories, DefaultFallbackNotationProfileId, FallbackTextFontFamilies, FontsDirectory, ProfilesDirectory (+11 more)
+
+### Community 135 - "Obiectiv observabil"
+Cohesion: 0.22
+Nodes (7): Context verificat, Criterii de acceptare, Obiectiv observabil, Scop, Task: S03.3 — Compoziție de cluster + Golden Tests geometrice, HarfBuzzNotationGlyphMetricsProvider, INotationGlyphMetricsProvider
 
 ### Community 136 - "RectPt"
 Cohesion: 0.33
@@ -707,71 +718,59 @@ Cohesion: 0.33
 Nodes (5): LineLayout, BaselineYPt, BoundsPt, GlyphRuns, LineIndex
 
 ### Community 138 - "NotationFontProfile"
-Cohesion: 0.11
-Nodes (11): NotationFontProfile, CompositionStrategy, DisplayName, Licensing, Metrics, ProfileId, ProfileVersion, SchemaVersion (+3 more)
+Cohesion: 0.15
+Nodes (10): NotationFontProfile, CompositionStrategy, DisplayName, Licensing, Metrics, ProfileId, ProfileVersion, SchemaVersion (+2 more)
 
 ### Community 139 - "Task: S02.1 — Tipurile de document (strict imutabile)"
-Cohesion: 0.15
-Nodes (11): Context verificat, Criterii de acceptare, Obiectiv observabil, Scop, Task: S02.1 — Tipurile de document (strict imutabile), Context verificat, Criterii de acceptare, Obiectiv observabil (+3 more)
+Cohesion: 0.29
+Nodes (6): Obiectiv observabil, Context verificat, Criterii de acceptare, Scop, Task: S02.2 — Catalog și validatori, MixedDocumentFixture
 
 ### Community 140 - "Diagnostic"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (7): Diagnostic, Code, Message, Severity, SourceId, Result, ResultTests
 
 ### Community 141 - "HarfBuzzTextShaper"
-Cohesion: 0.06
-Nodes (5): HarfBuzzTextShaper, CacheEntry, ShapingCacheStatistics, ShapedTextMetrics, ShapedTextMetricsTests
-
-### Community 142 - "SubFontRole"
-Cohesion: 0.15
-Nodes (12): CmapMode, LegacyAscii, SymbolPua, Unicode, SubFontDescriptor, SubFontRole, Fthora, Ison (+4 more)
+Cohesion: 0.12
+Nodes (6): HarfBuzzTextShaper, CacheEntry, ShapingCacheKey, TextShaperOptions, MaxCacheEntries, HarfBuzzTextShaperTests
 
 ### Community 143 - "BlockId"
-Cohesion: 0.10
-Nodes (24): BlockId, Value, InlineId, Value, ComponentUpdateKind, Add, Remove, Replace (+16 more)
+Cohesion: 0.09
+Nodes (23): BlockId, Value, StyleId, Value, ComponentUpdateKind, Add, Remove, Replace (+15 more)
 
-### Community 144 - "ContextualCondition"
-Cohesion: 0.22
-Nodes (6): ContextualCondition, AnchorRole, BaseSignIds, BaseWidthClass, PresentComponentSignIds, PreviousSignIds
-
-### Community 145 - "ResolvedNotationProfile"
-Cohesion: 0.15
-Nodes (12): NotationFallbackMode, DiagnosticPlaceholder, None, ProfileFallback, ResolvedNotationProfile, Diagnostics, EffectiveCompositionStrategy, FallbackMode (+4 more)
+### Community 145 - "catalog-probe/Models/FontProfileModels.cs"
+Cohesion: 0.33
+Nodes (4): CoordinatePoint, CoordinateUnit, Em, Pt
 
 ### Community 146 - "InsertionBookmark"
-Cohesion: 0.17
-Nodes (12): Context verificat, Criterii de acceptare, Scop, Task: S02.4 — Tranzacții de editare (`DocumentReducer` + `EC01–EC09`), InsertionBookmark, Affinity, BlockId, DocumentId (+4 more)
+Cohesion: 0.09
+Nodes (22): Context verificat, Criterii de acceptare, Obiectiv observabil, Scop, Task: S02.4 — Tranzacții de editare (`DocumentReducer` + `EC01–EC09`), InsertionBookmark, Affinity, BlockId (+14 more)
 
-### Community 147 - "TranscriptionRequest"
-Cohesion: 0.15
-Nodes (10): TranscriptionRequest, ContractVersion, Hints, ImageBase64, ImageMediaType, Languages, NotationCatalogVersion, Region (+2 more)
+### Community 147 - "SubFontRole"
+Cohesion: 0.29
+Nodes (7): SubFontRole, Fthora, Ison, LyricsText, Martyria, PrimaryNotation, Special
 
-### Community 148 - "SignCategory"
-Cohesion: 0.18
-Nodes (11): SignCategory, Accidental, Fthora, IntervalBase, IntervalCompound, IsonIndicator, Martyria, MeasureAndBreath (+3 more)
+### Community 148 - "ByzWrite.IntegrationTests.csproj"
+Cohesion: 0.33
+Nodes (5): Avalonia.Headless.XUnit, Microsoft.NET.Test.Sdk, xunit.runner.visualstudio, xunit.v3, Microsoft.NET.Sdk
 
 ### Community 149 - "NotationFontProfile"
-Cohesion: 0.20
-Nodes (7): CompositionStrategy, GeometricAnchors, Hybrid, OpenTypeGpos, LicensingMetadata, NotationFontProfile, ProfileMetrics
+Cohesion: 0.25
+Nodes (4): LicensingMetadata, NotationFontProfile, ProfileMetrics, SignMapping
 
 ### Community 150 - "UndoData"
-Cohesion: 0.18
-Nodes (12): UndoHistoryOptions, MaxCoalescedCharacters, MaxEntries, MaxEstimatedMemoryBytes, TypingCoalesceWindow, UndoData, Description, IsTypingCoalesceable (+4 more)
+Cohesion: 0.25
+Nodes (6): UndoHistoryOptions, MaxCoalescedCharacters, MaxEntries, MaxEstimatedMemoryBytes, TypingCoalesceWindow, UndoRedoHistoryTests
 
 ### Community 151 - "NotationFontPickerEntry"
 Cohesion: 0.17
 Nodes (11): CompositionStrategy, GeometricAnchors, Hybrid, OpenTypeGpos, NotationFontPickerEntry, CompositionStrategy, Diagnostics, DisplayName (+3 more)
 
-### Community 153 - "ByzWrite.Application.Contracts"
-Cohesion: 0.25
-Nodes (4): ByzWrite.Application.Contracts, IPdfRasterizer, RasterizedPageResult, ITranscriptionProvider
-
-### Community 154 - "InfrastructureServiceCollectionExtensions.cs"
-Cohesion: 0.11
-Nodes (5): ByzWrite.Layout.Text, ByzWrite.IntegrationTests.Fonts, ByzWrite.Infrastructure.DependencyInjection, ByzWrite.UnitTests.Layout, InfrastructureServiceCollectionExtensions
+### Community 152 - "CmapMode"
+Cohesion: 0.33
+Nodes (5): CmapMode, LegacyAscii, SymbolPua, Unicode, SubFontDescriptor
 
 ### Community 155 - "ReducerContext"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (8): ReducerContext, AddedSectionIds, Document, Flags, ForceFullReflow, SectionsPotentiallyEmptied, SelectionAfter, SplitRightInlineIds
 
 ### Community 156 - "GlyphRef"
@@ -786,12 +785,16 @@ Nodes (21): ChapterBreakBlock, PagePolicy, StartsNewMusicSection, Title, Chapter
 Cohesion: 0.22
 Nodes (8): LicensingMetadata, AllowDocumentEmbedding, AllowPdfEmbedding, AllowRedistribution, AttributionNotice, LicenseName, LicenseUrl, Notes
 
-### Community 160 - "TranscriptionImporter.BuildImportTransaction"
-Cohesion: 0.26
-Nodes (5): ITranscriptionImporter, TranscriptionImportResult, TranscriptionImportTransactionResult, TranscriptionImporter, TranscriptionUnknown
+### Community 159 - "ContextualCondition"
+Cohesion: 0.33
+Nodes (5): ContextualCondition, WidthClass, Medium, Narrow, Wide
 
-### Community 161 - "ShortcutHint"
-Cohesion: 0.25
+### Community 160 - "PlacementMode"
+Cohesion: 0.33
+Nodes (6): PlacementMode, Advance, AnchorToBase, BackstrikeFromBaseEnd, BackstrikeFromBaseOrigin, OpenTypeMark
+
+### Community 161 - "ImmutableArrayEquality.SequenceEqual"
+Cohesion: 0.12
 Nodes (5): ShortcutHint, Mode, Modifiers, PhysicalKey, Provisional
 
 ### Community 164 - "ProfileMetrics"
@@ -803,56 +806,60 @@ Cohesion: 0.29
 Nodes (6): Comenzi de verificare, Context verificat, Criterii de acceptare, Obiectiv observabil, Scop, Task: S00.5 — Input și taste
 
 ### Community 166 - "ILoadedFontProvider"
-Cohesion: 0.33
-Nodes (5): Criterii de acceptare, Obiectiv observabil, Scop, Task: S03.2 — Text shaping (HarfBuzz), ILoadedFontProvider
+Cohesion: 0.22
+Nodes (6): Criterii de acceptare, Obiectiv observabil, Scop, Task: S03.2 — Text shaping (HarfBuzz), ILoadedFontProvider, ShapingCacheStatistics
 
-### Community 168 - "ByzWrite.UnitTests.csproj"
+### Community 167 - "ByzWrite `S00.2` — Font Composition, Text Shaping & Unified Screen/PDF Probe"
 Cohesion: 0.33
-Nodes (5): NetArchTest.Rules, Microsoft.NET.Test.Sdk, xunit.runner.visualstudio, xunit.v3, Microsoft.NET.Sdk
+Nodes (5): ByzWrite `S00.2` — Font Composition, Text Shaping & Unified Screen/PDF Probe, Chosen Composition Strategy: `GeometricAnchors`, Commands, Observations for `S00.4` (Platform Dependencies), Platform Verification Status
 
-### Community 169 - "SemanticRole"
-Cohesion: 0.29
-Nodes (7): SemanticRole, AttachedComponent, BaseNeume, IsonIndicator, MartyriaBase, MartyriaComponent, StandaloneMark
-
-### Community 170 - "MusicContextChangeKind"
+### Community 168 - "PlacementMode"
 Cohesion: 0.33
-Nodes (6): MusicContextChangeKind, ExplicitContext, PitchReset, ScaleChange, SectionStart, TempoChange
+Nodes (6): PlacementMode, Advance, AnchorToBase, BackstrikeFromBaseEnd, BackstrikeFromBaseOrigin, OpenTypeMark
+
+### Community 169 - "Task: S00.4 — Alegerea dependențelor și probe PDF / Audio"
+Cohesion: 0.40
+Nodes (4): Context verificat, Criterii de acceptare, Obiectiv observabil, Task: S00.4 — Alegerea dependențelor și probe PDF / Audio
 
 ### Community 171 - "ResolvedFontRef"
-Cohesion: 0.22
-Nodes (7): Context verificat, Criterii de acceptare, Scop, Task: S03.1 — Resolver de fonturi, Context verificat, ITextShaper, ResolvedFontRef
+Cohesion: 0.47
+Nodes (4): Context verificat, Context verificat, ITextShaper, ResolvedFontRef
 
-### Community 174 - "EditingSupportStatus"
-Cohesion: 0.40
-Nodes (5): EditingSupportStatus, PendingSpec, Planned, Supported, Unsupported
-
-### Community 175 - "LyricsAttachment"
-Cohesion: 0.40
-Nodes (4): LyricsAttachment, Language, Text, TextStyleId
-
-### Community 176 - "IssueStatus"
+### Community 173 - "ColorRole"
 Cohesion: 0.50
-Nodes (4): IssueStatus, Deferred, Open, Resolved
+Nodes (4): ColorRole, Accent, PrimaryInk, RubricRed
+
+### Community 174 - "CompositionStrategy"
+Cohesion: 0.50
+Nodes (4): CompositionStrategy, GeometricAnchors, Hybrid, OpenTypeGpos
+
+### Community 175 - "NotationColorRole"
+Cohesion: 0.50
+Nodes (4): NotationColorRole, Accent, PrimaryInk, RubricRed
+
+### Community 176 - "WidthClass"
+Cohesion: 0.50
+Nodes (4): WidthClass, Medium, Narrow, Wide
 
 ## Knowledge Gaps
-- **869 isolated node(s):** `MaxCacheEntries`, `DisplayList`, `Bounds`, `CanBeClusterBase`, `CanBeComponent` (+864 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1338 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **892 isolated node(s):** `Base`, `Component`, `Ison`, `ClusterId`, `ProfileId` (+887 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1377 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Status implementare — ByzWrite` connect `Diagnostic` to `FontResolverOptions`, `ArchitectureTests`, `ProbeDisplayList`, `Task: S02.1 — Tipurile de document (strict imutabile)`, `HarfBuzzTextShaper`, `OperationId`, `UndoData`, `Regex`, `NotationCatalog`, `SKTypeface`, `TranscriptionImporter.BuildImportTransaction`, `DocumentReducer.Apply`, `ILoadedFontProvider`, `LayoutSnapshot`, `UiStrings`, `HarfBuzzTextShaper.Shape`, `UndoRedoHistory`, `Diagnostic.Error`, `CaretPosition`, `DocumentRevision`, `BackendRuntimeInfo`, `EditorShellController`, `LoadedFontHandle`, `BookDocument`, `DocumentSelection`, `Builder`, `system_collections_immutable`, `ChangeSet`, `ImmutableArrayEquality.Normalize`, `EditorSession`?**
-  _High betweenness centrality (0.102) - this node is a cross-community bridge._
-- **What connects `MaxCacheEntries`, `DisplayList`, `Bounds` to the rest of the system?**
-  _869 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `Status implementare — ByzWrite` connect `Status implementare — ByzWrite` to `ProbeDisplayList`, `FontResolverOptions`, `Obiectiv observabil`, `Task: S02.1 — Tipurile de document (strict imutabile)`, `HarfBuzzTextShaper`, `ShapedTextResult`, `OperationId`, `InsertionBookmark`, `Regex`, `NotationCatalog`, `Fact`, `ILoadedFontProvider`, `LayoutSnapshot`, `UiStrings`, `ComposedCluster`, `SignId`, `UndoRedoHistory`, `Diagnostic.Error`, `CaretPosition`, `Diagnostic`, `DocumentRevision`, `BackendRuntimeInfo`, `EditorShellController`, `LoadedFontHandle`, `BookDocument`, `Builder`, `ChangeSet`, `ImmutableArrayEquality.Normalize`, `EditorSession`?**
+  _High betweenness centrality (0.089) - this node is a cross-community bridge._
+- **What connects `Base`, `Component`, `Ison` to the rest of the system?**
+  _892 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Stage 11 — Recunoaștere AI: evaluare și alegerea abordării` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
-- **Why does `InputProbeController` connect `InputProbeController` to `MainWindow`, `InputModels.cs`, `Task: S00.5 — Input și taste`, `InputProbeController.HandleKeyDown`, `InputModels.cs`, `SpecimenRenderer.RenderMinimalSpecimen`, `EditorMode`, `InputProbeController.SetPreeditText`, `EditorInputSurface`?**
-  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+- **Why does `ProbeDisplayList` connect `ProbeDisplayList` to `ByzWrite.Spikes.FontProbe.Models`, `ByzWrite `S00.2` — Font Composition, Text Shaping & Unified Screen/PDF Probe`, `Task: S00.4 — Alegerea dependențelor și probe PDF / Audio`, `DisplayListDrawOp`, `3. Catalogul Minim Vertical (`MinimalVertical` — 49 semne)`, `Task: S00.6 — Înghețarea primului catalog (Poartă Stage 00 / M0)`, `ImmutableArray`, `Program.Main`, `Status implementare — ByzWrite`, `NotationFontProfile`?**
+  _High betweenness centrality (0.063) - this node is a cross-community bridge._
 - **Should `Stage 05 — Salvare, recuperare și proiecte portabile` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Why does `BookDocument` connect `BookDocument` to `UndoData`, `Utf8JsonWriter`, `ReducerContext`, `DocumentBlock`, `MixedDocumentFixture.Create`, `BookDocumentJsonCodec.ParseInlines`, `NotationCatalog`, `DocumentReducer.Apply`, `ContractValidationTests`, `AssetReference`, `UndoTransition`, `UndoRedoHistory`, `ImmutableArray`, `CaretPosition`, `Diagnostic`, `MusicSection`, `DocumentRevision`, `BookDocument`, `Result.Fail`, `MusicSectionId`, `system_collections_immutable`, `DocumentStyles`, `EditorSession`, `ImmutableArrayEquality.SequenceEqual`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+- **Why does `MainViewModel` connect `MainViewModel` to `MainWindowShellTests.cs`, `MainWindowShellTests.MainWindow_renders_all_menus_empty_document_area_and_collapsible_side_panel`, `BackendRuntimeInfo`, `EditorShellController`, `ImmutableArray`, `LoadedFont`?**
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Should `steps` be split into smaller, more focused modules?**
   _Cohesion score 0.06451612903225806 - nodes in this community are weakly interconnected._

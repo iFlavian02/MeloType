@@ -6,6 +6,7 @@ using ByzWrite.Infrastructure.Logging;
 using ByzWrite.Infrastructure.Pdf;
 using ByzWrite.Infrastructure.Recognition;
 using ByzWrite.Infrastructure.Storage;
+using ByzWrite.Layout.Composition;
 using ByzWrite.Layout.Contracts;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -29,6 +30,9 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<ILoadedFontProvider>(static sp => sp.GetRequiredService<DefaultFontResolver>());
         services.AddSingleton(_ => new TextShaperOptions());
         services.AddSingleton<ITextShaper, HarfBuzzTextShaper>();
+        services.AddSingleton<INotationGlyphMetricsProvider, HarfBuzzNotationGlyphMetricsProvider>();
+        services.AddSingleton<ClusterComposer>();
+        services.AddSingleton<INotationMetrics>(static sp => sp.GetRequiredService<ClusterComposer>());
         services.AddSingleton<IPdfRuntimeService, SkiaPdfRuntimeService>();
         services.AddSingleton<IAudioBackendService, SoundFlowAudioBackendService>();
         services.AddSingleton<IRecognitionBackendService, DefaultRecognitionBackendService>();

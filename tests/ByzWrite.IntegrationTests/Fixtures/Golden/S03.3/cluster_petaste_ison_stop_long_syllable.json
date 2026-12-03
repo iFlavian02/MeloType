@@ -1,0 +1,125 @@
+{
+  "fixture": "cluster_petaste_ison_stop_long_syllable",
+  "clusterId": "inl_c6",
+  "profileId": "ez-psaltica",
+  "profileVersion": "1.0.0",
+  "strategy": "GeometricAnchors",
+  "advanceWidthPt": 27.35,
+  "leftOverhangPt": 4.365,
+  "rightOverhangPt": 4.58,
+  "zeroAdvanceBackstrikeDriftPt": 0,
+  "baseBoundsPt": {
+    "x": 1.654,
+    "y": -25.513,
+    "width": 24.256,
+    "height": 8.175,
+    "right": 25.91,
+    "bottom": -17.338
+  },
+  "neumeBoundsPt": {
+    "x": 1.654,
+    "y": -31.99,
+    "width": 24.256,
+    "height": 14.652,
+    "right": 25.91,
+    "bottom": -17.338
+  },
+  "isonBoundsPt": {
+    "x": 2.116,
+    "y": -42.958,
+    "width": 17.155,
+    "height": 7.348,
+    "right": 19.271,
+    "bottom": -35.61
+  },
+  "lyricsBoundsPt": {
+    "x": -4.365,
+    "y": 0.757,
+    "width": 36.294,
+    "height": 9.209,
+    "right": 31.929,
+    "bottom": 9.966
+  },
+  "combinedBoundsPt": {
+    "x": -4.365,
+    "y": -42.958,
+    "width": 36.294,
+    "height": 52.924,
+    "right": 31.929,
+    "bottom": 9.966
+  },
+  "notationParts": [
+    {
+      "kind": "Base",
+      "signId": "neume.petaste",
+      "anchorRole": null,
+      "subFontId": "ez_psaltica",
+      "glyphId": 49,
+      "xPt": 0,
+      "yPt": -0,
+      "advanceXPt": 27.35,
+      "colorHex": "#111111",
+      "boundsPt": {
+        "x": 1.654,
+        "y": -25.513,
+        "width": 24.256,
+        "height": 8.175,
+        "right": 25.91,
+        "bottom": -17.338
+      }
+    },
+    {
+      "kind": "Component",
+      "signId": "time.gorgon",
+      "anchorRole": "Above",
+      "subFontId": "ez_psaltica",
+      "glyphId": 59,
+      "xPt": 27.35,
+      "yPt": -0,
+      "advanceXPt": 0,
+      "colorHex": "#111111",
+      "boundsPt": {
+        "x": 9.604,
+        "y": -31.99,
+        "width": 6.907,
+        "height": 4.963,
+        "right": 16.511,
+        "bottom": -27.027
+      }
+    },
+    {
+      "kind": "Ison",
+      "signId": "ison.stop",
+      "anchorRole": "Ison",
+      "subFontId": "ez_special2",
+      "glyphId": 39,
+      "xPt": 27.35,
+      "yPt": -0,
+      "advanceXPt": 0,
+      "colorHex": "#B3261E",
+      "boundsPt": {
+        "x": 2.116,
+        "y": -42.958,
+        "width": 17.155,
+        "height": 7.348,
+        "right": 19.271,
+        "bottom": -35.61
+      }
+    }
+  ],
+  "lyrics": {
+    "text": "miluie\u0219te",
+    "originXPt": -4.448,
+    "originYPt": 7.7,
+    "totalAdvancePt": 36.66,
+    "glyphCount": 9,
+    "boundsPt": {
+      "x": -4.365,
+      "y": 0.757,
+      "width": 36.294,
+      "height": 9.209,
+      "right": 31.929,
+      "bottom": 9.966
+    }
+  }
+}

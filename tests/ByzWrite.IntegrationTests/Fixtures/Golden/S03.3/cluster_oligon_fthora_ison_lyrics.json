@@ -1,0 +1,125 @@
+{
+  "fixture": "cluster_oligon_fthora_ison_lyrics",
+  "clusterId": "inl_c5",
+  "profileId": "ez-psaltica",
+  "profileVersion": "1.0.0",
+  "strategy": "GeometricAnchors",
+  "advanceWidthPt": 33.333,
+  "leftOverhangPt": 0,
+  "rightOverhangPt": 0,
+  "zeroAdvanceBackstrikeDriftPt": 0,
+  "baseBoundsPt": {
+    "x": 1.386,
+    "y": -23.053,
+    "width": 29.423,
+    "height": 3.771,
+    "right": 30.809,
+    "bottom": -19.282
+  },
+  "neumeBoundsPt": {
+    "x": 1.386,
+    "y": -35.256,
+    "width": 29.423,
+    "height": 15.974,
+    "right": 30.809,
+    "bottom": -19.282
+  },
+  "isonBoundsPt": {
+    "x": 8.422,
+    "y": -42.958,
+    "width": 16.403,
+    "height": 7.348,
+    "right": 24.825,
+    "bottom": -35.61
+  },
+  "lyricsBoundsPt": {
+    "x": 10.929,
+    "y": 1.758,
+    "width": 10.337,
+    "height": 8.208,
+    "right": 21.266,
+    "bottom": 9.966
+  },
+  "combinedBoundsPt": {
+    "x": 1.386,
+    "y": -42.958,
+    "width": 29.423,
+    "height": 52.924,
+    "right": 30.809,
+    "bottom": 9.966
+  },
+  "notationParts": [
+    {
+      "kind": "Base",
+      "signId": "neume.oligon",
+      "anchorRole": null,
+      "subFontId": "ez_psaltica",
+      "glyphId": 5,
+      "xPt": 0,
+      "yPt": -0,
+      "advanceXPt": 33.333,
+      "colorHex": "#111111",
+      "boundsPt": {
+        "x": 1.386,
+        "y": -23.053,
+        "width": 29.423,
+        "height": 3.771,
+        "right": 30.809,
+        "bottom": -19.282
+      }
+    },
+    {
+      "kind": "Component",
+      "signId": "fthora.diatonic_ni",
+      "anchorRole": "Above",
+      "subFontId": "ez_fthora",
+      "glyphId": 11,
+      "xPt": 33.333,
+      "yPt": -0,
+      "advanceXPt": 0,
+      "colorHex": "#B3261E",
+      "boundsPt": {
+        "x": 13.234,
+        "y": -35.256,
+        "width": 7.197,
+        "height": 7.917,
+        "right": 20.432,
+        "bottom": -27.339
+      }
+    },
+    {
+      "kind": "Ison",
+      "signId": "ison.ni",
+      "anchorRole": "Ison",
+      "subFontId": "ez_special2",
+      "glyphId": 52,
+      "xPt": 33.333,
+      "yPt": -0,
+      "advanceXPt": 0,
+      "colorHex": "#B3261E",
+      "boundsPt": {
+        "x": 8.422,
+        "y": -42.958,
+        "width": 16.403,
+        "height": 7.348,
+        "right": 24.825,
+        "bottom": -35.61
+      }
+    }
+  ],
+  "lyrics": {
+    "text": "\u0219te",
+    "originXPt": 10.44,
+    "originYPt": 7.7,
+    "totalAdvancePt": 11.108,
+    "glyphCount": 3,
+    "boundsPt": {
+      "x": 10.929,
+      "y": 1.758,
+      "width": 10.337,
+      "height": 8.208,
+      "right": 21.266,
+      "bottom": 9.966
+    }
+  }
+}

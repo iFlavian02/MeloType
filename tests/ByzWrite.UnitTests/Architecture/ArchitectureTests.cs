@@ -6,6 +6,7 @@ using ByzWrite.Core.Results;
 using ByzWrite.Desktop;
 using ByzWrite.Infrastructure;
 using ByzWrite.Layout;
+using ByzWrite.Layout.Composition;
 using ByzWrite.Layout.Contracts;
 using ByzWrite.Playback;
 using ByzWrite.Playback.Contracts;
@@ -159,6 +160,9 @@ public sealed class ArchitectureTests
             typeof(FontIdentity),
             typeof(ShapedTextResult),
             typeof(ShapedGlyph),
+            typeof(ComposedCluster),
+            typeof(ComposedClusterPart),
+            typeof(ComposedLyrics),
             typeof(PerformanceTimeline),
             typeof(PerformanceEvent),
             typeof(RationalBeat),
