@@ -74,6 +74,7 @@ public sealed class EditorInputController
                 EditorKey.Backspace or
                 EditorKey.Delete or
                 EditorKey.Enter or
+                EditorKey.Tab or
                 EditorKey.Left or
                 EditorKey.Right or
                 EditorKey.Home or
@@ -130,6 +131,12 @@ public sealed class EditorInputController
                     ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
                     : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, pasteRes.Error));
             }
+        }
+
+        // 5b. Lyrics Mode anchored syllable field commands & navigation (EC10-EC12).
+        if (Session.Mode == EditorMode.Lyrics && TryHandleLyricsKeyDown(keyEvent, out var lyricsResult))
+        {
+            return RecordAndReturn(lyricsResult);
         }
 
         // 6. Caret navigation & selection collapse.
@@ -262,12 +269,138 @@ public sealed class EditorInputController
                 : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, insertResult.Error));
         }
 
-        // In Neume, Ison, and (prior to S04.3) Lyrics modes, raw TextInput does not insert into document.
+        if (Session.Mode == EditorMode.Lyrics)
+        {
+            // EC10: Never insert bare whitespace (e.g. trailing WM_CHAR from Space) into the syllable field.
+            if (string.IsNullOrWhiteSpace(textEvent.Text))
+            {
+                return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
+            }
+
+            var lyricsInsert = Session.InsertLyricsText(textEvent.Text);
+            return RecordAndReturn(lyricsInsert.IsSuccess
+                ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+                : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, lyricsInsert.Error));
+        }
+
+        // In Neume and Ison modes, raw TextInput does not insert into document.
         return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Unhandled, false));
     }
 
     public void HandlePreedit(string? preeditText, int? cursorOffset = null)
         => Session.SetPreeditText(preeditText, cursorOffset);
+
+    private bool TryHandleLyricsKeyDown(EditorKeyEvent keyEvent, out EditorInputDispatchResult result)
+    {
+        var hasShift = (keyEvent.Modifiers & EditorKeyModifiers.Shift) == EditorKeyModifiers.Shift;
+        var hasAlt = (keyEvent.Modifiers & EditorKeyModifiers.Alt) == EditorKeyModifiers.Alt;
+        var hasCtrlOrMeta = (keyEvent.Modifiers & (EditorKeyModifiers.Control | EditorKeyModifiers.Meta)) != 0;
+
+        if (keyEvent.Modifiers == EditorKeyModifiers.None)
+        {
+            if (keyEvent.Key == EditorKey.Space || keyEvent.Key == EditorKey.Tab)
+            {
+                var advanceRes = Session.CommitAndAdvanceLyrics();
+                result = advanceRes.IsSuccess
+                    ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, advanceRes.Error);
+                return true;
+            }
+
+            if (keyEvent.Key == EditorKey.Enter)
+            {
+                var commitRes = Session.CommitLyrics();
+                result = commitRes.IsSuccess
+                    ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, commitRes.Error);
+                return true;
+            }
+
+            if (keyEvent.Key == EditorKey.Escape)
+            {
+                if (Session.IsComposing)
+                {
+                    Session.ClearPreedit();
+                }
+                else if (Session.LyricsState.IsDirty)
+                {
+                    Session.CancelLyricsDraft();
+                }
+                else if (Session.LyricsState.HasSelection)
+                {
+                    Session.CollapseLyricsSelection();
+                }
+
+                result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                return true;
+            }
+
+            if (keyEvent.Key == EditorKey.Backspace)
+            {
+                if (!Session.LyricsState.HasTargetCluster)
+                {
+                    result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                    return true;
+                }
+
+                var delBack = Session.DeleteLyricsBackward();
+                result = delBack.IsSuccess
+                    ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, delBack.Error);
+                return true;
+            }
+
+            if (keyEvent.Key == EditorKey.Delete)
+            {
+                if (!Session.LyricsState.HasTargetCluster)
+                {
+                    result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                    return true;
+                }
+
+                var delFwd = Session.DeleteLyricsForward();
+                result = delFwd.IsSuccess
+                    ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, delFwd.Error);
+                return true;
+            }
+        }
+
+        if (keyEvent.Modifiers == EditorKeyModifiers.Shift && keyEvent.Key == EditorKey.Tab)
+        {
+            var prevRes = Session.CommitAndMoveToPreviousLyrics();
+            result = prevRes.IsSuccess
+                ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+                : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, prevRes.Error);
+            return true;
+        }
+
+        if (!hasAlt && !hasCtrlOrMeta && Session.LyricsState.HasTargetCluster)
+        {
+            switch (keyEvent.Key)
+            {
+                case EditorKey.Left:
+                    Session.MoveLyricsCaretLeft(hasShift);
+                    result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                    return true;
+                case EditorKey.Right:
+                    Session.MoveLyricsCaretRight(hasShift);
+                    result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                    return true;
+                case EditorKey.Home:
+                    Session.MoveLyricsCaretHome(hasShift);
+                    result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                    return true;
+                case EditorKey.End:
+                    Session.MoveLyricsCaretEnd(hasShift);
+                    result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                    return true;
+            }
+        }
+
+        result = default!;
+        return false;
+    }
 
     private EditorInputDispatchResult RecordAndReturn(EditorInputDispatchResult result)
     {

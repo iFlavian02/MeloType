@@ -70,6 +70,8 @@ public sealed class EditorSession : IDisposable
 
     public UndoRedoHistory History => _history;
 
+    public LyricsEditState LyricsState { get; private set; } = LyricsEditState.Inactive;
+
     public bool IsEndOfSectionIndicatorVisible { get; private set; }
 
     public bool CanUndo => _history.CanUndo;
@@ -96,9 +98,15 @@ public sealed class EditorSession : IDisposable
             return;
         }
 
+        if (ActiveMode == EditorMode.Lyrics && LyricsState.IsDirty)
+        {
+            _ = CommitLyrics();
+        }
+
         ActiveMode = mode;
         IsEndOfSectionIndicatorVisible = false;
         _history.BreakCoalescing();
+        SyncLyricsStateFromSelection();
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -109,9 +117,34 @@ public sealed class EditorSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(caret);
         ClearPreeditCore();
+
+        var preserveDraft = false;
+        if (ActiveMode == EditorMode.Lyrics && LyricsState.HasTargetCluster)
+        {
+            if (TryResolveLyricsTargetCluster(CurrentSnapshot.Document, caret, out var nextBlockId, out var nextCluster) &&
+                nextBlockId == LyricsState.BlockId &&
+                nextCluster.Id == LyricsState.ClusterId)
+            {
+                preserveDraft = true;
+            }
+            else if (LyricsState.IsDirty)
+            {
+                _ = CommitLyrics();
+            }
+        }
+
         Selection = DocumentSelection.Collapsed(CaretNavigator.Normalize(CurrentSnapshot.Document, caret));
         IsEndOfSectionIndicatorVisible = false;
         _history.BreakCoalescing();
+        if (preserveDraft)
+        {
+            LyricsState = LyricsState with { IsEndOfSectionIndicatorVisible = false };
+        }
+        else
+        {
+            SyncLyricsStateFromSelection();
+        }
+
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -119,9 +152,27 @@ public sealed class EditorSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(selection);
         ClearPreeditCore();
+
+        if (ActiveMode == EditorMode.Lyrics && LyricsState.IsDirty)
+        {
+            var sameTarget = TryResolveLyricsTargetCluster(
+                    CurrentSnapshot.Document,
+                    selection.Active,
+                    out var nextBlockId,
+                    out var nextCluster) &&
+                nextBlockId == LyricsState.BlockId &&
+                nextCluster.Id == LyricsState.ClusterId;
+
+            if (!sameTarget)
+            {
+                _ = CommitLyrics();
+            }
+        }
+
         Selection = CaretNavigator.NormalizeSelection(CurrentSnapshot.Document, selection);
         IsEndOfSectionIndicatorVisible = false;
         _history.BreakCoalescing();
+        SyncLyricsStateFromSelection();
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -233,17 +284,12 @@ public sealed class EditorSession : IDisposable
 
         if (ActiveMode == EditorMode.Lyrics)
         {
-            if (caret.InlineId is { } inlineId)
+            if (LyricsState.HasTargetCluster)
             {
-                foreach (var inline in paragraph.Inlines)
-                {
-                    if (inline.Id == inlineId && inline is NeumeCluster cluster)
-                    {
-                        var lyrics = cluster.Lyrics?.Text ?? string.Empty;
-                        caretUtf16Offset = lyrics.Length;
-                        return lyrics;
-                    }
-                }
+                caretUtf16Offset = GraphemeHelper.GraphemeToUtf16Index(
+                    LyricsState.DraftText,
+                    LyricsState.CaretGraphemeOffset);
+                return LyricsState.DraftText;
             }
 
             return string.Empty;
@@ -728,9 +774,15 @@ public sealed class EditorSession : IDisposable
     }
 
     private bool TryResolveActiveCluster(out BlockId blockId, out NeumeCluster cluster)
+        => TryResolveActiveCluster(CurrentSnapshot.Document, Caret, out blockId, out cluster);
+
+    private static bool TryResolveActiveCluster(
+        BookDocument doc,
+        CaretPosition caret,
+        out BlockId blockId,
+        out NeumeCluster cluster)
     {
-        var doc = CurrentSnapshot.Document;
-        var normalized = CaretNavigator.Normalize(doc, Caret);
+        var normalized = CaretNavigator.Normalize(doc, caret);
 
         FlowParagraph? paragraph = null;
         foreach (var block in doc.Blocks)
@@ -810,6 +862,7 @@ public sealed class EditorSession : IDisposable
         if (sectionClusters.Count == 0)
         {
             IsEndOfSectionIndicatorVisible = false;
+            SyncLyricsStateFromSelection();
             return new LyricsNavigationResult(
                 LyricsNavigationOutcome.NoClusterInSection,
                 currentCaret,
@@ -822,6 +875,7 @@ public sealed class EditorSession : IDisposable
             var nextCaret = CaretPosition.AfterInline(next.BlockId, next.Cluster.Id);
             Selection = DocumentSelection.Collapsed(nextCaret);
             IsEndOfSectionIndicatorVisible = false;
+            SyncLyricsStateFromSelection();
             StateChanged?.Invoke(this, EventArgs.Empty);
             return new LyricsNavigationResult(LyricsNavigationOutcome.Moved, nextCaret, false);
         }
@@ -835,11 +889,13 @@ public sealed class EditorSession : IDisposable
                 var nextCaret = CaretPosition.AfterInline(following.Value.BlockId, following.Value.Cluster.Id);
                 Selection = DocumentSelection.Collapsed(nextCaret);
                 IsEndOfSectionIndicatorVisible = false;
+                SyncLyricsStateFromSelection();
                 StateChanged?.Invoke(this, EventArgs.Empty);
                 return new LyricsNavigationResult(LyricsNavigationOutcome.Moved, nextCaret, false);
             }
 
             IsEndOfSectionIndicatorVisible = false;
+            SyncLyricsStateFromSelection();
             StateChanged?.Invoke(this, EventArgs.Empty);
             return new LyricsNavigationResult(LyricsNavigationOutcome.NoClusterInSection, currentCaret, false);
         }
@@ -849,8 +905,441 @@ public sealed class EditorSession : IDisposable
         var lastCaret = CaretPosition.AfterInline(last.BlockId, last.Cluster.Id);
         Selection = DocumentSelection.Collapsed(lastCaret);
         IsEndOfSectionIndicatorVisible = true;
+        SyncLyricsStateFromSelection();
         StateChanged?.Invoke(this, EventArgs.Empty);
         return new LyricsNavigationResult(LyricsNavigationOutcome.ReachedEndOfSection, lastCaret, true);
+    }
+
+    public Result<LyricsEditState, Diagnostic> InsertLyricsText(string text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return Result.Fail<LyricsEditState>(
+                DiagnosticCodes.EditInvalidRange,
+                "Lyrics text cannot be empty.");
+        }
+
+        if (ActiveMode != EditorMode.Lyrics || !LyricsState.HasTargetCluster)
+        {
+            return Result.Fail<LyricsEditState>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before entering lyrics.");
+        }
+
+        ClearPreeditCore();
+
+        var draft = LyricsState.DraftText;
+        var startGrapheme = LyricsState.SelectionStartGrapheme;
+        var endGrapheme = LyricsState.SelectionEndGrapheme;
+        var startUtf16 = GraphemeHelper.GraphemeToUtf16Index(draft, startGrapheme);
+        var endUtf16 = GraphemeHelper.GraphemeToUtf16Index(draft, endGrapheme);
+
+        var updatedDraft = string.Concat(draft.AsSpan(0, startUtf16), text, draft.AsSpan(endUtf16));
+        var nextCaret = startGrapheme + GraphemeHelper.GetGraphemeLength(text);
+
+        IsEndOfSectionIndicatorVisible = false;
+        LyricsState = LyricsState with
+        {
+            DraftText = updatedDraft,
+            CaretGraphemeOffset = nextCaret,
+            SelectionAnchorGraphemeOffset = nextCaret,
+            IsEndOfSectionIndicatorVisible = false,
+        };
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        return Result.Ok(LyricsState);
+    }
+
+    public Result<LyricsEditState, Diagnostic> SetLyricsDraftText(string? text)
+    {
+        if (ActiveMode != EditorMode.Lyrics || !LyricsState.HasTargetCluster)
+        {
+            return Result.Fail<LyricsEditState>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before editing lyrics.");
+        }
+
+        ClearPreeditCore();
+        var updated = text ?? string.Empty;
+        var endGrapheme = GraphemeHelper.GetGraphemeLength(updated);
+
+        IsEndOfSectionIndicatorVisible = false;
+        LyricsState = LyricsState with
+        {
+            DraftText = updated,
+            CaretGraphemeOffset = endGrapheme,
+            SelectionAnchorGraphemeOffset = endGrapheme,
+            IsEndOfSectionIndicatorVisible = false,
+        };
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        return Result.Ok(LyricsState);
+    }
+
+    public Result<LyricsEditState, Diagnostic> DeleteLyricsBackward()
+    {
+        if (ActiveMode != EditorMode.Lyrics || !LyricsState.HasTargetCluster)
+        {
+            return Result.Fail<LyricsEditState>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before editing lyrics.");
+        }
+
+        ClearPreeditCore();
+
+        var draft = LyricsState.DraftText;
+        int startGrapheme;
+        int endGrapheme;
+
+        if (LyricsState.HasSelection)
+        {
+            startGrapheme = LyricsState.SelectionStartGrapheme;
+            endGrapheme = LyricsState.SelectionEndGrapheme;
+        }
+        else if (LyricsState.CaretGraphemeOffset > 0)
+        {
+            startGrapheme = LyricsState.CaretGraphemeOffset - 1;
+            endGrapheme = LyricsState.CaretGraphemeOffset;
+        }
+        else
+        {
+            return Result.Ok(LyricsState);
+        }
+
+        var startUtf16 = GraphemeHelper.GraphemeToUtf16Index(draft, startGrapheme);
+        var endUtf16 = GraphemeHelper.GraphemeToUtf16Index(draft, endGrapheme);
+        var updatedDraft = string.Concat(draft.AsSpan(0, startUtf16), draft.AsSpan(endUtf16));
+
+        IsEndOfSectionIndicatorVisible = false;
+        LyricsState = LyricsState with
+        {
+            DraftText = updatedDraft,
+            CaretGraphemeOffset = startGrapheme,
+            SelectionAnchorGraphemeOffset = startGrapheme,
+            IsEndOfSectionIndicatorVisible = false,
+        };
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        return Result.Ok(LyricsState);
+    }
+
+    public Result<LyricsEditState, Diagnostic> DeleteLyricsForward()
+    {
+        if (ActiveMode != EditorMode.Lyrics || !LyricsState.HasTargetCluster)
+        {
+            return Result.Fail<LyricsEditState>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before editing lyrics.");
+        }
+
+        ClearPreeditCore();
+
+        var draft = LyricsState.DraftText;
+        var length = GraphemeHelper.GetGraphemeLength(draft);
+        int startGrapheme;
+        int endGrapheme;
+
+        if (LyricsState.HasSelection)
+        {
+            startGrapheme = LyricsState.SelectionStartGrapheme;
+            endGrapheme = LyricsState.SelectionEndGrapheme;
+        }
+        else if (LyricsState.CaretGraphemeOffset < length)
+        {
+            startGrapheme = LyricsState.CaretGraphemeOffset;
+            endGrapheme = LyricsState.CaretGraphemeOffset + 1;
+        }
+        else
+        {
+            return Result.Ok(LyricsState);
+        }
+
+        var startUtf16 = GraphemeHelper.GraphemeToUtf16Index(draft, startGrapheme);
+        var endUtf16 = GraphemeHelper.GraphemeToUtf16Index(draft, endGrapheme);
+        var updatedDraft = string.Concat(draft.AsSpan(0, startUtf16), draft.AsSpan(endUtf16));
+
+        IsEndOfSectionIndicatorVisible = false;
+        LyricsState = LyricsState with
+        {
+            DraftText = updatedDraft,
+            CaretGraphemeOffset = startGrapheme,
+            SelectionAnchorGraphemeOffset = startGrapheme,
+            IsEndOfSectionIndicatorVisible = false,
+        };
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        return Result.Ok(LyricsState);
+    }
+
+    public void MoveLyricsCaretLeft(bool extendSelection = false)
+    {
+        if (ActiveMode != EditorMode.Lyrics || !LyricsState.HasTargetCluster)
+        {
+            return;
+        }
+
+        ClearPreeditCore();
+        var nextCaret = (!extendSelection && LyricsState.HasSelection)
+            ? LyricsState.SelectionStartGrapheme
+            : Math.Max(0, LyricsState.CaretGraphemeOffset - 1);
+        UpdateLyricsSelection(nextCaret, extendSelection);
+    }
+
+    public void MoveLyricsCaretRight(bool extendSelection = false)
+    {
+        if (ActiveMode != EditorMode.Lyrics || !LyricsState.HasTargetCluster)
+        {
+            return;
+        }
+
+        ClearPreeditCore();
+        var length = GraphemeHelper.GetGraphemeLength(LyricsState.DraftText);
+        var nextCaret = (!extendSelection && LyricsState.HasSelection)
+            ? LyricsState.SelectionEndGrapheme
+            : Math.Min(length, LyricsState.CaretGraphemeOffset + 1);
+        UpdateLyricsSelection(nextCaret, extendSelection);
+    }
+
+    public void MoveLyricsCaretHome(bool extendSelection = false)
+    {
+        if (ActiveMode != EditorMode.Lyrics || !LyricsState.HasTargetCluster)
+        {
+            return;
+        }
+
+        ClearPreeditCore();
+        UpdateLyricsSelection(0, extendSelection);
+    }
+
+    public void MoveLyricsCaretEnd(bool extendSelection = false)
+    {
+        if (ActiveMode != EditorMode.Lyrics || !LyricsState.HasTargetCluster)
+        {
+            return;
+        }
+
+        ClearPreeditCore();
+        var length = GraphemeHelper.GetGraphemeLength(LyricsState.DraftText);
+        UpdateLyricsSelection(length, extendSelection);
+    }
+
+    public void CollapseLyricsSelection()
+    {
+        if (ActiveMode != EditorMode.Lyrics || !LyricsState.HasTargetCluster || !LyricsState.HasSelection)
+        {
+            return;
+        }
+
+        ClearPreeditCore();
+        LyricsState = LyricsState with
+        {
+            SelectionAnchorGraphemeOffset = LyricsState.CaretGraphemeOffset,
+        };
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void CancelLyricsDraft()
+    {
+        if (ActiveMode != EditorMode.Lyrics || !LyricsState.HasTargetCluster)
+        {
+            return;
+        }
+
+        ClearPreeditCore();
+        var original = LyricsState.OriginalText ?? string.Empty;
+        var length = GraphemeHelper.GetGraphemeLength(original);
+        IsEndOfSectionIndicatorVisible = false;
+        LyricsState = LyricsState with
+        {
+            DraftText = original,
+            CaretGraphemeOffset = length,
+            SelectionAnchorGraphemeOffset = length,
+            IsEndOfSectionIndicatorVisible = false,
+        };
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// Commits the current lyrics draft via <see cref="SetLyricsOperation"/> through <see cref="DocumentReducer.Apply"/>
+    /// only when modified. Returns <see langword="false"/> without mutating the document or creating an Undo entry
+    /// when the field is unchanged or empty on an already-empty cluster (EC10).
+    /// </summary>
+    public Result<bool, Diagnostic> CommitLyrics()
+    {
+        if (!LyricsState.HasTargetCluster ||
+            LyricsState.BlockId is not { } blockId ||
+            LyricsState.ClusterId is not { } clusterId)
+        {
+            return Result.Ok(false);
+        }
+
+        if (!LyricsState.IsDirty)
+        {
+            return Result.Ok(false);
+        }
+
+        var normalizedText = LyricsState.NormalizedDraftText;
+        var existingCluster = FindClusterById(CurrentSnapshot.Document, blockId, clusterId);
+        if (existingCluster is null)
+        {
+            return Result.Fail<bool>(
+                DiagnosticCodes.EditTargetNotFound,
+                $"NeumeCluster '{clusterId.Value}' not found.",
+                clusterId.Value);
+        }
+
+        var updatedLyrics = normalizedText is null
+            ? null
+            : existingCluster.Lyrics is { } existing
+                ? existing with { Text = normalizedText }
+                : new LyricsAttachment(normalizedText);
+
+        var beforeSelection = DocumentSelection.Collapsed(CaretPosition.AfterInline(blockId, clusterId));
+        var applyResult = ApplyTransaction(new EditTransaction(
+            updatedLyrics is null ? "Clear Lyrics" : "Set Lyrics",
+            [new SetLyricsOperation(blockId, clusterId, updatedLyrics)],
+            beforeSelection));
+
+        if (applyResult.IsFailure)
+        {
+            return Result.Fail<bool>(applyResult.Error);
+        }
+
+        return Result.Ok(true);
+    }
+
+    /// <summary>
+    /// Lyrics Mode Space workflow (EC10–EC12): applies <see cref="SetLyricsOperation"/> via Core BEFORE
+    /// advancing to the next <see cref="NeumeCluster"/> in the same <see cref="MusicSection"/>.
+    /// </summary>
+    public Result<LyricsCommitAndAdvanceResult, Diagnostic> CommitAndAdvanceLyrics()
+    {
+        ClearPreeditCore();
+
+        if (!LyricsState.HasTargetCluster ||
+            LyricsState.BlockId is not { } targetBlockId ||
+            LyricsState.ClusterId is not { } targetClusterId)
+        {
+            var fallbackNav = NavigateLyricsSpace();
+            return Result.Ok(new LyricsCommitAndAdvanceResult(false, fallbackNav));
+        }
+
+        var commitResult = CommitLyrics();
+        if (commitResult.IsFailure)
+        {
+            return Result.Fail<LyricsCommitAndAdvanceResult>(commitResult.Error);
+        }
+
+        // If caret was on preceding text while the anchored field targeted the nearest following cluster,
+        // align caret to that cluster before advancing without creating an Undo entry.
+        if (!commitResult.Value && Selection.Active.InlineId != targetClusterId)
+        {
+            Selection = DocumentSelection.Collapsed(CaretPosition.AfterInline(targetBlockId, targetClusterId));
+        }
+
+        var nav = NavigateLyricsSpace();
+        return Result.Ok(new LyricsCommitAndAdvanceResult(commitResult.Value, nav));
+    }
+
+    public Result<LyricsCommitAndAdvanceResult, Diagnostic> CommitAndMoveToPreviousLyrics()
+    {
+        ClearPreeditCore();
+
+        if (!LyricsState.HasTargetCluster ||
+            LyricsState.BlockId is not { } targetBlockId ||
+            LyricsState.ClusterId is not { } targetClusterId)
+        {
+            return Result.Ok(new LyricsCommitAndAdvanceResult(
+                false,
+                new LyricsNavigationResult(LyricsNavigationOutcome.NoClusterInSection, Selection.Active, false)));
+        }
+
+        var commitResult = CommitLyrics();
+        if (commitResult.IsFailure)
+        {
+            return Result.Fail<LyricsCommitAndAdvanceResult>(commitResult.Error);
+        }
+
+        if (!commitResult.Value && Selection.Active.InlineId != targetClusterId)
+        {
+            Selection = DocumentSelection.Collapsed(CaretPosition.AfterInline(targetBlockId, targetClusterId));
+        }
+
+        _history.BreakCoalescing();
+        var sectionClusters = CollectClustersInActiveSection(CurrentSnapshot.Document, Selection.Active, out var currentIndex);
+        if (sectionClusters.Count == 0 || currentIndex < 0)
+        {
+            IsEndOfSectionIndicatorVisible = false;
+            SyncLyricsStateFromSelection();
+            StateChanged?.Invoke(this, EventArgs.Empty);
+            return Result.Ok(new LyricsCommitAndAdvanceResult(
+                commitResult.Value,
+                new LyricsNavigationResult(LyricsNavigationOutcome.NoClusterInSection, Selection.Active, false)));
+        }
+
+        var prevIndex = Math.Max(0, currentIndex - 1);
+        var target = sectionClusters[prevIndex];
+        var prevCaret = CaretPosition.AfterInline(target.BlockId, target.Cluster.Id);
+        Selection = DocumentSelection.Collapsed(prevCaret);
+        IsEndOfSectionIndicatorVisible = false;
+        SyncLyricsStateFromSelection();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+
+        return Result.Ok(new LyricsCommitAndAdvanceResult(
+            commitResult.Value,
+            new LyricsNavigationResult(LyricsNavigationOutcome.Moved, prevCaret, false)));
+    }
+
+    public Result<bool, Diagnostic> ClearActiveClusterLyrics()
+    {
+        if (!TryResolveLyricsTargetCluster(CurrentSnapshot.Document, Caret, out var blockId, out var cluster))
+        {
+            return Result.Fail<bool>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before clearing lyrics.");
+        }
+
+        if (cluster.Lyrics is null)
+        {
+            if (ActiveMode == EditorMode.Lyrics && LyricsState.IsDirty)
+            {
+                CancelLyricsDraft();
+            }
+
+            return Result.Ok(false);
+        }
+
+        var beforeSelection = DocumentSelection.Collapsed(CaretPosition.AfterInline(blockId, cluster.Id));
+        var applyResult = ApplyTransaction(new EditTransaction(
+            "Clear Lyrics",
+            [new SetLyricsOperation(blockId, cluster.Id, null)],
+            beforeSelection));
+
+        if (applyResult.IsFailure)
+        {
+            return Result.Fail<bool>(applyResult.Error);
+        }
+
+        return Result.Ok(true);
+    }
+
+    public Result<DocumentEditResult, Diagnostic> SetLyricsOnActiveCluster(string? text)
+    {
+        if (!TryResolveLyricsTargetCluster(CurrentSnapshot.Document, Caret, out var blockId, out var cluster))
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before setting lyrics.");
+        }
+
+        var normalized = LyricsEditState.NormalizeLyricsText(text);
+        var updatedLyrics = normalized is null
+            ? null
+            : cluster.Lyrics is { } existing
+                ? existing with { Text = normalized }
+                : new LyricsAttachment(normalized);
+
+        var beforeSelection = DocumentSelection.Collapsed(CaretPosition.AfterInline(blockId, cluster.Id));
+        return ApplyTransaction(new EditTransaction(
+            updatedLyrics is null ? "Clear Lyrics" : "Set Lyrics",
+            [new SetLyricsOperation(blockId, cluster.Id, updatedLyrics)],
+            beforeSelection));
     }
 
     public Result<DocumentEditResult, Diagnostic> ApplyTransaction(
@@ -878,6 +1367,7 @@ public sealed class EditorSession : IDisposable
         CurrentSnapshot = editResult.Snapshot;
         Selection = editResult.SelectionRemap.SelectionAfter;
         IsEndOfSectionIndicatorVisible = false;
+        SyncLyricsStateFromSelection();
         SnapshotChanged?.Invoke(this, CurrentSnapshot);
         StateChanged?.Invoke(this, EventArgs.Empty);
         return result;
@@ -896,6 +1386,7 @@ public sealed class EditorSession : IDisposable
         CurrentSnapshot = new DocumentSnapshot(transition.Document, CurrentSnapshot.Revision.Next());
         Selection = transition.Selection;
         IsEndOfSectionIndicatorVisible = false;
+        SyncLyricsStateFromSelection();
         SnapshotChanged?.Invoke(this, CurrentSnapshot);
         StateChanged?.Invoke(this, EventArgs.Empty);
         return Result.Ok(CurrentSnapshot);
@@ -914,6 +1405,7 @@ public sealed class EditorSession : IDisposable
         CurrentSnapshot = new DocumentSnapshot(transition.Document, CurrentSnapshot.Revision.Next());
         Selection = transition.Selection;
         IsEndOfSectionIndicatorVisible = false;
+        SyncLyricsStateFromSelection();
         SnapshotChanged?.Invoke(this, CurrentSnapshot);
         StateChanged?.Invoke(this, EventArgs.Empty);
         return Result.Ok(CurrentSnapshot);
@@ -1017,7 +1509,110 @@ public sealed class EditorSession : IDisposable
             : DocumentSelection.Collapsed(nextActive);
         IsEndOfSectionIndicatorVisible = false;
         _history.BreakCoalescing();
+        SyncLyricsStateFromSelection();
         StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void UpdateLyricsSelection(int nextCaretGrapheme, bool extendSelection)
+    {
+        LyricsState = LyricsState with
+        {
+            CaretGraphemeOffset = nextCaretGrapheme,
+            SelectionAnchorGraphemeOffset = extendSelection
+                ? LyricsState.SelectionAnchorGraphemeOffset
+                : nextCaretGrapheme,
+            IsEndOfSectionIndicatorVisible = false,
+        };
+        IsEndOfSectionIndicatorVisible = false;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void SyncLyricsStateFromSelection()
+    {
+        if (ActiveMode != EditorMode.Lyrics)
+        {
+            LyricsState = LyricsEditState.Inactive;
+            return;
+        }
+
+        if (TryResolveLyricsTargetCluster(CurrentSnapshot.Document, Selection.Active, out var blockId, out var cluster))
+        {
+            LyricsState = LyricsEditState.ForCluster(blockId, cluster, IsEndOfSectionIndicatorVisible);
+            return;
+        }
+
+        LyricsState = LyricsEditState.RequiringClusterSelection();
+    }
+
+    private static bool TryResolveLyricsTargetCluster(
+        BookDocument doc,
+        CaretPosition caret,
+        out BlockId blockId,
+        out NeumeCluster cluster)
+    {
+        if (TryResolveActiveCluster(doc, caret, out blockId, out cluster))
+        {
+            return true;
+        }
+
+        var normalized = CaretNavigator.Normalize(doc, caret);
+        if (normalized.InlineId is { } inlineId && normalized.Boundary == InlineBoundary.Before)
+        {
+            foreach (var block in doc.Blocks)
+            {
+                if (block.Id == normalized.BlockId && block is FlowParagraph fp)
+                {
+                    foreach (var inline in fp.Inlines)
+                    {
+                        if (inline.Id == inlineId && inline is NeumeCluster directBefore)
+                        {
+                            blockId = fp.Id;
+                            cluster = directBefore;
+                            return true;
+                        }
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        var sectionClusters = CollectClustersInActiveSection(doc, normalized, out _);
+        if (sectionClusters.Count > 0)
+        {
+            var following = FindFirstClusterAfterCaret(doc, normalized, sectionClusters);
+            if (following is not null)
+            {
+                blockId = following.Value.BlockId;
+                cluster = following.Value.Cluster;
+                return true;
+            }
+        }
+
+        blockId = default;
+        cluster = null!;
+        return false;
+    }
+
+    private static NeumeCluster? FindClusterById(BookDocument doc, BlockId blockId, InlineId clusterId)
+    {
+        foreach (var block in doc.Blocks)
+        {
+            if (block.Id == blockId && block is FlowParagraph fp)
+            {
+                foreach (var inline in fp.Inlines)
+                {
+                    if (inline.Id == clusterId && inline is NeumeCluster cluster)
+                    {
+                        return cluster;
+                    }
+                }
+
+                break;
+            }
+        }
+
+        return null;
     }
 
     private static Result<InsertTextOperation, Diagnostic> BuildInsertTextOperation(
@@ -1171,8 +1766,15 @@ public sealed class EditorSession : IDisposable
         {
             if (block.Id == caret.BlockId && caret.InlineId is null)
             {
-                caretPassed = caret.Boundary == InlineBoundary.Before;
-                continue;
+                if (caret.Boundary == InlineBoundary.Before)
+                {
+                    caretPassed = true;
+                }
+                else
+                {
+                    caretPassed = true;
+                    continue;
+                }
             }
 
             if (block is not FlowParagraph para)

@@ -142,6 +142,18 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial ImmutableArray<ActiveClusterComponentItem> ActiveClusterComponents { get; private set; } = ImmutableArray<ActiveClusterComponentItem>.Empty;
 
+    [ObservableProperty]
+    public partial bool HasLyricsTarget { get; private set; }
+
+    [ObservableProperty]
+    public partial string LyricsDraftText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool IsLyricsEndOfSectionVisible { get; private set; }
+
+    [ObservableProperty]
+    public partial string LyricsStatusHint { get; private set; } = string.Empty;
+
     [RelayCommand]
     private void SwitchMode(EditorMode mode)
     {
@@ -292,6 +304,69 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         FocusEditorRequested?.Invoke(this, EventArgs.Empty);
     }
 
+    [RelayCommand]
+    private void CommitLyrics()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.CommitLyrics();
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void AdvanceLyrics()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.CommitAndAdvanceLyrics();
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void ClearLyrics()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.ClearActiveClusterLyrics();
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
     private void OnShellStateChanged(object? sender, EditorShellState state)
     {
         ApplyShellState(state);
@@ -388,7 +463,30 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         CanRedo = ActiveSession.CanRedo;
 
         RefreshActiveCluster();
+        RefreshLyricsState();
         RefreshLineLayout();
+    }
+
+    private void RefreshLyricsState()
+    {
+        if (ActiveSession is null)
+        {
+            HasLyricsTarget = false;
+            LyricsDraftText = string.Empty;
+            IsLyricsEndOfSectionVisible = false;
+            LyricsStatusHint = string.Empty;
+            return;
+        }
+
+        var state = ActiveSession.LyricsState;
+        HasLyricsTarget = state.HasTargetCluster;
+        LyricsDraftText = state.DraftText;
+        IsLyricsEndOfSectionVisible = state.IsEndOfSectionIndicatorVisible;
+        LyricsStatusHint = state.NeedsClusterSelection
+            ? UiStrings.LyricsSelectNeumeHint
+            : state.IsEndOfSectionIndicatorVisible
+                ? UiStrings.LyricsEndOfSectionLabel
+                : UiStrings.LyricsSpaceHint;
     }
 
     private void RefreshActiveCluster()

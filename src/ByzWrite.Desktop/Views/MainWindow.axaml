@@ -232,6 +232,22 @@
                        FontSize="12" />
           </Border>
 
+          <Border Name="LyricsEndOfSectionBanner"
+                  DockPanel.Dock="Top"
+                  Margin="0,0,0,12"
+                  Padding="10,6"
+                  CornerRadius="4"
+                  Background="#FEF3C7"
+                  BorderBrush="#D97706"
+                  BorderThickness="1"
+                  IsVisible="{Binding IsLyricsEndOfSectionVisible}">
+            <TextBlock Name="LyricsEndOfSectionText"
+                       Text="{x:Static res:UiStrings.LyricsEndOfSectionLabel}"
+                       Foreground="#92400E"
+                       FontWeight="SemiBold"
+                       FontSize="12" />
+          </Border>
+
           <ScrollViewer HorizontalScrollBarVisibility="Auto"
                         VerticalScrollBarVisibility="Auto">
             <Border Background="#FFFDF9"
@@ -427,6 +443,59 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+              </StackPanel>
+
+              <!-- Lyrics Mode Inspector -->
+              <StackPanel Name="LyricsInspectorPanel"
+                          Spacing="8"
+                          IsVisible="{Binding IsLyricsMode}">
+                <TextBlock Text="{x:Static res:UiStrings.LyricsInspectorTitle}"
+                           FontWeight="SemiBold"
+                           FontSize="13" />
+                <TextBlock Name="LyricsStatusHintText"
+                           Text="{Binding LyricsStatusHint}"
+                           TextWrapping="Wrap"
+                           FontSize="11"
+                           Opacity="0.8" />
+                <StackPanel Spacing="4" IsVisible="{Binding HasLyricsTarget}">
+                  <TextBlock Text="{x:Static res:UiStrings.LyricsSyllableLabel}"
+                             FontWeight="SemiBold"
+                             FontSize="11"
+                             Opacity="0.75" />
+                  <Border Padding="8,5"
+                          CornerRadius="4"
+                          BorderThickness="1"
+                          BorderBrush="#7C3AED"
+                          Background="#F5F3FF">
+                    <TextBlock Name="LyricsInspectorDraftText"
+                               Text="{Binding LyricsDraftText}"
+                               FontSize="13"
+                               Foreground="#1F2937" />
+                  </Border>
+                  <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Button Name="LyricsCommitButton"
+                            Focusable="False"
+                            Margin="0,0,4,4"
+                            Padding="6,3"
+                            FontSize="11"
+                            Content="{x:Static res:UiStrings.LyricsCommitButton}"
+                            Command="{Binding CommitLyricsCommand}" />
+                    <Button Name="LyricsNextButton"
+                            Focusable="False"
+                            Margin="0,0,4,4"
+                            Padding="6,3"
+                            FontSize="11"
+                            Content="{x:Static res:UiStrings.LyricsNextClusterButton}"
+                            Command="{Binding AdvanceLyricsCommand}" />
+                    <Button Name="LyricsClearButton"
+                            Focusable="False"
+                            Margin="0,0,4,4"
+                            Padding="6,3"
+                            FontSize="11"
+                            Content="{x:Static res:UiStrings.LyricsClearButton}"
+                            Command="{Binding ClearLyricsCommand}" />
+                  </WrapPanel>
+                </StackPanel>
               </StackPanel>
 
               <!-- Active Cluster Inspector -->

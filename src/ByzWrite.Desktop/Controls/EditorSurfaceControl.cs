@@ -8,6 +8,7 @@ using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using ByzWrite.Application.Editing;
+using ByzWrite.Core.Documents;
 using ByzWrite.Desktop.Input;
 using ByzWrite.Layout.Contracts;
 using ByzWrite.Layout.HitTesting;
@@ -158,6 +159,14 @@ public sealed class EditorSurfaceControl : Control
 
     public Rect CaretRectDip => ComputeCaretRectDip();
 
+    public bool IsLyricsFieldVisible => ComputeLyricsFieldRectDip().HasValue;
+
+    public Rect? LyricsFieldRectDip => ComputeLyricsFieldRectDip();
+
+    public string LyricsFieldText => _inputController?.Session.LyricsState.DraftText ?? string.Empty;
+
+    public bool IsEndOfSectionIndicatorVisible => _inputController?.Session.IsEndOfSectionIndicatorVisible ?? false;
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var scale = ViewportCoordinateTransform.DipPerPt * _zoomFactor;
@@ -168,7 +177,16 @@ public sealed class EditorSurfaceControl : Control
 
         var widthPt = Math.Max(1.0, _layoutResult.Line.BoundsPt.Width + (_paddingPt * 2.0));
         var heightPt = Math.Max(1.0, _layoutResult.Line.BoundsPt.Height + (_paddingPt * 2.0));
-        return new Size(widthPt * scale, heightPt * scale);
+        var measuredWidth = widthPt * scale;
+        var measuredHeight = heightPt * scale;
+
+        if (ComputeLyricsFieldRectDip() is { } lyricsRect)
+        {
+            measuredWidth = Math.Max(measuredWidth, lyricsRect.Right + 16.0);
+            measuredHeight = Math.Max(measuredHeight, lyricsRect.Bottom + 32.0);
+        }
+
+        return new Size(measuredWidth, measuredHeight);
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -188,7 +206,11 @@ public sealed class EditorSurfaceControl : Control
             var hit = LineHitTester.HitTest(_layoutResult, pointPt, snapToNearest: true);
             if (hit is not null)
             {
-                _inputController.Session.HandleClick(hit.CaretPosition);
+                var targetCaret = _inputController.Session.Mode == EditorMode.Lyrics &&
+                    hit.Kind is HitTestKind.NeumeCluster or HitTestKind.Lyrics or HitTestKind.NeumeComponent or HitTestKind.Ison
+                    ? CaretPosition.AfterInline(hit.BlockId, hit.InlineId)
+                    : hit.CaretPosition;
+                _inputController.Session.HandleClick(targetCaret);
             }
         }
 
@@ -252,11 +274,15 @@ public sealed class EditorSurfaceControl : Control
             return;
         }
 
-        if (_layoutResult is not null && _inputController.Session.ActiveCluster is { } activeCluster)
+        var highlightedClusterId = _inputController.Session.Mode == EditorMode.Lyrics
+            ? _inputController.Session.LyricsState.ClusterId
+            : _inputController.Session.ActiveCluster?.Id;
+
+        if (_layoutResult is not null && highlightedClusterId is { } activeClusterId)
         {
             foreach (var fragment in _layoutResult.Fragments)
             {
-                if (fragment.InlineId == activeCluster.Id)
+                if (fragment.InlineId == activeClusterId)
                 {
                     var originOffset = new PointPt(
                         _paddingPt - _layoutResult.Line.BoundsPt.Left,
@@ -278,6 +304,12 @@ public sealed class EditorSurfaceControl : Control
                     break;
                 }
             }
+        }
+
+        if (_inputController.Session.Mode == EditorMode.Lyrics)
+        {
+            LyricsOverlayRenderer.Render(context, _layoutResult, _inputController.Session, _zoomFactor, _paddingPt);
+            return;
         }
 
         var caretRect = CaretRectDip;
@@ -317,11 +349,33 @@ public sealed class EditorSurfaceControl : Control
     private void OnSessionStateChanged(object? sender, EventArgs e)
     {
         _imeClient?.NotifyUpdated();
+        if (_inputController?.Session.Mode == EditorMode.Lyrics)
+        {
+            InvalidateMeasure();
+        }
+
         InvalidateVisual();
     }
 
+    private Rect? ComputeLyricsFieldRectDip()
+        => LyricsOverlayRenderer.ComputeFieldRectDip(
+            _layoutResult,
+            _inputController?.Session,
+            _zoomFactor,
+            _paddingPt);
+
     private Rect ComputeCaretRectDip()
     {
+        if (_inputController is not null &&
+            _inputController.Session.Mode == EditorMode.Lyrics &&
+            ComputeLyricsFieldRectDip() is { } lyricsFieldRect)
+        {
+            return LyricsOverlayRenderer.ComputeCaretRectDip(
+                lyricsFieldRect,
+                _inputController.Session,
+                _zoomFactor);
+        }
+
         var scale = ViewportCoordinateTransform.DipPerPt * _zoomFactor;
         if (_layoutResult is null || _inputController is null)
         {

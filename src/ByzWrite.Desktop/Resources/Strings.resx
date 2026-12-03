@@ -235,4 +235,28 @@
   <data name="DeleteClusterButton" xml:space="preserve">
     <value>Delete Cluster</value>
   </data>
+  <data name="LyricsInspectorTitle" xml:space="preserve">
+    <value>Lyrics Mode</value>
+  </data>
+  <data name="LyricsSyllableLabel" xml:space="preserve">
+    <value>Active Syllable</value>
+  </data>
+  <data name="LyricsCommitButton" xml:space="preserve">
+    <value>Commit (Enter)</value>
+  </data>
+  <data name="LyricsNextClusterButton" xml:space="preserve">
+    <value>Next Neume (Space)</value>
+  </data>
+  <data name="LyricsClearButton" xml:space="preserve">
+    <value>Clear Syllable</value>
+  </data>
+  <data name="LyricsEndOfSectionLabel" xml:space="preserve">
+    <value>End of music section</value>
+  </data>
+  <data name="LyricsSelectNeumeHint" xml:space="preserve">
+    <value>Select a neume cluster to enter lyrics.</value>
+  </data>
+  <data name="LyricsSpaceHint" xml:space="preserve">
+    <value>Type syllable under the active neume; press Space to commit and advance.</value>
+  </data>
 </root>

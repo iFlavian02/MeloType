@@ -82,6 +82,15 @@ public static class UiStrings
     public static string ActiveClusterNone => Get(nameof(ActiveClusterNone));
     public static string DeleteClusterButton => Get(nameof(DeleteClusterButton));
 
+    public static string LyricsInspectorTitle => Get(nameof(LyricsInspectorTitle));
+    public static string LyricsSyllableLabel => Get(nameof(LyricsSyllableLabel));
+    public static string LyricsCommitButton => Get(nameof(LyricsCommitButton));
+    public static string LyricsNextClusterButton => Get(nameof(LyricsNextClusterButton));
+    public static string LyricsClearButton => Get(nameof(LyricsClearButton));
+    public static string LyricsEndOfSectionLabel => Get(nameof(LyricsEndOfSectionLabel));
+    public static string LyricsSelectNeumeHint => Get(nameof(LyricsSelectNeumeHint));
+    public static string LyricsSpaceHint => Get(nameof(LyricsSpaceHint));
+
     public static string GetModeLabel(EditorMode mode) => mode switch
     {
         EditorMode.Neume => ModeNeumeLabel,
