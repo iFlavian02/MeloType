@@ -1,0 +1,97 @@
+{
+  "fixture": "mixed_row_long_syllable_spacing",
+  "lineIndex": 0,
+  "baselineYPt": 27.93,
+  "lineBoundsPt": {
+    "x": 0,
+    "y": 0,
+    "width": 114.175,
+    "height": 37.895,
+    "right": 114.175,
+    "bottom": 37.895
+  },
+  "fragments": [
+    {
+      "kind": "NeumeCluster",
+      "inlineId": "inl_m2_1",
+      "originXPt": 0,
+      "originYPt": 27.93,
+      "advanceWidthPt": 33.333,
+      "boundsPt": {
+        "x": 1.386,
+        "y": 4.877,
+        "width": 29.423,
+        "height": 30.889,
+        "right": 30.809,
+        "bottom": 35.766
+      },
+      "coreBoundsPt": {
+        "x": 1.386,
+        "y": 4.877,
+        "width": 29.423,
+        "height": 3.771,
+        "right": 30.809,
+        "bottom": 8.647
+      },
+      "componentCount": 0,
+      "isonSignId": null,
+      "lyricsText": "Doam",
+      "graphemeLength": 0
+    },
+    {
+      "kind": "NeumeCluster",
+      "inlineId": "inl_m2_2",
+      "originXPt": 43.198,
+      "originYPt": 27.93,
+      "advanceWidthPt": 27.35,
+      "boundsPt": {
+        "x": 38.833,
+        "y": 2.417,
+        "width": 36.294,
+        "height": 35.478,
+        "right": 75.127,
+        "bottom": 37.895
+      },
+      "coreBoundsPt": {
+        "x": 44.852,
+        "y": 2.417,
+        "width": 24.256,
+        "height": 8.175,
+        "right": 69.108,
+        "bottom": 10.592
+      },
+      "componentCount": 0,
+      "isonSignId": null,
+      "lyricsText": "miluie\u0219te",
+      "graphemeLength": 0
+    },
+    {
+      "kind": "NeumeCluster",
+      "inlineId": "inl_m2_3",
+      "originXPt": 80.627,
+      "originYPt": 27.93,
+      "advanceWidthPt": 33.548,
+      "boundsPt": {
+        "x": 82.163,
+        "y": 0,
+        "width": 29.853,
+        "height": 35.766,
+        "right": 112.016,
+        "bottom": 35.766
+      },
+      "coreBoundsPt": {
+        "x": 82.163,
+        "y": 0,
+        "width": 29.853,
+        "height": 8.701,
+        "right": 112.016,
+        "bottom": 8.701
+      },
+      "componentCount": 0,
+      "isonSignId": null,
+      "lyricsText": "ne",
+      "graphemeLength": 0
+    }
+  ],
+  "glyphRunCount": 6
+}

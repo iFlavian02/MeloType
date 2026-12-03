@@ -8,6 +8,7 @@ using ByzWrite.Infrastructure.Recognition;
 using ByzWrite.Infrastructure.Storage;
 using ByzWrite.Layout.Composition;
 using ByzWrite.Layout.Contracts;
+using ByzWrite.Layout.Lines;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ByzWrite.Infrastructure.DependencyInjection;
@@ -33,6 +34,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<INotationGlyphMetricsProvider, HarfBuzzNotationGlyphMetricsProvider>();
         services.AddSingleton<ClusterComposer>();
         services.AddSingleton<INotationMetrics>(static sp => sp.GetRequiredService<ClusterComposer>());
+        services.AddSingleton<SingleLineLayoutEngine>();
         services.AddSingleton<IPdfRuntimeService, SkiaPdfRuntimeService>();
         services.AddSingleton<IAudioBackendService, SoundFlowAudioBackendService>();
         services.AddSingleton<IRecognitionBackendService, DefaultRecognitionBackendService>();

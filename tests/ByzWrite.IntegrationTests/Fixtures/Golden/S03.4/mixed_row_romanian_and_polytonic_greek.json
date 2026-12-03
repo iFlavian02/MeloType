@@ -1,0 +1,124 @@
+{
+  "fixture": "mixed_row_romanian_and_polytonic_greek",
+  "lineIndex": 0,
+  "baselineYPt": 35.256,
+  "lineBoundsPt": {
+    "x": 0,
+    "y": 0,
+    "width": 168.04,
+    "height": 45.221,
+    "right": 168.04,
+    "bottom": 45.221
+  },
+  "fragments": [
+    {
+      "kind": "Martyria",
+      "inlineId": "inl_m3_mart",
+      "originXPt": 0,
+      "originYPt": 35.256,
+      "advanceWidthPt": 16.231,
+      "boundsPt": {
+        "x": 7.938,
+        "y": 12.708,
+        "width": 6.8,
+        "height": 21.27,
+        "right": 14.738,
+        "bottom": 33.978
+      },
+      "coreBoundsPt": {
+        "x": 7.938,
+        "y": 12.708,
+        "width": 6.8,
+        "height": 21.27,
+        "right": 14.738,
+        "bottom": 33.978
+      },
+      "componentCount": 1,
+      "isonSignId": null,
+      "lyricsText": null,
+      "graphemeLength": 0
+    },
+    {
+      "kind": "NeumeCluster",
+      "inlineId": "inl_m3_1",
+      "originXPt": 21.731,
+      "originYPt": 35.256,
+      "advanceWidthPt": 33.333,
+      "boundsPt": {
+        "x": 23.117,
+        "y": 0,
+        "width": 29.423,
+        "height": 45.221,
+        "right": 52.54,
+        "bottom": 45.221
+      },
+      "coreBoundsPt": {
+        "x": 23.117,
+        "y": 0,
+        "width": 29.423,
+        "height": 15.974,
+        "right": 52.54,
+        "bottom": 15.974
+      },
+      "componentCount": 1,
+      "isonSignId": null,
+      "lyricsText": "\u0103\u00E2\u00EE\u0219\u021B",
+      "graphemeLength": 0
+    },
+    {
+      "kind": "TextRun",
+      "inlineId": "inl_m3_t",
+      "originXPt": 60.564,
+      "originYPt": 35.256,
+      "advanceWidthPt": 65.936,
+      "boundsPt": {
+        "x": 60.747,
+        "y": 27.527,
+        "width": 65.565,
+        "height": 10.082,
+        "right": 126.312,
+        "bottom": 37.608
+      },
+      "coreBoundsPt": {
+        "x": 60.747,
+        "y": 27.527,
+        "width": 65.565,
+        "height": 10.082,
+        "right": 126.312,
+        "bottom": 37.608
+      },
+      "componentCount": 0,
+      "isonSignId": null,
+      "lyricsText": null,
+      "graphemeLength": 13
+    },
+    {
+      "kind": "NeumeCluster",
+      "inlineId": "inl_m3_2",
+      "originXPt": 132,
+      "originYPt": 35.256,
+      "advanceWidthPt": 33.333,
+      "boundsPt": {
+        "x": 133.794,
+        "y": 3.609,
+        "width": 34.246,
+        "height": 41.505,
+        "right": 168.04,
+        "bottom": 45.114
+      },
+      "coreBoundsPt": {
+        "x": 133.794,
+        "y": 3.609,
+        "width": 34.246,
+        "height": 22.097,
+        "right": 168.04,
+        "bottom": 25.706
+      },
+      "componentCount": 1,
+      "isonSignId": null,
+      "lyricsText": "\u03C8\u03C5\u03C7\u1FF6\u03BD",
+      "graphemeLength": 0
+    }
+  ],
+  "glyphRunCount": 9
+}

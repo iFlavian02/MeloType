@@ -8,6 +8,7 @@ using ByzWrite.Infrastructure;
 using ByzWrite.Layout;
 using ByzWrite.Layout.Composition;
 using ByzWrite.Layout.Contracts;
+using ByzWrite.Layout.Lines;
 using ByzWrite.Playback;
 using ByzWrite.Playback.Contracts;
 using NetArchTest.Rules;
@@ -163,6 +164,9 @@ public sealed class ArchitectureTests
             typeof(ComposedCluster),
             typeof(ComposedClusterPart),
             typeof(ComposedLyrics),
+            typeof(SingleLineLayoutResult),
+            typeof(LineFragment),
+            typeof(ComponentHitBox),
             typeof(PerformanceTimeline),
             typeof(PerformanceEvent),
             typeof(RationalBeat),
