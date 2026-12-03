@@ -27,6 +27,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<DefaultFontResolver>();
         services.AddSingleton<IFontResolver>(static sp => sp.GetRequiredService<DefaultFontResolver>());
         services.AddSingleton<ILoadedFontProvider>(static sp => sp.GetRequiredService<DefaultFontResolver>());
+        services.AddSingleton(_ => new TextShaperOptions());
+        services.AddSingleton<ITextShaper, HarfBuzzTextShaper>();
         services.AddSingleton<IPdfRuntimeService, SkiaPdfRuntimeService>();
         services.AddSingleton<IAudioBackendService, SoundFlowAudioBackendService>();
         services.AddSingleton<IRecognitionBackendService, DefaultRecognitionBackendService>();
