@@ -1,3 +1,4 @@
+using ByzWrite.Core.Documents;
 using ByzWrite.Core.Results;
 
 namespace ByzWrite.Application.Editing;
@@ -15,7 +16,8 @@ public sealed class EditorInputController
         EditorSession session,
         EditorShortcutMap? shortcuts = null,
         IInternalClipboard? clipboard = null,
-        bool? isMacOs = null)
+        bool? isMacOs = null,
+        NeumeKeyMap? neumeKeys = null)
     {
         ArgumentNullException.ThrowIfNull(session);
 
@@ -23,16 +25,31 @@ public sealed class EditorInputController
         _clipboard = clipboard;
         _isMacOs = isMacOs ?? OperatingSystem.IsMacOS();
         Shortcuts = shortcuts ?? EditorShortcutMap.CreateDefault(ShortcutPreset.StandardFunctionKeys, _isMacOs);
+        NeumeKeys = neumeKeys ?? NeumeKeyMap.FromCatalog(session.Catalog);
     }
 
     public EditorSession Session { get; }
 
     public EditorShortcutMap Shortcuts { get; private set; }
 
+    public NeumeKeyMap NeumeKeys { get; }
+
+    public EditorInputDispatchResult? LastResult { get; private set; }
+
+    public event EventHandler<EditorInputDispatchResult>? InputDispatched;
+
     public void ApplyShortcutMap(EditorShortcutMap shortcuts)
     {
         ArgumentNullException.ThrowIfNull(shortcuts);
         Shortcuts = shortcuts;
+    }
+
+    public EditorInputDispatchResult ApplyNeumeSign(SignId signId, bool replaceConflicting = false)
+    {
+        var result = Session.ApplyNeumeSign(signId, replaceConflicting);
+        return RecordAndReturn(result.IsSuccess
+            ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+            : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, result.Error));
     }
 
     public EditorInputDispatchResult HandleKeyDown(EditorKeyEvent keyEvent)
@@ -41,14 +58,14 @@ public sealed class EditorInputController
         if (Shortcuts.TryMatchMode(keyEvent.Key, keyEvent.Modifiers, out var targetMode))
         {
             Session.SwitchMode(targetMode);
-            return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+            return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
         }
 
         // 2. Windows AltGr is reported as Control | Alt. Never treat it as a command chord.
         if ((keyEvent.Modifiers & (EditorKeyModifiers.Control | EditorKeyModifiers.Alt)) ==
             (EditorKeyModifiers.Control | EditorKeyModifiers.Alt))
         {
-            return new EditorInputDispatchResult(EditorInputDispatchOutcome.DeferredAltGr, false);
+            return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.DeferredAltGr, false));
         }
 
         // 3. EC11: While IME/dead-key composition is active, editing/navigation keys belong to IME.
@@ -62,7 +79,7 @@ public sealed class EditorInputController
                 EditorKey.Home or
                 EditorKey.End)
         {
-            return new EditorInputDispatchResult(EditorInputDispatchOutcome.DeferredToIme, false);
+            return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.DeferredToIme, false));
         }
 
         var primaryModifier = _isMacOs ? EditorKeyModifiers.Meta : EditorKeyModifiers.Control;
@@ -73,18 +90,18 @@ public sealed class EditorInputController
         if (hasPrimaryOnly && keyEvent.Key == EditorKey.Z)
         {
             var undoResult = Session.Undo();
-            return undoResult.IsSuccess
+            return RecordAndReturn(undoResult.IsSuccess
                 ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
-                : new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true, undoResult.Error);
+                : new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true, undoResult.Error));
         }
 
         if ((hasPrimaryOnly && keyEvent.Key == EditorKey.Y) ||
             (hasPrimaryShift && keyEvent.Key == EditorKey.Z))
         {
             var redoResult = Session.Redo();
-            return redoResult.IsSuccess
+            return RecordAndReturn(redoResult.IsSuccess
                 ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
-                : new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true, redoResult.Error);
+                : new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true, redoResult.Error));
         }
 
         // 5. Clipboard commands (when clipboard service is attached).
@@ -93,25 +110,25 @@ public sealed class EditorInputController
             if (keyEvent.Key == EditorKey.C)
             {
                 var copyRes = Session.Copy(_clipboard);
-                return copyRes.IsSuccess
+                return RecordAndReturn(copyRes.IsSuccess
                     ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
-                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, copyRes.Error);
+                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, copyRes.Error));
             }
 
             if (keyEvent.Key == EditorKey.X)
             {
                 var cutRes = Session.Cut(_clipboard);
-                return cutRes.IsSuccess
+                return RecordAndReturn(cutRes.IsSuccess
                     ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
-                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, cutRes.Error);
+                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, cutRes.Error));
             }
 
             if (keyEvent.Key == EditorKey.V)
             {
                 var pasteRes = Session.Paste(_clipboard);
-                return pasteRes.IsSuccess
+                return RecordAndReturn(pasteRes.IsSuccess
                     ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
-                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, pasteRes.Error);
+                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, pasteRes.Error));
             }
         }
 
@@ -127,16 +144,16 @@ public sealed class EditorInputController
                 if (Session.IsComposing)
                 {
                     Session.ClearPreedit();
-                    return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                    return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
                 }
 
                 if (!Session.Selection.IsCollapsed)
                 {
                     Session.CollapseSelection();
-                    return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                    return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
                 }
 
-                return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
             }
 
             if (!hasCtrlOrMeta)
@@ -145,16 +162,16 @@ public sealed class EditorInputController
                 {
                     case EditorKey.Left:
                         Session.MoveCaretLeft(hasShift);
-                        return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                        return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
                     case EditorKey.Right:
                         Session.MoveCaretRight(hasShift);
-                        return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                        return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
                     case EditorKey.Home:
                         Session.MoveCaretHome(hasShift);
-                        return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                        return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
                     case EditorKey.End:
                         Session.MoveCaretEnd(hasShift);
-                        return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                        return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
                 }
             }
             else if ((keyEvent.Modifiers & ~EditorKeyModifiers.Shift) == primaryModifier)
@@ -162,52 +179,77 @@ public sealed class EditorInputController
                 if (keyEvent.Key == EditorKey.Home)
                 {
                     Session.MoveCaretToDocumentStart(hasShift);
-                    return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                    return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
                 }
 
                 if (keyEvent.Key == EditorKey.End)
                 {
                     Session.MoveCaretToDocumentEnd(hasShift);
-                    return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                    return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
                 }
             }
         }
 
-        // 7. Deletion (EC01-EC05).
+        // 7. Deletion (EC01-EC05) & Neume Mode component removal (Shift+Backspace).
+        if (Session.Mode == EditorMode.Neume &&
+            keyEvent.Key == EditorKey.Backspace &&
+            keyEvent.Modifiers == EditorKeyModifiers.Shift)
+        {
+            var remLast = Session.RemoveLastComponentFromActiveCluster();
+            return RecordAndReturn(remLast.IsSuccess
+                ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+                : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, remLast.Error));
+        }
+
         if (keyEvent.Modifiers == EditorKeyModifiers.None)
         {
             if (keyEvent.Key == EditorKey.Backspace)
             {
                 var delBack = Session.DeleteBackward();
-                return delBack.IsSuccess
+                return RecordAndReturn(delBack.IsSuccess
                     ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
-                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, delBack.Error);
+                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, delBack.Error));
             }
 
             if (keyEvent.Key == EditorKey.Delete)
             {
                 var delFwd = Session.DeleteForward();
-                return delFwd.IsSuccess
+                return RecordAndReturn(delFwd.IsSuccess
                     ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
-                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, delFwd.Error);
+                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, delFwd.Error));
+            }
+        }
+
+        // 8. Neume Mode mapped PhysicalKey dispatch (layout-independent).
+        if (Session.Mode == EditorMode.Neume &&
+            (keyEvent.Modifiers == EditorKeyModifiers.None || keyEvent.Modifiers == EditorKeyModifiers.Shift))
+        {
+            var effectivePhysical = ResolveEffectivePhysicalKey(keyEvent.PhysicalKey, keyEvent.Key);
+            if (effectivePhysical != EditorPhysicalKey.None &&
+                NeumeKeys.TryResolve(effectivePhysical, EditorKeyModifiers.None, out var signEntry) &&
+                signEntry is not null)
+            {
+                return ApplyNeumeSign(
+                    signEntry.SignId,
+                    replaceConflicting: keyEvent.Modifiers == EditorKeyModifiers.Shift);
             }
         }
 
         // Never reconstruct Unicode characters from KeyDown.
-        return new EditorInputDispatchResult(EditorInputDispatchOutcome.Unhandled, false);
+        return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Unhandled, false));
     }
 
     public EditorInputDispatchResult HandleTextInput(EditorTextInputEvent textEvent)
     {
         if (string.IsNullOrEmpty(textEvent.Text))
         {
-            return new EditorInputDispatchResult(EditorInputDispatchOutcome.Unhandled, false);
+            return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Unhandled, false));
         }
 
         // Ignore ASCII control characters emitted alongside KeyDown on some platforms.
         if (textEvent.Text.Length == 1 && char.IsControl(textEvent.Text[0]))
         {
-            return new EditorInputDispatchResult(EditorInputDispatchOutcome.Unhandled, false);
+            return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Unhandled, false));
         }
 
         Session.ClearPreedit();
@@ -215,15 +257,76 @@ public sealed class EditorInputController
         if (Session.Mode == EditorMode.FreeText)
         {
             var insertResult = Session.InsertText(textEvent.Text);
-            return insertResult.IsSuccess
+            return RecordAndReturn(insertResult.IsSuccess
                 ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
-                : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, insertResult.Error);
+                : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, insertResult.Error));
         }
 
         // In Neume, Ison, and (prior to S04.3) Lyrics modes, raw TextInput does not insert into document.
-        return new EditorInputDispatchResult(EditorInputDispatchOutcome.Unhandled, false);
+        return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Unhandled, false));
     }
 
     public void HandlePreedit(string? preeditText, int? cursorOffset = null)
         => Session.SetPreeditText(preeditText, cursorOffset);
+
+    private EditorInputDispatchResult RecordAndReturn(EditorInputDispatchResult result)
+    {
+        LastResult = result;
+        InputDispatched?.Invoke(this, result);
+        return result;
+    }
+
+    private static EditorPhysicalKey ResolveEffectivePhysicalKey(EditorPhysicalKey physicalKey, EditorKey key)
+    {
+        if (physicalKey != EditorPhysicalKey.None)
+        {
+            return physicalKey;
+        }
+
+        return key switch
+        {
+            EditorKey.D0 => EditorPhysicalKey.Digit0,
+            EditorKey.D1 => EditorPhysicalKey.Digit1,
+            EditorKey.D2 => EditorPhysicalKey.Digit2,
+            EditorKey.D3 => EditorPhysicalKey.Digit3,
+            EditorKey.D4 => EditorPhysicalKey.Digit4,
+            EditorKey.D5 => EditorPhysicalKey.Digit5,
+            EditorKey.D6 => EditorPhysicalKey.Digit6,
+            EditorKey.D7 => EditorPhysicalKey.Digit7,
+            EditorKey.D8 => EditorPhysicalKey.Digit8,
+            EditorKey.D9 => EditorPhysicalKey.Digit9,
+            EditorKey.A => EditorPhysicalKey.KeyA,
+            EditorKey.B => EditorPhysicalKey.KeyB,
+            EditorKey.C => EditorPhysicalKey.KeyC,
+            EditorKey.D => EditorPhysicalKey.KeyD,
+            EditorKey.E => EditorPhysicalKey.KeyE,
+            EditorKey.F => EditorPhysicalKey.KeyF,
+            EditorKey.G => EditorPhysicalKey.KeyG,
+            EditorKey.H => EditorPhysicalKey.KeyH,
+            EditorKey.I => EditorPhysicalKey.KeyI,
+            EditorKey.J => EditorPhysicalKey.KeyJ,
+            EditorKey.K => EditorPhysicalKey.KeyK,
+            EditorKey.L => EditorPhysicalKey.KeyL,
+            EditorKey.M => EditorPhysicalKey.KeyM,
+            EditorKey.N => EditorPhysicalKey.KeyN,
+            EditorKey.O => EditorPhysicalKey.KeyO,
+            EditorKey.P => EditorPhysicalKey.KeyP,
+            EditorKey.Q => EditorPhysicalKey.KeyQ,
+            EditorKey.R => EditorPhysicalKey.KeyR,
+            EditorKey.S => EditorPhysicalKey.KeyS,
+            EditorKey.T => EditorPhysicalKey.KeyT,
+            EditorKey.U => EditorPhysicalKey.KeyU,
+            EditorKey.V => EditorPhysicalKey.KeyV,
+            EditorKey.W => EditorPhysicalKey.KeyW,
+            EditorKey.X => EditorPhysicalKey.KeyX,
+            EditorKey.Y => EditorPhysicalKey.KeyY,
+            EditorKey.Z => EditorPhysicalKey.KeyZ,
+            EditorKey.OemCloseBrackets => EditorPhysicalKey.OemCloseBrackets,
+            EditorKey.OemQuotes => EditorPhysicalKey.OemQuotes,
+            EditorKey.OemComma => EditorPhysicalKey.OemComma,
+            EditorKey.OemBackslash => EditorPhysicalKey.Backslash,
+            EditorKey.OemEqual => EditorPhysicalKey.Equal,
+            _ => EditorPhysicalKey.None,
+        };
+    }
 }

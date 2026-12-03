@@ -1,6 +1,7 @@
 using ByzWrite.Application.Logging;
 using ByzWrite.Application.Services;
 using ByzWrite.Infrastructure.Audio;
+using ByzWrite.Infrastructure.Catalog;
 using ByzWrite.Infrastructure.Fonts;
 using ByzWrite.Infrastructure.Logging;
 using ByzWrite.Infrastructure.Pdf;
@@ -24,6 +25,7 @@ public static class InfrastructureServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddSingleton<IOperationLogger, StructuredOperationLogger>();
+        services.AddSingleton<INotationCatalogProvider, FileNotationCatalogProvider>();
         services.AddSingleton<IFileSystemService, LocalFileSystemService>();
         services.AddSingleton<IFontAssetDiscoveryService, HarfBuzzFontAssetDiscoveryService>();
         services.AddSingleton(_ => FontResolverOptions.CreateDefault());

@@ -3,22 +3,39 @@ using System.Globalization;
 using ByzWrite.Application.Editing;
 using ByzWrite.Application.Logging;
 using ByzWrite.Application.Services;
+using ByzWrite.Core.Catalog;
+using ByzWrite.Core.Documents;
+using ByzWrite.Core.Results;
+using ByzWrite.Desktop.Controls;
 using ByzWrite.Desktop.Resources;
+using ByzWrite.Layout.Lines;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace ByzWrite.Desktop.ViewModels;
+
+public sealed record ActiveClusterComponentItem(
+    ComponentId ComponentId,
+    SignId SignId,
+    string DisplayName,
+    AnchorRole AnchorRole);
 
 public sealed partial class MainViewModel : ViewModelBase, IDisposable
 {
     private readonly IEditorShellController _shellController;
     private readonly IBackendRuntimeRegistry _backendRegistry;
     private readonly IOperationLogger _logger;
+    private readonly INotationCatalogProvider? _catalogProvider;
+    private readonly SingleLineLayoutEngine? _lineLayoutEngine;
+    private bool _syncingMode;
 
     public MainViewModel(
         IEditorShellController shellController,
         IBackendRuntimeRegistry backendRegistry,
-        IOperationLogger logger)
+        IOperationLogger logger,
+        INotationCatalogProvider? catalogProvider = null,
+        SingleLineLayoutEngine? lineLayoutEngine = null,
+        ILinePreviewPainter? linePreviewPainter = null)
     {
         ArgumentNullException.ThrowIfNull(shellController);
         ArgumentNullException.ThrowIfNull(backendRegistry);
@@ -27,13 +44,22 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _shellController = shellController;
         _backendRegistry = backendRegistry;
         _logger = logger;
+        _catalogProvider = catalogProvider;
+        _lineLayoutEngine = lineLayoutEngine;
+        LinePreviewPainter = linePreviewPainter;
 
         _shellController.StateChanged += OnShellStateChanged;
-        ApplyState(_shellController.CurrentState);
+        ApplyShellState(_shellController.CurrentState);
         RegisteredBackends = _backendRegistry.GetAllBackends();
     }
 
     public ImmutableArray<BackendRuntimeInfo> RegisteredBackends { get; }
+
+    public ILinePreviewPainter? LinePreviewPainter { get; }
+
+    public EditorSession? ActiveSession { get; private set; }
+
+    public event EventHandler? FocusEditorRequested;
 
     [ObservableProperty]
     public partial EditorMode ActiveMode { get; private set; }
@@ -74,10 +100,56 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string RevisionStatusText { get; private set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial EditorInputController? ActiveInputController { get; private set; }
+
+    [ObservableProperty]
+    public partial SingleLineLayoutResult? ActiveLineLayout { get; private set; }
+
+    [ObservableProperty]
+    public partial bool CanUndo { get; private set; }
+
+    [ObservableProperty]
+    public partial bool CanRedo { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasFeedback { get; private set; }
+
+    [ObservableProperty]
+    public partial string FeedbackMessage { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool ReplaceConflictingComponents { get; set; }
+
+    [ObservableProperty]
+    public partial ImmutableArray<NeumePaletteItem> BaseNeumeItems { get; private set; } = ImmutableArray<NeumePaletteItem>.Empty;
+
+    [ObservableProperty]
+    public partial ImmutableArray<NeumePaletteItem> CompoundNeumeItems { get; private set; } = ImmutableArray<NeumePaletteItem>.Empty;
+
+    [ObservableProperty]
+    public partial ImmutableArray<NeumePaletteItem> ComponentNeumeItems { get; private set; } = ImmutableArray<NeumePaletteItem>.Empty;
+
+    [ObservableProperty]
+    public partial ImmutableArray<NeumePaletteItem> FthoraAndMarkItems { get; private set; } = ImmutableArray<NeumePaletteItem>.Empty;
+
+    [ObservableProperty]
+    public partial bool HasActiveCluster { get; private set; }
+
+    [ObservableProperty]
+    public partial string ActiveClusterLabel { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial ImmutableArray<ActiveClusterComponentItem> ActiveClusterComponents { get; private set; } = ImmutableArray<ActiveClusterComponentItem>.Empty;
+
     [RelayCommand]
     private void SwitchMode(EditorMode mode)
     {
         _shellController.SwitchMode(mode);
+        if (HasOpenDocument)
+        {
+            FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     [RelayCommand]
@@ -86,12 +158,199 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _shellController.ToggleSidePanel();
     }
 
-    private void OnShellStateChanged(object? sender, EditorShellState state)
+    [RelayCommand]
+    private void NewDocument()
     {
-        ApplyState(state);
+        if (_catalogProvider is null)
+        {
+            SetFeedback(Diagnostic.Error("APP_NO_CATALOG", "Notation catalog provider is not configured."));
+            return;
+        }
+
+        var catalogResult = _catalogProvider.LoadCatalog();
+        if (catalogResult.IsFailure)
+        {
+            SetFeedback(catalogResult.Error);
+            return;
+        }
+
+        DetachActiveSession();
+
+        var doc = BookDocument.CreateEmpty(UiStrings.UntitledDocumentTitle);
+        var session = new EditorSession(doc, catalogResult.Value);
+        session.SwitchMode(_shellController.CurrentState.ActiveMode);
+
+        var controller = new EditorInputController(session);
+        session.StateChanged += OnSessionStateChanged;
+        controller.InputDispatched += OnInputDispatched;
+
+        ActiveSession = session;
+        ActiveInputController = controller;
+
+        PopulatePalette(controller.NeumeKeys);
+
+        HasOpenDocument = true;
+        DocumentStatusText = doc.Metadata.Title;
+        ClearFeedback();
+        RefreshSessionState();
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
     }
 
-    private void ApplyState(EditorShellState state)
+    [RelayCommand]
+    private void ApplyNeumeSign(SignId signId)
+    {
+        if (ActiveInputController is null)
+        {
+            return;
+        }
+
+        _ = ActiveInputController.ApplyNeumeSign(signId, ReplaceConflictingComponents);
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void RemoveComponent(ComponentId componentId)
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.RemoveComponentFromActiveCluster(componentId);
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void DeleteActiveCluster()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.DeleteBackward();
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void Undo()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.Undo();
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void Redo()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.Redo();
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnShellStateChanged(object? sender, EditorShellState state)
+    {
+        ApplyShellState(state);
+
+        if (_syncingMode || ActiveSession is null)
+        {
+            return;
+        }
+
+        if (ActiveSession.Mode != state.ActiveMode)
+        {
+            _syncingMode = true;
+            try
+            {
+                ActiveSession.SwitchMode(state.ActiveMode);
+            }
+            finally
+            {
+                _syncingMode = false;
+            }
+        }
+    }
+
+    private void OnSessionStateChanged(object? sender, EventArgs e)
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        if (!_syncingMode && _shellController.CurrentState.ActiveMode != ActiveSession.Mode)
+        {
+            _syncingMode = true;
+            try
+            {
+                _shellController.SwitchMode(ActiveSession.Mode);
+            }
+            finally
+            {
+                _syncingMode = false;
+            }
+        }
+
+        RefreshSessionState();
+    }
+
+    private void OnInputDispatched(object? sender, EditorInputDispatchResult result)
+    {
+        if (result.Outcome == EditorInputDispatchOutcome.RejectedWithDiagnostic && result.Diagnostic is not null)
+        {
+            SetFeedback(result.Diagnostic);
+        }
+        else if (result.Outcome == EditorInputDispatchOutcome.Handled)
+        {
+            ClearFeedback();
+        }
+    }
+
+    private void ApplyShellState(EditorShellState state)
     {
         ActiveMode = state.ActiveMode;
         ActiveModeLabel = UiStrings.GetModeLabel(state.ActiveMode);
@@ -104,17 +363,151 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         IsLyricsMode = state.ActiveMode == EditorMode.Lyrics;
 
         IsSidePanelOpen = state.IsSidePanelOpen;
-        HasOpenDocument = state.HasOpenDocument;
-        DocumentRevision = state.DocumentRevision;
-        DocumentStatusText = state.HasOpenDocument && !string.IsNullOrWhiteSpace(state.DocumentTitle)
-            ? state.DocumentTitle
-            : UiStrings.DocumentStatusNone;
-        RevisionStatusText = $"{UiStrings.StatusRevisionPrefix} {state.DocumentRevision.ToString(CultureInfo.InvariantCulture)}";
+
+        if (ActiveSession is null)
+        {
+            HasOpenDocument = state.HasOpenDocument;
+            DocumentRevision = state.DocumentRevision;
+            DocumentStatusText = state.HasOpenDocument && !string.IsNullOrWhiteSpace(state.DocumentTitle)
+                ? state.DocumentTitle
+                : UiStrings.DocumentStatusNone;
+            RevisionStatusText = $"{UiStrings.StatusRevisionPrefix} {state.DocumentRevision.ToString(CultureInfo.InvariantCulture)}";
+        }
+    }
+
+    private void RefreshSessionState()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        DocumentRevision = ActiveSession.DocumentRevision.Value;
+        RevisionStatusText = $"{UiStrings.StatusRevisionPrefix} {DocumentRevision.ToString(CultureInfo.InvariantCulture)}";
+        CanUndo = ActiveSession.CanUndo;
+        CanRedo = ActiveSession.CanRedo;
+
+        RefreshActiveCluster();
+        RefreshLineLayout();
+    }
+
+    private void RefreshActiveCluster()
+    {
+        if (ActiveSession?.ActiveCluster is not { } cluster)
+        {
+            HasActiveCluster = false;
+            ActiveClusterLabel = UiStrings.ActiveClusterNone;
+            ActiveClusterComponents = ImmutableArray<ActiveClusterComponentItem>.Empty;
+            return;
+        }
+
+        HasActiveCluster = true;
+        var baseName = ActiveSession.Catalog.TryGetSign(cluster.BaseSignId, out var baseEntry) && baseEntry is not null
+            ? baseEntry.NameEn
+            : cluster.BaseSignId.Value;
+        ActiveClusterLabel = baseName;
+
+        var items = ImmutableArray.CreateBuilder<ActiveClusterComponentItem>(cluster.Components.Length);
+        foreach (var comp in cluster.Components)
+        {
+            var compName = ActiveSession.Catalog.TryGetSign(comp.SignId, out var compEntry) && compEntry is not null
+                ? compEntry.NameEn
+                : comp.SignId.Value;
+            items.Add(new ActiveClusterComponentItem(comp.Id, comp.SignId, compName, comp.AnchorRole));
+        }
+
+        ActiveClusterComponents = items.ToImmutable();
+    }
+
+    private void RefreshLineLayout()
+    {
+        if (_lineLayoutEngine is null || ActiveSession is null)
+        {
+            ActiveLineLayout = null;
+            return;
+        }
+
+        var doc = ActiveSession.CurrentSnapshot.Document;
+        FlowParagraph? activePara = null;
+        foreach (var block in doc.Blocks)
+        {
+            if (block.Id == ActiveSession.Caret.BlockId && block is FlowParagraph fp)
+            {
+                activePara = fp;
+                break;
+            }
+        }
+
+        activePara ??= doc.Blocks.OfType<FlowParagraph>().FirstOrDefault();
+        if (activePara is null)
+        {
+            ActiveLineLayout = null;
+            return;
+        }
+
+        var layoutResult = _lineLayoutEngine.LayoutParagraph(activePara, doc.Styles);
+        if (layoutResult.IsSuccess)
+        {
+            ActiveLineLayout = layoutResult.Value;
+        }
+        else
+        {
+            SetFeedback(layoutResult.Error);
+        }
+    }
+
+    private void PopulatePalette(NeumeKeyMap keyMap)
+    {
+        BaseNeumeItems =
+        [
+            .. keyMap.PaletteItems.Where(static i => i.Group == NeumePaletteGroup.IntervalBase),
+        ];
+        CompoundNeumeItems =
+        [
+            .. keyMap.PaletteItems.Where(static i => i.Group == NeumePaletteGroup.IntervalCompound),
+        ];
+        ComponentNeumeItems =
+        [
+            .. keyMap.PaletteItems.Where(static i => i.Group is NeumePaletteGroup.TimeSign or NeumePaletteGroup.QualitySign),
+        ];
+        FthoraAndMarkItems =
+        [
+            .. keyMap.PaletteItems.Where(static i => i.Group is NeumePaletteGroup.Fthora or NeumePaletteGroup.MeasureAndBreath or NeumePaletteGroup.Martyria),
+        ];
+    }
+
+    private void SetFeedback(Diagnostic diagnostic)
+    {
+        FeedbackMessage = $"{diagnostic.Code}: {diagnostic.Message}";
+        HasFeedback = true;
+    }
+
+    private void ClearFeedback()
+    {
+        FeedbackMessage = string.Empty;
+        HasFeedback = false;
+    }
+
+    private void DetachActiveSession()
+    {
+        if (ActiveInputController is not null)
+        {
+            ActiveInputController.InputDispatched -= OnInputDispatched;
+            ActiveInputController = null;
+        }
+
+        if (ActiveSession is not null)
+        {
+            ActiveSession.StateChanged -= OnSessionStateChanged;
+            ActiveSession.Dispose();
+            ActiveSession = null;
+        }
     }
 
     public void Dispose()
     {
         _shellController.StateChanged -= OnShellStateChanged;
+        DetachActiveSession();
         _ = _logger;
     }
 }

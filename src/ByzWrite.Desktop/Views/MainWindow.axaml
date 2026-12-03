@@ -3,6 +3,7 @@
         xmlns:vm="using:ByzWrite.Desktop.ViewModels"
         xmlns:res="using:ByzWrite.Desktop.Resources"
         xmlns:editing="using:ByzWrite.Application.Editing"
+        xmlns:controls="using:ByzWrite.Desktop.Controls"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="1120" d:DesignHeight="720"
@@ -14,6 +15,7 @@
         Title="{x:Static res:UiStrings.AppTitle}">
 
   <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding NewDocumentCommand}" />
     <KeyBinding Gesture="F9" Command="{Binding SwitchModeCommand}" CommandParameter="{x:Static editing:EditorMode.Neume}" />
     <KeyBinding Gesture="F10" Command="{Binding SwitchModeCommand}" CommandParameter="{x:Static editing:EditorMode.Ison}" />
     <KeyBinding Gesture="F11" Command="{Binding SwitchModeCommand}" CommandParameter="{x:Static editing:EditorMode.FreeText}" />
@@ -24,7 +26,9 @@
     <!-- Main Menu -->
     <Menu Name="MainMenu" DockPanel.Dock="Top">
       <MenuItem Name="MenuFileItem" Header="{x:Static res:UiStrings.MenuFile}">
-        <MenuItem Header="{x:Static res:UiStrings.MenuFileNew}" IsEnabled="False" />
+        <MenuItem Name="MenuFileNewItem"
+                  Header="{x:Static res:UiStrings.MenuFileNew}"
+                  Command="{Binding NewDocumentCommand}" />
         <MenuItem Header="{x:Static res:UiStrings.MenuFileOpen}" IsEnabled="False" />
         <Separator />
         <MenuItem Header="{x:Static res:UiStrings.MenuFileSave}" IsEnabled="{Binding HasOpenDocument}" />
@@ -35,8 +39,14 @@
       </MenuItem>
 
       <MenuItem Name="MenuEditItem" Header="{x:Static res:UiStrings.MenuEdit}">
-        <MenuItem Header="{x:Static res:UiStrings.MenuEditUndo}" IsEnabled="{Binding HasOpenDocument}" />
-        <MenuItem Header="{x:Static res:UiStrings.MenuEditRedo}" IsEnabled="{Binding HasOpenDocument}" />
+        <MenuItem Name="MenuEditUndoItem"
+                  Header="{x:Static res:UiStrings.MenuEditUndo}"
+                  IsEnabled="{Binding CanUndo}"
+                  Command="{Binding UndoCommand}" />
+        <MenuItem Name="MenuEditRedoItem"
+                  Header="{x:Static res:UiStrings.MenuEditRedo}"
+                  IsEnabled="{Binding CanRedo}"
+                  Command="{Binding RedoCommand}" />
         <Separator />
         <MenuItem Header="{x:Static res:UiStrings.MenuEditCut}" IsEnabled="{Binding HasOpenDocument}" />
         <MenuItem Header="{x:Static res:UiStrings.MenuEditCopy}" IsEnabled="{Binding HasOpenDocument}" />
@@ -158,6 +168,7 @@
       <Border Name="EmptyDocumentSurface"
               Grid.Column="0"
               Padding="32"
+              IsVisible="{Binding !HasOpenDocument}"
               Background="{DynamicResource SystemControlPageBackgroundChromeLowBrush}">
         <Border MaxWidth="540"
                 Padding="28"
@@ -188,60 +199,276 @@
                        TextWrapping="Wrap"
                        FontSize="12"
                        Opacity="0.7" />
+            <Button Name="EmptyNewDocumentButton"
+                    Focusable="False"
+                    HorizontalAlignment="Left"
+                    Margin="0,6,0,0"
+                    Content="{x:Static res:UiStrings.EmptyNewDocumentButton}"
+                    Command="{Binding NewDocumentCommand}" />
           </StackPanel>
         </Border>
+      </Border>
+
+      <!-- Active Document Workspace -->
+      <Border Name="DocumentWorkspace"
+              Grid.Column="0"
+              Padding="24"
+              IsVisible="{Binding HasOpenDocument}"
+              Background="{DynamicResource SystemControlPageBackgroundChromeLowBrush}">
+        <DockPanel LastChildFill="True">
+          <Border Name="EditorFeedbackBanner"
+                  DockPanel.Dock="Top"
+                  Margin="0,0,0,12"
+                  Padding="10,8"
+                  CornerRadius="4"
+                  Background="#FEF2F2"
+                  BorderBrush="#DC2626"
+                  BorderThickness="1"
+                  IsVisible="{Binding HasFeedback}">
+            <TextBlock Name="EditorFeedbackText"
+                       Text="{Binding FeedbackMessage}"
+                       Foreground="#991B1B"
+                       TextWrapping="Wrap"
+                       FontSize="12" />
+          </Border>
+
+          <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                        VerticalScrollBarVisibility="Auto">
+            <Border Background="#FFFDF9"
+                    BorderBrush="#CBD5E1"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="24"
+                    MinHeight="240"
+                    MinWidth="520"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Top">
+              <controls:EditorSurfaceControl Name="EditorSurface"
+                                             InputController="{Binding ActiveInputController}"
+                                             LayoutResult="{Binding ActiveLineLayout}"
+                                             Painter="{Binding LinePreviewPainter}"
+                                             ZoomFactor="1.5"
+                                             PaddingPt="20" />
+            </Border>
+          </ScrollViewer>
+        </DockPanel>
       </Border>
 
       <!-- Collapsible Side Panel -->
       <Border Name="SidePanel"
               Grid.Column="1"
-              Width="280"
+              Width="300"
               IsVisible="{Binding IsSidePanelOpen}"
               BorderThickness="1,0,0,0"
               BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
               Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
-              Padding="16">
-        <StackPanel Spacing="16">
-          <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Grid.Column="0"
-                       Text="{x:Static res:UiStrings.SidePanelTitle}"
-                       FontSize="16"
-                       FontWeight="SemiBold"
-                       VerticalAlignment="Center" />
-            <Button Name="SidePanelCloseButton"
-                    Grid.Column="1"
-                    Focusable="False"
-                    Content="×"
-                    ToolTip.Tip="{x:Static res:UiStrings.SidePanelCloseTooltip}"
-                    Command="{Binding ToggleSidePanelCommand}" />
-          </Grid>
+              Padding="14">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0"
+                         Text="{x:Static res:UiStrings.SidePanelTitle}"
+                         FontSize="16"
+                         FontWeight="SemiBold"
+                         VerticalAlignment="Center" />
+              <Button Name="SidePanelCloseButton"
+                      Grid.Column="1"
+                      Focusable="False"
+                      Content="×"
+                      ToolTip.Tip="{x:Static res:UiStrings.SidePanelCloseTooltip}"
+                      Command="{Binding ToggleSidePanelCommand}" />
+            </Grid>
 
-          <StackPanel Spacing="6">
-            <TextBlock Text="{x:Static res:UiStrings.SidePanelModeSectionTitle}"
-                       FontWeight="SemiBold"
-                       FontSize="12"
-                       Opacity="0.75" />
-            <TextBlock Name="SidePanelModeLabel"
-                       Text="{Binding ActiveModeLabel}"
-                       FontWeight="SemiBold" />
-            <TextBlock Text="{Binding ActiveModeDescription}"
-                       TextWrapping="Wrap"
-                       FontSize="12"
-                       Opacity="0.85" />
-          </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Text="{x:Static res:UiStrings.SidePanelModeSectionTitle}"
+                         FontWeight="SemiBold"
+                         FontSize="12"
+                         Opacity="0.75" />
+              <TextBlock Name="SidePanelModeLabel"
+                         Text="{Binding ActiveModeLabel}"
+                         FontWeight="SemiBold" />
+              <TextBlock Text="{Binding ActiveModeDescription}"
+                         TextWrapping="Wrap"
+                         FontSize="12"
+                         Opacity="0.85" />
+            </StackPanel>
 
-          <StackPanel Spacing="6">
-            <TextBlock Text="{x:Static res:UiStrings.SidePanelDocumentSectionTitle}"
-                       FontWeight="SemiBold"
-                       FontSize="12"
-                       Opacity="0.75" />
-            <TextBlock Text="{Binding DocumentStatusText}"
-                       FontSize="13" />
-            <TextBlock Text="{Binding RevisionStatusText}"
-                       FontSize="12"
-                       Opacity="0.75" />
+            <StackPanel Spacing="4">
+              <TextBlock Text="{x:Static res:UiStrings.SidePanelDocumentSectionTitle}"
+                         FontWeight="SemiBold"
+                         FontSize="12"
+                         Opacity="0.75" />
+              <TextBlock Text="{Binding DocumentStatusText}"
+                         FontSize="13" />
+              <TextBlock Text="{Binding RevisionStatusText}"
+                         FontSize="12"
+                         Opacity="0.75" />
+            </StackPanel>
+
+            <!-- Neume Mode Palette & Active Cluster Inspector -->
+            <StackPanel Name="NeumePalettePanel"
+                        Spacing="10"
+                        IsVisible="{Binding HasOpenDocument}">
+              <StackPanel Spacing="8" IsVisible="{Binding IsNeumeMode}">
+                <TextBlock Text="{x:Static res:UiStrings.NeumePaletteSectionTitle}"
+                           FontWeight="SemiBold"
+                           FontSize="13" />
+
+                <CheckBox Focusable="False"
+                          FontSize="11"
+                          Content="{x:Static res:UiStrings.NeumePaletteReplaceToggle}"
+                          IsChecked="{Binding ReplaceConflictingComponents, Mode=TwoWay}" />
+
+                <TextBlock Text="{x:Static res:UiStrings.NeumeGroupBase}"
+                           FontWeight="SemiBold"
+                           FontSize="11"
+                           Opacity="0.75" />
+                <ItemsControl ItemsSource="{Binding BaseNeumeItems}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="editing:NeumePaletteItem">
+                      <Button Focusable="False"
+                              Margin="0,0,4,4"
+                              Padding="6,3"
+                              FontSize="11"
+                              Click="OnPaletteSignClick"
+                              Tag="{Binding SignId}"
+                              ToolTip.Tip="{Binding NameEl}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <TextBlock Text="{Binding NameEn}" />
+                          <TextBlock Text="{Binding ShortcutLabel}" Opacity="0.6" />
+                        </StackPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="{x:Static res:UiStrings.NeumeGroupCompound}"
+                           FontWeight="SemiBold"
+                           FontSize="11"
+                           Opacity="0.75" />
+                <ItemsControl ItemsSource="{Binding CompoundNeumeItems}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="editing:NeumePaletteItem">
+                      <Button Focusable="False"
+                              Margin="0,0,4,4"
+                              Padding="6,3"
+                              FontSize="11"
+                              Click="OnPaletteSignClick"
+                              Tag="{Binding SignId}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <TextBlock Text="{Binding NameEn}" />
+                          <TextBlock Text="{Binding ShortcutLabel}" Opacity="0.6" />
+                        </StackPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="{x:Static res:UiStrings.NeumeGroupComponents}"
+                           FontWeight="SemiBold"
+                           FontSize="11"
+                           Opacity="0.75" />
+                <ItemsControl ItemsSource="{Binding ComponentNeumeItems}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="editing:NeumePaletteItem">
+                      <Button Focusable="False"
+                              Margin="0,0,4,4"
+                              Padding="6,3"
+                              FontSize="11"
+                              Click="OnPaletteSignClick"
+                              Tag="{Binding SignId}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <TextBlock Text="{Binding NameEn}" />
+                          <TextBlock Text="{Binding ShortcutLabel}" Opacity="0.6" />
+                        </StackPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="{x:Static res:UiStrings.NeumeGroupFthorasAndMarks}"
+                           FontWeight="SemiBold"
+                           FontSize="11"
+                           Opacity="0.75" />
+                <ItemsControl ItemsSource="{Binding FthoraAndMarkItems}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="editing:NeumePaletteItem">
+                      <Button Focusable="False"
+                              Margin="0,0,4,4"
+                              Padding="6,3"
+                              FontSize="11"
+                              Click="OnPaletteSignClick"
+                              Tag="{Binding SignId}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <TextBlock Text="{Binding NameEn}" />
+                          <TextBlock Text="{Binding ShortcutLabel}" Opacity="0.6" />
+                        </StackPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <!-- Active Cluster Inspector -->
+              <StackPanel Name="ActiveClusterPanel" Spacing="6">
+                <TextBlock Text="{x:Static res:UiStrings.ActiveClusterSectionTitle}"
+                           FontWeight="SemiBold"
+                           FontSize="12"
+                           Opacity="0.75" />
+                <TextBlock Name="ActiveClusterLabelText"
+                           Text="{Binding ActiveClusterLabel}"
+                           FontSize="12"
+                           FontWeight="SemiBold" />
+
+                <ItemsControl ItemsSource="{Binding ActiveClusterComponents}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ActiveClusterComponentItem">
+                      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding DisplayName}"
+                                   FontSize="11"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Focusable="False"
+                                Content="×"
+                                Padding="5,1"
+                                FontSize="11"
+                                Click="OnRemoveComponentClick"
+                                Tag="{Binding ComponentId}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Button Focusable="False"
+                        FontSize="11"
+                        IsVisible="{Binding HasActiveCluster}"
+                        Content="{x:Static res:UiStrings.DeleteClusterButton}"
+                        Command="{Binding DeleteActiveClusterCommand}" />
+              </StackPanel>
+            </StackPanel>
           </StackPanel>
-        </StackPanel>
+        </ScrollViewer>
       </Border>
     </Grid>
   </DockPanel>

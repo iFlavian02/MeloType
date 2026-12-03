@@ -70,6 +70,18 @@ public static class UiStrings
     public static string StatusModePrefix => Get(nameof(StatusModePrefix));
     public static string StatusRevisionPrefix => Get(nameof(StatusRevisionPrefix));
 
+    public static string UntitledDocumentTitle => Get(nameof(UntitledDocumentTitle));
+    public static string EmptyNewDocumentButton => Get(nameof(EmptyNewDocumentButton));
+    public static string NeumePaletteSectionTitle => Get(nameof(NeumePaletteSectionTitle));
+    public static string NeumePaletteReplaceToggle => Get(nameof(NeumePaletteReplaceToggle));
+    public static string NeumeGroupBase => Get(nameof(NeumeGroupBase));
+    public static string NeumeGroupCompound => Get(nameof(NeumeGroupCompound));
+    public static string NeumeGroupComponents => Get(nameof(NeumeGroupComponents));
+    public static string NeumeGroupFthorasAndMarks => Get(nameof(NeumeGroupFthorasAndMarks));
+    public static string ActiveClusterSectionTitle => Get(nameof(ActiveClusterSectionTitle));
+    public static string ActiveClusterNone => Get(nameof(ActiveClusterNone));
+    public static string DeleteClusterButton => Get(nameof(DeleteClusterButton));
+
     public static string GetModeLabel(EditorMode mode) => mode switch
     {
         EditorMode.Neume => ModeNeumeLabel,

@@ -22,7 +22,39 @@ namespace ByzWrite.Desktop.Controls;
 /// </summary>
 public sealed class EditorSurfaceControl : Control
 {
+    public static readonly DirectProperty<EditorSurfaceControl, EditorInputController?> InputControllerProperty =
+        AvaloniaProperty.RegisterDirect<EditorSurfaceControl, EditorInputController?>(
+            nameof(InputController),
+            o => o.InputController,
+            (o, v) => o.InputController = v);
+
+    public static readonly DirectProperty<EditorSurfaceControl, SingleLineLayoutResult?> LayoutResultProperty =
+        AvaloniaProperty.RegisterDirect<EditorSurfaceControl, SingleLineLayoutResult?>(
+            nameof(LayoutResult),
+            o => o.LayoutResult,
+            (o, v) => o.LayoutResult = v);
+
+    public static readonly DirectProperty<EditorSurfaceControl, ILinePreviewPainter?> PainterProperty =
+        AvaloniaProperty.RegisterDirect<EditorSurfaceControl, ILinePreviewPainter?>(
+            nameof(Painter),
+            o => o.Painter,
+            (o, v) => o.Painter = v);
+
+    public static readonly DirectProperty<EditorSurfaceControl, double> ZoomFactorProperty =
+        AvaloniaProperty.RegisterDirect<EditorSurfaceControl, double>(
+            nameof(ZoomFactor),
+            o => o.ZoomFactor,
+            (o, v) => o.ZoomFactor = v);
+
+    public static readonly DirectProperty<EditorSurfaceControl, double> PaddingPtProperty =
+        AvaloniaProperty.RegisterDirect<EditorSurfaceControl, double>(
+            nameof(PaddingPt),
+            o => o.PaddingPt,
+            (o, v) => o.PaddingPt = v);
+
     private static readonly Typeface PreeditTypeface = new("Times New Roman", FontStyle.Normal, FontWeight.Normal);
+    private static readonly IBrush ActiveClusterFill = new SolidColorBrush(Color.FromArgb(32, 37, 99, 235));
+    private static readonly IPen ActiveClusterPen = new Pen(new SolidColorBrush(Color.FromArgb(140, 37, 99, 235)), 1.0);
 
     private EditorInputController? _inputController;
     private SingleLineLayoutResult? _layoutResult;
@@ -218,6 +250,34 @@ public sealed class EditorSurfaceControl : Control
         if (_inputController is null)
         {
             return;
+        }
+
+        if (_layoutResult is not null && _inputController.Session.ActiveCluster is { } activeCluster)
+        {
+            foreach (var fragment in _layoutResult.Fragments)
+            {
+                if (fragment.InlineId == activeCluster.Id)
+                {
+                    var originOffset = new PointPt(
+                        _paddingPt - _layoutResult.Line.BoundsPt.Left,
+                        _paddingPt - _layoutResult.Line.BoundsPt.Top);
+                    var topLeftDip = ViewportCoordinateTransform.PointPtToDip(
+                        new PointPt(fragment.CoreBoundsPt.Left - 2.0, fragment.CoreBoundsPt.Top - 2.0),
+                        _zoomFactor,
+                        originOffset);
+                    var bottomRightDip = ViewportCoordinateTransform.PointPtToDip(
+                        new PointPt(fragment.CoreBoundsPt.Right + 2.0, fragment.CoreBoundsPt.Bottom + 2.0),
+                        _zoomFactor,
+                        originOffset);
+                    var highlightRect = new Rect(
+                        topLeftDip.X,
+                        topLeftDip.Y,
+                        Math.Max(4.0, bottomRightDip.X - topLeftDip.X),
+                        Math.Max(4.0, bottomRightDip.Y - topLeftDip.Y));
+                    context.DrawRectangle(ActiveClusterFill, ActiveClusterPen, highlightRect, 3, 3);
+                    break;
+                }
+            }
         }
 
         var caretRect = CaretRectDip;

@@ -58,6 +58,10 @@ public sealed class EditorSession : IDisposable
 
     public DocumentRevision DocumentRevision => CurrentSnapshot.Revision;
 
+    public NotationCatalog Catalog => _catalog;
+
+    public NeumeCluster? ActiveCluster => TryResolveActiveCluster(out _, out var cluster) ? cluster : null;
+
     public string PreeditText { get; private set; } = string.Empty;
 
     public int? PreeditCursorOffset { get; private set; }
@@ -396,6 +400,399 @@ public sealed class EditorSession : IDisposable
                 isTypingCoalesceable: true),
             key,
             typedGraphemes);
+    }
+
+    public Result<DocumentEditResult, Diagnostic> InsertNeumeCluster(SignId baseSignId)
+    {
+        if (!_catalog.TryGetSign(baseSignId, out var entry) || entry is null)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.CatUnknownSignId,
+                $"Unknown neume sign '{baseSignId.Value}'.",
+                baseSignId.Value);
+        }
+
+        if (!entry.Compatibility.CanBeClusterBase || entry.SemanticRole == SemanticRole.MartyriaBase)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.CatInvalidClusterBase,
+                $"Sign '{baseSignId.Value}' cannot be inserted as a NeumeCluster base.",
+                baseSignId.Value);
+        }
+
+        ClearPreeditCore();
+
+        var doc = CurrentSnapshot.Document;
+        var sectionId = ResolveActiveSectionId(doc, Caret)
+            ?? (doc.MusicSections.Length > 0 ? doc.MusicSections[0].Id : MusicSectionId.New());
+        var cluster = new NeumeCluster(InlineId.New(), sectionId, baseSignId);
+
+        return InsertInlineNodeAtSelection($"Insert {entry.NameEn}", cluster);
+    }
+
+    public Result<DocumentEditResult, Diagnostic> InsertMartyria(SignId noteSignId, SignId? modeSignId = null)
+    {
+        if (!_catalog.TryGetSign(noteSignId, out var entry) || entry is null)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.CatUnknownSignId,
+                $"Unknown martyria sign '{noteSignId.Value}'.",
+                noteSignId.Value);
+        }
+
+        if (entry.Category != SignCategory.Martyria || entry.SemanticRole != SemanticRole.MartyriaBase)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.CatInvalidMartyriaSign,
+                $"Sign '{noteSignId.Value}' is not a valid MartyriaBase sign.",
+                noteSignId.Value);
+        }
+
+        ClearPreeditCore();
+
+        var (defaultModeSign, targetPitch) = noteSignId.Value switch
+        {
+            "martyria.ni_note" => ((SignId?)new SignId("martyria.ni_sign"), PitchDescriptor.Ni),
+            "martyria.pa_note" => ((SignId?)new SignId("martyria.pa_sign"), PitchDescriptor.Pa),
+            "martyria.di_note" => ((SignId?)new SignId("martyria.di_sign"), PitchDescriptor.Di),
+            "martyria.mode_pa" => ((SignId?)null, PitchDescriptor.Pa),
+            _ => ((SignId?)null, PitchDescriptor.Pa),
+        };
+
+        var doc = CurrentSnapshot.Document;
+        var sectionId = ResolveActiveSectionId(doc, Caret)
+            ?? (doc.MusicSections.Length > 0 ? doc.MusicSections[0].Id : MusicSectionId.New());
+        var martyria = new MartyriaNode(
+            InlineId.New(),
+            sectionId,
+            noteSignId,
+            modeSignId ?? defaultModeSign,
+            targetPitch,
+            MartyriaRole.Verification,
+            doc.Styles.DefaultMusicStyleId);
+
+        return InsertInlineNodeAtSelection($"Insert {entry.NameEn}", martyria);
+    }
+
+    public Result<DocumentEditResult, Diagnostic> AddComponentToActiveCluster(
+        SignId componentSignId,
+        AnchorRole? anchorRole = null)
+        => ApplyComponentToActiveCluster(componentSignId, anchorRole, replaceConflicting: false);
+
+    public Result<DocumentEditResult, Diagnostic> ApplyComponentToActiveCluster(
+        SignId componentSignId,
+        AnchorRole? anchorRole = null,
+        bool replaceConflicting = false)
+    {
+        if (!TryResolveActiveCluster(out var blockId, out var cluster))
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Insert or select a NeumeCluster before attaching a component.");
+        }
+
+        if (!_catalog.TryGetSign(componentSignId, out var entry) || entry is null)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.CatUnknownSignId,
+                $"Unknown component sign '{componentSignId.Value}'.",
+                componentSignId.Value);
+        }
+
+        if (!entry.Compatibility.CanBeComponent || entry.Category == SignCategory.IsonIndicator)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.CatInvalidComponentSign,
+                $"Sign '{componentSignId.Value}' cannot be attached as a cluster component.",
+                componentSignId.Value);
+        }
+
+        ClearPreeditCore();
+
+        var effectiveAnchor = anchorRole ?? (entry.AllowedAnchorRoles.Length > 0
+            ? entry.AllowedAnchorRoles[0]
+            : AnchorRole.Above);
+
+        var newComponent = new SignComponent(
+            ComponentId.New(),
+            componentSignId,
+            entry.SemanticRole,
+            effectiveAnchor);
+
+        if (replaceConflicting)
+        {
+            SignComponent? conflicting = null;
+            foreach (var existing in cluster.Components)
+            {
+                if (existing.SignId == componentSignId ||
+                    entry.Compatibility.MutuallyExclusiveWith.Contains(existing.SignId))
+                {
+                    conflicting = existing;
+                    break;
+                }
+            }
+
+            if (conflicting is not null)
+            {
+                return ApplyTransaction(new EditTransaction(
+                    $"Replace {conflicting.SignId.Value} with {entry.NameEn}",
+                    [
+                        new UpdateComponentOperation(
+                            blockId,
+                            cluster.Id,
+                            ComponentUpdateKind.Replace,
+                            newComponent,
+                            conflicting.Id),
+                    ],
+                    Selection));
+            }
+        }
+
+        return ApplyTransaction(new EditTransaction(
+            $"Add {entry.NameEn}",
+            [
+                new UpdateComponentOperation(
+                    blockId,
+                    cluster.Id,
+                    ComponentUpdateKind.Add,
+                    newComponent),
+            ],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> ReplaceComponentOnActiveCluster(
+        ComponentId targetComponentId,
+        SignId newComponentSignId,
+        AnchorRole? anchorRole = null)
+    {
+        if (!TryResolveActiveCluster(out var blockId, out var cluster))
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before replacing a component.");
+        }
+
+        if (!_catalog.TryGetSign(newComponentSignId, out var entry) || entry is null)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.CatUnknownSignId,
+                $"Unknown component sign '{newComponentSignId.Value}'.",
+                newComponentSignId.Value);
+        }
+
+        if (!entry.Compatibility.CanBeComponent || entry.Category == SignCategory.IsonIndicator)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.CatInvalidComponentSign,
+                $"Sign '{newComponentSignId.Value}' cannot be used as a cluster component.",
+                newComponentSignId.Value);
+        }
+
+        ClearPreeditCore();
+
+        var effectiveAnchor = anchorRole ?? (entry.AllowedAnchorRoles.Length > 0
+            ? entry.AllowedAnchorRoles[0]
+            : AnchorRole.Above);
+
+        var replacement = new SignComponent(
+            ComponentId.New(),
+            newComponentSignId,
+            entry.SemanticRole,
+            effectiveAnchor);
+
+        return ApplyTransaction(new EditTransaction(
+            $"Replace component with {entry.NameEn}",
+            [
+                new UpdateComponentOperation(
+                    blockId,
+                    cluster.Id,
+                    ComponentUpdateKind.Replace,
+                    replacement,
+                    targetComponentId),
+            ],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> RemoveComponentFromActiveCluster(ComponentId componentId)
+    {
+        if (!TryResolveActiveCluster(out var blockId, out var cluster))
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before removing a component.");
+        }
+
+        ClearPreeditCore();
+        return ApplyTransaction(new EditTransaction(
+            "Remove component",
+            [
+                new UpdateComponentOperation(
+                    blockId,
+                    cluster.Id,
+                    ComponentUpdateKind.Remove,
+                    TargetComponentId: componentId),
+            ],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> RemoveLastComponentFromActiveCluster()
+    {
+        if (!TryResolveActiveCluster(out var blockId, out var cluster))
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before removing a component.");
+        }
+
+        if (cluster.Components.IsEmpty)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Active NeumeCluster has no attached components to remove.",
+                cluster.Id.Value);
+        }
+
+        ClearPreeditCore();
+        var lastComponent = cluster.Components[^1];
+        return ApplyTransaction(new EditTransaction(
+            "Remove last component",
+            [
+                new UpdateComponentOperation(
+                    blockId,
+                    cluster.Id,
+                    ComponentUpdateKind.Remove,
+                    TargetComponentId: lastComponent.Id),
+            ],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> ApplyNeumeSign(SignId signId, bool replaceConflicting = false)
+    {
+        if (!_catalog.TryGetSign(signId, out var entry) || entry is null)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.CatUnknownSignId,
+                $"Unknown sign '{signId.Value}'.",
+                signId.Value);
+        }
+
+        if (entry.SemanticRole == SemanticRole.MartyriaBase)
+        {
+            return InsertMartyria(signId);
+        }
+
+        if (entry.Compatibility.CanBeClusterBase)
+        {
+            return InsertNeumeCluster(signId);
+        }
+
+        if (entry.Compatibility.CanBeComponent && entry.Category != SignCategory.IsonIndicator)
+        {
+            return ApplyComponentToActiveCluster(signId, replaceConflicting: replaceConflicting);
+        }
+
+        return Result.Fail<DocumentEditResult>(
+            DiagnosticCodes.CatInvalidComponentSign,
+            $"Sign '{signId.Value}' cannot be applied in Neume mode.",
+            signId.Value);
+    }
+
+    private Result<DocumentEditResult, Diagnostic> InsertInlineNodeAtSelection(string description, InlineNode node)
+    {
+        if (!Selection.IsCollapsed)
+        {
+            var deleteOnlyTx = new EditTransaction(
+                "Delete Selection",
+                [new DeleteSelectionOperation(Selection)],
+                Selection);
+            var dryRun = DocumentReducer.Apply(CurrentSnapshot, deleteOnlyTx, _catalog);
+            if (dryRun.IsFailure)
+            {
+                return dryRun;
+            }
+
+            var postCaret = dryRun.Value.SelectionRemap.SelectionAfter.Active;
+            return ApplyTransaction(new EditTransaction(
+                description,
+                [
+                    new DeleteSelectionOperation(Selection),
+                    new InsertInlinesAtCaretOperation(postCaret, [node], remapMusicalSectionToContext: true),
+                ],
+                Selection));
+        }
+
+        return ApplyTransaction(new EditTransaction(
+            description,
+            [new InsertInlinesAtCaretOperation(Caret, [node], remapMusicalSectionToContext: true)],
+            Selection));
+    }
+
+    private bool TryResolveActiveCluster(out BlockId blockId, out NeumeCluster cluster)
+    {
+        var doc = CurrentSnapshot.Document;
+        var normalized = CaretNavigator.Normalize(doc, Caret);
+
+        FlowParagraph? paragraph = null;
+        foreach (var block in doc.Blocks)
+        {
+            if (block.Id == normalized.BlockId && block is FlowParagraph fp)
+            {
+                paragraph = fp;
+                break;
+            }
+        }
+
+        if (paragraph is null)
+        {
+            blockId = default;
+            cluster = null!;
+            return false;
+        }
+
+        if (normalized.InlineId is { } inlineId)
+        {
+            var idx = -1;
+            for (var i = 0; i < paragraph.Inlines.Length; i++)
+            {
+                if (paragraph.Inlines[i].Id == inlineId)
+                {
+                    idx = i;
+                    break;
+                }
+            }
+
+            if (idx >= 0)
+            {
+                if (normalized.Boundary == InlineBoundary.After && paragraph.Inlines[idx] is NeumeCluster directCluster)
+                {
+                    blockId = paragraph.Id;
+                    cluster = directCluster;
+                    return true;
+                }
+
+                if ((normalized.Boundary == InlineBoundary.Before ||
+                     (normalized.Boundary == InlineBoundary.TextOffset && normalized.GraphemeOffset == 0)) &&
+                    idx > 0 &&
+                    paragraph.Inlines[idx - 1] is NeumeCluster prevCluster)
+                {
+                    blockId = paragraph.Id;
+                    cluster = prevCluster;
+                    return true;
+                }
+            }
+        }
+        else if (normalized.Boundary == InlineBoundary.After &&
+                 paragraph.Inlines.Length > 0 &&
+                 paragraph.Inlines[^1] is NeumeCluster lastCluster)
+        {
+            blockId = paragraph.Id;
+            cluster = lastCluster;
+            return true;
+        }
+
+        blockId = default;
+        cluster = null!;
+        return false;
     }
 
     /// <summary>

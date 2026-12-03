@@ -1,14 +1,20 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
+using ByzWrite.Core.Documents;
 using ByzWrite.Desktop.ViewModels;
 
 namespace ByzWrite.Desktop.Views;
 
 public partial class MainWindow : Window
 {
+    private MainViewModel? _subscribedViewModel;
+
     public MainWindow()
     {
         InitializeComponent();
+        DataContextChanged += OnDataContextChanged;
+        Closed += OnWindowClosed;
     }
 
     public MainWindow(MainViewModel viewModel)
@@ -16,6 +22,57 @@ public partial class MainWindow : Window
     {
         ArgumentNullException.ThrowIfNull(viewModel);
         DataContext = viewModel;
+    }
+
+    private void OnDataContextChanged(object? sender, EventArgs e)
+    {
+        if (_subscribedViewModel is not null)
+        {
+            _subscribedViewModel.FocusEditorRequested -= OnFocusEditorRequested;
+            _subscribedViewModel = null;
+        }
+
+        if (DataContext is MainViewModel vm)
+        {
+            _subscribedViewModel = vm;
+            _subscribedViewModel.FocusEditorRequested += OnFocusEditorRequested;
+        }
+    }
+
+    private void OnWindowClosed(object? sender, EventArgs e)
+    {
+        if (_subscribedViewModel is not null)
+        {
+            _subscribedViewModel.FocusEditorRequested -= OnFocusEditorRequested;
+            _subscribedViewModel = null;
+        }
+    }
+
+    private void OnFocusEditorRequested(object? sender, EventArgs e)
+    {
+        if (EditorSurface is null)
+        {
+            return;
+        }
+
+        EditorSurface.Focus();
+        Dispatcher.UIThread.Post(() => EditorSurface?.Focus(), DispatcherPriority.Loaded);
+    }
+
+    private void OnPaletteSignClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is Control { Tag: SignId signId })
+        {
+            vm.ApplyNeumeSignCommand.Execute(signId);
+        }
+    }
+
+    private void OnRemoveComponentClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is Control { Tag: ComponentId componentId })
+        {
+            vm.RemoveComponentCommand.Execute(componentId);
+        }
     }
 
     private void OnExitMenuClick(object? sender, RoutedEventArgs e)

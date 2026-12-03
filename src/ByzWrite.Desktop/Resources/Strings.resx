@@ -202,4 +202,37 @@
   <data name="StatusRevisionPrefix" xml:space="preserve">
     <value>Rev:</value>
   </data>
+  <data name="UntitledDocumentTitle" xml:space="preserve">
+    <value>Untitled Chant</value>
+  </data>
+  <data name="EmptyNewDocumentButton" xml:space="preserve">
+    <value>New Document (Ctrl+N)</value>
+  </data>
+  <data name="NeumePaletteSectionTitle" xml:space="preserve">
+    <value>Neume Palette</value>
+  </data>
+  <data name="NeumePaletteReplaceToggle" xml:space="preserve">
+    <value>Replace conflicting component (or hold Shift)</value>
+  </data>
+  <data name="NeumeGroupBase" xml:space="preserve">
+    <value>Base Neumes</value>
+  </data>
+  <data name="NeumeGroupCompound" xml:space="preserve">
+    <value>Compound Neumes</value>
+  </data>
+  <data name="NeumeGroupComponents" xml:space="preserve">
+    <value>Time &amp; Quality</value>
+  </data>
+  <data name="NeumeGroupFthorasAndMarks" xml:space="preserve">
+    <value>Fthoras, Martyrias &amp; Marks</value>
+  </data>
+  <data name="ActiveClusterSectionTitle" xml:space="preserve">
+    <value>Active Cluster</value>
+  </data>
+  <data name="ActiveClusterNone" xml:space="preserve">
+    <value>No cluster selected</value>
+  </data>
+  <data name="DeleteClusterButton" xml:space="preserve">
+    <value>Delete Cluster</value>
+  </data>
 </root>
