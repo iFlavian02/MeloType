@@ -83,6 +83,22 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnFreeTextStylePresetClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is Control { Tag: StyleId styleId })
+        {
+            vm.ApplyFreeTextStyleCommand.Execute(styleId);
+        }
+    }
+
+    private void OnFreeTextColorClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is Control { Tag: string colorHex })
+        {
+            vm.SetTextColorCommand.Execute(colorHex);
+        }
+    }
+
     private void OnExitMenuClick(object? sender, RoutedEventArgs e)
     {
         Close();

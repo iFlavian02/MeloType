@@ -10,6 +10,7 @@ public enum LineFragmentKind
     NeumeCluster = 0,
     TextRun = 1,
     Martyria = 2,
+    SoftLineBreak = 3,
 }
 
 public sealed record ComponentHitBox(

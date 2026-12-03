@@ -304,4 +304,34 @@
   <data name="ActiveClusterIsonPrefix" xml:space="preserve">
     <value>Ison:</value>
   </data>
+  <data name="FreeTextStyleSectionTitle" xml:space="preserve">
+    <value>Free Text Formatting</value>
+  </data>
+  <data name="FreeTextActiveStyleLabel" xml:space="preserve">
+    <value>Active style:</value>
+  </data>
+  <data name="FreeTextColorSectionTitle" xml:space="preserve">
+    <value>Text Color</value>
+  </data>
+  <data name="FreeTextBreaksSectionTitle" xml:space="preserve">
+    <value>Line &amp; Paragraph Breaks</value>
+  </data>
+  <data name="FreeTextParagraphBreakButton" xml:space="preserve">
+    <value>New Paragraph (Enter)</value>
+  </data>
+  <data name="FreeTextSoftBreakButton" xml:space="preserve">
+    <value>Soft Line Break (Shift+Enter)</value>
+  </data>
+  <data name="FreeTextBoldTooltip" xml:space="preserve">
+    <value>Bold (Ctrl+B)</value>
+  </data>
+  <data name="FreeTextItalicTooltip" xml:space="preserve">
+    <value>Italic (Ctrl+I)</value>
+  </data>
+  <data name="FreeTextUnderlineTooltip" xml:space="preserve">
+    <value>Underline (Ctrl+U)</value>
+  </data>
+  <data name="FreeTextParagraphPrefix" xml:space="preserve">
+    <value>Paragraph</value>
+  </data>
 </root>

@@ -13,6 +13,7 @@ using ByzWrite.Desktop.Input;
 using ByzWrite.Layout.Contracts;
 using ByzWrite.Layout.HitTesting;
 using ByzWrite.Layout.Lines;
+using ByzWrite.Layout.Text;
 using SkiaSharp;
 
 namespace ByzWrite.Desktop.Controls;
@@ -69,6 +70,7 @@ public sealed class EditorSurfaceControl : Control
     private static readonly IPen IsonStopPen = new Pen(new SolidColorBrush(Color.FromArgb(190, 217, 119, 6)), 1.4);
     private static readonly IBrush IsonStopBadgeFill = new SolidColorBrush(Color.FromRgb(254, 243, 199));
     private static readonly IBrush IsonStopBadgeText = new SolidColorBrush(Color.FromRgb(146, 64, 14));
+    private static readonly IBrush SelectionFill = new SolidColorBrush(Color.FromArgb(64, 37, 99, 235));
 
     private EditorInputController? _inputController;
     private SingleLineLayoutResult? _layoutResult;
@@ -228,7 +230,17 @@ public sealed class EditorSurfaceControl : Control
                     hit.Kind is HitTestKind.NeumeCluster or HitTestKind.Lyrics or HitTestKind.NeumeComponent or HitTestKind.Ison
                     ? CaretPosition.AfterInline(hit.BlockId, hit.InlineId)
                     : hit.CaretPosition;
-                _inputController.Session.HandleClick(targetCaret);
+
+                if ((e.KeyModifiers & KeyModifiers.Shift) == KeyModifiers.Shift &&
+                    _inputController.Session.Mode != EditorMode.Lyrics)
+                {
+                    _inputController.Session.SetSelection(
+                        new DocumentSelection(_inputController.Session.Selection.Anchor, targetCaret));
+                }
+                else
+                {
+                    _inputController.Session.HandleClick(targetCaret);
+                }
             }
         }
 
@@ -290,6 +302,11 @@ public sealed class EditorSurfaceControl : Control
         if (_inputController is null)
         {
             return;
+        }
+
+        if (_layoutResult is not null && !_inputController.Session.Selection.IsCollapsed)
+        {
+            DrawSelectionHighlight(context, _layoutResult, _inputController.Session);
         }
 
         var highlightedClusterId = _inputController.Session.Mode == EditorMode.Lyrics
@@ -428,6 +445,174 @@ public sealed class EditorSurfaceControl : Control
             _inputController?.Session,
             _zoomFactor,
             _paddingPt);
+
+    private void DrawSelectionHighlight(
+        DrawingContext context,
+        SingleLineLayoutResult layout,
+        EditorSession session)
+    {
+        if (layout.Fragments.IsEmpty)
+        {
+            return;
+        }
+
+        var doc = session.CurrentSnapshot.Document;
+        if (!FreeTextEditPlanner.TryOrderSelection(doc, session.Selection, out var startCaret, out var endCaret))
+        {
+            return;
+        }
+
+        var displayedBlockId = layout.Fragments[0].BlockId;
+        var displayedBlockIdx = -1;
+        var startBlockIdx = -1;
+        var endBlockIdx = -1;
+        FlowParagraph? displayedPara = null;
+
+        for (var i = 0; i < doc.Blocks.Length; i++)
+        {
+            var block = doc.Blocks[i];
+            if (block.Id == displayedBlockId)
+            {
+                displayedBlockIdx = i;
+                displayedPara = block as FlowParagraph;
+            }
+
+            if (block.Id == startCaret.BlockId)
+            {
+                startBlockIdx = i;
+            }
+
+            if (block.Id == endCaret.BlockId)
+            {
+                endBlockIdx = i;
+            }
+        }
+
+        if (displayedPara is null || displayedBlockIdx < startBlockIdx || displayedBlockIdx > endBlockIdx)
+        {
+            return;
+        }
+
+        var startInlineIdx = displayedBlockIdx == startBlockIdx && startCaret.InlineId is { } sId
+            ? IndexOfInline(displayedPara, sId)
+            : -1;
+        var endInlineIdx = displayedBlockIdx == endBlockIdx && endCaret.InlineId is { } eId
+            ? IndexOfInline(displayedPara, eId)
+            : -1;
+
+        var originOffset = new PointPt(
+            _paddingPt - layout.Line.BoundsPt.Left,
+            _paddingPt - layout.Line.BoundsPt.Top);
+
+        foreach (var fragment in layout.Fragments)
+        {
+            if (fragment.Kind == LineFragmentKind.SoftLineBreak || fragment.BlockId != displayedBlockId)
+            {
+                continue;
+            }
+
+            var inlineIdx = IndexOfInline(displayedPara, fragment.InlineId);
+            if (inlineIdx < 0)
+            {
+                continue;
+            }
+
+            if (fragment.Kind == LineFragmentKind.TextRun && fragment.ShapedText is not null && fragment.GraphemeLength > 0)
+            {
+                var sliceStart = displayedBlockIdx > startBlockIdx
+                    ? 0
+                    : startCaret.InlineId is null
+                        ? (startCaret.Boundary == InlineBoundary.Before ? 0 : fragment.GraphemeLength)
+                        : inlineIdx > startInlineIdx
+                            ? 0
+                            : inlineIdx < startInlineIdx
+                                ? fragment.GraphemeLength
+                                : startCaret.Boundary switch
+                                {
+                                    InlineBoundary.Before => 0,
+                                    InlineBoundary.After => fragment.GraphemeLength,
+                                    _ => Math.Clamp(startCaret.GraphemeOffset, 0, fragment.GraphemeLength),
+                                };
+
+                var sliceEnd = displayedBlockIdx < endBlockIdx
+                    ? fragment.GraphemeLength
+                    : endCaret.InlineId is null
+                        ? (endCaret.Boundary == InlineBoundary.After ? fragment.GraphemeLength : 0)
+                        : inlineIdx < endInlineIdx
+                            ? fragment.GraphemeLength
+                            : inlineIdx > endInlineIdx
+                                ? 0
+                                : endCaret.Boundary switch
+                                {
+                                    InlineBoundary.Before => 0,
+                                    InlineBoundary.After => fragment.GraphemeLength,
+                                    _ => Math.Clamp(endCaret.GraphemeOffset, 0, fragment.GraphemeLength),
+                                };
+
+                if (sliceStart < sliceEnd)
+                {
+                    var leftPt = fragment.OriginPt.X + ShapedTextMetrics.GetCaretXPt(fragment.ShapedText, sliceStart);
+                    var rightPt = fragment.OriginPt.X + ShapedTextMetrics.GetCaretXPt(fragment.ShapedText, sliceEnd);
+                    var topLeftDip = ViewportCoordinateTransform.PointPtToDip(
+                        new PointPt(leftPt, fragment.BoundsPt.Top),
+                        _zoomFactor,
+                        originOffset);
+                    var bottomRightDip = ViewportCoordinateTransform.PointPtToDip(
+                        new PointPt(rightPt, fragment.BoundsPt.Bottom),
+                        _zoomFactor,
+                        originOffset);
+                    context.FillRectangle(
+                        SelectionFill,
+                        new Rect(
+                            topLeftDip.X,
+                            topLeftDip.Y,
+                            Math.Max(2.0, bottomRightDip.X - topLeftDip.X),
+                            Math.Max(12.0, bottomRightDip.Y - topLeftDip.Y)));
+                }
+            }
+            else
+            {
+                var afterStart = displayedBlockIdx > startBlockIdx
+                    || (startCaret.InlineId is null && startCaret.Boundary == InlineBoundary.Before)
+                    || (startInlineIdx >= 0 && (inlineIdx > startInlineIdx || (inlineIdx == startInlineIdx && startCaret.Boundary == InlineBoundary.Before)));
+                var beforeEnd = displayedBlockIdx < endBlockIdx
+                    || (endCaret.InlineId is null && endCaret.Boundary == InlineBoundary.After)
+                    || (endInlineIdx >= 0 && (inlineIdx < endInlineIdx || (inlineIdx == endInlineIdx && endCaret.Boundary == InlineBoundary.After)));
+
+                if (afterStart && beforeEnd)
+                {
+                    var topLeftDip = ViewportCoordinateTransform.PointPtToDip(
+                        new PointPt(fragment.CoreBoundsPt.Left, fragment.CoreBoundsPt.Top),
+                        _zoomFactor,
+                        originOffset);
+                    var bottomRightDip = ViewportCoordinateTransform.PointPtToDip(
+                        new PointPt(fragment.CoreBoundsPt.Right, fragment.CoreBoundsPt.Bottom),
+                        _zoomFactor,
+                        originOffset);
+                    context.FillRectangle(
+                        SelectionFill,
+                        new Rect(
+                            topLeftDip.X,
+                            topLeftDip.Y,
+                            Math.Max(4.0, bottomRightDip.X - topLeftDip.X),
+                            Math.Max(12.0, bottomRightDip.Y - topLeftDip.Y)));
+                }
+            }
+        }
+    }
+
+    private static int IndexOfInline(FlowParagraph paragraph, InlineId inlineId)
+    {
+        for (var i = 0; i < paragraph.Inlines.Length; i++)
+        {
+            if (paragraph.Inlines[i].Id == inlineId)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
 
     private Rect ComputeCaretRectDip()
     {

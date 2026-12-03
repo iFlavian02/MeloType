@@ -64,10 +64,20 @@ public static class LineHitTester
             return null;
         }
 
-        var nearest = FindNearestFragment(layout.Fragments, pointPt.X);
+        var nearest = FindNearestFragment(layout.Fragments, pointPt);
         if (nearest.Kind == LineFragmentKind.TextRun)
         {
             return HitTestTextFragment(nearest, pointPt);
+        }
+
+        if (nearest.Kind == LineFragmentKind.SoftLineBreak)
+        {
+            return new LineHitTestResult(
+                HitTestKind.None,
+                nearest.BlockId,
+                nearest.InlineId,
+                CaretPosition.AfterInline(nearest.BlockId, nearest.InlineId),
+                nearest.BoundsPt);
         }
 
         var boundary = pointPt.X < (nearest.CoreBoundsPt.Left + nearest.CoreBoundsPt.Right) * 0.5
@@ -129,6 +139,24 @@ public static class LineHitTester
                             Math.Max(12.0, fragment.BoundsPt.Height));
                     }
 
+                    if (fragment.Kind == LineFragmentKind.SoftLineBreak)
+                    {
+                        if (caret.Boundary == InlineBoundary.Before)
+                        {
+                            return new RectPt(
+                                fragment.CoreBoundsPt.Left,
+                                fragment.CoreBoundsPt.Top,
+                                caretWidthPt,
+                                Math.Max(14.0, fragment.CoreBoundsPt.Height));
+                        }
+
+                        return new RectPt(
+                            fragment.OriginPt.X,
+                            fragment.OriginPt.Y,
+                            caretWidthPt,
+                            Math.Max(14.0, fragment.CoreBoundsPt.Height));
+                    }
+
                     var clusterXPt = caret.Boundary == InlineBoundary.Before
                         ? fragment.CoreBoundsPt.Left
                         : fragment.CoreBoundsPt.Right;
@@ -169,6 +197,15 @@ public static class LineHitTester
         }
 
         var endTarget = blockMatch ?? layout.Fragments[^1];
+        if (endTarget.Kind == LineFragmentKind.SoftLineBreak)
+        {
+            return new RectPt(
+                endTarget.OriginPt.X,
+                endTarget.OriginPt.Y,
+                caretWidthPt,
+                Math.Max(14.0, endTarget.CoreBoundsPt.Height));
+        }
+
         var endXPt = endTarget.Kind == LineFragmentKind.TextRun ? endTarget.BoundsPt.Right : endTarget.CoreBoundsPt.Right;
         var endRect = endTarget.Kind == LineFragmentKind.TextRun ? endTarget.BoundsPt : endTarget.CoreBoundsPt;
         return new RectPt(endXPt, endRect.Top, caretWidthPt, Math.Max(14.0, endRect.Height));
@@ -258,36 +295,53 @@ public static class LineHitTester
 
     private static LineFragment FindNearestFragment(
         IReadOnlyList<LineFragment> fragments,
-        double xPt)
+        PointPt pointPt)
     {
-        var best = fragments[0];
-        var bestDist = HorizontalDistanceToRect(best.BoundsPt, xPt);
+        LineFragment? best = null;
+        var bestDist = double.PositiveInfinity;
 
-        for (var i = 1; i < fragments.Count; i++)
+        for (var i = 0; i < fragments.Count; i++)
         {
-            var dist = HorizontalDistanceToRect(fragments[i].BoundsPt, xPt);
+            var candidate = fragments[i];
+            if (candidate.Kind == LineFragmentKind.SoftLineBreak)
+            {
+                continue;
+            }
+
+            var dist = DistanceToRect(candidate.BoundsPt, pointPt);
             if (dist < bestDist)
             {
                 bestDist = dist;
-                best = fragments[i];
+                best = candidate;
             }
         }
 
-        return best;
+        return best ?? fragments[0];
     }
 
-    private static double HorizontalDistanceToRect(RectPt rect, double x)
+    private static double DistanceToRect(RectPt rect, PointPt pointPt)
     {
-        if (x < rect.Left)
+        var dx = 0.0;
+        if (pointPt.X < rect.Left)
         {
-            return rect.Left - x;
+            dx = rect.Left - pointPt.X;
+        }
+        else if (pointPt.X > rect.Right)
+        {
+            dx = pointPt.X - rect.Right;
         }
 
-        if (x > rect.Right)
+        var dy = 0.0;
+        if (pointPt.Y < rect.Top)
         {
-            return x - rect.Right;
+            dy = rect.Top - pointPt.Y;
+        }
+        else if (pointPt.Y > rect.Bottom)
+        {
+            dy = pointPt.Y - rect.Bottom;
         }
 
-        return 0.0;
+        // Prioritize same visual row (dy == 0) over horizontal proximity.
+        return (dy * 1000.0) + dx;
     }
 }

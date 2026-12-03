@@ -24,6 +24,7 @@ public sealed class EditorSession : IDisposable
     private readonly NotationCatalog _catalog;
     private readonly UndoRedoHistory _history;
     private CancellationTokenSource? _activeLayoutCts;
+    private TextStyle? _pendingTextStyleOverride;
 
     public EditorSession(
         BookDocument initialDocument,
@@ -63,6 +64,11 @@ public sealed class EditorSession : IDisposable
     public NeumeCluster? ActiveCluster => TryResolveActiveCluster(out _, out var cluster) ? cluster : null;
 
     public ActiveIsonStatus ActiveIsonStatus => IsonKeyMap.ResolveActiveIsonStatus(CurrentSnapshot.Document, ActiveCluster);
+
+    public TextStyle ActiveTextStyle
+        => _pendingTextStyleOverride ?? FreeTextEditPlanner.ResolveTextStyleAtCaret(CurrentSnapshot.Document, Caret);
+
+    public StyleId ActiveTextStyleId => ActiveTextStyle.Id;
 
     public string PreeditText { get; private set; } = string.Empty;
 
@@ -106,6 +112,7 @@ public sealed class EditorSession : IDisposable
         }
 
         ActiveMode = mode;
+        _pendingTextStyleOverride = null;
         IsEndOfSectionIndicatorVisible = false;
         _history.BreakCoalescing();
         SyncLyricsStateFromSelection();
@@ -119,7 +126,6 @@ public sealed class EditorSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(caret);
         ClearPreeditCore();
-
         var preserveDraft = false;
         if (ActiveMode == EditorMode.Lyrics && LyricsState.HasTargetCluster)
         {
@@ -135,6 +141,7 @@ public sealed class EditorSession : IDisposable
             }
         }
 
+        _pendingTextStyleOverride = null;
         Selection = DocumentSelection.Collapsed(CaretNavigator.Normalize(CurrentSnapshot.Document, caret));
         IsEndOfSectionIndicatorVisible = false;
         _history.BreakCoalescing();
@@ -154,7 +161,6 @@ public sealed class EditorSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(selection);
         ClearPreeditCore();
-
         if (ActiveMode == EditorMode.Lyrics && LyricsState.IsDirty)
         {
             var sameTarget = TryResolveLyricsTargetCluster(
@@ -171,6 +177,7 @@ public sealed class EditorSession : IDisposable
             }
         }
 
+        _pendingTextStyleOverride = null;
         Selection = CaretNavigator.NormalizeSelection(CurrentSnapshot.Document, selection);
         IsEndOfSectionIndicatorVisible = false;
         _history.BreakCoalescing();
@@ -235,6 +242,7 @@ public sealed class EditorSession : IDisposable
     public void CollapseSelection(bool toActive = true)
     {
         ClearPreeditCore();
+        _pendingTextStyleOverride = null;
         var target = toActive ? Selection.Active : Selection.Anchor;
         Selection = DocumentSelection.Collapsed(CaretNavigator.Normalize(CurrentSnapshot.Document, target));
         IsEndOfSectionIndicatorVisible = false;
@@ -265,25 +273,6 @@ public sealed class EditorSession : IDisposable
 
     public string GetSurroundingTextForIme(out int caretUtf16Offset)
     {
-        caretUtf16Offset = 0;
-        var doc = CurrentSnapshot.Document;
-        var caret = CaretNavigator.Normalize(doc, Selection.Active);
-
-        FlowParagraph? paragraph = null;
-        foreach (var block in doc.Blocks)
-        {
-            if (block.Id == caret.BlockId && block is FlowParagraph fp)
-            {
-                paragraph = fp;
-                break;
-            }
-        }
-
-        if (paragraph is null)
-        {
-            return string.Empty;
-        }
-
         if (ActiveMode == EditorMode.Lyrics)
         {
             if (LyricsState.HasTargetCluster)
@@ -294,54 +283,41 @@ public sealed class EditorSession : IDisposable
                 return LyricsState.DraftText;
             }
 
+            caretUtf16Offset = 0;
             return string.Empty;
         }
 
-        if (ActiveMode == EditorMode.FreeText)
+        var text = GetSurroundingTextForIme(out _, out var endUtf16);
+        caretUtf16Offset = endUtf16;
+        return text;
+    }
+
+    public string GetSurroundingTextForIme(out int selectionStartUtf16, out int selectionEndUtf16)
+    {
+        if (ActiveMode == EditorMode.Lyrics)
         {
-            TextRun? targetRun = null;
-            var graphemeOffset = 0;
-
-            if (caret.InlineId is { } inlineId)
+            if (LyricsState.HasTargetCluster)
             {
-                foreach (var inline in paragraph.Inlines)
-                {
-                    if (inline.Id == inlineId && inline is TextRun tr)
-                    {
-                        targetRun = tr;
-                        var len = GraphemeHelper.GetGraphemeLength(tr.Text);
-                        graphemeOffset = caret.Boundary switch
-                        {
-                            InlineBoundary.Before => 0,
-                            InlineBoundary.After => len,
-                            _ => Math.Clamp(caret.GraphemeOffset, 0, len),
-                        };
-                        break;
-                    }
-                }
-            }
-            else if (paragraph.Inlines.Length > 0)
-            {
-                if (caret.Boundary == InlineBoundary.After && paragraph.Inlines[^1] is TextRun lastRun)
-                {
-                    targetRun = lastRun;
-                    graphemeOffset = GraphemeHelper.GetGraphemeLength(lastRun.Text);
-                }
-                else if (caret.Boundary == InlineBoundary.Before && paragraph.Inlines[0] is TextRun firstRun)
-                {
-                    targetRun = firstRun;
-                    graphemeOffset = 0;
-                }
+                selectionStartUtf16 = GraphemeHelper.GraphemeToUtf16Index(
+                    LyricsState.DraftText,
+                    LyricsState.SelectionStartGrapheme);
+                selectionEndUtf16 = GraphemeHelper.GraphemeToUtf16Index(
+                    LyricsState.DraftText,
+                    LyricsState.SelectionEndGrapheme);
+                return LyricsState.DraftText;
             }
 
-            if (targetRun is not null)
-            {
-                caretUtf16Offset = GraphemeHelper.GraphemeToUtf16Index(targetRun.Text, graphemeOffset);
-                return targetRun.Text;
-            }
+            selectionStartUtf16 = 0;
+            selectionEndUtf16 = 0;
+            return string.Empty;
         }
 
-        return string.Empty;
+        return FreeTextEditPlanner.GetSurroundingTextAndSelectionForIme(
+            CurrentSnapshot.Document,
+            ActiveMode,
+            Selection,
+            out selectionStartUtf16,
+            out selectionEndUtf16);
     }
 
     public Result<DocumentEditResult, Diagnostic> DeleteBackward()
@@ -389,6 +365,7 @@ public sealed class EditorSession : IDisposable
 
         ClearPreeditCore();
         var typedGraphemes = GraphemeHelper.GetGraphemeLength(text);
+        var targetStyle = ActiveTextStyle;
 
         if (!Selection.IsCollapsed)
         {
@@ -397,7 +374,9 @@ public sealed class EditorSession : IDisposable
                 Selection.Active.InlineId is { } activeInlineId &&
                 anchorInlineId == activeInlineId &&
                 Selection.Anchor.Boundary == InlineBoundary.TextOffset &&
-                Selection.Active.Boundary == InlineBoundary.TextOffset)
+                Selection.Active.Boundary == InlineBoundary.TextOffset &&
+                TryFindTextRun(CurrentSnapshot.Document, Selection.Anchor.BlockId, anchorInlineId, out var existingRun) &&
+                existingRun.TextStyleId == targetStyle.Id)
             {
                 var start = Math.Min(Selection.Anchor.GraphemeOffset, Selection.Active.GraphemeOffset);
                 var end = Math.Max(Selection.Anchor.GraphemeOffset, Selection.Active.GraphemeOffset);
@@ -405,7 +384,13 @@ public sealed class EditorSession : IDisposable
                     "Replace Text",
                     [new ReplaceTextOperation(Selection.Anchor.BlockId, anchorInlineId, start, end - start, text)],
                     Selection);
-                return ApplyTransaction(replaceTx);
+                var replaceResult = ApplyTransaction(replaceTx);
+                if (replaceResult.IsSuccess)
+                {
+                    _pendingTextStyleOverride = null;
+                }
+
+                return replaceResult;
             }
 
             var deleteOnlyTx = new EditTransaction(
@@ -418,36 +403,241 @@ public sealed class EditorSession : IDisposable
                 return dryRun;
             }
 
-            var insertAfterDelete = BuildInsertTextOperation(
+            var insertAfterDelete = FreeTextEditPlanner.PlanInsertStyledText(
                 dryRun.Value.Snapshot.Document,
                 dryRun.Value.SelectionRemap.SelectionAfter.Active,
-                text);
+                text,
+                targetStyle);
             if (insertAfterDelete.IsFailure)
             {
                 return Result.Fail<DocumentEditResult>(insertAfterDelete.Error);
             }
 
-            return ApplyTransaction(new EditTransaction(
+            var ops = System.Collections.Immutable.ImmutableArray.CreateBuilder<EditOperation>();
+            foreach (var op in insertAfterDelete.Value.Operations)
+            {
+                if (op is UpdateDocumentStylesOperation)
+                {
+                    ops.Add(op);
+                }
+            }
+
+            ops.Add(new DeleteSelectionOperation(Selection));
+            foreach (var op in insertAfterDelete.Value.Operations)
+            {
+                if (op is not UpdateDocumentStylesOperation)
+                {
+                    ops.Add(op);
+                }
+            }
+
+            var combinedResult = ApplyTransaction(new EditTransaction(
                 "Replace Selection",
-                [new DeleteSelectionOperation(Selection), insertAfterDelete.Value],
+                ops.ToImmutable(),
+                Selection));
+            if (combinedResult.IsSuccess)
+            {
+                _pendingTextStyleOverride = null;
+            }
+
+            return combinedResult;
+        }
+
+        var insertPlan = FreeTextEditPlanner.PlanInsertStyledText(
+            CurrentSnapshot.Document,
+            Caret,
+            text,
+            targetStyle);
+        if (insertPlan.IsFailure)
+        {
+            return Result.Fail<DocumentEditResult>(insertPlan.Error);
+        }
+
+        var key = coalesceKey ?? $"typing:{insertPlan.Value.TargetBlockId.Value}:{ActiveMode}:{targetStyle.Id.Value}";
+        var result = ApplyTransaction(
+            new EditTransaction(
+                "Insert Text",
+                insertPlan.Value.Operations,
+                Selection,
+                isTypingCoalesceable: insertPlan.Value.IsCoalesceable),
+            insertPlan.Value.IsCoalesceable ? key : null,
+            typedGraphemes);
+        if (result.IsSuccess)
+        {
+            _pendingTextStyleOverride = null;
+        }
+
+        return result;
+    }
+
+    public Result<DocumentEditResult, Diagnostic> InsertParagraphBreak()
+    {
+        ClearPreeditCore();
+        _pendingTextStyleOverride = null;
+
+        if (!Selection.IsCollapsed)
+        {
+            var deleteOnlyTx = new EditTransaction(
+                "Delete Selection",
+                [new DeleteSelectionOperation(Selection)],
+                Selection);
+            var dryRun = DocumentReducer.Apply(CurrentSnapshot, deleteOnlyTx, _catalog);
+            if (dryRun.IsFailure)
+            {
+                return dryRun;
+            }
+
+            var postCaret = dryRun.Value.SelectionRemap.SelectionAfter.Active;
+            return ApplyTransaction(new EditTransaction(
+                "Split Paragraph",
+                [
+                    new DeleteSelectionOperation(Selection),
+                    new SplitParagraphOperation(postCaret.BlockId, postCaret),
+                ],
                 Selection));
         }
 
-        var insertOp = BuildInsertTextOperation(CurrentSnapshot.Document, Caret, text);
-        if (insertOp.IsFailure)
+        return ApplyTransaction(new EditTransaction(
+            "Split Paragraph",
+            [new SplitParagraphOperation(Caret.BlockId, Caret)],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> InsertSoftLineBreak()
+    {
+        ClearPreeditCore();
+        return InsertInlineNodeAtSelection("Insert Soft Line Break", new SoftLineBreak(InlineId.New()));
+    }
+
+    public Result<DocumentEditResult?, Diagnostic> ApplyTextStyle(TextStyle targetStyle)
+    {
+        ArgumentNullException.ThrowIfNull(targetStyle);
+        ClearPreeditCore();
+
+        if (!Selection.IsCollapsed)
         {
-            return Result.Fail<DocumentEditResult>(insertOp.Error);
+            var planResult = FreeTextEditPlanner.PlanApplyTextStyleToSelection(
+                CurrentSnapshot.Document,
+                Selection,
+                targetStyle);
+            if (planResult.IsFailure)
+            {
+                return Result.Fail<DocumentEditResult?>(planResult.Error);
+            }
+
+            var plan = planResult.Value;
+            if (!plan.HasChanges)
+            {
+                _pendingTextStyleOverride = targetStyle;
+                StateChanged?.Invoke(this, EventArgs.Empty);
+                return Result.Ok<DocumentEditResult?>(null);
+            }
+
+            var editResult = ApplyTransaction(new EditTransaction(
+                $"Apply Text Style ({targetStyle.Name})",
+                plan.Operations,
+                Selection));
+            if (editResult.IsFailure)
+            {
+                return Result.Fail<DocumentEditResult?>(editResult.Error);
+            }
+
+            if (plan.SelectionAfter is { } styledSelection)
+            {
+                Selection = CaretNavigator.NormalizeSelection(CurrentSnapshot.Document, styledSelection);
+            }
+
+            _pendingTextStyleOverride = targetStyle;
+            StateChanged?.Invoke(this, EventArgs.Empty);
+            return Result.Ok<DocumentEditResult?>(editResult.Value);
         }
 
-        var key = coalesceKey ?? $"typing:{insertOp.Value.BlockId.Value}:{ActiveMode}";
-        return ApplyTransaction(
-            new EditTransaction(
-                "Insert Text",
-                [insertOp.Value],
-                Selection,
-                isTypingCoalesceable: true),
-            key,
-            typedGraphemes);
+        _pendingTextStyleOverride = targetStyle;
+        _history.BreakCoalescing();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        return Result.Ok<DocumentEditResult?>(null);
+    }
+
+    public Result<DocumentEditResult?, Diagnostic> ApplyTextStylePreset(StyleId styleId)
+    {
+        if (!FreeTextStyleModel.TryResolvePresetStyle(CurrentSnapshot.Document.Styles, styleId, out var style))
+        {
+            return Result.Fail<DocumentEditResult?>(
+                DiagnosticCodes.RefMissingStyle,
+                $"Text style '{styleId.Value}' was not found.",
+                styleId.Value);
+        }
+
+        return ApplyTextStyle(style);
+    }
+
+    public Result<DocumentEditResult?, Diagnostic> ToggleBold()
+    {
+        var current = ActiveTextStyle;
+        var next = FreeTextStyleModel.ResolveOrBuildVariantStyle(
+            CurrentSnapshot.Document.Styles,
+            current,
+            isBold: !current.IsBold);
+        return ApplyTextStyle(next);
+    }
+
+    public Result<DocumentEditResult?, Diagnostic> ToggleItalic()
+    {
+        var current = ActiveTextStyle;
+        var next = FreeTextStyleModel.ResolveOrBuildVariantStyle(
+            CurrentSnapshot.Document.Styles,
+            current,
+            isItalic: !current.IsItalic);
+        return ApplyTextStyle(next);
+    }
+
+    public Result<DocumentEditResult?, Diagnostic> ToggleUnderline()
+    {
+        var current = ActiveTextStyle;
+        var next = FreeTextStyleModel.ResolveOrBuildVariantStyle(
+            CurrentSnapshot.Document.Styles,
+            current,
+            isUnderline: !current.IsUnderline);
+        return ApplyTextStyle(next);
+    }
+
+    public Result<DocumentEditResult?, Diagnostic> SetTextColor(string colorHex)
+    {
+        if (string.IsNullOrWhiteSpace(colorHex))
+        {
+            return Result.Fail<DocumentEditResult?>(
+                DiagnosticCodes.EditInvalidRange,
+                "Text color cannot be empty.");
+        }
+
+        var current = ActiveTextStyle;
+        var next = FreeTextStyleModel.ResolveOrBuildVariantStyle(
+            CurrentSnapshot.Document.Styles,
+            current,
+            colorHex: colorHex);
+        return ApplyTextStyle(next);
+    }
+
+    public Result<DocumentEditResult, Diagnostic> ApplyTextStyleToRun(
+        BlockId blockId,
+        InlineId textRunId,
+        TextStyle targetStyle)
+    {
+        ArgumentNullException.ThrowIfNull(targetStyle);
+        ClearPreeditCore();
+
+        var updatedStyles = FreeTextStyleModel.EnsureStyleInDocument(CurrentSnapshot.Document.Styles, targetStyle, out var styleAdded);
+        var ops = System.Collections.Immutable.ImmutableArray.CreateBuilder<EditOperation>();
+        if (styleAdded)
+        {
+            ops.Add(new UpdateDocumentStylesOperation(updatedStyles));
+        }
+
+        ops.Add(new SetTextStyleOperation(blockId, textRunId, targetStyle.Id));
+        return ApplyTransaction(new EditTransaction(
+            $"Set Text Style ({targetStyle.Name})",
+            ops.ToImmutable(),
+            Selection));
     }
 
     public Result<DocumentEditResult, Diagnostic> InsertNeumeCluster(SignId baseSignId)
@@ -1797,6 +1987,7 @@ public sealed class EditorSession : IDisposable
 
         CancelActiveLayout();
         ClearPreeditCore();
+        _pendingTextStyleOverride = null;
         CurrentSnapshot = new DocumentSnapshot(transition.Document, CurrentSnapshot.Revision.Next());
         Selection = transition.Selection;
         IsEndOfSectionIndicatorVisible = false;
@@ -1816,6 +2007,7 @@ public sealed class EditorSession : IDisposable
 
         CancelActiveLayout();
         ClearPreeditCore();
+        _pendingTextStyleOverride = null;
         CurrentSnapshot = new DocumentSnapshot(transition.Document, CurrentSnapshot.Revision.Next());
         Selection = transition.Selection;
         IsEndOfSectionIndicatorVisible = false;
@@ -1918,6 +2110,7 @@ public sealed class EditorSession : IDisposable
 
     private void UpdateNavigationSelection(CaretPosition nextActive, bool extendSelection)
     {
+        _pendingTextStyleOverride = null;
         Selection = extendSelection
             ? new DocumentSelection(Selection.Anchor, nextActive)
             : DocumentSelection.Collapsed(nextActive);
@@ -2029,108 +2222,25 @@ public sealed class EditorSession : IDisposable
         return null;
     }
 
-    private static Result<InsertTextOperation, Diagnostic> BuildInsertTextOperation(
-        BookDocument document,
-        CaretPosition caret,
-        string text)
+    private static bool TryFindTextRun(BookDocument document, BlockId blockId, InlineId inlineId, out TextRun run)
     {
-        var normalized = CaretNavigator.Normalize(document, caret);
-
-        FlowParagraph? paragraph = null;
         foreach (var block in document.Blocks)
         {
-            if (block.Id == normalized.BlockId)
+            if (block.Id == blockId && block is FlowParagraph paragraph)
             {
-                if (block is FlowParagraph fp)
+                foreach (var inline in paragraph.Inlines)
                 {
-                    paragraph = fp;
-                }
-
-                break;
-            }
-        }
-
-        if (paragraph is null)
-        {
-            return Result.Fail<InsertTextOperation>(
-                DiagnosticCodes.EditInvalidTargetType,
-                $"Block '{normalized.BlockId.Value}' is not a FlowParagraph.",
-                normalized.BlockId.Value);
-        }
-
-        if (normalized.InlineId is { } inlineId)
-        {
-            var idx = -1;
-            for (var i = 0; i < paragraph.Inlines.Length; i++)
-            {
-                if (paragraph.Inlines[i].Id == inlineId)
-                {
-                    idx = i;
-                    break;
-                }
-            }
-
-            if (idx >= 0)
-            {
-                var inline = paragraph.Inlines[idx];
-                if (inline is TextRun run)
-                {
-                    var len = GraphemeHelper.GetGraphemeLength(run.Text);
-                    var offset = normalized.Boundary switch
+                    if (inline.Id == inlineId && inline is TextRun found)
                     {
-                        InlineBoundary.Before => 0,
-                        InlineBoundary.After => len,
-                        _ => Math.Clamp(normalized.GraphemeOffset, 0, len),
-                    };
-
-                    return Result.Ok(new InsertTextOperation(paragraph.Id, run.Id, idx, offset, text));
+                        run = found;
+                        return true;
+                    }
                 }
-
-                var insertIdx = normalized.Boundary == InlineBoundary.Before ? idx : idx + 1;
-                if (insertIdx > 0 && paragraph.Inlines[insertIdx - 1] is TextRun prevRun)
-                {
-                    return Result.Ok(new InsertTextOperation(
-                        paragraph.Id,
-                        prevRun.Id,
-                        insertIdx - 1,
-                        GraphemeHelper.GetGraphemeLength(prevRun.Text),
-                        text));
-                }
-
-                if (insertIdx < paragraph.Inlines.Length && paragraph.Inlines[insertIdx] is TextRun nextRun)
-                {
-                    return Result.Ok(new InsertTextOperation(
-                        paragraph.Id,
-                        nextRun.Id,
-                        insertIdx,
-                        0,
-                        text));
-                }
-
-                return Result.Ok(new InsertTextOperation(paragraph.Id, null, insertIdx, 0, text));
             }
         }
 
-        if (paragraph.Inlines.Length > 0)
-        {
-            if (normalized.Boundary == InlineBoundary.Before && paragraph.Inlines[0] is TextRun firstRun)
-            {
-                return Result.Ok(new InsertTextOperation(paragraph.Id, firstRun.Id, 0, 0, text));
-            }
-
-            if (normalized.Boundary == InlineBoundary.After && paragraph.Inlines[^1] is TextRun lastRun)
-            {
-                return Result.Ok(new InsertTextOperation(
-                    paragraph.Id,
-                    lastRun.Id,
-                    paragraph.Inlines.Length - 1,
-                    GraphemeHelper.GetGraphemeLength(lastRun.Text),
-                    text));
-            }
-        }
-
-        var fallbackIdx = normalized.Boundary == InlineBoundary.Before ? 0 : paragraph.Inlines.Length;
-        return Result.Ok(new InsertTextOperation(paragraph.Id, null, fallbackIdx, 0, text));
+        run = null!;
+        return false;
     }
 
     private static List<(BlockId BlockId, NeumeCluster Cluster)> CollectClustersInActiveSection(

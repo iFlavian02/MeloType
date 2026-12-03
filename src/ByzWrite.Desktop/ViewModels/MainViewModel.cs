@@ -184,6 +184,29 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial bool IsIsonEndOfSectionVisible { get; private set; }
 
+    [ObservableProperty]
+    public partial ImmutableArray<FreeTextStylePreset> FreeTextStylePresets { get; private set; } = FreeTextStyleModel.DefaultStylePresets;
+
+    public ImmutableArray<FreeTextColorPreset> FreeTextColorPresets { get; } = FreeTextStyleModel.DefaultColorPresets;
+
+    [ObservableProperty]
+    public partial string ActiveTextStyleName { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ActiveTextColorHex { get; private set; } = "#1A1A1A";
+
+    [ObservableProperty]
+    public partial bool IsActiveTextBold { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsActiveTextItalic { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsActiveTextUnderline { get; private set; }
+
+    [ObservableProperty]
+    public partial string ActiveParagraphStatusText { get; private set; } = string.Empty;
+
     [RelayCommand]
     private void SwitchMode(EditorMode mode)
     {
@@ -446,6 +469,153 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         FocusEditorRequested?.Invoke(this, EventArgs.Empty);
     }
 
+    [RelayCommand]
+    private void ApplyFreeTextStyle(StyleId styleId)
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.ApplyTextStylePreset(styleId);
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void ToggleBold()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.ToggleBold();
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void ToggleItalic()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.ToggleItalic();
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void ToggleUnderline()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.ToggleUnderline();
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void SetTextColor(string colorHex)
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.SetTextColor(colorHex);
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void InsertParagraphBreak()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.InsertParagraphBreak();
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void InsertSoftLineBreak()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.InsertSoftLineBreak();
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
     private void OnShellStateChanged(object? sender, EditorShellState state)
     {
         ApplyShellState(state);
@@ -543,6 +713,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         RefreshActiveCluster();
         RefreshLyricsState();
+        RefreshFreeTextState();
         RefreshLineLayout();
     }
 
@@ -566,6 +737,34 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             : state.IsEndOfSectionIndicatorVisible
                 ? UiStrings.LyricsEndOfSectionLabel
                 : UiStrings.LyricsSpaceHint;
+    }
+
+    private void RefreshFreeTextState()
+    {
+        if (ActiveSession is null)
+        {
+            FreeTextStylePresets = FreeTextStyleModel.DefaultStylePresets;
+            ActiveTextStyleName = string.Empty;
+            ActiveTextColorHex = "#1A1A1A";
+            IsActiveTextBold = false;
+            IsActiveTextItalic = false;
+            IsActiveTextUnderline = false;
+            ActiveParagraphStatusText = string.Empty;
+            return;
+        }
+
+        var doc = ActiveSession.CurrentSnapshot.Document;
+        FreeTextStylePresets = FreeTextStyleModel.GetStylePresets(doc.Styles);
+
+        var activeStyle = ActiveSession.ActiveTextStyle;
+        ActiveTextStyleName = activeStyle.Name;
+        ActiveTextColorHex = FreeTextStyleModel.NormalizeColorHex(activeStyle.ColorHex);
+        IsActiveTextBold = activeStyle.IsBold;
+        IsActiveTextItalic = activeStyle.IsItalic;
+        IsActiveTextUnderline = activeStyle.IsUnderline;
+
+        var (paraIndex, paraCount) = FreeTextEditPlanner.GetParagraphPosition(doc, ActiveSession.Caret.BlockId);
+        ActiveParagraphStatusText = $"{UiStrings.FreeTextParagraphPrefix} {paraIndex.ToString(CultureInfo.InvariantCulture)} / {paraCount.ToString(CultureInfo.InvariantCulture)}";
     }
 
     private void RefreshActiveCluster()

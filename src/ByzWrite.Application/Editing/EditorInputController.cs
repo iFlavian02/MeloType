@@ -309,7 +309,57 @@ public sealed class EditorInputController
             }
         }
 
-        // 8. Neume Mode mapped PhysicalKey dispatch (layout-independent).
+        // 8. Free Text Mode formatting shortcuts (Ctrl/Cmd+B/I/U) and breaks (Enter / Shift+Enter).
+        if (Session.Mode == EditorMode.FreeText)
+        {
+            if (hasPrimaryOnly)
+            {
+                if (keyEvent.Key == EditorKey.B)
+                {
+                    var res = Session.ToggleBold();
+                    return RecordAndReturn(res.IsSuccess
+                        ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+                        : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, res.Error));
+                }
+
+                if (keyEvent.Key == EditorKey.I)
+                {
+                    var res = Session.ToggleItalic();
+                    return RecordAndReturn(res.IsSuccess
+                        ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+                        : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, res.Error));
+                }
+
+                if (keyEvent.Key == EditorKey.U)
+                {
+                    var res = Session.ToggleUnderline();
+                    return RecordAndReturn(res.IsSuccess
+                        ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+                        : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, res.Error));
+                }
+            }
+
+            if (keyEvent.Key == EditorKey.Enter)
+            {
+                if (keyEvent.Modifiers == EditorKeyModifiers.None)
+                {
+                    var splitRes = Session.InsertParagraphBreak();
+                    return RecordAndReturn(splitRes.IsSuccess
+                        ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+                        : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, splitRes.Error));
+                }
+
+                if (keyEvent.Modifiers == EditorKeyModifiers.Shift)
+                {
+                    var breakRes = Session.InsertSoftLineBreak();
+                    return RecordAndReturn(breakRes.IsSuccess
+                        ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+                        : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, breakRes.Error));
+                }
+            }
+        }
+
+        // 9. Neume Mode mapped PhysicalKey dispatch (layout-independent).
         if (Session.Mode == EditorMode.Neume &&
             (keyEvent.Modifiers == EditorKeyModifiers.None || keyEvent.Modifiers == EditorKeyModifiers.Shift))
         {

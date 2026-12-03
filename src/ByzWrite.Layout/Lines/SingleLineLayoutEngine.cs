@@ -55,9 +55,17 @@ public sealed class SingleLineLayoutEngine
             ? styles.FindTextStyle(lsid)
             : null;
 
-        var rawGlyphRuns = ImmutableArray.CreateBuilder<DisplayGlyphRun>();
-        var rawFragments = ImmutableArray.CreateBuilder<LineFragment>();
+        var allRuns = ImmutableArray.CreateBuilder<DisplayGlyphRun>();
+        var allFragments = ImmutableArray.CreateBuilder<LineFragment>();
         var diagnostics = ImmutableArray.CreateBuilder<Diagnostic>();
+
+        var lineHeightMultiplier = paragraphStyle is not null && paragraphStyle.LineHeightMultiplier > 0.0
+            ? paragraphStyle.LineHeightMultiplier
+            : 1.35;
+        var minRowHeightPt = Math.Max(defaultTextStyle.FontSizePt * lineHeightMultiplier, 14.0);
+
+        var rowRuns = ImmutableArray.CreateBuilder<DisplayGlyphRun>();
+        var rowFragments = ImmutableArray.CreateBuilder<LineFragment>();
 
         var cursorX = originXPt;
         var prevRightExtent = originXPt;
@@ -65,6 +73,75 @@ public sealed class SingleLineLayoutEngine
         SignId? previousSignId = null;
         var previousWasCluster = false;
         var hasItems = false;
+
+        var currentTopY = 0.0;
+        var firstRowBaselineYPt = 0.0;
+        var hasFlushedAnyRow = false;
+        var maxLineRight = originXPt;
+        var maxLineBottom = defaultMusicStyle.FontSizePt;
+
+        void FlushRow(SoftLineBreak? trailingBreak)
+        {
+            var rowMinTop = 0.0;
+            var rowMaxBottom = defaultMusicStyle.FontSizePt;
+            if (rowFragments.Count > 0)
+            {
+                rowMinTop = rowFragments.Min(static f => f.BoundsPt.Top);
+                rowMaxBottom = rowFragments.Max(static f => f.BoundsPt.Bottom);
+            }
+
+            var rowBaseline = Math.Max(0.0, -rowMinTop);
+            var deltaY = currentTopY + rowBaseline;
+
+            var normalizedRowRuns = ShiftRunsVertically(rowRuns, deltaY);
+            var normalizedRowFragments = ShiftFragmentsVertically(rowFragments, deltaY);
+
+            allRuns.AddRange(normalizedRowRuns);
+            allFragments.AddRange(normalizedRowFragments);
+
+            if (!hasFlushedAnyRow)
+            {
+                firstRowBaselineYPt = rowBaseline;
+            }
+
+            var rowRight = normalizedRowFragments.Length > 0
+                ? Math.Max(cursorX, normalizedRowFragments.Max(static f => f.BoundsPt.Right))
+                : originXPt;
+            var rowBottom = normalizedRowFragments.Length > 0
+                ? Math.Max(deltaY, rowMaxBottom + deltaY)
+                : currentTopY + (trailingBreak is not null ? minRowHeightPt : defaultMusicStyle.FontSizePt);
+
+            maxLineRight = Math.Max(maxLineRight, rowRight);
+            maxLineBottom = hasFlushedAnyRow ? Math.Max(maxLineBottom, rowBottom) : rowBottom;
+
+            if (trailingBreak is not null)
+            {
+                var rowHeight = Math.Max(rowBottom - currentTopY, minRowHeightPt);
+                var nextTopY = currentTopY + rowHeight + 4.0;
+                var breakMarkerRect = new RectPt(rowRight, currentTopY, 4.0, Math.Max(12.0, rowHeight));
+
+                allFragments.Add(new LineFragment(
+                    LineFragmentKind.SoftLineBreak,
+                    paragraph.Id,
+                    trailingBreak.Id,
+                    new PointPt(originXPt, nextTopY),
+                    breakMarkerRect,
+                    breakMarkerRect,
+                    0.0));
+
+                currentTopY = nextTopY;
+                maxLineBottom = Math.Max(maxLineBottom, currentTopY + minRowHeightPt);
+            }
+
+            hasFlushedAnyRow = true;
+            rowRuns.Clear();
+            rowFragments.Clear();
+            cursorX = originXPt;
+            prevRightExtent = originXPt;
+            prevMinGapAfter = 0.0;
+            previousWasCluster = false;
+            hasItems = false;
+        }
 
         foreach (var inline in paragraph.Inlines)
         {
@@ -112,7 +189,7 @@ public sealed class SingleLineLayoutEngine
                         composed,
                         musicStyle.FontSizePt,
                         itemOriginX,
-                        rawGlyphRuns);
+                        rowRuns);
 
                     var fragment = BuildClusterFragment(
                         paragraph.Id,
@@ -121,7 +198,7 @@ public sealed class SingleLineLayoutEngine
                         cluster.BaseSignId,
                         composed,
                         itemOriginX);
-                    rawFragments.Add(fragment);
+                    rowFragments.Add(fragment);
 
                     cursorX = itemOriginX + composed.AdvanceWidthPt + extraAfter;
                     prevRightExtent = Math.Max(itemOriginX + composed.CombinedBoundsPt.Right, cursorX);
@@ -187,7 +264,7 @@ public sealed class SingleLineLayoutEngine
                     }
 
                     var runBounds = TranslateRect(shaped.BoundingBoxPt, itemOriginX, 0.0);
-                    rawGlyphRuns.Add(new DisplayGlyphRun(
+                    rowRuns.Add(new DisplayGlyphRun(
                         paragraph.Id,
                         textRun.Id,
                         resolvedText.EffectiveFont,
@@ -196,7 +273,7 @@ public sealed class SingleLineLayoutEngine
                         displayGlyphs.MoveToImmutable(),
                         runBounds));
 
-                    rawFragments.Add(new LineFragment(
+                    rowFragments.Add(new LineFragment(
                         LineFragmentKind.TextRun,
                         paragraph.Id,
                         textRun.Id,
@@ -246,7 +323,7 @@ public sealed class SingleLineLayoutEngine
                         composed,
                         musicStyle.FontSizePt,
                         itemOriginX,
-                        rawGlyphRuns);
+                        rowRuns);
 
                     var fragment = BuildClusterFragment(
                         paragraph.Id,
@@ -255,7 +332,7 @@ public sealed class SingleLineLayoutEngine
                         martyria.NoteSignId,
                         composed,
                         itemOriginX);
-                    rawFragments.Add(fragment);
+                    rowFragments.Add(fragment);
 
                     cursorX = itemOriginX + composed.AdvanceWidthPt;
                     prevRightExtent = Math.Max(itemOriginX + composed.CombinedBoundsPt.Right, cursorX);
@@ -265,31 +342,25 @@ public sealed class SingleLineLayoutEngine
                     hasItems = true;
                     break;
                 }
+
+                case SoftLineBreak softBreak:
+                {
+                    FlushRow(softBreak);
+                    break;
+                }
             }
         }
 
-        // Normalize vertically so top of the line starts at Y = 0.0.
-        var minTop = 0.0;
-        var maxBottom = defaultMusicStyle.FontSizePt;
-        if (rawFragments.Count > 0)
+        if (!hasFlushedAnyRow || rowFragments.Count > 0)
         {
-            minTop = rawFragments.Min(static f => f.BoundsPt.Top);
-            maxBottom = rawFragments.Max(static f => f.BoundsPt.Bottom);
+            FlushRow(trailingBreak: null);
         }
 
-        var baselineYPt = Math.Max(0.0, -minTop);
-        var normalizedRuns = ShiftRunsVertically(rawGlyphRuns, baselineYPt);
-        var normalizedFragments = ShiftFragmentsVertically(rawFragments, baselineYPt);
+        var normalizedRuns = allRuns.ToImmutable();
+        var normalizedFragments = allFragments.ToImmutable();
 
-        var lineRight = normalizedFragments.Length > 0
-            ? Math.Max(cursorX, normalizedFragments.Max(static f => f.BoundsPt.Right))
-            : originXPt;
-        var lineBottom = normalizedFragments.Length > 0
-            ? Math.Max(baselineYPt, maxBottom + baselineYPt)
-            : defaultMusicStyle.FontSizePt;
-
-        var lineBounds = new RectPt(originXPt, 0.0, Math.Max(0.0, lineRight - originXPt), lineBottom);
-        var line = new LineLayout(lineIndex, lineBounds, baselineYPt, normalizedRuns);
+        var lineBounds = new RectPt(originXPt, 0.0, Math.Max(0.0, maxLineRight - originXPt), maxLineBottom);
+        var line = new LineLayout(lineIndex, lineBounds, firstRowBaselineYPt, normalizedRuns);
 
         var hitTargets = normalizedFragments
             .Select(static f => new HitTestTarget(

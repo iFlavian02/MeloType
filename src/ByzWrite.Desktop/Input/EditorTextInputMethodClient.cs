@@ -42,21 +42,8 @@ public sealed class EditorTextInputMethodClient : TextInputMethodClient
     {
         get
         {
-            if (_controller.Session.Mode == EditorMode.Lyrics &&
-                _controller.Session.LyricsState.HasTargetCluster)
-            {
-                var lyricsState = _controller.Session.LyricsState;
-                var startUtf16 = GraphemeHelper.GraphemeToUtf16Index(
-                    lyricsState.DraftText,
-                    lyricsState.SelectionStartGrapheme);
-                var endUtf16 = GraphemeHelper.GraphemeToUtf16Index(
-                    lyricsState.DraftText,
-                    lyricsState.SelectionEndGrapheme);
-                return new TextSelection(startUtf16, endUtf16);
-            }
-
-            _ = _controller.Session.GetSurroundingTextForIme(out var caretUtf16);
-            return new TextSelection(caretUtf16, caretUtf16);
+            _ = _controller.Session.GetSurroundingTextForIme(out var startUtf16, out var endUtf16);
+            return new TextSelection(startUtf16, endUtf16);
         }
         set
         {

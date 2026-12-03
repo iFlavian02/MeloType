@@ -107,6 +107,17 @@ public static class UiStrings
     public static string IsonEndOfSectionNotice => Get(nameof(IsonEndOfSectionNotice));
     public static string ActiveClusterIsonPrefix => Get(nameof(ActiveClusterIsonPrefix));
 
+    public static string FreeTextStyleSectionTitle => Get(nameof(FreeTextStyleSectionTitle));
+    public static string FreeTextActiveStyleLabel => Get(nameof(FreeTextActiveStyleLabel));
+    public static string FreeTextColorSectionTitle => Get(nameof(FreeTextColorSectionTitle));
+    public static string FreeTextBreaksSectionTitle => Get(nameof(FreeTextBreaksSectionTitle));
+    public static string FreeTextParagraphBreakButton => Get(nameof(FreeTextParagraphBreakButton));
+    public static string FreeTextSoftBreakButton => Get(nameof(FreeTextSoftBreakButton));
+    public static string FreeTextBoldTooltip => Get(nameof(FreeTextBoldTooltip));
+    public static string FreeTextItalicTooltip => Get(nameof(FreeTextItalicTooltip));
+    public static string FreeTextUnderlineTooltip => Get(nameof(FreeTextUnderlineTooltip));
+    public static string FreeTextParagraphPrefix => Get(nameof(FreeTextParagraphPrefix));
+
     public static string GetModeLabel(EditorMode mode) => mode switch
     {
         EditorMode.Neume => ModeNeumeLabel,
