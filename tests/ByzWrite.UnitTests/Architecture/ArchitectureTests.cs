@@ -8,6 +8,7 @@ using ByzWrite.Infrastructure;
 using ByzWrite.Layout;
 using ByzWrite.Layout.Composition;
 using ByzWrite.Layout.Contracts;
+using ByzWrite.Layout.HitTesting;
 using ByzWrite.Layout.Lines;
 using ByzWrite.Playback;
 using ByzWrite.Playback.Contracts;
@@ -167,6 +168,7 @@ public sealed class ArchitectureTests
             typeof(SingleLineLayoutResult),
             typeof(LineFragment),
             typeof(ComponentHitBox),
+            typeof(LineHitTestResult),
             typeof(PerformanceTimeline),
             typeof(PerformanceEvent),
             typeof(RationalBeat),

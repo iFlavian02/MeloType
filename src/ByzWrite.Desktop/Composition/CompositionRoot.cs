@@ -1,5 +1,6 @@
 using ByzWrite.Application.Editing;
 using ByzWrite.Application.Services;
+using ByzWrite.Desktop.Controls;
 using ByzWrite.Desktop.ViewModels;
 using ByzWrite.Desktop.Views;
 using ByzWrite.Infrastructure.DependencyInjection;
@@ -28,6 +29,7 @@ public static class CompositionRoot
 
         services.AddSingleton<IEditorShellController, EditorShellController>();
         services.AddSingleton<IBackendRuntimeRegistry, BackendRuntimeRegistry>();
+        services.AddSingleton<ILinePreviewPainter, SkiaLinePreviewPainter>();
 
         services.AddTransient<MainViewModel>();
         services.AddTransient<MainWindow>();

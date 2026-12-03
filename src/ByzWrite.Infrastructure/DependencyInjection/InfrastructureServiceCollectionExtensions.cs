@@ -5,6 +5,7 @@ using ByzWrite.Infrastructure.Fonts;
 using ByzWrite.Infrastructure.Logging;
 using ByzWrite.Infrastructure.Pdf;
 using ByzWrite.Infrastructure.Recognition;
+using ByzWrite.Infrastructure.Rendering;
 using ByzWrite.Infrastructure.Storage;
 using ByzWrite.Layout.Composition;
 using ByzWrite.Layout.Contracts;
@@ -35,6 +36,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<ClusterComposer>();
         services.AddSingleton<INotationMetrics>(static sp => sp.GetRequiredService<ClusterComposer>());
         services.AddSingleton<SingleLineLayoutEngine>();
+        services.AddSingleton<SkiaDisplayListRenderer>();
         services.AddSingleton<IPdfRuntimeService, SkiaPdfRuntimeService>();
         services.AddSingleton<IAudioBackendService, SoundFlowAudioBackendService>();
         services.AddSingleton<IRecognitionBackendService, DefaultRecognitionBackendService>();

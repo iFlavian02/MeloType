@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "PLAN/status.md": {
-    "mtime": 1796296653.3570983,
-    "seen": 1796296660.0856173,
-    "ast_hash": "a599b3126fcd2e6d1ea6ad0c5ea5dd4f",
+    "mtime": 1796296835.0860755,
+    "seen": 1796296846.001186,
+    "ast_hash": "d85d9d09a61442cf12cc5f31d9ed2ed1",
     "semantic_hash": ""
   },
   "Assets/fonts/EZ-CharacterTables.pdf": {
@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/ByzWrite.Desktop.csproj": {
-    "mtime": 1796251831.3726668,
-    "seen": 1796252722.1123157,
-    "ast_hash": "a34a6b301d91538bd2d6f97b7a6481c2",
+    "mtime": 1796296705.4989753,
+    "seen": 1796296846.0009158,
+    "ast_hash": "24eabcb93eb97bd19c09ee22c9d5f9d5",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Program.cs": {
@@ -612,9 +612,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/ByzWrite.DesktopTests.csproj": {
-    "mtime": 1796251831.38028,
-    "seen": 1796252722.1123374,
-    "ast_hash": "0e9750333234a72a3b43cbc47b1b433d",
+    "mtime": 1796296735.340132,
+    "seen": 1796296846.0010266,
+    "ast_hash": "ed67c2ec5a7b1f72d8d57946e34455d8",
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/DesktopSmokeTests.cs": {
@@ -648,9 +648,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Architecture/ArchitectureTests.cs": {
-    "mtime": 1796296590.89863,
-    "seen": 1796296660.0855722,
-    "ast_hash": "9c9f0948925a1c78a501bbf15d82a365",
+    "mtime": 1796296732.4233606,
+    "seen": 1796296846.0010867,
+    "ast_hash": "47563e7c4716b2c7ae1e3f910f6aed55",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/ByzWrite.UnitTests.csproj": {
@@ -792,9 +792,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Composition/CompositionRoot.cs": {
-    "mtime": 1796251831.3726668,
-    "seen": 1796252722.1123164,
-    "ast_hash": "dc25f4f71ffe98213339d089032d8cb1",
+    "mtime": 1796296709.183899,
+    "seen": 1796296846.0009189,
+    "ast_hash": "77475ddaad0a711c627d76ac70c9e855",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Audio/SoundFlowAudioBackendService.cs": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/DependencyInjection/InfrastructureServiceCollectionExtensions.cs": {
-    "mtime": 1796296570.9018774,
-    "seen": 1796296660.0855126,
-    "ast_hash": "8ec34f72866a3eaa206bd41f69945ca8",
+    "mtime": 1796296695.14972,
+    "seen": 1796296846.000945,
+    "ast_hash": "9ae7f9b24d61596e85943a9d5cc08ad0",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Fonts/HarfBuzzFontAssetDiscoveryService.cs": {
@@ -1494,50 +1494,50 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Fixtures/Golden/S03.3/cluster_apostrophos_narrow_klasma_lyrics.json": {
-    "mtime": 1796296633.1616173,
-    "seen": 1796296660.0855558,
+    "mtime": 1796296822.8940334,
+    "seen": 1796296846.0010464,
     "ast_hash": "dea4319fd76aa304a5e6b16469358c64",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Fixtures/Golden/S03.3/cluster_oligon_fthora_ison_lyrics.json": {
-    "mtime": 1796296633.1866677,
-    "seen": 1796296660.0855567,
+    "mtime": 1796296822.9225013,
+    "seen": 1796296846.0010486,
     "ast_hash": "b9ba047e844dba4350264af979e1528e",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Fixtures/Golden/S03.3/cluster_oligon_kentima_above_gorgon_raised.json": {
-    "mtime": 1796296633.2151947,
-    "seen": 1796296660.0855577,
+    "mtime": 1796296822.9511044,
+    "seen": 1796296846.0010507,
     "ast_hash": "fe9d89f2b3721f75a7168f97614f7c0d",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Fixtures/Golden/S03.3/cluster_oligon_klasma_above_lyrics.json": {
-    "mtime": 1796296633.1510673,
-    "seen": 1796296660.085559,
+    "mtime": 1796296822.884276,
+    "seen": 1796296846.0010529,
     "ast_hash": "a99e741ee8c965ede575b1bc5aa48ad5",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Fixtures/Golden/S03.3/cluster_oligon_klasma_gorgon_combo.json": {
-    "mtime": 1796296633.1696882,
-    "seen": 1796296660.0855596,
+    "mtime": 1796296822.9041023,
+    "seen": 1796296846.001055,
     "ast_hash": "cd649ce2b02b802fe8c7326160cd9dc0",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Fixtures/Golden/S03.3/cluster_oligon_psifiston_below_lyrics.json": {
-    "mtime": 1796296633.1793768,
-    "seen": 1796296660.0855606,
+    "mtime": 1796296822.9125085,
+    "seen": 1796296846.001057,
     "ast_hash": "ac192f37b30c2a1dd9941ec6a5f5a4c7",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Fixtures/Golden/S03.3/cluster_oxeia_klasma_multifont.json": {
-    "mtime": 1796296633.207168,
-    "seen": 1796296660.0855613,
+    "mtime": 1796296822.9421465,
+    "seen": 1796296846.0010588,
     "ast_hash": "96783d738576f0ff3b97ab6bf472f3d1",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Fixtures/Golden/S03.3/cluster_petaste_ison_stop_long_syllable.json": {
-    "mtime": 1796296633.1964357,
-    "seen": 1796296660.0855622,
+    "mtime": 1796296822.9315183,
+    "seen": 1796296846.0010607,
     "ast_hash": "817da809173d4330effff6e46bdaa7b3",
     "semantic_hash": ""
   },
@@ -1578,20 +1578,20 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Fixtures/Golden/S03.4/mixed_row_long_syllable_spacing.json": {
-    "mtime": 1796296633.1611109,
-    "seen": 1796296660.0855632,
+    "mtime": 1796296822.8920243,
+    "seen": 1796296846.0010624,
     "ast_hash": "3f4b8a7adec8f4c621d1e20c8e1e76b8",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Fixtures/Golden/S03.4/mixed_row_neume_text_neume.json": {
-    "mtime": 1796296633.1510673,
-    "seen": 1796296660.085564,
+    "mtime": 1796296822.8822677,
+    "seen": 1796296846.0010645,
     "ast_hash": "10922f0a1cf3959c0c8d1dbf8e753e5d",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Fixtures/Golden/S03.4/mixed_row_romanian_and_polytonic_greek.json": {
-    "mtime": 1796296633.1696882,
-    "seen": 1796296660.0855649,
+    "mtime": 1796296822.9031005,
+    "seen": 1796296846.0010662,
     "ast_hash": "8a6b457dc822560ebb8f4d4749f515b3",
     "semantic_hash": ""
   },
@@ -1611,6 +1611,84 @@
     "mtime": 1796296566.1939905,
     "seen": 1796296660.0856376,
     "ast_hash": "cd12695a7da28296a0d87fc650965772",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Desktop/Composition/SkiaLinePreviewPainter.cs": {
+    "mtime": 1796296707.107505,
+    "seen": 1796296846.0009224,
+    "ast_hash": "93948ff21ae946d0593e8299b2720426",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Desktop/Controls/LinePreviewControl.cs": {
+    "mtime": 1796296775.3434446,
+    "seen": 1796296846.0009248,
+    "ast_hash": "be7b430f487fa60ce7f38cfe2296a116",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Infrastructure/Rendering/SkiaDisplayListRenderer.cs": {
+    "mtime": 1796296693.5459993,
+    "seen": 1796296846.0009778,
+    "ast_hash": "ac0f35ac556446b146a29d56e5878756",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Layout/HitTesting/LineHitTester.cs": {
+    "mtime": 1796296692.7307,
+    "seen": 1796296846.0010026,
+    "ast_hash": "efbe43ec08d8a823e4b05bc95c7356d4",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Layout/HitTesting/ViewportCoordinateTransform.cs": {
+    "mtime": 1796296691.4571187,
+    "seen": 1796296846.0010045,
+    "ast_hash": "0c82adb9db8e7571240bdb9f6b666fca",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.DesktopTests/LinePreviewControlTests.cs": {
+    "mtime": 1796296751.8011484,
+    "seen": 1796296846.001033,
+    "ast_hash": "93585274ee950a2e5549b06f4df802c2",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.IntegrationTests/Layout/HeadlessPngRenderTests.cs": {
+    "mtime": 1796296750.5925238,
+    "seen": 1796296846.001079,
+    "ast_hash": "1da4df932d374ae4167e838b4f467725",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.IntegrationTests/Layout/PngImageComparer.cs": {
+    "mtime": 1796296734.120534,
+    "seen": 1796296846.001083,
+    "ast_hash": "9b01ac6a3ed48179ece4c5dd4694c971",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Layout/LineHitTesterTests.cs": {
+    "mtime": 1796296733.3209288,
+    "seen": 1796296846.0011392,
+    "ast_hash": "2b1457fd50668792109aa05433ff1b62",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S03.5.md": {
+    "mtime": 1796296690.3414135,
+    "seen": 1796296846.0012329,
+    "ast_hash": "820cfc9b0301b41227848f3831ad2711",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.IntegrationTests/Fixtures/Golden/S03.5/mixed_row_long_syllable_spacing.png": {
+    "mtime": 1796296822.9541328,
+    "seen": 1796296846.0012589,
+    "ast_hash": "b3a1552ff5551b5624df65e2d96b0730",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.IntegrationTests/Fixtures/Golden/S03.5/mixed_row_neume_text_neume.png": {
+    "mtime": 1796296822.9076233,
+    "seen": 1796296846.0012608,
+    "ast_hash": "d732e66781ab1811eb3d8d997a51d1af",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.IntegrationTests/Fixtures/Golden/S03.5/mixed_row_romanian_and_polytonic_greek.png": {
+    "mtime": 1796296822.9779375,
+    "seen": 1796296846.0012631,
+    "ast_hash": "9f0e6b97856750625d77e795416bfd11",
     "semantic_hash": ""
   }
 }
