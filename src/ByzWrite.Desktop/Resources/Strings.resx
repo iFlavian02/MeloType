@@ -391,4 +391,19 @@
   <data name="MigratedLegacyNoticeFormat" xml:space="preserve">
     <value>Migrated legacy v{0} package to v{1} in memory. Use Save As to save a new copy without overwriting the original file.</value>
   </data>
+  <data name="RecoveryBannerMessageFormat" xml:space="preserve">
+    <value>Unsaved recovery snapshot found for "{0}" (rev {1}, autosaved {2}).</value>
+  </data>
+  <data name="RecoveryBannerRestoreButton" xml:space="preserve">
+    <value>Recover</value>
+  </data>
+  <data name="RecoveryBannerDiscardButton" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="RecoveredDocumentNoticeFormat" xml:space="preserve">
+    <value>Recovered unsaved edits (rev {0}). Original file was not overwritten; save manually to keep changes.</value>
+  </data>
+  <data name="StatusAutosaveSavedPrefix" xml:space="preserve">
+    <value>Autosaved</value>
+  </data>
 </root>

@@ -167,6 +167,37 @@
       </Grid>
     </Border>
 
+    <!-- Startup Recovery Banner -->
+    <Border Name="RecoveryBanner"
+            DockPanel.Dock="Top"
+            Padding="12,8"
+            BorderThickness="0,0,0,1"
+            BorderBrush="#D97706"
+            Background="#FEF3C7"
+            IsVisible="{Binding HasPendingRecovery}">
+      <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Right"
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    Margin="12,0,0,0">
+          <Button Name="RecoveryRestoreButton"
+                  Focusable="False"
+                  Content="{x:Static res:UiStrings.RecoveryBannerRestoreButton}"
+                  Command="{Binding RecoverPendingSnapshotCommand}" />
+          <Button Name="RecoveryDiscardButton"
+                  Focusable="False"
+                  Content="{x:Static res:UiStrings.RecoveryBannerDiscardButton}"
+                  Command="{Binding DiscardPendingRecoveryCommand}" />
+        </StackPanel>
+        <TextBlock Name="RecoveryBannerText"
+                   VerticalAlignment="Center"
+                   Foreground="#92400E"
+                   FontWeight="SemiBold"
+                   TextWrapping="Wrap"
+                   Text="{Binding PendingRecoveryMessage}" />
+      </DockPanel>
+    </Border>
+
     <!-- Status Bar -->
     <Border Name="StatusBar"
             DockPanel.Dock="Bottom"
@@ -184,10 +215,14 @@
                    Margin="16,0,16,0"
                    Text="{Binding DocumentStatusText}"
                    Opacity="0.8" />
-        <TextBlock Name="StatusRevisionText"
-                   Grid.Column="2"
-                   Text="{Binding RevisionStatusText}"
-                   Opacity="0.8" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12">
+          <TextBlock Name="StatusAutosaveText"
+                     Text="{Binding AutosaveStatusText}"
+                     Opacity="0.8" />
+          <TextBlock Name="StatusRevisionText"
+                     Text="{Binding RevisionStatusText}"
+                     Opacity="0.8" />
+        </StackPanel>
       </Grid>
     </Border>
 

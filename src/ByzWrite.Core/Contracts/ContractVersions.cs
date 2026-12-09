@@ -21,6 +21,7 @@ public static class ContractVersions
     public const string TranscriptionContractVersion = "1.0.0";
     public const string NotationCatalogSchemaVersion = "1.0.0";
     public const string NotationFontProfileSchemaVersion = "1.0.0";
+    public const string RecoveryMetadataSchemaVersion = "1.0.0";
 
     public static readonly SemanticVersion CurrentProjectPackageVersion = new(1, 0, 0);
     public static readonly SemanticVersion CurrentBookDocumentVersion = new(1, 0, 0);
@@ -35,6 +36,9 @@ public static class ContractVersions
         => ClassifyV1ContractVersion(rawVersion);
 
     public static SchemaVersionClassification ClassifyDocumentVersion(string? rawVersion)
+        => ClassifyV1ContractVersion(rawVersion);
+
+    public static SchemaVersionClassification ClassifyRecoveryMetadataVersion(string? rawVersion)
         => ClassifyV1ContractVersion(rawVersion);
 
     private static SchemaVersionClassification ClassifyV1ContractVersion(string? rawVersion)

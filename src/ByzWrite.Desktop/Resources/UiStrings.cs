@@ -137,6 +137,11 @@ public static class UiStrings
     public static string ProjectDialogUnavailableMessage => Get(nameof(ProjectDialogUnavailableMessage));
     public static string MigrateLegacyFileButton => Get(nameof(MigrateLegacyFileButton));
     public static string MigratedLegacyNoticeFormat => Get(nameof(MigratedLegacyNoticeFormat));
+    public static string RecoveryBannerMessageFormat => Get(nameof(RecoveryBannerMessageFormat));
+    public static string RecoveryBannerRestoreButton => Get(nameof(RecoveryBannerRestoreButton));
+    public static string RecoveryBannerDiscardButton => Get(nameof(RecoveryBannerDiscardButton));
+    public static string RecoveredDocumentNoticeFormat => Get(nameof(RecoveredDocumentNoticeFormat));
+    public static string StatusAutosaveSavedPrefix => Get(nameof(StatusAutosaveSavedPrefix));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

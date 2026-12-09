@@ -30,6 +30,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IFileSystemService, LocalFileSystemService>();
         services.AddSingleton<IAtomicFileCommitter, LocalAtomicFileCommitter>();
         services.AddSingleton<IProjectStore, PsbookProjectStore>();
+        services.AddSingleton(_ => new RecoveryStoreOptions());
+        services.AddSingleton<IRecoveryStore, LocalRecoveryStore>();
         services.AddSingleton<IFontAssetDiscoveryService, HarfBuzzFontAssetDiscoveryService>();
         services.AddSingleton(_ => FontResolverOptions.CreateDefault());
         services.AddSingleton<DefaultFontResolver>();

@@ -31,7 +31,8 @@ public sealed class EditorSession : IDisposable
         NotationCatalog catalog,
         UndoHistoryOptions? undoOptions = null,
         Func<DateTimeOffset>? clock = null,
-        SessionId? sessionId = null)
+        SessionId? sessionId = null,
+        DocumentRevision? initialRevision = null)
     {
         ArgumentNullException.ThrowIfNull(initialDocument);
         ArgumentNullException.ThrowIfNull(catalog);
@@ -39,7 +40,9 @@ public sealed class EditorSession : IDisposable
         _catalog = catalog;
         _history = new UndoRedoHistory(undoOptions, clock);
         SessionId = sessionId ?? SessionId.New();
-        CurrentSnapshot = DocumentSnapshot.CreateInitial(initialDocument);
+        CurrentSnapshot = initialRevision is { } rev
+            ? new DocumentSnapshot(initialDocument, rev)
+            : DocumentSnapshot.CreateInitial(initialDocument);
 
         var firstBlockId = initialDocument.Blocks.Length > 0
             ? initialDocument.Blocks[0].Id

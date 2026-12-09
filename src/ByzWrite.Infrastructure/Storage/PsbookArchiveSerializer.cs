@@ -698,6 +698,68 @@ public static class PsbookArchiveSerializer
         }
     }
 
+    internal static bool TryPeekManifestSavedUtc(
+        Stream source,
+        ProjectArchiveLimits? limits,
+        out DateTimeOffset? savedUtc)
+    {
+        savedUtc = null;
+        var effectiveLimits = limits ?? ProjectArchiveLimits.Default;
+
+        try
+        {
+            using var archive = new ZipArchive(source, ZipArchiveMode.Read, leaveOpen: true);
+            if (archive.Entries.Count > effectiveLimits.MaxEntryCount)
+            {
+                return false;
+            }
+
+            ZipArchiveEntry? manifestEntry = null;
+            foreach (var entry in archive.Entries)
+            {
+                if (ProjectPackagePath.TryNormalizeEntryPath(entry.FullName, out var normalized, out _) &&
+                    string.Equals(normalized, ProjectPackagePath.ManifestEntryName, StringComparison.Ordinal))
+                {
+                    manifestEntry = entry;
+                    break;
+                }
+            }
+
+            if (manifestEntry is null)
+            {
+                return false;
+            }
+
+            long totalBytes = 0;
+            var manifestRead = ReadBoundedUtf8Entry(
+                manifestEntry,
+                effectiveLimits.MaxManifestBytes,
+                effectiveLimits,
+                ref totalBytes);
+            if (manifestRead.IsFailure)
+            {
+                return false;
+            }
+
+            var manifestResult = ProjectManifestJsonCodec.Deserialize(manifestRead.Value);
+            if (manifestResult.IsSuccess)
+            {
+                savedUtc = manifestResult.Value.SavedUtc;
+                return savedUtc.HasValue;
+            }
+
+            return false;
+        }
+        catch (InvalidDataException)
+        {
+            return false;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+    }
+
     private static Diagnostic? FindMissingReferencedAsset(
         BookDocument document,
         Dictionary<AssetId, AssetReference> docAssetsById,

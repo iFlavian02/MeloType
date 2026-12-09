@@ -8,6 +8,12 @@ using ByzWrite.Core.Validation;
 
 namespace ByzWrite.Application.Editing;
 
+public sealed record ManualSaveCompletedEventArgs(
+    DocumentRevision SavedRevision,
+    string FilePath,
+    ProjectManifest Manifest,
+    string? ConsumedRecoveryId);
+
 /// <summary>
 /// Manages the persistence lifecycle (<c>New</c>, <c>Open</c>, <c>Save</c>, <c>Save As</c>) of an active <see cref="EditorSession"/>.
 /// </summary>
@@ -20,16 +26,24 @@ public sealed class ProjectDocumentWorkspace : IDisposable
         ProjectManifest? lastManifest,
         ProjectMigrationReport? migrationReport = null,
         string? migratedFromFilePath = null,
-        bool requiresSaveAs = false)
+        bool requiresSaveAs = false,
+        DocumentRevision? lastSavedRevision = null,
+        RecoverySnapshotMetadata? recoveredFromSnapshot = null,
+        bool hasUnsavedRecoveryChanges = false,
+        DateTimeOffset? originalFileLastWriteUtc = null)
     {
         Session = session;
         CurrentFilePath = string.IsNullOrWhiteSpace(currentFilePath) ? null : Path.GetFullPath(currentFilePath);
         PackageAssets = packageAssets.IsDefault ? ImmutableArray<ProjectAssetPayload>.Empty : packageAssets;
         LastManifest = lastManifest;
-        LastSavedRevision = session.DocumentRevision;
+        LastSavedRevision = lastSavedRevision ?? session.DocumentRevision;
         MigrationReport = migrationReport;
         MigratedFromFilePath = string.IsNullOrWhiteSpace(migratedFromFilePath) ? null : Path.GetFullPath(migratedFromFilePath);
         RequiresSaveAs = requiresSaveAs;
+        RecoveredFromSnapshot = recoveredFromSnapshot;
+        HasUnsavedRecoveryChanges = hasUnsavedRecoveryChanges;
+        OriginalFileLastWriteUtc = originalFileLastWriteUtc?.ToUniversalTime()
+            ?? TryGetFileLastWriteTimeUtc(CurrentFilePath);
     }
 
     public EditorSession Session { get; }
@@ -54,8 +68,21 @@ public sealed class ProjectDocumentWorkspace : IDisposable
 
     public bool RequiresSaveAs { get; private set; }
 
+    public RecoverySnapshotMetadata? RecoveredFromSnapshot { get; private set; }
+
+    public bool IsRecovered => RecoveredFromSnapshot is not null;
+
+    public bool HasUnsavedRecoveryChanges { get; private set; }
+
+    public DateTimeOffset? OriginalFileLastWriteUtc { get; private set; }
+
+    public DateTimeOffset? OriginalManifestSavedUtc => LastManifest?.SavedUtc;
+
+    public event EventHandler<ManualSaveCompletedEventArgs>? ManualSaveCompleted;
+
     public bool IsDirty
         => RequiresSaveAs
+           || HasUnsavedRecoveryChanges
            || Session.DocumentRevision != LastSavedRevision
            || (CurrentFilePath is null && Session.DocumentRevision != DocumentRevision.Initial);
 
@@ -184,9 +211,16 @@ public sealed class ProjectDocumentWorkspace : IDisposable
             return saveResult;
         }
 
+        var consumedRecoveryId = RecoveredFromSnapshot?.RecoveryId;
+        HasUnsavedRecoveryChanges = false;
+        RecoveredFromSnapshot = null;
         LastSavedRevision = Session.DocumentRevision;
         LastManifest = saveResult.Value;
+        OriginalFileLastWriteUtc = TryGetFileLastWriteTimeUtc(CurrentFilePath);
         PackageAssets = requiredAssets;
+        ManualSaveCompleted?.Invoke(
+            this,
+            new ManualSaveCompletedEventArgs(LastSavedRevision, CurrentFilePath, saveResult.Value, consumedRecoveryId));
         return saveResult;
     }
 
@@ -243,17 +277,117 @@ public sealed class ProjectDocumentWorkspace : IDisposable
             return saveResult;
         }
 
+        var consumedRecoveryId = RecoveredFromSnapshot?.RecoveryId;
+        RequiresSaveAs = false;
+        HasUnsavedRecoveryChanges = false;
+        RecoveredFromSnapshot = null;
+        CurrentFilePath = fullTargetPath;
+        LastSavedRevision = Session.DocumentRevision;
+        LastManifest = saveResult.Value;
+        OriginalFileLastWriteUtc = TryGetFileLastWriteTimeUtc(fullTargetPath);
+        PackageAssets = requiredAssets;
+
         if (isIndependentCopy)
         {
             Session.RebindDocumentId(documentToSave.DocumentId);
         }
 
-        RequiresSaveAs = false;
-        CurrentFilePath = fullTargetPath;
-        LastSavedRevision = Session.DocumentRevision;
-        LastManifest = saveResult.Value;
-        PackageAssets = requiredAssets;
+        ManualSaveCompleted?.Invoke(
+            this,
+            new ManualSaveCompletedEventArgs(LastSavedRevision, fullTargetPath, saveResult.Value, consumedRecoveryId));
         return saveResult;
+    }
+
+    public RecoveryWriteRequest BuildRecoveryWriteRequest()
+    {
+        var snapshot = Session.CurrentSnapshot;
+        var requiredAssets = FilterRequiredAssets(snapshot.Document);
+        return new RecoveryWriteRequest(
+            SessionId.Value,
+            SessionId,
+            snapshot.Document,
+            snapshot.Revision,
+            LastSavedRevision,
+            CurrentFilePath,
+            OriginalFileLastWriteUtc,
+            OriginalManifestSavedUtc,
+            requiredAssets);
+    }
+
+    public static async Task<Result<ProjectDocumentWorkspace, Diagnostic>> RecoverAsync(
+        string recoveryId,
+        IRecoveryStore recoveryStore,
+        NotationCatalog catalog,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(recoveryStore);
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        if (string.IsNullOrWhiteSpace(recoveryId))
+        {
+            return Result.Fail<ProjectDocumentWorkspace>(
+                DiagnosticCodes.RecoveryInvalidMetadata,
+                "Recovery ID cannot be empty.");
+        }
+
+        var loadResult = await recoveryStore.LoadSnapshotAsync(recoveryId, cancellationToken).ConfigureAwait(false);
+        if (loadResult.IsFailure)
+        {
+            return Result.Fail<ProjectDocumentWorkspace>(loadResult.Error);
+        }
+
+        var snapshot = loadResult.Value;
+        if (snapshot.Freshness == RecoveryFreshnessStatus.SupersededByNewerManualSave)
+        {
+            return Result.Fail<ProjectDocumentWorkspace>(
+                DiagnosticCodes.RecoveryStaleSnapshot,
+                "Recovery snapshot is older than the manually saved file on disk and cannot replace it.",
+                snapshot.Metadata.OriginalFilePath ?? recoveryId);
+        }
+
+        var session = new EditorSession(
+            snapshot.Package.Document,
+            catalog,
+            initialRevision: snapshot.Metadata.DocumentRevision);
+
+        var workspace = new ProjectDocumentWorkspace(
+            session,
+            currentFilePath: snapshot.Metadata.OriginalFilePath,
+            snapshot.Package.Assets,
+            snapshot.Package.Manifest,
+            lastSavedRevision: snapshot.Metadata.BaseSavedRevision,
+            recoveredFromSnapshot: snapshot.Metadata,
+            hasUnsavedRecoveryChanges: true,
+            originalFileLastWriteUtc: snapshot.Metadata.OriginalFileLastWriteUtc);
+
+        return Result.Ok(workspace);
+    }
+
+    private static DateTimeOffset? TryGetFileLastWriteTimeUtc(string? filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath))
+        {
+            return null;
+        }
+
+        try
+        {
+            return File.Exists(filePath)
+                ? File.GetLastWriteTimeUtc(filePath)
+                : null;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
+        }
+        catch (NotSupportedException)
+        {
+            return null;
+        }
     }
 
     private void PrepareSessionForSnapshot()

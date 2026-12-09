@@ -33,9 +33,13 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private readonly IInternalClipboard _clipboard;
     private readonly IProjectStore? _projectStore;
     private readonly IProjectFileDialogService? _fileDialogService;
+    private readonly IRecoveryStore? _recoveryStore;
+    private readonly AutosaveOptions _autosaveOptions;
+    private readonly SynchronizationContext? _uiSyncContext;
     private ProjectDocumentWorkspace? _workspace;
     private string? _pendingLegacyMigrationPath;
     private bool _syncingMode;
+    private bool _disposed;
 
     public MainViewModel(
         IEditorShellController shellController,
@@ -46,7 +50,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         ILinePreviewPainter? linePreviewPainter = null,
         IInternalClipboard? clipboard = null,
         IProjectStore? projectStore = null,
-        IProjectFileDialogService? fileDialogService = null)
+        IProjectFileDialogService? fileDialogService = null,
+        IRecoveryStore? recoveryStore = null,
+        AutosaveOptions? autosaveOptions = null)
     {
         ArgumentNullException.ThrowIfNull(shellController);
         ArgumentNullException.ThrowIfNull(backendRegistry);
@@ -61,6 +67,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _clipboard = clipboard ?? new InMemoryClipboard();
         _projectStore = projectStore;
         _fileDialogService = fileDialogService;
+        _recoveryStore = recoveryStore;
+        _autosaveOptions = autosaveOptions ?? new AutosaveOptions();
+        _uiSyncContext = SynchronizationContext.Current;
 
         _shellController.StateChanged += OnShellStateChanged;
         ApplyShellState(_shellController.CurrentState);
@@ -74,6 +83,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public EditorSession? ActiveSession { get; private set; }
 
     public ProjectDocumentWorkspace? ActiveWorkspace => _workspace;
+
+    public AutosaveCoordinator? ActiveAutosaveCoordinator { get; private set; }
 
     public SessionId? ActiveSessionId => _workspace?.SessionId;
 
@@ -149,6 +160,21 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial bool HasPendingLegacyMigration { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasPendingRecovery { get; private set; }
+
+    [ObservableProperty]
+    public partial string PendingRecoveryMessage { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial RecoverySnapshotCandidate? PendingRecoveryCandidate { get; private set; }
+
+    [ObservableProperty]
+    public partial int PendingRecoveryCount { get; private set; }
+
+    [ObservableProperty]
+    public partial string AutosaveStatusText { get; private set; } = string.Empty;
 
     [ObservableProperty]
     public partial bool ReplaceConflictingComponents { get; set; }
@@ -430,6 +456,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        if (ActiveAutosaveCoordinator is not null)
+        {
+            await ActiveAutosaveCoordinator.WaitForIdleAsync();
+        }
+
+        AutosaveStatusText = string.Empty;
         ClearFeedback();
         RefreshDocumentIdentityDisplay();
     }
@@ -484,8 +516,138 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        if (ActiveAutosaveCoordinator is not null)
+        {
+            await ActiveAutosaveCoordinator.WaitForIdleAsync();
+        }
+
+        AutosaveStatusText = string.Empty;
         ClearFeedback();
         RefreshDocumentIdentityDisplay();
+    }
+
+    public async Task CheckForRecoveryAsync(CancellationToken cancellationToken = default)
+    {
+        if (_disposed || _recoveryStore is null)
+        {
+            ClearPendingRecovery();
+            return;
+        }
+
+        var listResult = await _recoveryStore.ListSnapshotsAsync(cancellationToken);
+        if (listResult.IsFailure)
+        {
+            ClearPendingRecovery();
+            return;
+        }
+
+        var activeRecoveredId = _workspace?.RecoveredFromSnapshot?.RecoveryId;
+        var activeSessionId = _workspace?.SessionId.Value;
+
+        var actionable = new List<RecoverySnapshotCandidate>();
+        foreach (var candidate in listResult.Value)
+        {
+            if (candidate.Freshness == RecoveryFreshnessStatus.SupersededByNewerManualSave)
+            {
+                _ = await _recoveryStore.DeleteSnapshotAsync(candidate.Metadata.RecoveryId, cancellationToken);
+                continue;
+            }
+
+            if (string.Equals(candidate.Metadata.RecoveryId, activeRecoveredId, StringComparison.Ordinal) ||
+                string.Equals(candidate.Metadata.RecoveryId, activeSessionId, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            if (candidate.IsActionable)
+            {
+                actionable.Add(candidate);
+            }
+        }
+
+        if (actionable.Count == 0)
+        {
+            ClearPendingRecovery();
+            return;
+        }
+
+        var primary = actionable[0];
+        var displayName = !string.IsNullOrWhiteSpace(primary.Metadata.OriginalFilePath)
+            ? Path.GetFileName(primary.Metadata.OriginalFilePath)
+            : string.IsNullOrWhiteSpace(primary.Metadata.DocumentTitle)
+                ? UiStrings.UntitledDocumentTitle
+                : primary.Metadata.DocumentTitle;
+
+        PendingRecoveryCandidate = primary;
+        PendingRecoveryCount = actionable.Count;
+        PendingRecoveryMessage = UiStrings.RecoveryBannerMessageFormat
+            .Replace("{0}", displayName, StringComparison.Ordinal)
+            .Replace("{1}", primary.Metadata.DocumentRevision.Value.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{2}", primary.Metadata.AutosavedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        HasPendingRecovery = true;
+    }
+
+    [RelayCommand]
+    private async Task RecoverPendingSnapshotAsync()
+    {
+        var candidate = PendingRecoveryCandidate;
+        if (candidate is null || _recoveryStore is null || _catalogProvider is null)
+        {
+            return;
+        }
+
+        var catalogResult = _catalogProvider.LoadCatalog();
+        if (catalogResult.IsFailure)
+        {
+            SetFeedback(catalogResult.Error);
+            return;
+        }
+
+        var recoverResult = await ProjectDocumentWorkspace.RecoverAsync(
+            candidate.Metadata.RecoveryId,
+            _recoveryStore,
+            catalogResult.Value);
+
+        if (recoverResult.IsFailure)
+        {
+            if (recoverResult.Error.Code == DiagnosticCodes.RecoveryStaleSnapshot)
+            {
+                _ = await _recoveryStore.DeleteSnapshotAsync(candidate.Metadata.RecoveryId);
+                await CheckForRecoveryAsync();
+            }
+
+            SetFeedback(recoverResult.Error);
+            return;
+        }
+
+        var workspace = recoverResult.Value;
+        AttachWorkspace(workspace);
+        var notice = UiStrings.RecoveredDocumentNoticeFormat
+            .Replace("{0}", workspace.Session.DocumentRevision.Value.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        SetInfoFeedback(notice);
+        await CheckForRecoveryAsync();
+    }
+
+    [RelayCommand]
+    private async Task DiscardPendingRecoveryAsync()
+    {
+        var candidate = PendingRecoveryCandidate;
+        if (candidate is null || _recoveryStore is null)
+        {
+            ClearPendingRecovery();
+            return;
+        }
+
+        _ = await _recoveryStore.DeleteSnapshotAsync(candidate.Metadata.RecoveryId);
+        await CheckForRecoveryAsync();
+    }
+
+    private void ClearPendingRecovery()
+    {
+        PendingRecoveryCandidate = null;
+        PendingRecoveryCount = 0;
+        PendingRecoveryMessage = string.Empty;
+        HasPendingRecovery = false;
     }
 
     private void AttachWorkspace(ProjectDocumentWorkspace workspace)
@@ -503,13 +665,63 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         ActiveSession = session;
         ActiveInputController = controller;
 
+        if (_recoveryStore is not null)
+        {
+            var coordinator = new AutosaveCoordinator(workspace, _recoveryStore, _logger, _autosaveOptions);
+            coordinator.StateChanged += OnAutosaveStateChanged;
+            ActiveAutosaveCoordinator = coordinator;
+        }
+
         PopulatePalette(controller.NeumeKeys);
         IsonPaletteItems = controller.IsonKeys.PaletteItems;
 
         HasOpenDocument = true;
+        AutosaveStatusText = string.Empty;
         ClearFeedback();
         RefreshSessionState();
         FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnAutosaveStateChanged(object? sender, AutosaveState state)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (_uiSyncContext is not null && SynchronizationContext.Current != _uiSyncContext)
+        {
+            _uiSyncContext.Post(
+                static s =>
+                {
+                    var tuple = ((MainViewModel Vm, AutosaveState State))s!;
+                    if (!tuple.Vm._disposed)
+                    {
+                        tuple.Vm.ApplyAutosaveState(tuple.State);
+                    }
+                },
+                (this, state));
+            return;
+        }
+
+        ApplyAutosaveState(state);
+    }
+
+    private void ApplyAutosaveState(AutosaveState state)
+    {
+        if (state.LastError is not null)
+        {
+            AutosaveStatusText = state.LastError.Code;
+            return;
+        }
+
+        if (state.LastAutosavedRevision is { } rev)
+        {
+            AutosaveStatusText = $"{UiStrings.StatusAutosaveSavedPrefix} r{rev.Value.ToString(CultureInfo.InvariantCulture)}";
+            return;
+        }
+
+        AutosaveStatusText = string.Empty;
     }
 
     private static string BuildSuggestedFileName(string? title)
@@ -1323,6 +1535,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     private void DetachActiveSession()
     {
+        if (ActiveAutosaveCoordinator is not null)
+        {
+            ActiveAutosaveCoordinator.StateChanged -= OnAutosaveStateChanged;
+            ActiveAutosaveCoordinator.Dispose();
+            ActiveAutosaveCoordinator = null;
+        }
+
+        AutosaveStatusText = string.Empty;
+
         if (ActiveInputController is not null)
         {
             ActiveInputController.InputDispatched -= OnInputDispatched;
@@ -1353,6 +1574,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public void Dispose()
     {
+        _disposed = true;
         _shellController.StateChanged -= OnShellStateChanged;
         DetachActiveSession();
         _ = _logger;

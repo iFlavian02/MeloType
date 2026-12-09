@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
+        Opened += OnWindowOpened;
         Closed += OnWindowClosed;
     }
 
@@ -48,8 +49,26 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void OnWindowOpened(object? sender, EventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            try
+            {
+                await vm.CheckForRecoveryAsync();
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+        }
+    }
+
     private void OnWindowClosed(object? sender, EventArgs e)
     {
+        Opened -= OnWindowOpened;
         if (_fileDialogService is AvaloniaProjectFileDialogService avaloniaDialogs)
         {
             avaloniaDialogs.DetachTopLevel(this);

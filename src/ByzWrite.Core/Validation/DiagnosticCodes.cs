@@ -100,4 +100,12 @@ public static class DiagnosticCodes
     public const string PackageDuplicateEntry = "PKG_DUPLICATE_ENTRY";
     public const string PackageFontEmbeddingDisallowed = "PKG_FONT_EMBEDDING_DISALLOWED";
     public const string PackageIoError = "PKG_IO_ERROR";
+
+    // Autosave & recovery
+    public const string RecoveryIoError = "REC_IO_ERROR";
+    public const string RecoveryInvalidMetadata = "REC_INVALID_METADATA";
+    public const string RecoveryUnsupportedVersion = "REC_UNSUPPORTED_VERSION";
+    public const string RecoverySnapshotNotFound = "REC_SNAPSHOT_NOT_FOUND";
+    public const string RecoveryCorruptSnapshot = "REC_CORRUPT_SNAPSHOT";
+    public const string RecoveryStaleSnapshot = "REC_STALE_SNAPSHOT";
 }
