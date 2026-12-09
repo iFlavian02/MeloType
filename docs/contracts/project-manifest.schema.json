@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byzwrite.dev/schemas/project-manifest.schema.json",
+  "title": "ByzWrite ProjectManifest",
+  "description": "Versioned package manifest contract for ByzWrite (.psbook manifest.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "documentSchemaVersion",
+    "documentId",
+    "documentEntryPath",
+    "notationCatalogId",
+    "notationCatalogVersion",
+    "fontProfiles",
+    "assets"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "documentSchemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "documentId": { "type": "string", "minLength": 1 },
+    "documentEntryPath": { "type": "string", "minLength": 1 },
+    "notationCatalogId": { "type": "string", "minLength": 1 },
+    "notationCatalogVersion": { "type": "string", "minLength": 1 },
+    "fontProfiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profileId", "profileVersion", "embedded", "subFonts"],
+        "properties": {
+          "profileId": { "type": "string", "minLength": 1 },
+          "profileVersion": { "type": "string", "minLength": 1 },
+          "displayName": { "type": ["string", "null"] },
+          "embedded": { "type": "boolean" },
+          "subFonts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["subFontId", "fileName", "familyName"],
+              "properties": {
+                "subFontId": { "type": "string", "minLength": 1 },
+                "fileName": { "type": "string", "minLength": 1 },
+                "familyName": { "type": "string", "minLength": 1 },
+                "sha256": { "type": ["string", "null"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["assetId", "kind", "relativePath", "mediaType", "sha256", "byteLength"],
+        "properties": {
+          "assetId": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["Image", "Font", "SourceScan"] },
+          "relativePath": { "type": "string", "pattern": "^assets/.+" },
+          "mediaType": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "minLength": 1 },
+          "byteLength": { "type": "integer", "minimum": 0 },
+          "displayName": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "previewEntryPath": { "type": ["string", "null"] },
+    "applicationVersion": { "type": ["string", "null"] },
+    "savedUtc": { "type": ["string", "null"], "format": "date-time" }
+  }
+}

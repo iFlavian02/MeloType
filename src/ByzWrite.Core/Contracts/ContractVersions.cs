@@ -6,6 +6,7 @@ namespace ByzWrite.Core.Contracts;
 public static class ContractVersions
 {
     public const string BookDocumentSchemaVersion = "1.0.0";
+    public const string ProjectPackageFormatVersion = "1.0.0";
     public const string TranscriptionContractVersion = "1.0.0";
     public const string NotationCatalogSchemaVersion = "1.0.0";
     public const string NotationFontProfileSchemaVersion = "1.0.0";

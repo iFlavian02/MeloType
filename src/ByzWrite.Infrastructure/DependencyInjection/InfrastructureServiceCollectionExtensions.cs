@@ -1,3 +1,4 @@
+using ByzWrite.Application.Contracts;
 using ByzWrite.Application.Logging;
 using ByzWrite.Application.Services;
 using ByzWrite.Infrastructure.Audio;
@@ -27,6 +28,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IOperationLogger, StructuredOperationLogger>();
         services.AddSingleton<INotationCatalogProvider, FileNotationCatalogProvider>();
         services.AddSingleton<IFileSystemService, LocalFileSystemService>();
+        services.AddSingleton<IProjectStore, PsbookProjectStore>();
         services.AddSingleton<IFontAssetDiscoveryService, HarfBuzzFontAssetDiscoveryService>();
         services.AddSingleton(_ => FontResolverOptions.CreateDefault());
         services.AddSingleton<DefaultFontResolver>();

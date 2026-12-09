@@ -83,4 +83,16 @@ public static class DiagnosticCodes
 
     // Layout
     public const string LayoutManualOverlap = "LAYOUT_MANUAL_OVERLAP";
+
+    // Persistence & .psbook package
+    public const string PackageInvalidArchive = "PKG_INVALID_ARCHIVE";
+    public const string PackageMissingEntry = "PKG_MISSING_ENTRY";
+    public const string PackageInvalidManifest = "PKG_INVALID_MANIFEST";
+    public const string PackageUnsupportedVersion = "PKG_UNSUPPORTED_VERSION";
+    public const string PackageDocumentIdMismatch = "PKG_DOCUMENT_ID_MISMATCH";
+    public const string PackageInvalidAssetPath = "PKG_INVALID_ASSET_PATH";
+    public const string PackageAssetIntegrityMismatch = "PKG_ASSET_INTEGRITY_MISMATCH";
+    public const string PackageDuplicateEntry = "PKG_DUPLICATE_ENTRY";
+    public const string PackageFontEmbeddingDisallowed = "PKG_FONT_EMBEDDING_DISALLOWED";
+    public const string PackageIoError = "PKG_IO_ERROR";
 }
