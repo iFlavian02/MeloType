@@ -30,13 +30,15 @@ public sealed class EditorSession : IDisposable
         BookDocument initialDocument,
         NotationCatalog catalog,
         UndoHistoryOptions? undoOptions = null,
-        Func<DateTimeOffset>? clock = null)
+        Func<DateTimeOffset>? clock = null,
+        SessionId? sessionId = null)
     {
         ArgumentNullException.ThrowIfNull(initialDocument);
         ArgumentNullException.ThrowIfNull(catalog);
 
         _catalog = catalog;
         _history = new UndoRedoHistory(undoOptions, clock);
+        SessionId = sessionId ?? SessionId.New();
         CurrentSnapshot = DocumentSnapshot.CreateInitial(initialDocument);
 
         var firstBlockId = initialDocument.Blocks.Length > 0
@@ -46,6 +48,8 @@ public sealed class EditorSession : IDisposable
             CaretNavigator.Normalize(initialDocument, CaretPosition.AtBlockStart(firstBlockId)));
         ActiveMode = EditorMode.Neume;
     }
+
+    public SessionId SessionId { get; }
 
     public DocumentSnapshot CurrentSnapshot { get; private set; }
 
@@ -104,6 +108,26 @@ public sealed class EditorSession : IDisposable
     public event EventHandler<DocumentSnapshot>? SnapshotChanged;
 
     public event EventHandler? StateChanged;
+
+    /// <summary>
+    /// Rebinds the persistent <see cref="DocumentId"/> of the active document and its Undo/Redo entries
+    /// (used when <c>Save As</c> creates an independent copy), keeping <see cref="SessionId"/> and <see cref="DocumentRevision"/> unchanged.
+    /// </summary>
+    public void RebindDocumentId(DocumentId newDocumentId)
+    {
+        if (CurrentSnapshot.Document.DocumentId == newDocumentId)
+        {
+            return;
+        }
+
+        CurrentSnapshot = CurrentSnapshot with
+        {
+            Document = CurrentSnapshot.Document with { DocumentId = newDocumentId },
+        };
+        _history.RebindDocumentId(newDocumentId);
+        SnapshotChanged?.Invoke(this, CurrentSnapshot);
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     /// <summary>
     /// Switches the active editing mode without modifying the document or creating an Undo entry (EC13).

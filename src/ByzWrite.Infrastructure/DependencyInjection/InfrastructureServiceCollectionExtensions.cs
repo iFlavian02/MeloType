@@ -28,6 +28,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IOperationLogger, StructuredOperationLogger>();
         services.AddSingleton<INotationCatalogProvider, FileNotationCatalogProvider>();
         services.AddSingleton<IFileSystemService, LocalFileSystemService>();
+        services.AddSingleton<IAtomicFileCommitter, LocalAtomicFileCommitter>();
         services.AddSingleton<IProjectStore, PsbookProjectStore>();
         services.AddSingleton<IFontAssetDiscoveryService, HarfBuzzFontAssetDiscoveryService>();
         services.AddSingleton(_ => FontResolverOptions.CreateDefault());

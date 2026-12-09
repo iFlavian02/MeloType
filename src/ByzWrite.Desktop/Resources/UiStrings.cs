@@ -129,6 +129,12 @@ public static class UiStrings
     public static string VisualTargetIson => Get(nameof(VisualTargetIson));
     public static string VisualTargetLyrics => Get(nameof(VisualTargetLyrics));
     public static string VisualOffsetDefault => Get(nameof(VisualOffsetDefault));
+    public static string EmptyOpenDocumentButton => Get(nameof(EmptyOpenDocumentButton));
+    public static string DialogOpenProjectTitle => Get(nameof(DialogOpenProjectTitle));
+    public static string DialogSaveProjectTitle => Get(nameof(DialogSaveProjectTitle));
+    public static string DialogSaveProjectAsTitle => Get(nameof(DialogSaveProjectAsTitle));
+    public static string ProjectStoreUnavailableMessage => Get(nameof(ProjectStoreUnavailableMessage));
+    public static string ProjectDialogUnavailableMessage => Get(nameof(ProjectDialogUnavailableMessage));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

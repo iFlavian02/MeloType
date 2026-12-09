@@ -19,13 +19,15 @@ public sealed class PsbookProjectStore : IProjectStore
     private readonly INotationCatalogProvider _catalogProvider;
     private readonly IFontResolver _fontResolver;
     private readonly IOperationLogger _operationLogger;
+    private readonly IAtomicFileCommitter _fileCommitter;
     private readonly Func<DateTimeOffset> _clock;
 
     public PsbookProjectStore(
         INotationCatalogProvider catalogProvider,
         IFontResolver fontResolver,
-        IOperationLogger operationLogger)
-        : this(catalogProvider, fontResolver, operationLogger, static () => DateTimeOffset.UtcNow)
+        IOperationLogger operationLogger,
+        IAtomicFileCommitter? fileCommitter = null)
+        : this(catalogProvider, fontResolver, operationLogger, fileCommitter, static () => DateTimeOffset.UtcNow)
     {
     }
 
@@ -33,6 +35,7 @@ public sealed class PsbookProjectStore : IProjectStore
         INotationCatalogProvider catalogProvider,
         IFontResolver fontResolver,
         IOperationLogger operationLogger,
+        IAtomicFileCommitter? fileCommitter,
         Func<DateTimeOffset> clock)
     {
         ArgumentNullException.ThrowIfNull(catalogProvider);
@@ -43,6 +46,7 @@ public sealed class PsbookProjectStore : IProjectStore
         _catalogProvider = catalogProvider;
         _fontResolver = fontResolver;
         _operationLogger = operationLogger;
+        _fileCommitter = fileCommitter ?? LocalAtomicFileCommitter.Instance;
         _clock = clock;
     }
 
@@ -104,7 +108,7 @@ public sealed class PsbookProjectStore : IProjectStore
 
         try
         {
-            using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            using var stream = _fileCommitter.OpenReadStream(filePath);
             var readResult = PsbookArchiveSerializer.Read(stream, catalogResult.Value);
             if (readResult.IsFailure)
             {
@@ -184,13 +188,11 @@ public sealed class PsbookProjectStore : IProjectStore
 
         try
         {
-            Directory.CreateDirectory(directory);
-
             var allowFontEmbedding = CanEmbedReferencedFonts(document);
             var appVersion = ResolveApplicationVersion();
 
             Result<ProjectManifest, Diagnostic> writeResult;
-            using (var stream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            using (var stream = _fileCommitter.CreateTempWriteStream(tempPath))
             {
                 writeResult = PsbookArchiveSerializer.Write(
                     stream,
@@ -202,29 +204,68 @@ public sealed class PsbookProjectStore : IProjectStore
                     _clock(),
                     appVersion,
                     allowFontEmbedding);
+
+                if (writeResult.IsSuccess)
+                {
+                    if (stream is FileStream fs)
+                    {
+                        fs.Flush(flushToDisk: true);
+                    }
+                    else
+                    {
+                        stream.Flush();
+                    }
+                }
             }
 
             if (writeResult.IsFailure)
             {
-                TryDeleteFile(tempPath);
+                _fileCommitter.DeleteIfExists(tempPath);
                 _operationLogger.LogDiagnostic(opId, opName, writeResult.Error);
                 return Task.FromResult(writeResult);
             }
 
+            // Validate the finalized temporary archive before replacing the target file.
+            Result<ProjectPackage, Diagnostic> verifyResult;
+            using (var verifyStream = _fileCommitter.OpenReadStream(tempPath))
+            {
+                verifyResult = PsbookArchiveSerializer.Read(verifyStream, catalogResult.Value);
+            }
+
+            var expectedAssetCount = assets.IsDefault ? 0 : assets.Length;
+            if (verifyResult.IsFailure)
+            {
+                _fileCommitter.DeleteIfExists(tempPath);
+                _operationLogger.LogDiagnostic(opId, opName, verifyResult.Error);
+                return Task.FromResult(Result.Fail<ProjectManifest>(verifyResult.Error));
+            }
+
+            if (verifyResult.Value.Manifest.DocumentId != document.DocumentId ||
+                verifyResult.Value.Assets.Length != expectedAssetCount)
+            {
+                _fileCommitter.DeleteIfExists(tempPath);
+                var mismatch = Diagnostic.Error(
+                    DiagnosticCodes.PackageAssetIntegrityMismatch,
+                    "Post-write archive validation failed: written package does not match expected document or assets.",
+                    document.DocumentId.Value);
+                _operationLogger.LogDiagnostic(opId, opName, mismatch);
+                return Task.FromResult(Result.Fail<ProjectManifest>(mismatch));
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
-            File.Move(tempPath, fullPath, overwrite: true);
+            _fileCommitter.ReplaceFile(tempPath, fullPath);
 
             _operationLogger.CompleteOperation(opId, opName);
             return Task.FromResult(writeResult);
         }
         catch (OperationCanceledException)
         {
-            TryDeleteFile(tempPath);
+            _fileCommitter.DeleteIfExists(tempPath);
             throw;
         }
         catch (IOException ex)
         {
-            TryDeleteFile(tempPath);
+            _fileCommitter.DeleteIfExists(tempPath);
             _operationLogger.LogError(opId, opName, DiagnosticCodes.PackageIoError, ex);
             return Task.FromResult(Result.Fail<ProjectManifest>(
                 DiagnosticCodes.PackageIoError,
@@ -233,7 +274,7 @@ public sealed class PsbookProjectStore : IProjectStore
         }
         catch (UnauthorizedAccessException ex)
         {
-            TryDeleteFile(tempPath);
+            _fileCommitter.DeleteIfExists(tempPath);
             _operationLogger.LogError(opId, opName, DiagnosticCodes.PackageIoError, ex);
             return Task.FromResult(Result.Fail<ProjectManifest>(
                 DiagnosticCodes.PackageIoError,
@@ -242,7 +283,7 @@ public sealed class PsbookProjectStore : IProjectStore
         }
         catch (NotSupportedException ex)
         {
-            TryDeleteFile(tempPath);
+            _fileCommitter.DeleteIfExists(tempPath);
             _operationLogger.LogError(opId, opName, DiagnosticCodes.PackageIoError, ex);
             return Task.FromResult(Result.Fail<ProjectManifest>(
                 DiagnosticCodes.PackageIoError,
@@ -283,22 +324,5 @@ public sealed class PsbookProjectStore : IProjectStore
         }
 
         return assembly.GetName().Version?.ToString() ?? "0.1.0";
-    }
-
-    private static void TryDeleteFile(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-            }
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
     }
 }

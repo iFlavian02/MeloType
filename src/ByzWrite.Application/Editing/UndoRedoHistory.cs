@@ -174,6 +174,29 @@ public sealed class UndoRedoHistory
         _coalescingBroken = false;
     }
 
+    public void RebindDocumentId(DocumentId newDocumentId)
+    {
+        for (var i = 0; i < _undoStack.Count; i++)
+        {
+            var entry = _undoStack[i];
+            _undoStack[i] = entry with
+            {
+                DocumentBefore = entry.DocumentBefore with { DocumentId = newDocumentId },
+                DocumentAfter = entry.DocumentAfter with { DocumentId = newDocumentId },
+            };
+        }
+
+        for (var i = 0; i < _redoStack.Count; i++)
+        {
+            var entry = _redoStack[i];
+            _redoStack[i] = entry with
+            {
+                DocumentBefore = entry.DocumentBefore with { DocumentId = newDocumentId },
+                DocumentAfter = entry.DocumentAfter with { DocumentId = newDocumentId },
+            };
+        }
+    }
+
     private void EnforceLimits()
     {
         while (_undoStack.Count > 1 &&

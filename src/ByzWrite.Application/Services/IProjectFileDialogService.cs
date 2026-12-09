@@ -1,0 +1,17 @@
+namespace ByzWrite.Application.Services;
+
+public sealed record ProjectFileDialogRequest(
+    string Title,
+    string? SuggestedFileName = null,
+    string? InitialDirectory = null);
+
+public interface IProjectFileDialogService
+{
+    Task<string?> PickOpenProjectFileAsync(
+        ProjectFileDialogRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task<string?> PickSaveProjectFileAsync(
+        ProjectFileDialogRequest request,
+        CancellationToken cancellationToken = default);
+}

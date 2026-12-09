@@ -367,4 +367,22 @@
   <data name="VisualOffsetDefault" xml:space="preserve">
     <value>Default (0, 0 em)</value>
   </data>
+  <data name="EmptyOpenDocumentButton" xml:space="preserve">
+    <value>Open Project (Ctrl+O)</value>
+  </data>
+  <data name="DialogOpenProjectTitle" xml:space="preserve">
+    <value>Open ByzWrite Project</value>
+  </data>
+  <data name="DialogSaveProjectTitle" xml:space="preserve">
+    <value>Save ByzWrite Project</value>
+  </data>
+  <data name="DialogSaveProjectAsTitle" xml:space="preserve">
+    <value>Save ByzWrite Project As</value>
+  </data>
+  <data name="ProjectStoreUnavailableMessage" xml:space="preserve">
+    <value>Project storage service is not configured.</value>
+  </data>
+  <data name="ProjectDialogUnavailableMessage" xml:space="preserve">
+    <value>File dialog service is not configured.</value>
+  </data>
 </root>

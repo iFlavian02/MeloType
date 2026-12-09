@@ -1,13 +1,16 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using ByzWrite.Application.Services;
 using ByzWrite.Core.Documents;
+using ByzWrite.Desktop.Services;
 using ByzWrite.Desktop.ViewModels;
 
 namespace ByzWrite.Desktop.Views;
 
 public partial class MainWindow : Window
 {
+    private readonly IProjectFileDialogService? _fileDialogService;
     private MainViewModel? _subscribedViewModel;
 
     public MainWindow()
@@ -17,10 +20,16 @@ public partial class MainWindow : Window
         Closed += OnWindowClosed;
     }
 
-    public MainWindow(MainViewModel viewModel)
+    public MainWindow(MainViewModel viewModel, IProjectFileDialogService? fileDialogService = null)
         : this()
     {
         ArgumentNullException.ThrowIfNull(viewModel);
+        _fileDialogService = fileDialogService;
+        if (_fileDialogService is AvaloniaProjectFileDialogService avaloniaDialogs)
+        {
+            avaloniaDialogs.AttachTopLevel(this);
+        }
+
         DataContext = viewModel;
     }
 
@@ -41,6 +50,11 @@ public partial class MainWindow : Window
 
     private void OnWindowClosed(object? sender, EventArgs e)
     {
+        if (_fileDialogService is AvaloniaProjectFileDialogService avaloniaDialogs)
+        {
+            avaloniaDialogs.DetachTopLevel(this);
+        }
+
         if (_subscribedViewModel is not null)
         {
             _subscribedViewModel.FocusEditorRequested -= OnFocusEditorRequested;

@@ -1,9 +1,11 @@
 using System.Collections.Immutable;
 using System.Globalization;
+using ByzWrite.Application.Contracts;
 using ByzWrite.Application.Editing;
 using ByzWrite.Application.Logging;
 using ByzWrite.Application.Services;
 using ByzWrite.Core.Catalog;
+using ByzWrite.Core.Contracts;
 using ByzWrite.Core.Documents;
 using ByzWrite.Core.Results;
 using ByzWrite.Desktop.Controls;
@@ -28,6 +30,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private readonly INotationCatalogProvider? _catalogProvider;
     private readonly SingleLineLayoutEngine? _lineLayoutEngine;
     private readonly IInternalClipboard _clipboard;
+    private readonly IProjectStore? _projectStore;
+    private readonly IProjectFileDialogService? _fileDialogService;
+    private ProjectDocumentWorkspace? _workspace;
     private bool _syncingMode;
 
     public MainViewModel(
@@ -37,7 +42,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         INotationCatalogProvider? catalogProvider = null,
         SingleLineLayoutEngine? lineLayoutEngine = null,
         ILinePreviewPainter? linePreviewPainter = null,
-        IInternalClipboard? clipboard = null)
+        IInternalClipboard? clipboard = null,
+        IProjectStore? projectStore = null,
+        IProjectFileDialogService? fileDialogService = null)
     {
         ArgumentNullException.ThrowIfNull(shellController);
         ArgumentNullException.ThrowIfNull(backendRegistry);
@@ -50,6 +57,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _lineLayoutEngine = lineLayoutEngine;
         LinePreviewPainter = linePreviewPainter;
         _clipboard = clipboard ?? new InMemoryClipboard();
+        _projectStore = projectStore;
+        _fileDialogService = fileDialogService;
 
         _shellController.StateChanged += OnShellStateChanged;
         ApplyShellState(_shellController.CurrentState);
@@ -61,6 +70,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public ILinePreviewPainter? LinePreviewPainter { get; }
 
     public EditorSession? ActiveSession { get; private set; }
+
+    public ProjectDocumentWorkspace? ActiveWorkspace => _workspace;
+
+    public SessionId? ActiveSessionId => _workspace?.SessionId;
+
+    public DocumentId? ActiveDocumentId => _workspace?.DocumentId;
 
     public event EventHandler? FocusEditorRequested;
 
@@ -102,6 +117,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial string RevisionStatusText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string? CurrentFilePath { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsDirty { get; private set; }
+
+    [ObservableProperty]
+    public partial string WindowTitle { get; private set; } = UiStrings.AppTitle;
 
     [ObservableProperty]
     public partial EditorInputController? ActiveInputController { get; private set; }
@@ -266,16 +290,157 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        var workspace = ProjectDocumentWorkspace.CreateNew(UiStrings.UntitledDocumentTitle, catalogResult.Value);
+        AttachWorkspace(workspace);
+    }
+
+    [RelayCommand]
+    private async Task OpenDocumentAsync()
+    {
+        if (_catalogProvider is null)
+        {
+            SetFeedback(Diagnostic.Error("APP_NO_CATALOG", "Notation catalog provider is not configured."));
+            return;
+        }
+
+        if (_projectStore is null)
+        {
+            SetFeedback(Diagnostic.Error("APP_NO_PROJECT_STORE", UiStrings.ProjectStoreUnavailableMessage));
+            return;
+        }
+
+        if (_fileDialogService is null)
+        {
+            SetFeedback(Diagnostic.Error("APP_NO_FILE_DIALOG", UiStrings.ProjectDialogUnavailableMessage));
+            return;
+        }
+
+        var catalogResult = _catalogProvider.LoadCatalog();
+        if (catalogResult.IsFailure)
+        {
+            SetFeedback(catalogResult.Error);
+            return;
+        }
+
+        var initialDirectory = string.IsNullOrWhiteSpace(CurrentFilePath)
+            ? null
+            : Path.GetDirectoryName(CurrentFilePath);
+
+        var selectedPath = await _fileDialogService.PickOpenProjectFileAsync(
+            new ProjectFileDialogRequest(UiStrings.DialogOpenProjectTitle, InitialDirectory: initialDirectory));
+
+        if (string.IsNullOrWhiteSpace(selectedPath))
+        {
+            return;
+        }
+
+        var openResult = await ProjectDocumentWorkspace.OpenAsync(
+            selectedPath,
+            _projectStore,
+            catalogResult.Value);
+
+        if (openResult.IsFailure)
+        {
+            SetFeedback(openResult.Error);
+            return;
+        }
+
+        AttachWorkspace(openResult.Value);
+    }
+
+    [RelayCommand]
+    private async Task SaveDocumentAsync()
+    {
+        if (_workspace is null)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_workspace.CurrentFilePath))
+        {
+            await SaveDocumentAsAsync();
+            return;
+        }
+
+        if (_projectStore is null)
+        {
+            SetFeedback(Diagnostic.Error("APP_NO_PROJECT_STORE", UiStrings.ProjectStoreUnavailableMessage));
+            return;
+        }
+
+        var saveResult = await _workspace.SaveAsync(_projectStore);
+        if (saveResult.IsFailure)
+        {
+            SetFeedback(saveResult.Error);
+            return;
+        }
+
+        ClearFeedback();
+        RefreshDocumentIdentityDisplay();
+    }
+
+    [RelayCommand]
+    private async Task SaveDocumentAsAsync()
+    {
+        if (_workspace is null)
+        {
+            return;
+        }
+
+        if (_projectStore is null)
+        {
+            SetFeedback(Diagnostic.Error("APP_NO_PROJECT_STORE", UiStrings.ProjectStoreUnavailableMessage));
+            return;
+        }
+
+        if (_fileDialogService is null)
+        {
+            SetFeedback(Diagnostic.Error("APP_NO_FILE_DIALOG", UiStrings.ProjectDialogUnavailableMessage));
+            return;
+        }
+
+        var initialDirectory = string.IsNullOrWhiteSpace(_workspace.CurrentFilePath)
+            ? null
+            : Path.GetDirectoryName(_workspace.CurrentFilePath);
+
+        var suggestedName = !string.IsNullOrWhiteSpace(_workspace.CurrentFilePath)
+            ? Path.GetFileName(_workspace.CurrentFilePath)
+            : BuildSuggestedFileName(_workspace.Session.CurrentSnapshot.Document.Metadata.Title);
+
+        var selectedPath = await _fileDialogService.PickSaveProjectFileAsync(
+            new ProjectFileDialogRequest(
+                UiStrings.DialogSaveProjectAsTitle,
+                SuggestedFileName: suggestedName,
+                InitialDirectory: initialDirectory));
+
+        if (string.IsNullOrWhiteSpace(selectedPath))
+        {
+            return;
+        }
+
+        var saveResult = await _workspace.SaveAsAsync(selectedPath, _projectStore);
+        if (saveResult.IsFailure)
+        {
+            SetFeedback(saveResult.Error);
+            return;
+        }
+
+        ClearFeedback();
+        RefreshDocumentIdentityDisplay();
+    }
+
+    private void AttachWorkspace(ProjectDocumentWorkspace workspace)
+    {
         DetachActiveSession();
 
-        var doc = BookDocument.CreateEmpty(UiStrings.UntitledDocumentTitle);
-        var session = new EditorSession(doc, catalogResult.Value);
+        var session = workspace.Session;
         session.SwitchMode(_shellController.CurrentState.ActiveMode);
 
         var controller = new EditorInputController(session, clipboard: _clipboard);
         session.StateChanged += OnSessionStateChanged;
         controller.InputDispatched += OnInputDispatched;
 
+        _workspace = workspace;
         ActiveSession = session;
         ActiveInputController = controller;
 
@@ -283,10 +448,22 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         IsonPaletteItems = controller.IsonKeys.PaletteItems;
 
         HasOpenDocument = true;
-        DocumentStatusText = doc.Metadata.Title;
         ClearFeedback();
         RefreshSessionState();
         FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static string BuildSuggestedFileName(string? title)
+    {
+        var raw = string.IsNullOrWhiteSpace(title) ? "Untitled" : title.Trim();
+        foreach (var invalid in Path.GetInvalidFileNameChars())
+        {
+            raw = raw.Replace(invalid, '_');
+        }
+
+        return raw.EndsWith(ProjectPackagePath.FileExtension, StringComparison.OrdinalIgnoreCase)
+            ? raw
+            : $"{raw}{ProjectPackagePath.FileExtension}";
     }
 
     [RelayCommand]
@@ -821,6 +998,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         DocumentRevision = ActiveSession.DocumentRevision.Value;
         RevisionStatusText = $"{UiStrings.StatusRevisionPrefix} {DocumentRevision.ToString(CultureInfo.InvariantCulture)}";
+        RefreshDocumentIdentityDisplay();
         CanUndo = ActiveSession.CanUndo;
         CanRedo = ActiveSession.CanRedo;
         HasSelection = !ActiveSession.Selection.IsCollapsed;
@@ -833,6 +1011,31 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         RefreshLyricsState();
         RefreshFreeTextState();
         RefreshLineLayout();
+    }
+
+    private void RefreshDocumentIdentityDisplay()
+    {
+        if (_workspace is null)
+        {
+            CurrentFilePath = null;
+            IsDirty = false;
+            DocumentStatusText = UiStrings.DocumentStatusNone;
+            WindowTitle = UiStrings.AppTitle;
+            return;
+        }
+
+        CurrentFilePath = _workspace.CurrentFilePath;
+        IsDirty = _workspace.IsDirty;
+
+        var docTitle = _workspace.Session.CurrentSnapshot.Document.Metadata.Title;
+        var displayName = !string.IsNullOrWhiteSpace(CurrentFilePath)
+            ? Path.GetFileName(CurrentFilePath)
+            : string.IsNullOrWhiteSpace(docTitle)
+                ? UiStrings.UntitledDocumentTitle
+                : docTitle;
+
+        DocumentStatusText = IsDirty ? $"{displayName}*" : displayName;
+        WindowTitle = $"{DocumentStatusText} — {UiStrings.AppTitle}";
     }
 
     private void RefreshLyricsState()
@@ -1055,9 +1258,23 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         if (ActiveSession is not null)
         {
             ActiveSession.StateChanged -= OnSessionStateChanged;
-            ActiveSession.Dispose();
+            if (_workspace is null)
+            {
+                ActiveSession.Dispose();
+            }
+
             ActiveSession = null;
         }
+
+        if (_workspace is not null)
+        {
+            _workspace.Dispose();
+            _workspace = null;
+        }
+
+        CurrentFilePath = null;
+        IsDirty = false;
+        WindowTitle = UiStrings.AppTitle;
     }
 
     public void Dispose()
