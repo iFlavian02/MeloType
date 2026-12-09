@@ -71,6 +71,18 @@ public sealed class EditorSurfaceControl : Control
     private static readonly IBrush IsonStopBadgeFill = new SolidColorBrush(Color.FromRgb(254, 243, 199));
     private static readonly IBrush IsonStopBadgeText = new SolidColorBrush(Color.FromRgb(146, 64, 14));
     private static readonly IBrush SelectionFill = new SolidColorBrush(Color.FromArgb(64, 37, 99, 235));
+    private static readonly IPen VisualTargetSelectedPen = new Pen(new SolidColorBrush(Color.FromArgb(200, 13, 148, 136)), 1.5);
+    private static readonly IPen VisualTargetDraggingPen = new Pen(new SolidColorBrush(Color.FromArgb(220, 217, 119, 6)), 1.8, DashStyle.Dash);
+
+    private const double DragThresholdDip = 1.0;
+
+    private enum PointerDragMode
+    {
+        None = 0,
+        SelectionDrag = 1,
+        VisualAdjustmentPending = 2,
+        VisualAdjustmentActive = 3,
+    }
 
     private EditorInputController? _inputController;
     private SingleLineLayoutResult? _layoutResult;
@@ -78,6 +90,12 @@ public sealed class EditorSurfaceControl : Control
     private EditorTextInputMethodClient? _imeClient;
     private double _zoomFactor = 1.0;
     private double _paddingPt = 8.0;
+    private PointerDragMode _pointerDragMode;
+    private CaretPosition? _selectionAnchor;
+    private VisualAdjustmentTarget? _pendingVisualTarget;
+    private Point _dragStartDip;
+    private double _dragFontSizePt = 24.0;
+    private IPointer? _activePointer;
 
     public EditorSurfaceControl()
     {
@@ -216,35 +234,184 @@ public sealed class EditorSurfaceControl : Control
 
         Focus();
 
-        if (_inputController is not null && _layoutResult is not null)
+        if (_inputController is not null &&
+            _layoutResult is not null &&
+            e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
+            var session = _inputController.Session;
             var dip = e.GetPosition(this);
             var originOffset = new PointPt(
                 _paddingPt - _layoutResult.Line.BoundsPt.Left,
                 _paddingPt - _layoutResult.Line.BoundsPt.Top);
             var pointPt = ViewportCoordinateTransform.DipToPointPt(dip.X, dip.Y, _zoomFactor, originOffset);
-            var hit = LineHitTester.HitTest(_layoutResult, pointPt, snapToNearest: true);
-            if (hit is not null)
-            {
-                var targetCaret = _inputController.Session.Mode == EditorMode.Lyrics &&
-                    hit.Kind is HitTestKind.NeumeCluster or HitTestKind.Lyrics or HitTestKind.NeumeComponent or HitTestKind.Ison
-                    ? CaretPosition.AfterInline(hit.BlockId, hit.InlineId)
-                    : hit.CaretPosition;
+            var exactHit = LineHitTester.HitTest(_layoutResult, pointPt, snapToNearest: false);
+            var hasShift = (e.KeyModifiers & KeyModifiers.Shift) == KeyModifiers.Shift;
+            var hasAlt = (e.KeyModifiers & KeyModifiers.Alt) == KeyModifiers.Alt;
 
-                if ((e.KeyModifiers & KeyModifiers.Shift) == KeyModifiers.Shift &&
-                    _inputController.Session.Mode != EditorMode.Lyrics)
+            VisualAdjustmentTarget? visualTarget = null;
+            if (!hasShift && exactHit is not null)
+            {
+                visualTarget = exactHit.Kind switch
                 {
-                    _inputController.Session.SetSelection(
-                        new DocumentSelection(_inputController.Session.Selection.Anchor, targetCaret));
-                }
-                else
+                    HitTestKind.NeumeComponent when exactHit.ComponentId is { } compId =>
+                        new VisualAdjustmentTarget(exactHit.BlockId, exactHit.InlineId, VisualAdjustmentTargetKind.Component, compId),
+                    HitTestKind.Ison =>
+                        new VisualAdjustmentTarget(exactHit.BlockId, exactHit.InlineId, VisualAdjustmentTargetKind.Ison),
+                    HitTestKind.Lyrics when session.Mode != EditorMode.Lyrics =>
+                        new VisualAdjustmentTarget(exactHit.BlockId, exactHit.InlineId, VisualAdjustmentTargetKind.Lyrics),
+                    HitTestKind.NeumeCluster when hasAlt =>
+                        new VisualAdjustmentTarget(exactHit.BlockId, exactHit.InlineId, VisualAdjustmentTargetKind.ClusterBase),
+                    _ => null,
+                };
+            }
+
+            if (visualTarget is not null)
+            {
+                session.HandleClick(CaretPosition.AfterInline(visualTarget.BlockId, visualTarget.ClusterId));
+                session.SelectVisualTarget(visualTarget);
+                _pointerDragMode = PointerDragMode.VisualAdjustmentPending;
+                _pendingVisualTarget = visualTarget;
+                _dragStartDip = dip;
+                _dragFontSizePt = ResolveClusterFontSizePt(session.CurrentSnapshot.Document, visualTarget.BlockId, visualTarget.ClusterId);
+                _activePointer = e.Pointer;
+                e.Pointer.Capture(this);
+            }
+            else
+            {
+                var hit = exactHit ?? LineHitTester.HitTest(_layoutResult, pointPt, snapToNearest: true);
+                if (hit is not null)
                 {
-                    _inputController.Session.HandleClick(targetCaret);
+                    var targetCaret = session.Mode == EditorMode.Lyrics &&
+                        hit.Kind is HitTestKind.NeumeCluster or HitTestKind.Lyrics or HitTestKind.NeumeComponent or HitTestKind.Ison
+                        ? CaretPosition.AfterInline(hit.BlockId, hit.InlineId)
+                        : hit.CaretPosition;
+
+                    if (hasShift && session.Mode != EditorMode.Lyrics)
+                    {
+                        session.SetSelection(
+                            new DocumentSelection(session.Selection.Anchor, targetCaret));
+                        _selectionAnchor = session.Selection.Anchor;
+                    }
+                    else
+                    {
+                        session.HandleClick(targetCaret);
+                        _selectionAnchor = targetCaret;
+                    }
+
+                    if (session.Mode != EditorMode.Lyrics)
+                    {
+                        _pointerDragMode = PointerDragMode.SelectionDrag;
+                        _activePointer = e.Pointer;
+                        e.Pointer.Capture(this);
+                    }
                 }
             }
         }
 
         e.Handled = true;
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        ArgumentNullException.ThrowIfNull(e);
+
+        if (_pointerDragMode == PointerDragMode.None ||
+            _inputController is null ||
+            _layoutResult is null ||
+            !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        var session = _inputController.Session;
+        var dip = e.GetPosition(this);
+
+        if (_pointerDragMode == PointerDragMode.SelectionDrag)
+        {
+            var originOffset = new PointPt(
+                _paddingPt - _layoutResult.Line.BoundsPt.Left,
+                _paddingPt - _layoutResult.Line.BoundsPt.Top);
+            var pointPt = ViewportCoordinateTransform.DipToPointPt(dip.X, dip.Y, _zoomFactor, originOffset);
+            var hit = LineHitTester.HitTest(_layoutResult, pointPt, snapToNearest: true);
+            if (hit is not null && _selectionAnchor is not null)
+            {
+                session.SetSelection(new DocumentSelection(_selectionAnchor, hit.CaretPosition));
+                e.Handled = true;
+            }
+
+            return;
+        }
+
+        if (_pointerDragMode == PointerDragMode.VisualAdjustmentActive && !session.IsDraggingVisualAdjustment)
+        {
+            ResetPointerDrag(e.Pointer);
+            return;
+        }
+
+        var dxDip = dip.X - _dragStartDip.X;
+        var dyDip = dip.Y - _dragStartDip.Y;
+
+        if (_pointerDragMode == PointerDragMode.VisualAdjustmentPending)
+        {
+            if (Math.Sqrt((dxDip * dxDip) + (dyDip * dyDip)) < DragThresholdDip)
+            {
+                return;
+            }
+
+            if (_pendingVisualTarget is null)
+            {
+                ResetPointerDrag(e.Pointer);
+                return;
+            }
+
+            var beginResult = session.BeginVisualDrag(_pendingVisualTarget, _dragFontSizePt);
+            if (beginResult.IsFailure)
+            {
+                ResetPointerDrag(e.Pointer);
+                return;
+            }
+
+            _pointerDragMode = PointerDragMode.VisualAdjustmentActive;
+        }
+
+        var dipPerPtScaled = ViewportCoordinateTransform.DipPerPt * _zoomFactor;
+        var deltaXPt = dxDip / dipPerPtScaled;
+        var deltaYPt = dyDip / dipPerPtScaled;
+        _ = session.UpdateVisualDragDeltaPt(deltaXPt, deltaYPt);
+        e.Handled = true;
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        ArgumentNullException.ThrowIfNull(e);
+
+        if (_pointerDragMode == PointerDragMode.VisualAdjustmentActive &&
+            _inputController is not null &&
+            _inputController.Session.IsDraggingVisualAdjustment)
+        {
+            _ = _inputController.Session.CommitVisualDrag();
+        }
+
+        if (_pointerDragMode != PointerDragMode.None)
+        {
+            ResetPointerDrag(e.Pointer);
+            e.Handled = true;
+        }
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+
+        if (_pointerDragMode == PointerDragMode.VisualAdjustmentActive &&
+            _inputController?.Session.IsDraggingVisualAdjustment == true)
+        {
+            _inputController.Session.CancelVisualDrag();
+        }
+
+        ResetPointerDrag(null);
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -260,6 +427,13 @@ public sealed class EditorSurfaceControl : Control
         var mapped = AvaloniaInputMapper.FromKeyEvent(e);
         var result = _inputController.HandleKeyDown(mapped);
         LastDispatchResult = result;
+        if (_pointerDragMode is PointerDragMode.VisualAdjustmentActive or PointerDragMode.VisualAdjustmentPending &&
+            !_inputController.Session.IsDraggingVisualAdjustment &&
+            mapped.Key == EditorKey.Escape)
+        {
+            ResetPointerDrag(_activePointer);
+        }
+
         if (result.Handled)
         {
             e.Handled = true;
@@ -392,6 +566,16 @@ public sealed class EditorSurfaceControl : Control
         {
             LyricsOverlayRenderer.Render(context, _layoutResult, _inputController.Session, _zoomFactor, _paddingPt);
             return;
+        }
+
+        if (_layoutResult is not null &&
+            (_inputController.Session.ActiveVisualDrag?.Target ?? _inputController.Session.SelectedVisualTarget) is { } visualTarget)
+        {
+            DrawVisualTargetHighlight(
+                context,
+                _layoutResult,
+                visualTarget,
+                _inputController.Session.IsDraggingVisualAdjustment);
         }
 
         var caretRect = CaretRectDip;
@@ -647,6 +831,103 @@ public sealed class EditorSurfaceControl : Control
             topLeftDip.Y,
             Math.Max(2.0, rectPt.Width * scale),
             Math.Max(12.0, rectPt.Height * scale));
+    }
+
+    private void ResetPointerDrag(IPointer? pointer)
+    {
+        if (pointer is not null && ReferenceEquals(pointer.Captured, this))
+        {
+            pointer.Capture(null);
+        }
+
+        _pointerDragMode = PointerDragMode.None;
+        _selectionAnchor = null;
+        _pendingVisualTarget = null;
+        _activePointer = null;
+    }
+
+    private void DrawVisualTargetHighlight(
+        DrawingContext context,
+        SingleLineLayoutResult layout,
+        VisualAdjustmentTarget target,
+        bool isDragging)
+    {
+        foreach (var fragment in layout.Fragments)
+        {
+            if (fragment.BlockId != target.BlockId || fragment.InlineId != target.ClusterId)
+            {
+                continue;
+            }
+
+            RectPt? targetRectPt = target.Kind switch
+            {
+                VisualAdjustmentTargetKind.Component when target.ComponentId is { } compId =>
+                    fragment.Components.FirstOrDefault(c => c.ComponentId == compId)?.BoundsPt,
+                VisualAdjustmentTargetKind.Ison => fragment.IsonBoundsPt,
+                VisualAdjustmentTargetKind.Lyrics => fragment.LyricsBoundsPt,
+                VisualAdjustmentTargetKind.ClusterBase => fragment.CoreBoundsPt,
+                _ => null,
+            };
+
+            if (targetRectPt is not { } rectPt)
+            {
+                break;
+            }
+
+            var originOffset = new PointPt(
+                _paddingPt - layout.Line.BoundsPt.Left,
+                _paddingPt - layout.Line.BoundsPt.Top);
+            var topLeftDip = ViewportCoordinateTransform.PointPtToDip(
+                new PointPt(rectPt.Left - 2.0, rectPt.Top - 2.0),
+                _zoomFactor,
+                originOffset);
+            var bottomRightDip = ViewportCoordinateTransform.PointPtToDip(
+                new PointPt(rectPt.Right + 2.0, rectPt.Bottom + 2.0),
+                _zoomFactor,
+                originOffset);
+            var rectDip = new Rect(
+                topLeftDip.X,
+                topLeftDip.Y,
+                Math.Max(4.0, bottomRightDip.X - topLeftDip.X),
+                Math.Max(4.0, bottomRightDip.Y - topLeftDip.Y));
+
+            context.DrawRectangle(
+                null,
+                isDragging ? VisualTargetDraggingPen : VisualTargetSelectedPen,
+                rectDip,
+                2,
+                2);
+            break;
+        }
+    }
+
+    private static double ResolveClusterFontSizePt(BookDocument document, BlockId blockId, InlineId clusterId)
+    {
+        foreach (var block in document.Blocks)
+        {
+            if (block.Id != blockId || block is not FlowParagraph paragraph)
+            {
+                continue;
+            }
+
+            var paraStyle = document.Styles.FindParagraphStyle(paragraph.ParagraphStyleId)
+                ?? document.Styles.FindParagraphStyle(document.Styles.DefaultParagraphStyleId);
+            var defaultMusicStyleId = paraStyle?.DefaultMusicStyleId ?? document.Styles.DefaultMusicStyleId;
+
+            foreach (var inline in paragraph.Inlines)
+            {
+                if (inline.Id == clusterId && inline is NeumeCluster cluster)
+                {
+                    var musicStyleId = cluster.MusicStyleId ?? defaultMusicStyleId;
+                    var musicStyle = document.Styles.FindMusicStyle(musicStyleId)
+                        ?? document.Styles.FindMusicStyle(document.Styles.DefaultMusicStyleId)
+                        ?? document.Styles.MusicStyles[0];
+                    return musicStyle.FontSizePt > 0 ? musicStyle.FontSizePt : 24.0;
+                }
+            }
+        }
+
+        return 24.0;
     }
 
     private static IBrush GetCaretBrush(EditorMode mode)

@@ -80,4 +80,7 @@ public static class DiagnosticCodes
     public const string FontSignNotMapped = "FONT_SIGN_NOT_MAPPED";
     public const string FontGlyphMissing = "FONT_GLYPH_MISSING";
     public const string FontShapingFailed = "FONT_SHAPING_FAILED";
+
+    // Layout
+    public const string LayoutManualOverlap = "LAYOUT_MANUAL_OVERLAP";
 }

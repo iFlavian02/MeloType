@@ -136,6 +136,7 @@ public sealed class ClusterComposer : INotationMetrics
             ColorHex: ResolveColorHex(baseMapping.DefaultColorRole, musicStyle)));
 
         var neumeBounds = baseBounds;
+        var unadjustedCombinedBounds = baseBounds;
         var zeroAdvanceDrift = 0.0;
 
         var allPresentSignIds = new HashSet<SignId> { cluster.BaseSignId };
@@ -203,9 +204,12 @@ public sealed class ClusterComposer : INotationMetrics
             }
 
             string? colorOverride = null;
+            var compOverrideOffsetX = 0.0;
+            ComponentVisualOverride? compOverride = null;
             if (overridesByComponentId is not null &&
-                overridesByComponentId.TryGetValue(comp.Id, out var compOverride))
+                overridesByComponentId.TryGetValue(comp.Id, out compOverride))
             {
+                compOverrideOffsetX = compOverride.OffsetEm.X;
                 gx += compOverride.OffsetEm.X * fontSizePt;
                 gy -= compOverride.OffsetEm.Y * fontSizePt;
                 colorOverride = compOverride.ColorHexOverride;
@@ -225,6 +229,26 @@ public sealed class ClusterComposer : INotationMetrics
             if (HasArea(compBounds))
             {
                 neumeBounds = HasArea(neumeBounds) ? UnionRect(neumeBounds, compBounds) : compBounds;
+            }
+
+            var unadjustedCompBounds = TranslateRect(compBounds, -(compOverrideOffsetX * fontSizePt), 0.0);
+            if (HasArea(unadjustedCompBounds))
+            {
+                unadjustedCombinedBounds = HasArea(unadjustedCombinedBounds)
+                    ? UnionRect(unadjustedCombinedBounds, unadjustedCompBounds)
+                    : unadjustedCompBounds;
+            }
+
+            if (compOverride is not null &&
+                compOverride.OffsetEm != OffsetEm.Zero &&
+                HasArea(compBounds) &&
+                HasArea(baseBounds) &&
+                RectsOverlap(compBounds, baseBounds))
+            {
+                diagnostics.Add(Diagnostic.Warning(
+                    DiagnosticCodes.LayoutManualOverlap,
+                    $"Manual visual override on component '{comp.SignId.Value}' overlaps base sign '{cluster.BaseSignId.Value}'.",
+                    comp.Id.Value));
             }
 
             parts.Add(new ComposedClusterPart(
@@ -322,6 +346,25 @@ public sealed class ClusterComposer : INotationMetrics
             isonBoundsPt = isonBounds;
             isonAnchorPt = new PointPt(ix, iy);
 
+            var unadjustedIsonBounds = TranslateRect(isonBounds, -(isonUserOffset.X * fontSizePt), 0.0);
+            if (HasArea(unadjustedIsonBounds))
+            {
+                unadjustedCombinedBounds = HasArea(unadjustedCombinedBounds)
+                    ? UnionRect(unadjustedCombinedBounds, unadjustedIsonBounds)
+                    : unadjustedIsonBounds;
+            }
+
+            if (isonUserOffset != OffsetEm.Zero &&
+                HasArea(isonBounds) &&
+                HasArea(neumeBounds) &&
+                RectsOverlap(isonBounds, neumeBounds))
+            {
+                diagnostics.Add(Diagnostic.Warning(
+                    DiagnosticCodes.LayoutManualOverlap,
+                    $"Manual visual override on ison '{isonSignId.Value}' overlaps neume cluster '{cluster.BaseSignId.Value}'.",
+                    cluster.Id.Value));
+            }
+
             parts.Add(new ComposedClusterPart(
                 ClusterPartKind.Ison,
                 ComponentId: null,
@@ -392,6 +435,25 @@ public sealed class ClusterComposer : INotationMetrics
             lyricsBoundsPt = lyricsBounds;
             lyricsAnchorPt = new PointPt(neumeCenterX + (lyricsUserOffset.X * fontSizePt), lyricsOriginY);
 
+            var unadjustedLyricsBounds = TranslateRect(lyricsBounds, -(lyricsUserOffset.X * fontSizePt), 0.0);
+            if (HasArea(unadjustedLyricsBounds))
+            {
+                unadjustedCombinedBounds = HasArea(unadjustedCombinedBounds)
+                    ? UnionRect(unadjustedCombinedBounds, unadjustedLyricsBounds)
+                    : unadjustedLyricsBounds;
+            }
+
+            if (lyricsUserOffset != OffsetEm.Zero &&
+                HasArea(lyricsBounds) &&
+                HasArea(neumeBounds) &&
+                RectsOverlap(lyricsBounds, neumeBounds))
+            {
+                diagnostics.Add(Diagnostic.Warning(
+                    DiagnosticCodes.LayoutManualOverlap,
+                    $"Manual visual override on lyrics overlaps neume cluster '{cluster.BaseSignId.Value}'.",
+                    cluster.Id.Value));
+            }
+
             composedLyrics = new ComposedLyrics(
                 cluster.Lyrics.Text,
                 resolvedTextFont.EffectiveFont,
@@ -413,8 +475,8 @@ public sealed class ClusterComposer : INotationMetrics
         }
 
         var advanceWidthPt = Math.Max(cursorX, 0.0);
-        var leftOverhangPt = Math.Max(0.0, -combinedBounds.Left);
-        var rightOverhangPt = Math.Max(0.0, combinedBounds.Right - advanceWidthPt);
+        var leftOverhangPt = Math.Max(0.0, -unadjustedCombinedBounds.Left);
+        var rightOverhangPt = Math.Max(0.0, unadjustedCombinedBounds.Right - advanceWidthPt);
 
         return Result.Ok(new ComposedCluster(
             cluster.Id,

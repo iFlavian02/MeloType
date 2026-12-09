@@ -48,9 +48,27 @@
                   IsEnabled="{Binding CanRedo}"
                   Command="{Binding RedoCommand}" />
         <Separator />
-        <MenuItem Header="{x:Static res:UiStrings.MenuEditCut}" IsEnabled="{Binding HasOpenDocument}" />
-        <MenuItem Header="{x:Static res:UiStrings.MenuEditCopy}" IsEnabled="{Binding HasOpenDocument}" />
-        <MenuItem Header="{x:Static res:UiStrings.MenuEditPaste}" IsEnabled="{Binding HasOpenDocument}" />
+        <MenuItem Name="MenuEditCutItem"
+                  Header="{x:Static res:UiStrings.MenuEditCut}"
+                  IsEnabled="{Binding CanCut}"
+                  Command="{Binding CutCommand}" />
+        <MenuItem Name="MenuEditCopyItem"
+                  Header="{x:Static res:UiStrings.MenuEditCopy}"
+                  IsEnabled="{Binding CanCopy}"
+                  Command="{Binding CopyCommand}" />
+        <MenuItem Name="MenuEditPasteItem"
+                  Header="{x:Static res:UiStrings.MenuEditPaste}"
+                  IsEnabled="{Binding CanPaste}"
+                  Command="{Binding PasteCommand}" />
+        <MenuItem Name="MenuEditSelectAllItem"
+                  Header="{x:Static res:UiStrings.MenuEditSelectAll}"
+                  IsEnabled="{Binding HasOpenDocument}"
+                  Command="{Binding SelectAllCommand}" />
+        <Separator />
+        <MenuItem Name="MenuEditResetPositionItem"
+                  Header="{x:Static res:UiStrings.MenuEditResetPosition}"
+                  IsEnabled="{Binding CanResetPosition}"
+                  Command="{Binding ResetPositionCommand}" />
       </MenuItem>
 
       <MenuItem Name="MenuViewItem" Header="{x:Static res:UiStrings.MenuView}">
@@ -767,6 +785,26 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+
+                <StackPanel Spacing="4" IsVisible="{Binding HasActiveCluster}">
+                  <TextBlock Text="{x:Static res:UiStrings.VisualOffsetsSectionTitle}"
+                             FontWeight="SemiBold"
+                             FontSize="11"
+                             Opacity="0.75" />
+                  <TextBlock Name="SelectedVisualTargetText"
+                             Text="{Binding SelectedVisualTargetLabel}"
+                             FontSize="11" />
+                  <TextBlock Name="VisualOffsetSummaryText"
+                             Text="{Binding ActiveVisualOffsetSummary}"
+                             FontSize="11"
+                             Opacity="0.8" />
+                  <Button Name="ResetPositionButton"
+                          Focusable="False"
+                          FontSize="11"
+                          IsEnabled="{Binding CanResetPosition}"
+                          Content="{x:Static res:UiStrings.ResetPositionButton}"
+                          Command="{Binding ResetPositionCommand}" />
+                </StackPanel>
 
                 <Button Focusable="False"
                         FontSize="11"

@@ -334,4 +334,37 @@
   <data name="FreeTextParagraphPrefix" xml:space="preserve">
     <value>Paragraph</value>
   </data>
+  <data name="MenuEditSelectAll" xml:space="preserve">
+    <value>Select _All</value>
+  </data>
+  <data name="MenuEditResetPosition" xml:space="preserve">
+    <value>_Reset Position</value>
+  </data>
+  <data name="ResetPositionButton" xml:space="preserve">
+    <value>Reset Position</value>
+  </data>
+  <data name="ResetAllPositionsButton" xml:space="preserve">
+    <value>Reset All Positions</value>
+  </data>
+  <data name="VisualOffsetsSectionTitle" xml:space="preserve">
+    <value>Visual Adjustments</value>
+  </data>
+  <data name="VisualTargetNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="VisualTargetBase" xml:space="preserve">
+    <value>Cluster Base</value>
+  </data>
+  <data name="VisualTargetComponent" xml:space="preserve">
+    <value>Component</value>
+  </data>
+  <data name="VisualTargetIson" xml:space="preserve">
+    <value>Ison</value>
+  </data>
+  <data name="VisualTargetLyrics" xml:space="preserve">
+    <value>Lyrics</value>
+  </data>
+  <data name="VisualOffsetDefault" xml:space="preserve">
+    <value>Default (0, 0 em)</value>
+  </data>
 </root>

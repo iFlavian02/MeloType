@@ -29,6 +29,7 @@ public static class CompositionRoot
 
         services.AddSingleton<IEditorShellController, EditorShellController>();
         services.AddSingleton<IBackendRuntimeRegistry, BackendRuntimeRegistry>();
+        services.AddSingleton<IInternalClipboard, InMemoryClipboard>();
         services.AddSingleton<ILinePreviewPainter, SkiaLinePreviewPainter>();
 
         services.AddTransient<MainViewModel>();

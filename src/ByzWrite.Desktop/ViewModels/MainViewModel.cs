@@ -27,6 +27,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private readonly IOperationLogger _logger;
     private readonly INotationCatalogProvider? _catalogProvider;
     private readonly SingleLineLayoutEngine? _lineLayoutEngine;
+    private readonly IInternalClipboard _clipboard;
     private bool _syncingMode;
 
     public MainViewModel(
@@ -35,7 +36,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         IOperationLogger logger,
         INotationCatalogProvider? catalogProvider = null,
         SingleLineLayoutEngine? lineLayoutEngine = null,
-        ILinePreviewPainter? linePreviewPainter = null)
+        ILinePreviewPainter? linePreviewPainter = null,
+        IInternalClipboard? clipboard = null)
     {
         ArgumentNullException.ThrowIfNull(shellController);
         ArgumentNullException.ThrowIfNull(backendRegistry);
@@ -47,6 +49,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _catalogProvider = catalogProvider;
         _lineLayoutEngine = lineLayoutEngine;
         LinePreviewPainter = linePreviewPainter;
+        _clipboard = clipboard ?? new InMemoryClipboard();
 
         _shellController.StateChanged += OnShellStateChanged;
         ApplyShellState(_shellController.CurrentState);
@@ -207,6 +210,30 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string ActiveParagraphStatusText { get; private set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial bool HasSelection { get; private set; }
+
+    [ObservableProperty]
+    public partial bool CanCopy { get; private set; }
+
+    [ObservableProperty]
+    public partial bool CanCut { get; private set; }
+
+    [ObservableProperty]
+    public partial bool CanPaste { get; private set; }
+
+    [ObservableProperty]
+    public partial bool CanResetPosition { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsDraggingVisualAdjustment { get; private set; }
+
+    [ObservableProperty]
+    public partial string SelectedVisualTargetLabel { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ActiveVisualOffsetSummary { get; private set; } = string.Empty;
+
     [RelayCommand]
     private void SwitchMode(EditorMode mode)
     {
@@ -245,7 +272,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         var session = new EditorSession(doc, catalogResult.Value);
         session.SwitchMode(_shellController.CurrentState.ActiveMode);
 
-        var controller = new EditorInputController(session);
+        var controller = new EditorInputController(session, clipboard: _clipboard);
         session.StateChanged += OnSessionStateChanged;
         controller.InputDispatched += OnInputDispatched;
 
@@ -616,6 +643,92 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         FocusEditorRequested?.Invoke(this, EventArgs.Empty);
     }
 
+    [RelayCommand]
+    private void Cut()
+    {
+        if (ActiveInputController is null)
+        {
+            return;
+        }
+
+        _ = ActiveInputController.Cut();
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void Copy()
+    {
+        if (ActiveInputController is null)
+        {
+            return;
+        }
+
+        _ = ActiveInputController.Copy();
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void Paste()
+    {
+        if (ActiveInputController is null)
+        {
+            return;
+        }
+
+        _ = ActiveInputController.Paste();
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void SelectAll()
+    {
+        if (ActiveInputController is null)
+        {
+            return;
+        }
+
+        _ = ActiveInputController.SelectAll();
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void ResetPosition()
+    {
+        if (ActiveInputController is null)
+        {
+            return;
+        }
+
+        _ = ActiveInputController.ResetPosition();
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void ResetAllClusterPositions()
+    {
+        if (ActiveInputController is null)
+        {
+            return;
+        }
+
+        _ = ActiveInputController.ResetAllClusterPositions();
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void SelectComponent(ComponentId componentId)
+    {
+        if (ActiveSession is null || ActiveSession.ActiveCluster is not { } cluster)
+        {
+            return;
+        }
+
+        var blockId = ActiveSession.Caret.BlockId;
+        ActiveSession.SelectVisualTarget(
+            new VisualAdjustmentTarget(blockId, cluster.Id, VisualAdjustmentTargetKind.Component, componentId));
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
     private void OnShellStateChanged(object? sender, EditorShellState state)
     {
         ApplyShellState(state);
@@ -710,6 +823,11 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         RevisionStatusText = $"{UiStrings.StatusRevisionPrefix} {DocumentRevision.ToString(CultureInfo.InvariantCulture)}";
         CanUndo = ActiveSession.CanUndo;
         CanRedo = ActiveSession.CanRedo;
+        HasSelection = !ActiveSession.Selection.IsCollapsed;
+        CanCopy = HasOpenDocument && HasSelection;
+        CanCut = HasOpenDocument && HasSelection;
+        CanPaste = HasOpenDocument && _clipboard.CurrentPayload is { IsEmpty: false };
+        IsDraggingVisualAdjustment = ActiveSession.IsDraggingVisualAdjustment;
 
         RefreshActiveCluster();
         RefreshLyricsState();
@@ -782,6 +900,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             ActiveIsonLocalStateLabel = UiStrings.ActiveClusterNone;
             ActiveIsonEffectiveStateLabel = string.Empty;
             IsIsonEndOfSectionVisible = false;
+            CanResetPosition = false;
+            SelectedVisualTargetLabel = UiStrings.VisualTargetNone;
+            ActiveVisualOffsetSummary = UiStrings.VisualOffsetDefault;
             return;
         }
 
@@ -820,6 +941,38 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
                 ? $"{UiStrings.IsonEffectiveContinuesPrefix} {effPitch.StepName}"
                 : UiStrings.IsonEffectiveNone;
         IsIsonEndOfSectionVisible = ActiveSession.Mode == EditorMode.Ison && ActiveSession.IsEndOfSectionIndicatorVisible;
+
+        var activeOverrides = ActiveSession.ActiveVisualDrag is { } drag && drag.Target.ClusterId == cluster.Id
+            ? drag.PreviewOverrides
+            : cluster.VisualOverrides;
+        var selectedTarget = ActiveSession.SelectedVisualTarget is { } vt && vt.ClusterId == cluster.Id
+            ? vt
+            : null;
+
+        SelectedVisualTargetLabel = selectedTarget?.Kind switch
+        {
+            VisualAdjustmentTargetKind.ClusterBase => UiStrings.VisualTargetBase,
+            VisualAdjustmentTargetKind.Component => UiStrings.VisualTargetComponent,
+            VisualAdjustmentTargetKind.Ison => UiStrings.VisualTargetIson,
+            VisualAdjustmentTargetKind.Lyrics => UiStrings.VisualTargetLyrics,
+            _ => UiStrings.VisualTargetNone,
+        };
+
+        var activeOffset = selectedTarget is not null
+            ? VisualAdjustmentHelper.GetTargetOffsetEm(activeOverrides, selectedTarget)
+            : activeOverrides.BaseOffsetEm;
+
+        CanResetPosition = selectedTarget is not null
+            ? VisualAdjustmentHelper.HasTargetPositionOverride(cluster.VisualOverrides, selectedTarget)
+            : VisualAdjustmentHelper.HasAnyPositionOverride(cluster.VisualOverrides);
+
+        ActiveVisualOffsetSummary = VisualAdjustmentHelper.HasAnyPositionOverride(activeOverrides)
+            ? string.Format(
+                CultureInfo.InvariantCulture,
+                "{0:+0.###;-0.###;0} em, {1:+0.###;-0.###;0} em",
+                activeOffset.X,
+                activeOffset.Y)
+            : UiStrings.VisualOffsetDefault;
     }
 
     private void RefreshLineLayout()
@@ -830,7 +983,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var doc = ActiveSession.CurrentSnapshot.Document;
+        var doc = ActiveSession.PreviewDocument;
         FlowParagraph? activePara = null;
         foreach (var block in doc.Blocks)
         {

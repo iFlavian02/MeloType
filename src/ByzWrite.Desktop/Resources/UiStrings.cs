@@ -118,6 +118,18 @@ public static class UiStrings
     public static string FreeTextUnderlineTooltip => Get(nameof(FreeTextUnderlineTooltip));
     public static string FreeTextParagraphPrefix => Get(nameof(FreeTextParagraphPrefix));
 
+    public static string MenuEditSelectAll => Get(nameof(MenuEditSelectAll));
+    public static string MenuEditResetPosition => Get(nameof(MenuEditResetPosition));
+    public static string ResetPositionButton => Get(nameof(ResetPositionButton));
+    public static string ResetAllPositionsButton => Get(nameof(ResetAllPositionsButton));
+    public static string VisualOffsetsSectionTitle => Get(nameof(VisualOffsetsSectionTitle));
+    public static string VisualTargetNone => Get(nameof(VisualTargetNone));
+    public static string VisualTargetBase => Get(nameof(VisualTargetBase));
+    public static string VisualTargetComponent => Get(nameof(VisualTargetComponent));
+    public static string VisualTargetIson => Get(nameof(VisualTargetIson));
+    public static string VisualTargetLyrics => Get(nameof(VisualTargetLyrics));
+    public static string VisualOffsetDefault => Get(nameof(VisualOffsetDefault));
+
     public static string GetModeLabel(EditorMode mode) => mode switch
     {
         EditorMode.Neume => ModeNeumeLabel,

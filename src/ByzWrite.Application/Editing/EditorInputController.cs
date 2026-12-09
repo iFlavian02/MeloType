@@ -38,6 +38,8 @@ public sealed class EditorInputController
 
     public IsonKeyMap IsonKeys { get; }
 
+    public IInternalClipboard? Clipboard => _clipboard;
+
     public EditorInputDispatchResult? LastResult { get; private set; }
 
     public event EventHandler<EditorInputDispatchResult>? InputDispatched;
@@ -98,8 +100,87 @@ public sealed class EditorInputController
             : new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
     }
 
+    public EditorInputDispatchResult Copy()
+    {
+        if (_clipboard is null)
+        {
+            return RecordAndReturn(new EditorInputDispatchResult(
+                EditorInputDispatchOutcome.RejectedWithDiagnostic,
+                true,
+                Diagnostic.Warning(Core.Validation.DiagnosticCodes.ClipEmptyPayload, "Clipboard service is not configured.")));
+        }
+
+        var res = Session.Copy(_clipboard);
+        return RecordAndReturn(res.IsSuccess
+            ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+            : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, res.Error));
+    }
+
+    public EditorInputDispatchResult Cut()
+    {
+        if (_clipboard is null)
+        {
+            return RecordAndReturn(new EditorInputDispatchResult(
+                EditorInputDispatchOutcome.RejectedWithDiagnostic,
+                true,
+                Diagnostic.Warning(Core.Validation.DiagnosticCodes.ClipEmptyPayload, "Clipboard service is not configured.")));
+        }
+
+        var res = Session.Cut(_clipboard);
+        return RecordAndReturn(res.IsSuccess
+            ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+            : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, res.Error));
+    }
+
+    public EditorInputDispatchResult Paste()
+    {
+        if (_clipboard is null)
+        {
+            return RecordAndReturn(new EditorInputDispatchResult(
+                EditorInputDispatchOutcome.RejectedWithDiagnostic,
+                true,
+                Diagnostic.Warning(Core.Validation.DiagnosticCodes.ClipEmptyPayload, "Clipboard service is not configured.")));
+        }
+
+        var res = Session.Paste(_clipboard);
+        return RecordAndReturn(res.IsSuccess
+            ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+            : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, res.Error));
+    }
+
+    public EditorInputDispatchResult SelectAll()
+    {
+        Session.SelectAll();
+        return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
+    }
+
+    public EditorInputDispatchResult ResetPosition(VisualAdjustmentTarget? target = null)
+    {
+        var res = Session.ResetPosition(target);
+        return RecordAndReturn(res.IsSuccess
+            ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+            : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, res.Error));
+    }
+
+    public EditorInputDispatchResult ResetAllClusterPositions()
+    {
+        var res = Session.ResetAllClusterPositions();
+        return RecordAndReturn(res.IsSuccess
+            ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+            : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, res.Error));
+    }
+
     public EditorInputDispatchResult HandleKeyDown(EditorKeyEvent keyEvent)
     {
+        // 0. EC16: Escape cancels an active visual adjustment drag before any other handler.
+        if (Session.IsDraggingVisualAdjustment &&
+            keyEvent.Key == EditorKey.Escape &&
+            keyEvent.Modifiers == EditorKeyModifiers.None)
+        {
+            Session.CancelVisualDrag();
+            return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
+        }
+
         // 1. Explicit remappable mode shortcuts (F9-F12, or MacSafe Cmd/Ctrl+1..4).
         if (Shortcuts.TryMatchMode(keyEvent.Key, keyEvent.Modifiers, out var targetMode))
         {
@@ -151,7 +232,13 @@ public sealed class EditorInputController
                 : new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true, redoResult.Error));
         }
 
-        // 5. Clipboard commands (when clipboard service is attached).
+        // 5. Select All & Clipboard commands (when clipboard service is attached).
+        if (hasPrimaryOnly && keyEvent.Key == EditorKey.A)
+        {
+            Session.SelectAll();
+            return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
+        }
+
         if (_clipboard is not null && hasPrimaryOnly)
         {
             if (keyEvent.Key == EditorKey.C)
@@ -284,10 +371,18 @@ public sealed class EditorInputController
             keyEvent.Key == EditorKey.Backspace &&
             keyEvent.Modifiers == EditorKeyModifiers.Shift)
         {
-            var remLast = Session.RemoveLastComponentFromActiveCluster();
-            return RecordAndReturn(remLast.IsSuccess
+            var remComp = Session.SelectedVisualTarget is
+                {
+                    Kind: VisualAdjustmentTargetKind.Component,
+                    ComponentId: { } selectedCompId,
+                } &&
+                Session.ActiveCluster is { } activeCluster &&
+                Session.SelectedVisualTarget.ClusterId == activeCluster.Id
+                ? Session.RemoveComponentFromActiveCluster(selectedCompId)
+                : Session.RemoveLastComponentFromActiveCluster();
+            return RecordAndReturn(remComp.IsSuccess
                 ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
-                : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, remLast.Error));
+                : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, remComp.Error));
         }
 
         if (keyEvent.Modifiers == EditorKeyModifiers.None)

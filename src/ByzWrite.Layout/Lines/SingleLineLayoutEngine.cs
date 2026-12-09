@@ -201,7 +201,7 @@ public sealed class SingleLineLayoutEngine
                     rowFragments.Add(fragment);
 
                     cursorX = itemOriginX + composed.AdvanceWidthPt + extraAfter;
-                    prevRightExtent = Math.Max(itemOriginX + composed.CombinedBoundsPt.Right, cursorX);
+                    prevRightExtent = Math.Max(itemOriginX + composed.AdvanceWidthPt + composed.RightOverhangPt, cursorX);
                     prevMinGapAfter = musicStyle.ClusterGapEm * musicStyle.FontSizePt;
                     previousSignId = cluster.BaseSignId;
                     previousWasCluster = true;

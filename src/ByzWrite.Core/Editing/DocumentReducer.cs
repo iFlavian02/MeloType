@@ -507,7 +507,9 @@ public static class DocumentReducer
         ctx.MarkBlock(paragraph.Id);
         ctx.MarkInline(cluster.Id);
         ctx.MarkSection(cluster.MusicSectionId);
-        ctx.Flags |= ChangeFlags.Semantic | ChangeFlags.Layout;
+        ctx.Flags |= op.Kind == ComponentUpdateKind.UpdateVisualOverrides
+            ? ChangeFlags.Layout
+            : ChangeFlags.Semantic | ChangeFlags.Layout;
         ctx.SelectionAfter = DocumentSelection.Collapsed(CaretPosition.AfterInline(paragraph.Id, cluster.Id));
         return Result.Ok();
     }

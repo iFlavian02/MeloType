@@ -82,6 +82,21 @@ public sealed class EditorSession : IDisposable
 
     public bool IsEndOfSectionIndicatorVisible { get; private set; }
 
+    public VisualAdjustmentTarget? SelectedVisualTarget { get; private set; }
+
+    public VisualDragPreviewState? ActiveVisualDrag { get; private set; }
+
+    public bool IsDraggingVisualAdjustment => ActiveVisualDrag is not null;
+
+    public BookDocument PreviewDocument
+        => ActiveVisualDrag is { } drag
+            ? VisualAdjustmentHelper.WithClusterVisualOverrides(
+                CurrentSnapshot.Document,
+                drag.Target.BlockId,
+                drag.Target.ClusterId,
+                drag.PreviewOverrides)
+            : CurrentSnapshot.Document;
+
     public bool CanUndo => _history.CanUndo;
 
     public bool CanRedo => _history.CanRedo;
@@ -112,9 +127,11 @@ public sealed class EditorSession : IDisposable
         }
 
         ActiveMode = mode;
+        ActiveVisualDrag = null;
         _pendingTextStyleOverride = null;
         IsEndOfSectionIndicatorVisible = false;
         _history.BreakCoalescing();
+        PruneSelectedVisualTarget();
         SyncLyricsStateFromSelection();
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -126,6 +143,7 @@ public sealed class EditorSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(caret);
         ClearPreeditCore();
+        ActiveVisualDrag = null;
         var preserveDraft = false;
         if (ActiveMode == EditorMode.Lyrics && LyricsState.HasTargetCluster)
         {
@@ -145,6 +163,7 @@ public sealed class EditorSession : IDisposable
         Selection = DocumentSelection.Collapsed(CaretNavigator.Normalize(CurrentSnapshot.Document, caret));
         IsEndOfSectionIndicatorVisible = false;
         _history.BreakCoalescing();
+        PruneSelectedVisualTarget(requireSameClusterAsCaret: true);
         if (preserveDraft)
         {
             LyricsState = LyricsState with { IsEndOfSectionIndicatorVisible = false };
@@ -161,6 +180,7 @@ public sealed class EditorSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(selection);
         ClearPreeditCore();
+        ActiveVisualDrag = null;
         if (ActiveMode == EditorMode.Lyrics && LyricsState.IsDirty)
         {
             var sameTarget = TryResolveLyricsTargetCluster(
@@ -181,8 +201,283 @@ public sealed class EditorSession : IDisposable
         Selection = CaretNavigator.NormalizeSelection(CurrentSnapshot.Document, selection);
         IsEndOfSectionIndicatorVisible = false;
         _history.BreakCoalescing();
+        PruneSelectedVisualTarget(requireSameClusterAsCaret: true);
         SyncLyricsStateFromSelection();
         StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void SelectAll()
+    {
+        ClearPreeditCore();
+        ActiveVisualDrag = null;
+
+        if (ActiveMode == EditorMode.Lyrics && LyricsState.HasTargetCluster)
+        {
+            var length = GraphemeHelper.GetGraphemeLength(LyricsState.DraftText);
+            LyricsState = LyricsState with
+            {
+                SelectionAnchorGraphemeOffset = 0,
+                CaretGraphemeOffset = length,
+                IsEndOfSectionIndicatorVisible = false,
+            };
+            IsEndOfSectionIndicatorVisible = false;
+            StateChanged?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        var doc = CurrentSnapshot.Document;
+        var start = CaretNavigator.MoveToDocumentStart(doc);
+        var end = CaretNavigator.MoveToDocumentEnd(doc);
+        SetSelection(new DocumentSelection(start, end));
+    }
+
+    public void SelectVisualTarget(VisualAdjustmentTarget? target)
+    {
+        if (target is not null && !ValidateVisualTarget(CurrentSnapshot.Document, target, out _, out _))
+        {
+            return;
+        }
+
+        if (Equals(SelectedVisualTarget, target))
+        {
+            return;
+        }
+
+        SelectedVisualTarget = target;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public Result<VisualDragPreviewState, Diagnostic> BeginVisualDrag(
+        VisualAdjustmentTarget target,
+        double fontSizePt)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+
+        if (!double.IsFinite(fontSizePt) || fontSizePt <= 0.0)
+        {
+            return Result.Fail<VisualDragPreviewState>(
+                DiagnosticCodes.EditInvalidRange,
+                "Font size must be positive for visual drag.");
+        }
+
+        if (!ValidateVisualTarget(CurrentSnapshot.Document, target, out var cluster, out var error))
+        {
+            return Result.Fail<VisualDragPreviewState>(error!);
+        }
+
+        ClearPreeditCore();
+        _history.BreakCoalescing();
+
+        var initialOverrides = cluster.VisualOverrides;
+        var initialOffset = VisualAdjustmentHelper.GetTargetOffsetEm(initialOverrides, target);
+        var previewState = new VisualDragPreviewState(
+            target,
+            initialOverrides,
+            initialOverrides,
+            initialOffset,
+            initialOffset,
+            fontSizePt,
+            0);
+
+        SelectedVisualTarget = target;
+        ActiveVisualDrag = previewState;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        return Result.Ok(previewState);
+    }
+
+    public Result<VisualDragPreviewState, Diagnostic> UpdateVisualDragDeltaPt(double deltaXPt, double deltaYPt)
+    {
+        if (ActiveVisualDrag is not { } drag)
+        {
+            return Result.Fail<VisualDragPreviewState>(
+                DiagnosticCodes.EditTargetNotFound,
+                "No active visual drag to update.");
+        }
+
+        if (!double.IsFinite(deltaXPt) || !double.IsFinite(deltaYPt))
+        {
+            return Result.Fail<VisualDragPreviewState>(
+                DiagnosticCodes.EditInvalidRange,
+                "Drag delta must be finite.");
+        }
+
+        var deltaXEm = deltaXPt / drag.FontSizePt;
+        var deltaYEm = -deltaYPt / drag.FontSizePt;
+        return UpdateVisualDragDeltaEm(deltaXEm, deltaYEm);
+    }
+
+    public Result<VisualDragPreviewState, Diagnostic> UpdateVisualDragDeltaEm(double deltaXEm, double deltaYEm)
+    {
+        if (ActiveVisualDrag is not { } drag)
+        {
+            return Result.Fail<VisualDragPreviewState>(
+                DiagnosticCodes.EditTargetNotFound,
+                "No active visual drag to update.");
+        }
+
+        if (!double.IsFinite(deltaXEm) || !double.IsFinite(deltaYEm))
+        {
+            return Result.Fail<VisualDragPreviewState>(
+                DiagnosticCodes.EditInvalidRange,
+                "Drag delta must be finite.");
+        }
+
+        var nextOffset = new OffsetEm(
+            VisualAdjustmentHelper.RoundEm(drag.InitialTargetOffsetEm.X + deltaXEm),
+            VisualAdjustmentHelper.RoundEm(drag.InitialTargetOffsetEm.Y + deltaYEm));
+        var previewOverrides = VisualAdjustmentHelper.ApplyTargetOffsetEm(
+            drag.InitialOverrides,
+            drag.Target,
+            nextOffset);
+
+        var updated = drag with
+        {
+            PreviewOverrides = previewOverrides,
+            CurrentTargetOffsetEm = nextOffset,
+            UpdateCount = drag.UpdateCount + 1,
+        };
+
+        ActiveVisualDrag = updated;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        return Result.Ok(updated);
+    }
+
+    public bool CancelVisualDrag()
+    {
+        if (ActiveVisualDrag is null)
+        {
+            return false;
+        }
+
+        ActiveVisualDrag = null;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    public Result<DocumentEditResult?, Diagnostic> CommitVisualDrag()
+    {
+        if (ActiveVisualDrag is not { } drag)
+        {
+            return Result.Ok<DocumentEditResult?>(null);
+        }
+
+        ActiveVisualDrag = null;
+
+        if (Equals(drag.PreviewOverrides, drag.InitialOverrides))
+        {
+            StateChanged?.Invoke(this, EventArgs.Empty);
+            return Result.Ok<DocumentEditResult?>(null);
+        }
+
+        var result = ApplyTransaction(new EditTransaction(
+            $"Adjust {drag.Target.Kind} Position",
+            [
+                new UpdateComponentOperation(
+                    drag.Target.BlockId,
+                    drag.Target.ClusterId,
+                    ComponentUpdateKind.UpdateVisualOverrides,
+                    VisualOverrides: drag.PreviewOverrides),
+            ],
+            Selection));
+
+        return result.IsSuccess
+            ? Result.Ok<DocumentEditResult?>(result.Value)
+            : Result.Fail<DocumentEditResult?>(result.Error);
+    }
+
+    public Result<DocumentEditResult?, Diagnostic> ResetPosition(VisualAdjustmentTarget? target = null)
+    {
+        ActiveVisualDrag = null;
+        ClearPreeditCore();
+
+        BlockId blockId;
+        NeumeCluster cluster;
+        VisualOverrides resetOverrides;
+
+        if (target is not null)
+        {
+            if (!ValidateVisualTarget(CurrentSnapshot.Document, target, out cluster, out var error))
+            {
+                return Result.Fail<DocumentEditResult?>(error!);
+            }
+
+            blockId = target.BlockId;
+            resetOverrides = VisualAdjustmentHelper.ResetTargetPosition(cluster.VisualOverrides, target);
+        }
+        else if (TryResolveActiveCluster(out blockId, out cluster))
+        {
+            if (SelectedVisualTarget is { } selected &&
+                selected.BlockId == blockId &&
+                selected.ClusterId == cluster.Id &&
+                VisualAdjustmentHelper.HasTargetPositionOverride(cluster.VisualOverrides, selected))
+            {
+                resetOverrides = VisualAdjustmentHelper.ResetTargetPosition(cluster.VisualOverrides, selected);
+            }
+            else
+            {
+                resetOverrides = VisualAdjustmentHelper.ResetAllPositions(cluster.VisualOverrides);
+            }
+        }
+        else
+        {
+            return Result.Fail<DocumentEditResult?>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before resetting position.");
+        }
+
+        if (Equals(resetOverrides, cluster.VisualOverrides))
+        {
+            return Result.Ok<DocumentEditResult?>(null);
+        }
+
+        var result = ApplyTransaction(new EditTransaction(
+            "Reset Position",
+            [
+                new UpdateComponentOperation(
+                    blockId,
+                    cluster.Id,
+                    ComponentUpdateKind.UpdateVisualOverrides,
+                    VisualOverrides: resetOverrides),
+            ],
+            Selection));
+
+        return result.IsSuccess
+            ? Result.Ok<DocumentEditResult?>(result.Value)
+            : Result.Fail<DocumentEditResult?>(result.Error);
+    }
+
+    public Result<DocumentEditResult?, Diagnostic> ResetAllClusterPositions()
+    {
+        ActiveVisualDrag = null;
+        ClearPreeditCore();
+
+        if (!TryResolveActiveCluster(out var blockId, out var cluster))
+        {
+            return Result.Fail<DocumentEditResult?>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before resetting position.");
+        }
+
+        var resetOverrides = VisualAdjustmentHelper.ResetAllPositions(cluster.VisualOverrides);
+        if (Equals(resetOverrides, cluster.VisualOverrides))
+        {
+            return Result.Ok<DocumentEditResult?>(null);
+        }
+
+        var result = ApplyTransaction(new EditTransaction(
+            "Reset Position",
+            [
+                new UpdateComponentOperation(
+                    blockId,
+                    cluster.Id,
+                    ComponentUpdateKind.UpdateVisualOverrides,
+                    VisualOverrides: resetOverrides),
+            ],
+            Selection));
+
+        return result.IsSuccess
+            ? Result.Ok<DocumentEditResult?>(result.Value)
+            : Result.Fail<DocumentEditResult?>(result.Error);
     }
 
     public void HandleClick(CaretPosition caret) => MoveCaret(caret);
@@ -1961,6 +2256,7 @@ public sealed class EditorSession : IDisposable
 
         CancelActiveLayout();
         ClearPreeditCore();
+        ActiveVisualDrag = null;
         var editResult = result.Value;
         _history.Record(
             editResult.UndoData,
@@ -1971,6 +2267,7 @@ public sealed class EditorSession : IDisposable
         CurrentSnapshot = editResult.Snapshot;
         Selection = editResult.SelectionRemap.SelectionAfter;
         IsEndOfSectionIndicatorVisible = false;
+        PruneSelectedVisualTarget();
         SyncLyricsStateFromSelection();
         SnapshotChanged?.Invoke(this, CurrentSnapshot);
         StateChanged?.Invoke(this, EventArgs.Empty);
@@ -1987,10 +2284,12 @@ public sealed class EditorSession : IDisposable
 
         CancelActiveLayout();
         ClearPreeditCore();
+        ActiveVisualDrag = null;
         _pendingTextStyleOverride = null;
         CurrentSnapshot = new DocumentSnapshot(transition.Document, CurrentSnapshot.Revision.Next());
         Selection = transition.Selection;
         IsEndOfSectionIndicatorVisible = false;
+        PruneSelectedVisualTarget();
         SyncLyricsStateFromSelection();
         SnapshotChanged?.Invoke(this, CurrentSnapshot);
         StateChanged?.Invoke(this, EventArgs.Empty);
@@ -2007,10 +2306,12 @@ public sealed class EditorSession : IDisposable
 
         CancelActiveLayout();
         ClearPreeditCore();
+        ActiveVisualDrag = null;
         _pendingTextStyleOverride = null;
         CurrentSnapshot = new DocumentSnapshot(transition.Document, CurrentSnapshot.Revision.Next());
         Selection = transition.Selection;
         IsEndOfSectionIndicatorVisible = false;
+        PruneSelectedVisualTarget();
         SyncLyricsStateFromSelection();
         SnapshotChanged?.Invoke(this, CurrentSnapshot);
         StateChanged?.Invoke(this, EventArgs.Empty);
@@ -2020,6 +2321,7 @@ public sealed class EditorSession : IDisposable
     public Result<ClipboardPayload, Diagnostic> Copy(IInternalClipboard clipboard)
     {
         ArgumentNullException.ThrowIfNull(clipboard);
+        ActiveVisualDrag = null;
 
         var extracted = ClipboardPlanner.ExtractFragment(CurrentSnapshot.Document, Selection);
         if (extracted.IsFailure)
@@ -2028,12 +2330,14 @@ public sealed class EditorSession : IDisposable
         }
 
         clipboard.SetPayload(extracted.Value);
+        StateChanged?.Invoke(this, EventArgs.Empty);
         return extracted;
     }
 
     public Result<DocumentEditResult, Diagnostic> Cut(IInternalClipboard clipboard)
     {
         ArgumentNullException.ThrowIfNull(clipboard);
+        ActiveVisualDrag = null;
 
         var copied = Copy(clipboard);
         if (copied.IsFailure)
@@ -2050,6 +2354,7 @@ public sealed class EditorSession : IDisposable
     public Result<DocumentEditResult, Diagnostic> Paste(IInternalClipboard clipboard)
     {
         ArgumentNullException.ThrowIfNull(clipboard);
+        ActiveVisualDrag = null;
 
         var payload = clipboard.CurrentPayload;
         if (payload is null || payload.IsEmpty)
@@ -2199,6 +2504,82 @@ public sealed class EditorSession : IDisposable
         blockId = default;
         cluster = null!;
         return false;
+    }
+
+    private void PruneSelectedVisualTarget(bool requireSameClusterAsCaret = false)
+    {
+        if (SelectedVisualTarget is not { } target)
+        {
+            return;
+        }
+
+        if (!ValidateVisualTarget(CurrentSnapshot.Document, target, out _, out _))
+        {
+            SelectedVisualTarget = null;
+            return;
+        }
+
+        if (requireSameClusterAsCaret &&
+            (!TryResolveActiveCluster(out var activeBlockId, out var activeCluster) ||
+             activeBlockId != target.BlockId ||
+             activeCluster.Id != target.ClusterId))
+        {
+            SelectedVisualTarget = null;
+        }
+    }
+
+    private static bool ValidateVisualTarget(
+        BookDocument doc,
+        VisualAdjustmentTarget target,
+        out NeumeCluster cluster,
+        out Diagnostic? error)
+    {
+        var found = FindClusterById(doc, target.BlockId, target.ClusterId);
+        if (found is null)
+        {
+            cluster = null!;
+            error = Diagnostic.Error(
+                DiagnosticCodes.EditTargetNotFound,
+                $"NeumeCluster '{target.ClusterId.Value}' not found.",
+                target.ClusterId.Value);
+            return false;
+        }
+
+        switch (target.Kind)
+        {
+            case VisualAdjustmentTargetKind.Component:
+                if (target.ComponentId is not { } compId || !found.Components.Any(c => c.Id == compId))
+                {
+                    cluster = null!;
+                    error = Diagnostic.Error(
+                        DiagnosticCodes.EditTargetNotFound,
+                        "Target component was not found on the cluster.",
+                        target.ClusterId.Value);
+                    return false;
+                }
+
+                break;
+
+            case VisualAdjustmentTargetKind.Ison when found.IsonChange is null:
+                cluster = null!;
+                error = Diagnostic.Error(
+                    DiagnosticCodes.EditTargetNotFound,
+                    "Target NeumeCluster has no local ison marker to adjust.",
+                    target.ClusterId.Value);
+                return false;
+
+            case VisualAdjustmentTargetKind.Lyrics when found.Lyrics is null:
+                cluster = null!;
+                error = Diagnostic.Error(
+                    DiagnosticCodes.EditTargetNotFound,
+                    "Target NeumeCluster has no lyrics syllable to adjust.",
+                    target.ClusterId.Value);
+                return false;
+        }
+
+        cluster = found;
+        error = null;
+        return true;
     }
 
     private static NeumeCluster? FindClusterById(BookDocument doc, BlockId blockId, InlineId clusterId)

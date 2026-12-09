@@ -141,20 +141,27 @@ public static class ClipboardPlanner
 
         var ops = ImmutableArray.CreateBuilder<EditOperation>();
         var insertCaret = targetSelection.Anchor;
+        var postDeleteBlockIndex = IndexOfBlock(targetDocument, insertCaret.BlockId);
 
         if (!targetSelection.IsCollapsed)
         {
-            ops.Add(new DeleteSelectionOperation(targetSelection));
-            if (TryGetCaretOrderKey(targetDocument, targetSelection.Anchor, out var aKey) &&
-                TryGetCaretOrderKey(targetDocument, targetSelection.Active, out var bKey))
+            if (!ComputePostDeleteInsertionPoint(
+                    targetDocument,
+                    targetSelection,
+                    out insertCaret,
+                    out postDeleteBlockIndex))
             {
-                insertCaret = aKey.CompareTo(bKey) <= 0 ? targetSelection.Anchor : targetSelection.Active;
+                return Result.Fail<EditTransaction>(
+                    DiagnosticCodes.EditInvalidCaret,
+                    "Selection endpoints could not be resolved in document.");
             }
+
+            ops.Add(new DeleteSelectionOperation(targetSelection));
         }
 
         if (payload.SemanticFragment is null)
         {
-            return PlanPlainTextPaste(targetDocument, insertCaret, targetSelection, payload.PlainText, ops);
+            return PlanPlainTextPaste(targetDocument, insertCaret, postDeleteBlockIndex, targetSelection, payload.PlainText, ops);
         }
 
         var fragment = payload.SemanticFragment;
@@ -200,8 +207,7 @@ public static class ClipboardPlanner
         }
         else if (remappedBlocks.Length > 0)
         {
-            var targetBlockIdx = IndexOfBlock(targetDocument, insertCaret.BlockId);
-            if (targetBlockIdx < 0)
+            if (postDeleteBlockIndex < 0)
             {
                 return Result.Fail<EditTransaction>(DiagnosticCodes.EditTargetNotFound, $"Target block '{insertCaret.BlockId.Value}' not found.");
             }
@@ -211,14 +217,14 @@ public static class ClipboardPlanner
                 ops.Add(new InsertInlinesAtCaretOperation(insertCaret, firstPara.Inlines, remapMusicalSectionToContext: true));
                 for (var i = 1; i < remappedBlocks.Length; i++)
                 {
-                    ops.Add(new InsertBlockOperation(targetBlockIdx + i, remappedBlocks[i]));
+                    ops.Add(new InsertBlockOperation(postDeleteBlockIndex + i, remappedBlocks[i]));
                 }
             }
             else
             {
                 for (var i = 0; i < remappedBlocks.Length; i++)
                 {
-                    ops.Add(new InsertBlockOperation(targetBlockIdx + 1 + i, remappedBlocks[i]));
+                    ops.Add(new InsertBlockOperation(postDeleteBlockIndex + 1 + i, remappedBlocks[i]));
                 }
             }
         }
@@ -234,6 +240,7 @@ public static class ClipboardPlanner
     private static Result<EditTransaction, Diagnostic> PlanPlainTextPaste(
         BookDocument targetDocument,
         CaretPosition insertCaret,
+        int postDeleteBlockIndex,
         DocumentSelection originalSelection,
         string plainText,
         ImmutableArray<EditOperation>.Builder ops)
@@ -253,8 +260,7 @@ public static class ClipboardPlanner
         }
         else
         {
-            var targetBlockIdx = IndexOfBlock(targetDocument, insertCaret.BlockId);
-            if (targetBlockIdx < 0)
+            if (postDeleteBlockIndex < 0)
             {
                 return Result.Fail<EditTransaction>(DiagnosticCodes.EditTargetNotFound, $"Target block '{insertCaret.BlockId.Value}' not found.");
             }
@@ -276,11 +282,126 @@ public static class ClipboardPlanner
                     BlockId.New(),
                     targetDocument.Styles.DefaultParagraphStyleId,
                     inlines: inlines);
-                ops.Add(new InsertBlockOperation(targetBlockIdx + i, newPara));
+                ops.Add(new InsertBlockOperation(postDeleteBlockIndex + i, newPara));
             }
         }
 
         return Result.Ok(new EditTransaction("Paste Plain Text", ops.ToImmutable(), originalSelection));
+    }
+
+    private static bool ComputePostDeleteInsertionPoint(
+        BookDocument targetDocument,
+        DocumentSelection targetSelection,
+        out CaretPosition postDeleteCaret,
+        out int postDeleteBlockIndex)
+    {
+        if (!TryGetCaretOrderKey(targetDocument, targetSelection.Anchor, out var anchorKey) ||
+            !TryGetCaretOrderKey(targetDocument, targetSelection.Active, out var activeKey))
+        {
+            postDeleteCaret = targetSelection.Anchor;
+            postDeleteBlockIndex = IndexOfBlock(targetDocument, targetSelection.Anchor.BlockId);
+            return false;
+        }
+
+        var (startCaret, endCaret) = anchorKey.CompareTo(activeKey) <= 0
+            ? (targetSelection.Anchor, targetSelection.Active)
+            : (targetSelection.Active, targetSelection.Anchor);
+
+        var startBlockIdx = IndexOfBlock(targetDocument, startCaret.BlockId);
+        var endBlockIdx = IndexOfBlock(targetDocument, endCaret.BlockId);
+        if (startBlockIdx < 0 || endBlockIdx < 0)
+        {
+            postDeleteCaret = startCaret;
+            postDeleteBlockIndex = startBlockIdx;
+            return false;
+        }
+
+        if (startBlockIdx == endBlockIdx && targetDocument.Blocks[startBlockIdx] is FlowParagraph singlePara)
+        {
+            if (startCaret.InlineId is { } sId &&
+                endCaret.InlineId is { } eId &&
+                sId == eId &&
+                startCaret.Boundary == InlineBoundary.TextOffset &&
+                endCaret.Boundary == InlineBoundary.TextOffset)
+            {
+                var runIdx = IndexOfInline(singlePara, sId);
+                if (runIdx >= 0 && singlePara.Inlines[runIdx] is TextRun tr)
+                {
+                    var len = GraphemeHelper.GetGraphemeLength(tr.Text);
+                    if (startCaret.GraphemeOffset == 0 && endCaret.GraphemeOffset == len)
+                    {
+                        postDeleteCaret = runIdx > 0
+                            ? CaretPosition.AfterInline(singlePara.Id, singlePara.Inlines[runIdx - 1].Id)
+                            : CaretPosition.AtBlockStart(singlePara.Id);
+                    }
+                    else
+                    {
+                        postDeleteCaret = CaretPosition.InText(singlePara.Id, sId, startCaret.GraphemeOffset);
+                    }
+
+                    postDeleteBlockIndex = startBlockIdx;
+                    return true;
+                }
+            }
+
+            var lastKeptId = ResolveLastKeptPrefixInlineId(singlePara, startCaret);
+            postDeleteCaret = lastKeptId is { } pid
+                ? CaretPosition.AfterInline(singlePara.Id, pid)
+                : CaretPosition.AtBlockStart(singlePara.Id);
+            postDeleteBlockIndex = startBlockIdx;
+            return true;
+        }
+
+        if (targetDocument.Blocks[startBlockIdx] is FlowParagraph startPara)
+        {
+            var lastKeptId = ResolveLastKeptPrefixInlineId(startPara, startCaret);
+            postDeleteCaret = lastKeptId is { } pid
+                ? CaretPosition.AfterInline(startPara.Id, pid)
+                : CaretPosition.AtBlockStart(startPara.Id);
+            postDeleteBlockIndex = startBlockIdx;
+            return true;
+        }
+
+        if (targetDocument.Blocks[endBlockIdx] is FlowParagraph endPara)
+        {
+            postDeleteCaret = CaretPosition.AtBlockStart(endPara.Id);
+            postDeleteBlockIndex = startBlockIdx;
+            return true;
+        }
+
+        postDeleteCaret = startCaret;
+        postDeleteBlockIndex = startBlockIdx;
+        return true;
+    }
+
+    private static InlineId? ResolveLastKeptPrefixInlineId(FlowParagraph para, CaretPosition startCaret)
+    {
+        if (startCaret.InlineId is null)
+        {
+            return startCaret.Boundary == InlineBoundary.After && para.Inlines.Length > 0
+                ? para.Inlines[^1].Id
+                : null;
+        }
+
+        var sIdx = IndexOfInline(para, startCaret.InlineId.Value);
+        if (sIdx < 0)
+        {
+            return null;
+        }
+
+        if (para.Inlines[sIdx] is TextRun &&
+            startCaret.Boundary == InlineBoundary.TextOffset &&
+            startCaret.GraphemeOffset > 0)
+        {
+            return para.Inlines[sIdx].Id;
+        }
+
+        if (startCaret.Boundary == InlineBoundary.After)
+        {
+            return para.Inlines[sIdx].Id;
+        }
+
+        return sIdx > 0 ? para.Inlines[sIdx - 1].Id : null;
     }
 
     private static DocumentBlock RemapBlockWithFreshIds(DocumentBlock block, MusicSectionId destinationSectionId)
@@ -512,7 +633,7 @@ public static class ClipboardPlanner
             }
         }
 
-        return doc.MusicSections[0].Id;
+        return doc.MusicSections.Length > 0 ? doc.MusicSections[0].Id : MusicSectionId.New();
     }
 
     private static bool TryGetMusicSectionId(InlineNode node, out MusicSectionId sectionId)
