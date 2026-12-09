@@ -44,7 +44,10 @@
                   Header="{x:Static res:UiStrings.MenuFileSaveAs}"
                   IsEnabled="{Binding HasOpenDocument}"
                   Command="{Binding SaveDocumentAsCommand}" />
-        <MenuItem Header="{x:Static res:UiStrings.MenuFileExportPdf}" IsEnabled="{Binding HasOpenDocument}" />
+        <MenuItem Name="MenuFileExportPdfItem"
+                  Header="{x:Static res:UiStrings.MenuFileExportPdf}"
+                  IsEnabled="{Binding HasOpenDocument}"
+                  Command="{Binding ExportPdfCommand}" />
         <Separator />
         <MenuItem Name="MenuFileExitItem" Header="{x:Static res:UiStrings.MenuFileExit}" Click="OnExitMenuClick" />
       </MenuItem>
@@ -110,8 +113,15 @@
       </MenuItem>
 
       <MenuItem Name="MenuToolsItem" Header="{x:Static res:UiStrings.MenuTools}">
+        <MenuItem Name="MenuToolsInsertImageItem"
+                  Header="{x:Static res:UiStrings.MenuToolsInsertImage}"
+                  IsEnabled="{Binding HasOpenDocument}"
+                  Command="{Binding InsertImageCommand}" />
         <MenuItem Header="{x:Static res:UiStrings.MenuToolsImportPdfImage}" IsEnabled="{Binding HasOpenDocument}" />
-        <MenuItem Header="{x:Static res:UiStrings.MenuToolsValidateBook}" IsEnabled="{Binding HasOpenDocument}" />
+        <MenuItem Name="MenuToolsValidateBookItem"
+                  Header="{x:Static res:UiStrings.MenuToolsValidateBook}"
+                  IsEnabled="{Binding HasOpenDocument}"
+                  Command="{Binding ValidateDocumentResourcesCommand}" />
       </MenuItem>
     </Menu>
 
@@ -309,6 +319,23 @@
             </DockPanel>
           </Border>
 
+          <Border Name="ResourceWarningBanner"
+                  DockPanel.Dock="Top"
+                  Margin="0,0,0,12"
+                  Padding="10,8"
+                  CornerRadius="4"
+                  Background="#FEF3C7"
+                  BorderBrush="#D97706"
+                  BorderThickness="1"
+                  IsVisible="{Binding HasResourceWarnings}">
+            <TextBlock Name="ResourceWarningText"
+                       Text="{Binding ResourceWarningSummary}"
+                       Foreground="#92400E"
+                       FontWeight="SemiBold"
+                       TextWrapping="Wrap"
+                       FontSize="12" />
+          </Border>
+
           <Border Name="LyricsEndOfSectionBanner"
                   DockPanel.Dock="Top"
                   Margin="0,0,0,12"
@@ -394,6 +421,11 @@
               <TextBlock Text="{Binding DocumentStatusText}"
                          FontSize="13" />
               <TextBlock Text="{Binding RevisionStatusText}"
+                         FontSize="12"
+                         Opacity="0.75" />
+              <TextBlock Name="SidePanelEmbeddedImagesText"
+                         Text="{Binding EmbeddedImagesStatusText}"
+                         IsVisible="{Binding HasOpenDocument}"
                          FontSize="12"
                          Opacity="0.75" />
             </StackPanel>

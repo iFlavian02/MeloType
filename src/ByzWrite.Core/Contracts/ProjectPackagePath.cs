@@ -15,6 +15,42 @@ public static class ProjectPackagePath
     public const string PreviewDirectoryPrefix = "preview/";
     public const string DefaultPreviewEntryName = "preview/thumbnail.png";
 
+    public static string BuildAssetEntryPath(Documents.AssetId assetId, string mediaType)
+    {
+        var normalizedMediaType = string.IsNullOrWhiteSpace(mediaType)
+            ? string.Empty
+            : mediaType.Trim().ToLowerInvariant();
+
+        var ext = normalizedMediaType switch
+        {
+            "image/png" => ".png",
+            "image/jpeg" or "image/jpg" => ".jpg",
+            "image/webp" => ".webp",
+            "image/bmp" or "image/x-ms-bmp" => ".bmp",
+            "image/gif" => ".gif",
+            _ => ".bin",
+        };
+
+        var rawId = assetId.Value.Trim();
+        var safeChars = new char[rawId.Length];
+        for (var i = 0; i < rawId.Length; i++)
+        {
+            var c = rawId[i];
+            safeChars[i] = char.IsLetterOrDigit(c) || c is '_' or '-' or '.' ? c : '_';
+        }
+
+        var safeId = new string(safeChars).Trim('.');
+        if (string.IsNullOrWhiteSpace(safeId))
+        {
+            safeId = "asset";
+        }
+
+        var candidate = $"{AssetsDirectoryPrefix}{safeId}{ext}";
+        return TryNormalizeAssetPath(candidate, out var normalized, out _)
+            ? normalized
+            : $"{AssetsDirectoryPrefix}asset{ext}";
+    }
+
     public static bool TryNormalizeEntryPath(
         string? rawPath,
         out string normalizedPath,

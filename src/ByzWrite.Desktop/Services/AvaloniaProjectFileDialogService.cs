@@ -17,6 +17,12 @@ public sealed class AvaloniaProjectFileDialogService : IProjectFileDialogService
         MimeTypes = ["application/vnd.byzwrite.psbook+zip", "application/zip"],
     };
 
+    private static readonly FilePickerFileType ImageFileType = new("Image Files")
+    {
+        Patterns = ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.gif"],
+        MimeTypes = ["image/png", "image/jpeg", "image/webp", "image/bmp", "image/gif"],
+    };
+
     private TopLevel? _attachedTopLevel;
 
     public void AttachTopLevel(TopLevel topLevel)
@@ -99,6 +105,36 @@ public sealed class AvaloniaProjectFileDialogService : IProjectFileDialogService
         }
 
         return path;
+    }
+
+    public async Task<string?> PickOpenImageFileAsync(
+        ProjectFileDialogRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var storageProvider = ResolveStorageProvider();
+        if (storageProvider is null || !storageProvider.CanOpen)
+        {
+            return null;
+        }
+
+        var startLocation = await TryResolveFolderAsync(storageProvider, request.InitialDirectory).ConfigureAwait(true);
+        var files = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = request.Title,
+            AllowMultiple = false,
+            FileTypeFilter = [ImageFileType],
+            SuggestedStartLocation = startLocation,
+        }).ConfigureAwait(true);
+
+        if (files.Count == 0)
+        {
+            return null;
+        }
+
+        return files[0].TryGetLocalPath();
     }
 
     private IStorageProvider? ResolveStorageProvider()

@@ -406,4 +406,34 @@
   <data name="StatusAutosaveSavedPrefix" xml:space="preserve">
     <value>Autosaved</value>
   </data>
+  <data name="MenuToolsInsertImage" xml:space="preserve">
+    <value>_Insert Image...</value>
+  </data>
+  <data name="DialogInsertImageTitle" xml:space="preserve">
+    <value>Insert Image</value>
+  </data>
+  <data name="ImageLoaderUnavailableMessage" xml:space="preserve">
+    <value>Image loader service is not configured.</value>
+  </data>
+  <data name="ResourcePreflightUnavailableMessage" xml:space="preserve">
+    <value>Resource preflight service is not configured.</value>
+  </data>
+  <data name="ResourceWarningMissingFontsFormat" xml:space="preserve">
+    <value>Missing or substituted fonts: {0}</value>
+  </data>
+  <data name="ResourceWarningMissingAssetsFormat" xml:space="preserve">
+    <value>Missing or corrupt embedded assets: {0}</value>
+  </data>
+  <data name="ExportPdfPreflightPassedNotice" xml:space="preserve">
+    <value>Resource and font preflight passed for identical export; full PDF writer will be enabled in Stage 07.</value>
+  </data>
+  <data name="ValidateBookPassedNotice" xml:space="preserve">
+    <value>Document validation and resource preflight passed with no issues.</value>
+  </data>
+  <data name="ValidateBookIssuesFormat" xml:space="preserve">
+    <value>Validation found {0} issue(s): {1}</value>
+  </data>
+  <data name="SidePanelEmbeddedImagesFormat" xml:space="preserve">
+    <value>Embedded images: {0}</value>
+  </data>
 </root>

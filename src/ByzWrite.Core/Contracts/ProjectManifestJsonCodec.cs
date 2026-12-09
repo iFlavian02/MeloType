@@ -113,6 +113,22 @@ public static class ProjectManifestJsonCodec
             w.WriteNull("savedUtc");
         }
 
+        w.WritePropertyName("textFonts");
+        w.WriteStartArray();
+        foreach (var textFont in manifest.TextFonts)
+        {
+            w.WriteStartObject();
+            w.WriteString("fontFamily", textFont.FontFamily);
+            w.WriteBoolean("isBold", textFont.IsBold);
+            w.WriteBoolean("isItalic", textFont.IsItalic);
+            w.WriteString("fontVersion", textFont.FontVersion);
+            w.WriteString("sha256", textFont.Sha256);
+            w.WriteBoolean("embedded", textFont.Embedded);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+
         w.WriteEndObject();
     }
 
@@ -176,6 +192,7 @@ public static class ProjectManifestJsonCodec
 
         var fontProfiles = ParseFontProfiles(root, diagnostics);
         var assets = ParseAssets(root, diagnostics);
+        var textFonts = ParseOptionalTextFonts(root, diagnostics);
 
         string? previewEntryPath = null;
         if (root.TryGetProperty("previewEntryPath", out var previewProp) && previewProp.ValueKind != JsonValueKind.Null)
@@ -237,7 +254,8 @@ public static class ProjectManifestJsonCodec
             assets!.Value,
             previewEntryPath,
             appVersion,
-            savedUtc));
+            savedUtc,
+            textFonts));
     }
 
     private static ImmutableArray<ManifestFontProfileRef>? ParseFontProfiles(
@@ -375,6 +393,54 @@ public static class ProjectManifestJsonCodec
         return builder.ToImmutable();
     }
 
+    private static ImmutableArray<ManifestTextFontRef> ParseOptionalTextFonts(
+        JsonElement root,
+        ImmutableArray<Diagnostic>.Builder diagnostics)
+    {
+        if (!root.TryGetProperty("textFonts", out var arr) || arr.ValueKind == JsonValueKind.Null)
+        {
+            return ImmutableArray<ManifestTextFontRef>.Empty;
+        }
+
+        if (arr.ValueKind != JsonValueKind.Array)
+        {
+            diagnostics.Add(Diagnostic.Error(DiagnosticCodes.PackageInvalidManifest, "Manifest field 'textFonts' must be an array."));
+            return ImmutableArray<ManifestTextFontRef>.Empty;
+        }
+
+        var builder = ImmutableArray.CreateBuilder<ManifestTextFontRef>();
+        foreach (var el in arr.EnumerateArray())
+        {
+            if (el.ValueKind != JsonValueKind.Object)
+            {
+                diagnostics.Add(Diagnostic.Error(DiagnosticCodes.PackageInvalidManifest, "Each entry in 'textFonts' must be an object."));
+                continue;
+            }
+
+            var fontFamily = ReadRequiredString(el, "fontFamily", diagnostics);
+            var isBold = ReadOptionalBool(el, "isBold", diagnostics) ?? false;
+            var isItalic = ReadOptionalBool(el, "isItalic", diagnostics) ?? false;
+            var embedded = ReadOptionalBool(el, "embedded", diagnostics) ?? false;
+            var fontVersion = ReadOptionalString(el, "fontVersion");
+            var sha256 = ReadOptionalString(el, "sha256");
+
+            if (fontFamily is null)
+            {
+                continue;
+            }
+
+            builder.Add(new ManifestTextFontRef(
+                fontFamily,
+                isBold,
+                isItalic,
+                fontVersion,
+                sha256,
+                embedded));
+        }
+
+        return builder.ToImmutable();
+    }
+
     private static string? ReadRequiredString(JsonElement obj, string propName, ImmutableArray<Diagnostic>.Builder diagnostics)
     {
         if (!obj.TryGetProperty(propName, out var prop) || prop.ValueKind != JsonValueKind.String)
@@ -440,4 +506,20 @@ public static class ProjectManifestJsonCodec
         => obj.TryGetProperty(propName, out var prop) && prop.ValueKind == JsonValueKind.String
             ? prop.GetString()
             : null;
+
+    private static bool? ReadOptionalBool(JsonElement obj, string propName, ImmutableArray<Diagnostic>.Builder diagnostics)
+    {
+        if (!obj.TryGetProperty(propName, out var prop) || prop.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        if (prop.ValueKind != JsonValueKind.True && prop.ValueKind != JsonValueKind.False)
+        {
+            diagnostics.Add(Diagnostic.Error(DiagnosticCodes.PackageInvalidManifest, $"Manifest field '{propName}' must be a boolean."));
+            return null;
+        }
+
+        return prop.GetBoolean();
+    }
 }

@@ -142,6 +142,16 @@ public static class UiStrings
     public static string RecoveryBannerDiscardButton => Get(nameof(RecoveryBannerDiscardButton));
     public static string RecoveredDocumentNoticeFormat => Get(nameof(RecoveredDocumentNoticeFormat));
     public static string StatusAutosaveSavedPrefix => Get(nameof(StatusAutosaveSavedPrefix));
+    public static string MenuToolsInsertImage => Get(nameof(MenuToolsInsertImage));
+    public static string DialogInsertImageTitle => Get(nameof(DialogInsertImageTitle));
+    public static string ImageLoaderUnavailableMessage => Get(nameof(ImageLoaderUnavailableMessage));
+    public static string ResourcePreflightUnavailableMessage => Get(nameof(ResourcePreflightUnavailableMessage));
+    public static string ResourceWarningMissingFontsFormat => Get(nameof(ResourceWarningMissingFontsFormat));
+    public static string ResourceWarningMissingAssetsFormat => Get(nameof(ResourceWarningMissingAssetsFormat));
+    public static string ExportPdfPreflightPassedNotice => Get(nameof(ExportPdfPreflightPassedNotice));
+    public static string ValidateBookPassedNotice => Get(nameof(ValidateBookPassedNotice));
+    public static string ValidateBookIssuesFormat => Get(nameof(ValidateBookIssuesFormat));
+    public static string SidePanelEmbeddedImagesFormat => Get(nameof(SidePanelEmbeddedImagesFormat));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

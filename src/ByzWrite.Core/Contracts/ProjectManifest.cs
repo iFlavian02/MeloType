@@ -90,6 +90,39 @@ public sealed record ManifestFontProfileRef
     }
 }
 
+public sealed record ManifestTextFontRef
+{
+    public ManifestTextFontRef(
+        string fontFamily,
+        bool isBold = false,
+        bool isItalic = false,
+        string? fontVersion = null,
+        string? sha256 = null,
+        bool embedded = false)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fontFamily);
+
+        FontFamily = fontFamily.Trim();
+        IsBold = isBold;
+        IsItalic = isItalic;
+        FontVersion = string.IsNullOrWhiteSpace(fontVersion) ? null : fontVersion.Trim();
+        Sha256 = string.IsNullOrWhiteSpace(sha256) ? null : sha256.Trim().ToLowerInvariant();
+        Embedded = embedded;
+    }
+
+    public string FontFamily { get; init; }
+
+    public bool IsBold { get; init; }
+
+    public bool IsItalic { get; init; }
+
+    public string? FontVersion { get; init; }
+
+    public string? Sha256 { get; init; }
+
+    public bool Embedded { get; init; }
+}
+
 public sealed record ManifestAssetEntry
 {
     public ManifestAssetEntry(
@@ -143,7 +176,8 @@ public sealed record ProjectManifest
         ImmutableArray<ManifestAssetEntry> assets = default,
         string? previewEntryPath = null,
         string? applicationVersion = null,
-        DateTimeOffset? savedUtc = null)
+        DateTimeOffset? savedUtc = null,
+        ImmutableArray<ManifestTextFontRef> textFonts = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(schemaVersion);
         ArgumentException.ThrowIfNullOrWhiteSpace(documentSchemaVersion);
@@ -162,6 +196,7 @@ public sealed record ProjectManifest
         PreviewEntryPath = string.IsNullOrWhiteSpace(previewEntryPath) ? null : previewEntryPath.Trim();
         ApplicationVersion = string.IsNullOrWhiteSpace(applicationVersion) ? null : applicationVersion.Trim();
         SavedUtc = savedUtc?.ToUniversalTime();
+        TextFonts = ImmutableArrayEquality.Normalize(textFonts);
     }
 
     public string SchemaVersion { get; init; }
@@ -186,6 +221,8 @@ public sealed record ProjectManifest
 
     public DateTimeOffset? SavedUtc { get; init; }
 
+    public ImmutableArray<ManifestTextFontRef> TextFonts { get; init; }
+
     public bool Equals(ProjectManifest? other)
     {
         if (other is null)
@@ -208,7 +245,8 @@ public sealed record ProjectManifest
             && ImmutableArrayEquality.SequenceEqual(Assets, other.Assets)
             && string.Equals(PreviewEntryPath, other.PreviewEntryPath, StringComparison.Ordinal)
             && string.Equals(ApplicationVersion, other.ApplicationVersion, StringComparison.Ordinal)
-            && Nullable.Equals(SavedUtc, other.SavedUtc);
+            && Nullable.Equals(SavedUtc, other.SavedUtc)
+            && ImmutableArrayEquality.SequenceEqual(TextFonts, other.TextFonts);
     }
 
     public override int GetHashCode()
@@ -225,6 +263,7 @@ public sealed record ProjectManifest
         hash.Add(PreviewEntryPath, StringComparer.Ordinal);
         hash.Add(ApplicationVersion, StringComparer.Ordinal);
         hash.Add(SavedUtc);
+        hash.Add(ImmutableArrayEquality.GetHashCode(TextFonts));
         return hash.ToHashCode();
     }
 }

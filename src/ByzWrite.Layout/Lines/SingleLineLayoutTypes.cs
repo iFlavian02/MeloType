@@ -11,6 +11,7 @@ public enum LineFragmentKind
     TextRun = 1,
     Martyria = 2,
     SoftLineBreak = 3,
+    InlineImage = 4,
 }
 
 public sealed record ComponentHitBox(
@@ -36,7 +37,8 @@ public sealed record LineFragment
         string? lyricsText = null,
         RectPt? lyricsBoundsPt = null,
         ShapedTextResult? shapedText = null,
-        int graphemeLength = 0)
+        int graphemeLength = 0,
+        AssetId? assetId = null)
     {
         Kind = kind;
         BlockId = blockId;
@@ -53,6 +55,7 @@ public sealed record LineFragment
         LyricsBoundsPt = lyricsBoundsPt;
         ShapedText = shapedText;
         GraphemeLength = graphemeLength;
+        AssetId = assetId;
     }
 
     public LineFragmentKind Kind { get; init; }
@@ -84,6 +87,8 @@ public sealed record LineFragment
     public ShapedTextResult? ShapedText { get; init; }
 
     public int GraphemeLength { get; init; }
+
+    public AssetId? AssetId { get; init; }
 }
 
 public sealed record SingleLineLayoutResult

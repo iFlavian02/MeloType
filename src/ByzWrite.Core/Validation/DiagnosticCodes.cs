@@ -108,4 +108,11 @@ public static class DiagnosticCodes
     public const string RecoverySnapshotNotFound = "REC_SNAPSHOT_NOT_FOUND";
     public const string RecoveryCorruptSnapshot = "REC_CORRUPT_SNAPSHOT";
     public const string RecoveryStaleSnapshot = "REC_STALE_SNAPSHOT";
+
+    // Resources, images, and export preflight
+    public const string AssetUnsupportedImageFormat = "ASSET_UNSUPPORTED_IMAGE_FORMAT";
+    public const string AssetImageLoadFailed = "ASSET_IMAGE_LOAD_FAILED";
+    public const string FontVersionOrHashMismatch = "FONT_VERSION_OR_HASH_MISMATCH";
+    public const string ExportBlockedMissingFont = "EXPORT_BLOCKED_MISSING_FONT";
+    public const string ExportBlockedMissingAsset = "EXPORT_BLOCKED_MISSING_ASSET";
 }

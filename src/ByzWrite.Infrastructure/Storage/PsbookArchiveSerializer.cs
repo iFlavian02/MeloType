@@ -19,51 +19,12 @@ public static class PsbookArchiveSerializer
     private static readonly Encoding Utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
     public static ImmutableArray<FontProfileId> CollectReferencedFontProfileIds(BookDocument document)
-    {
-        ArgumentNullException.ThrowIfNull(document);
-
-        var ids = new HashSet<FontProfileId>();
-
-        foreach (var musicStyle in document.Styles.MusicStyles)
-        {
-            ids.Add(musicStyle.FontProfileId);
-        }
-
-        foreach (var section in document.MusicSections)
-        {
-            if (section.DefaultFontProfileId is { } sectionFontId)
-            {
-                ids.Add(sectionFontId);
-            }
-        }
-
-        foreach (var block in document.Blocks)
-        {
-            if (block is not FlowParagraph paragraph)
-            {
-                continue;
-            }
-
-            foreach (var inline in paragraph.Inlines)
-            {
-                switch (inline)
-                {
-                    case NeumeCluster cluster:
-                        ids.Add(cluster.MusicFontProfileId);
-                        break;
-                    case MartyriaNode martyria:
-                        ids.Add(martyria.MusicFontProfileId);
-                        break;
-                }
-            }
-        }
-
-        return [.. ids.OrderBy(static id => id.Value, StringComparer.Ordinal)];
-    }
+        => DocumentFontReferenceCollector.CollectReferencedFontProfileIds(document);
 
     public static ImmutableArray<ManifestFontProfileRef> BuildFontProfileManifestEntries(
         BookDocument document,
-        IFontResolver? fontResolver)
+        IFontResolver? fontResolver,
+        ProjectManifest? previousManifest = null)
     {
         ArgumentNullException.ThrowIfNull(document);
 
@@ -73,10 +34,16 @@ public static class PsbookArchiveSerializer
         foreach (var profileId in referencedIds)
         {
             var resolved = fontResolver?.ResolveNotationProfile(profileId);
-            if (resolved?.Profile is { } profile)
+            if (resolved is { IsFallback: false, Profile: { } profile })
             {
                 var subFonts = profile.SubFonts
-                    .Select(static sf => new ManifestFontSubFontInfo(sf.SubFontId, sf.FileName, sf.FamilyName, sf.Sha256))
+                    .Select(sf =>
+                    {
+                        var actualSha = resolved.TryGetSubFont(sf.SubFontId, out var resolvedSub)
+                            ? resolvedSub?.ActualIdentity?.Sha256Hex ?? sf.Sha256
+                            : sf.Sha256;
+                        return new ManifestFontSubFontInfo(sf.SubFontId, sf.FileName, sf.FamilyName, actualSha);
+                    })
                     .ToImmutableArray();
 
                 builder.Add(new ManifestFontProfileRef(
@@ -85,6 +52,13 @@ public static class PsbookArchiveSerializer
                     profile.DisplayName,
                     embedded: false,
                     subFonts));
+                continue;
+            }
+
+            var preserved = previousManifest?.FontProfiles.FirstOrDefault(p => p.ProfileId == profileId);
+            if (preserved is not null)
+            {
+                builder.Add(preserved with { Embedded = false });
             }
             else
             {
@@ -100,6 +74,55 @@ public static class PsbookArchiveSerializer
         return builder.ToImmutable();
     }
 
+    public static ImmutableArray<ManifestTextFontRef> BuildTextFontManifestEntries(
+        BookDocument document,
+        IFontResolver? fontResolver,
+        ProjectManifest? previousManifest = null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        var specs = DocumentFontReferenceCollector.CollectReferencedTextFonts(document);
+        var builder = ImmutableArray.CreateBuilder<ManifestTextFontRef>(specs.Length);
+
+        foreach (var spec in specs)
+        {
+            var resolved = fontResolver?.ResolveTextFont(spec.FontFamily, 12.0, spec.IsBold, spec.IsItalic);
+            if (resolved is { IsSuccess: true, Value: { IsFallback: false } resolvedText })
+            {
+                builder.Add(new ManifestTextFontRef(
+                    spec.FontFamily,
+                    spec.IsBold,
+                    spec.IsItalic,
+                    resolvedText.Identity.VersionString,
+                    resolvedText.Identity.Sha256Hex,
+                    embedded: false));
+                continue;
+            }
+
+            var preserved = previousManifest?.TextFonts.FirstOrDefault(tf =>
+                string.Equals(tf.FontFamily, spec.FontFamily, StringComparison.OrdinalIgnoreCase) &&
+                tf.IsBold == spec.IsBold &&
+                tf.IsItalic == spec.IsItalic);
+
+            if (preserved is not null)
+            {
+                builder.Add(preserved with { Embedded = false });
+            }
+            else
+            {
+                builder.Add(new ManifestTextFontRef(
+                    spec.FontFamily,
+                    spec.IsBold,
+                    spec.IsItalic,
+                    fontVersion: null,
+                    sha256: null,
+                    embedded: false));
+            }
+        }
+
+        return builder.ToImmutable();
+    }
+
     public static Result<ProjectManifest, Diagnostic> Write(
         Stream destination,
         BookDocument document,
@@ -109,7 +132,8 @@ public static class PsbookArchiveSerializer
         IFontResolver? fontResolver = null,
         DateTimeOffset? savedUtc = null,
         string? applicationVersion = null,
-        bool allowFontEmbedding = false)
+        bool allowFontEmbedding = false,
+        ProjectManifest? previousManifest = null)
     {
         ArgumentNullException.ThrowIfNull(destination);
         ArgumentNullException.ThrowIfNull(document);
@@ -219,7 +243,8 @@ public static class PsbookArchiveSerializer
         payloadEntries.Sort(static (a, b) => string.CompareOrdinal(a.ManifestEntry.RelativePath, b.ManifestEntry.RelativePath));
 
         var manifestAssets = payloadEntries.Select(static p => p.ManifestEntry).ToImmutableArray();
-        var fontProfiles = BuildFontProfileManifestEntries(document, fontResolver);
+        var fontProfiles = BuildFontProfileManifestEntries(document, fontResolver, previousManifest);
+        var textFonts = BuildTextFontManifestEntries(document, fontResolver, previousManifest);
         var hasPreview = !previewPng.IsDefaultOrEmpty;
 
         var manifest = new ProjectManifest(
@@ -233,7 +258,8 @@ public static class PsbookArchiveSerializer
             manifestAssets,
             hasPreview ? ProjectPackagePath.DefaultPreviewEntryName : null,
             applicationVersion,
-            savedUtc);
+            savedUtc,
+            textFonts);
 
         var manifestJson = ProjectManifestJsonCodec.Serialize(manifest);
         var documentJson = BookDocumentJsonCodec.Serialize(document);

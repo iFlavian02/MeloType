@@ -31,4 +31,13 @@ public interface IProjectStore
         ImmutableArray<ProjectAssetPayload> assets = default,
         ImmutableArray<byte> previewPng = default,
         CancellationToken cancellationToken = default);
+
+    Task<Result<ProjectManifest, Diagnostic>> SavePackageAsync(
+        string filePath,
+        BookDocument document,
+        ImmutableArray<ProjectAssetPayload> assets,
+        ImmutableArray<byte> previewPng,
+        ProjectManifest? previousManifest,
+        CancellationToken cancellationToken = default)
+        => SavePackageAsync(filePath, document, assets, previewPng, cancellationToken);
 }

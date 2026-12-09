@@ -11,6 +11,7 @@ using ByzWrite.Core.Results;
 using ByzWrite.Core.Validation;
 using ByzWrite.Desktop.Controls;
 using ByzWrite.Desktop.Resources;
+using ByzWrite.Layout.Contracts;
 using ByzWrite.Layout.Lines;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -35,6 +36,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private readonly IProjectFileDialogService? _fileDialogService;
     private readonly IRecoveryStore? _recoveryStore;
     private readonly AutosaveOptions _autosaveOptions;
+    private readonly IDocumentResourcePreflightService? _resourcePreflightService;
+    private readonly IImageAssetLoader? _imageAssetLoader;
     private readonly SynchronizationContext? _uiSyncContext;
     private ProjectDocumentWorkspace? _workspace;
     private string? _pendingLegacyMigrationPath;
@@ -52,7 +55,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         IProjectStore? projectStore = null,
         IProjectFileDialogService? fileDialogService = null,
         IRecoveryStore? recoveryStore = null,
-        AutosaveOptions? autosaveOptions = null)
+        AutosaveOptions? autosaveOptions = null,
+        IDocumentResourcePreflightService? resourcePreflightService = null,
+        IImageAssetLoader? imageAssetLoader = null)
     {
         ArgumentNullException.ThrowIfNull(shellController);
         ArgumentNullException.ThrowIfNull(backendRegistry);
@@ -69,6 +74,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _fileDialogService = fileDialogService;
         _recoveryStore = recoveryStore;
         _autosaveOptions = autosaveOptions ?? new AutosaveOptions();
+        _resourcePreflightService = resourcePreflightService;
+        _imageAssetLoader = imageAssetLoader;
         _uiSyncContext = SynchronizationContext.Current;
 
         _shellController.StateChanged += OnShellStateChanged;
@@ -175,6 +182,24 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial string AutosaveStatusText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial DocumentResourceReport? ActiveResourceReport { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasResourceWarnings { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasMissingFonts { get; private set; }
+
+    [ObservableProperty]
+    public partial string ResourceWarningSummary { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial int EmbeddedImageCount { get; private set; }
+
+    [ObservableProperty]
+    public partial string EmbeddedImagesStatusText { get; private set; } = string.Empty;
 
     [ObservableProperty]
     public partial bool ReplaceConflictingComponents { get; set; }
@@ -464,6 +489,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         AutosaveStatusText = string.Empty;
         ClearFeedback();
         RefreshDocumentIdentityDisplay();
+        RefreshResourceReport();
     }
 
     [RelayCommand]
@@ -524,6 +550,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         AutosaveStatusText = string.Empty;
         ClearFeedback();
         RefreshDocumentIdentityDisplay();
+        RefreshResourceReport();
     }
 
     public async Task CheckForRecoveryAsync(CancellationToken cancellationToken = default)
@@ -680,6 +707,115 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         ClearFeedback();
         RefreshSessionState();
         FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private async Task InsertImageAsync()
+    {
+        if (_workspace is null)
+        {
+            return;
+        }
+
+        if (_imageAssetLoader is null)
+        {
+            SetFeedback(Diagnostic.Error("APP_NO_IMAGE_LOADER", UiStrings.ImageLoaderUnavailableMessage));
+            return;
+        }
+
+        if (_fileDialogService is null)
+        {
+            SetFeedback(Diagnostic.Error("APP_NO_FILE_DIALOG", UiStrings.ProjectDialogUnavailableMessage));
+            return;
+        }
+
+        var initialDirectory = string.IsNullOrWhiteSpace(CurrentFilePath)
+            ? null
+            : Path.GetDirectoryName(CurrentFilePath);
+
+        var selectedPath = await _fileDialogService.PickOpenImageFileAsync(
+            new ProjectFileDialogRequest(UiStrings.DialogInsertImageTitle, InitialDirectory: initialDirectory));
+
+        if (string.IsNullOrWhiteSpace(selectedPath))
+        {
+            return;
+        }
+
+        var attachResult = _workspace.ImportImageFromFile(selectedPath, _imageAssetLoader);
+        if (attachResult.IsFailure)
+        {
+            SetFeedback(attachResult.Error);
+            return;
+        }
+
+        ClearFeedback();
+        RefreshSessionState();
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void ExportPdf()
+    {
+        if (_workspace is null)
+        {
+            return;
+        }
+
+        if (_resourcePreflightService is null)
+        {
+            SetFeedback(Diagnostic.Error("APP_NO_RESOURCE_PREFLIGHT", UiStrings.ResourcePreflightUnavailableMessage));
+            return;
+        }
+
+        RefreshResourceReport();
+
+        var doc = _workspace.Session.CurrentSnapshot.Document;
+        var preflightResult = _resourcePreflightService.ValidateForIdenticalExport(
+            doc,
+            _workspace.PackageAssets,
+            _workspace.LastManifest);
+
+        if (preflightResult.IsFailure)
+        {
+            SetFeedback(preflightResult.Error);
+            return;
+        }
+
+        SetInfoFeedback(UiStrings.ExportPdfPreflightPassedNotice);
+    }
+
+    [RelayCommand]
+    private void ValidateDocumentResources()
+    {
+        if (_workspace is null || _catalogProvider is null)
+        {
+            return;
+        }
+
+        var catalogResult = _catalogProvider.LoadCatalog();
+        if (catalogResult.IsFailure)
+        {
+            SetFeedback(catalogResult.Error);
+            return;
+        }
+
+        RefreshResourceReport();
+
+        var docDiagnostics = DocumentValidator.Validate(_workspace.Session.CurrentSnapshot, catalogResult.Value);
+        var resourceDiagnostics = ActiveResourceReport?.Diagnostics ?? ImmutableArray<Diagnostic>.Empty;
+        var allDiagnostics = docDiagnostics.AddRange(resourceDiagnostics);
+
+        if (allDiagnostics.IsEmpty)
+        {
+            SetInfoFeedback(UiStrings.ValidateBookPassedNotice);
+            return;
+        }
+
+        var first = allDiagnostics[0];
+        var summary = UiStrings.ValidateBookIssuesFormat
+            .Replace("{0}", allDiagnostics.Length.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{1}", $"{first.Code}: {first.Message}", StringComparison.Ordinal);
+        SetInfoFeedback(summary);
     }
 
     private void OnAutosaveStateChanged(object? sender, AutosaveState state)
@@ -1282,6 +1418,74 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         RefreshLyricsState();
         RefreshFreeTextState();
         RefreshLineLayout();
+        RefreshResourceReport();
+    }
+
+    private void RefreshResourceReport()
+    {
+        if (_workspace is null)
+        {
+            ActiveResourceReport = null;
+            HasResourceWarnings = false;
+            HasMissingFonts = false;
+            ResourceWarningSummary = string.Empty;
+            EmbeddedImageCount = 0;
+            EmbeddedImagesStatusText = string.Empty;
+            return;
+        }
+
+        var doc = _workspace.Session.CurrentSnapshot.Document;
+        var payloads = _workspace.PackageAssets;
+        var payloadIds = new HashSet<AssetId>(payloads.Select(static p => p.AssetId));
+        var embeddedCount = doc.Assets.Count(a => a.Kind == AssetKind.Image && payloadIds.Contains(a.Id));
+        EmbeddedImageCount = embeddedCount;
+        EmbeddedImagesStatusText = UiStrings.SidePanelEmbeddedImagesFormat
+            .Replace("{0}", embeddedCount.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+
+        if (_resourcePreflightService is null)
+        {
+            ActiveResourceReport = null;
+            HasResourceWarnings = false;
+            HasMissingFonts = false;
+            ResourceWarningSummary = string.Empty;
+            return;
+        }
+
+        var report = _resourcePreflightService.Inspect(doc, payloads, _workspace.LastManifest);
+        ActiveResourceReport = report;
+        HasMissingFonts = report.HasMissingFonts || report.HasFontHashOrVersionMismatch;
+        HasResourceWarnings = report.HasWarnings;
+
+        if (!report.HasWarnings)
+        {
+            ResourceWarningSummary = string.Empty;
+            return;
+        }
+
+        var parts = new List<string>(2);
+        var badFonts = report.Fonts
+            .Where(static f => f.Status != ResourceAvailabilityStatus.Available)
+            .Select(static f => f.Identifier)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        if (badFonts.Length > 0)
+        {
+            parts.Add(UiStrings.ResourceWarningMissingFontsFormat
+                .Replace("{0}", string.Join(", ", badFonts), StringComparison.Ordinal));
+        }
+
+        var badAssets = report.Assets
+            .Where(static a => a.Status != ResourceAvailabilityStatus.Available)
+            .Select(static a => a.AssetId.Value)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        if (badAssets.Length > 0)
+        {
+            parts.Add(UiStrings.ResourceWarningMissingAssetsFormat
+                .Replace("{0}", string.Join(", ", badAssets), StringComparison.Ordinal));
+        }
+
+        ResourceWarningSummary = string.Join(" | ", parts);
     }
 
     private void RefreshDocumentIdentityDisplay()
@@ -1570,6 +1774,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         CurrentFilePath = null;
         IsDirty = false;
         WindowTitle = UiStrings.AppTitle;
+        ActiveResourceReport = null;
+        HasResourceWarnings = false;
+        HasMissingFonts = false;
+        ResourceWarningSummary = string.Empty;
+        EmbeddedImageCount = 0;
+        EmbeddedImagesStatusText = string.Empty;
     }
 
     public void Dispose()

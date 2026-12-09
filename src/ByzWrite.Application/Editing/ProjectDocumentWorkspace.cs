@@ -1,8 +1,10 @@
 using System.Collections.Immutable;
 using ByzWrite.Application.Contracts;
+using ByzWrite.Application.Services;
 using ByzWrite.Core.Catalog;
 using ByzWrite.Core.Contracts;
 using ByzWrite.Core.Documents;
+using ByzWrite.Core.Editing;
 using ByzWrite.Core.Results;
 using ByzWrite.Core.Validation;
 
@@ -19,6 +21,8 @@ public sealed record ManualSaveCompletedEventArgs(
 /// </summary>
 public sealed class ProjectDocumentWorkspace : IDisposable
 {
+    private readonly Dictionary<AssetId, ProjectAssetPayload> _sessionAssetPayloads = [];
+
     private ProjectDocumentWorkspace(
         EditorSession session,
         string? currentFilePath,
@@ -34,7 +38,14 @@ public sealed class ProjectDocumentWorkspace : IDisposable
     {
         Session = session;
         CurrentFilePath = string.IsNullOrWhiteSpace(currentFilePath) ? null : Path.GetFullPath(currentFilePath);
-        PackageAssets = packageAssets.IsDefault ? ImmutableArray<ProjectAssetPayload>.Empty : packageAssets;
+        if (!packageAssets.IsDefaultOrEmpty)
+        {
+            foreach (var payload in packageAssets)
+            {
+                _sessionAssetPayloads[payload.AssetId] = payload;
+            }
+        }
+
         LastManifest = lastManifest;
         LastSavedRevision = lastSavedRevision ?? session.DocumentRevision;
         MigrationReport = migrationReport;
@@ -54,7 +65,8 @@ public sealed class ProjectDocumentWorkspace : IDisposable
 
     public string? CurrentFilePath { get; private set; }
 
-    public ImmutableArray<ProjectAssetPayload> PackageAssets { get; private set; }
+    public ImmutableArray<ProjectAssetPayload> PackageAssets
+        => FilterRequiredAssets(Session.CurrentSnapshot.Document);
 
     public ProjectManifest? LastManifest { get; private set; }
 
@@ -204,6 +216,7 @@ public sealed class ProjectDocumentWorkspace : IDisposable
             documentToSave,
             requiredAssets,
             default,
+            LastManifest,
             cancellationToken).ConfigureAwait(false);
 
         if (saveResult.IsFailure)
@@ -217,7 +230,6 @@ public sealed class ProjectDocumentWorkspace : IDisposable
         LastSavedRevision = Session.DocumentRevision;
         LastManifest = saveResult.Value;
         OriginalFileLastWriteUtc = TryGetFileLastWriteTimeUtc(CurrentFilePath);
-        PackageAssets = requiredAssets;
         ManualSaveCompleted?.Invoke(
             this,
             new ManualSaveCompletedEventArgs(LastSavedRevision, CurrentFilePath, saveResult.Value, consumedRecoveryId));
@@ -270,6 +282,7 @@ public sealed class ProjectDocumentWorkspace : IDisposable
             documentToSave,
             requiredAssets,
             default,
+            LastManifest,
             cancellationToken).ConfigureAwait(false);
 
         if (saveResult.IsFailure)
@@ -285,7 +298,6 @@ public sealed class ProjectDocumentWorkspace : IDisposable
         LastSavedRevision = Session.DocumentRevision;
         LastManifest = saveResult.Value;
         OriginalFileLastWriteUtc = TryGetFileLastWriteTimeUtc(fullTargetPath);
-        PackageAssets = requiredAssets;
 
         if (isIndependentCopy)
         {
@@ -296,6 +308,144 @@ public sealed class ProjectDocumentWorkspace : IDisposable
             this,
             new ManualSaveCompletedEventArgs(LastSavedRevision, fullTargetPath, saveResult.Value, consumedRecoveryId));
         return saveResult;
+    }
+
+    public Result<AssetReference, Diagnostic> ImportImageFromFile(
+        string imageFilePath,
+        IImageAssetLoader imageLoader,
+        bool insertAsDecorationBlock = false,
+        double? maxWidthPt = null,
+        double? maxHeightPt = null)
+    {
+        ArgumentNullException.ThrowIfNull(imageLoader);
+
+        var loadResult = imageLoader.LoadFromFile(imageFilePath);
+        if (loadResult.IsFailure)
+        {
+            return Result.Fail<AssetReference>(loadResult.Error);
+        }
+
+        return AttachImageAsset(loadResult.Value, insertAsDecorationBlock, maxWidthPt, maxHeightPt);
+    }
+
+    public Result<AssetReference, Diagnostic> AttachImageAsset(
+        ImageAssetImportData imageData,
+        bool insertAsDecorationBlock = false,
+        double? maxWidthPt = null,
+        double? maxHeightPt = null)
+    {
+        ArgumentNullException.ThrowIfNull(imageData);
+
+        PrepareSessionForSnapshot();
+
+        var doc = Session.CurrentSnapshot.Document;
+        AssetReference? assetRef = null;
+        ProjectAssetPayload? newPayload = null;
+
+        foreach (var existing in doc.Assets)
+        {
+            if (existing.Kind == AssetKind.Image &&
+                string.Equals(existing.Sha256, imageData.Sha256, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(existing.MediaType, imageData.MediaType, StringComparison.OrdinalIgnoreCase) &&
+                _sessionAssetPayloads.ContainsKey(existing.Id))
+            {
+                assetRef = existing;
+                break;
+            }
+        }
+
+        if (assetRef is null)
+        {
+            var assetId = AssetId.New();
+            var relativePath = ProjectPackagePath.BuildAssetEntryPath(assetId, imageData.MediaType);
+            assetRef = new AssetReference(
+                assetId,
+                AssetKind.Image,
+                relativePath,
+                imageData.MediaType,
+                imageData.Sha256,
+                imageData.Content.Length,
+                imageData.FileName);
+            newPayload = new ProjectAssetPayload(
+                assetId,
+                relativePath,
+                imageData.MediaType,
+                imageData.Content,
+                imageData.Sha256);
+        }
+
+        var effectiveMaxWidth = maxWidthPt ?? (insertAsDecorationBlock ? 240.0 : 72.0);
+        var effectiveMaxHeight = maxHeightPt ?? (insertAsDecorationBlock ? 240.0 : 48.0);
+        var (widthPt, heightPt) = ImageAssetImportData.ComputeFittedDimensionsPt(
+            imageData.PixelWidth,
+            imageData.PixelHeight,
+            effectiveMaxWidth,
+            effectiveMaxHeight);
+
+        var operations = new List<EditOperation>(2);
+        if (newPayload is not null)
+        {
+            operations.Add(new ImportAssetsOperation([assetRef]));
+        }
+
+        var caret = Session.Caret;
+        var caretBlockIndex = -1;
+        FlowParagraph? caretParagraph = null;
+        for (var i = 0; i < doc.Blocks.Length; i++)
+        {
+            if (doc.Blocks[i].Id == caret.BlockId)
+            {
+                caretBlockIndex = i;
+                caretParagraph = doc.Blocks[i] as FlowParagraph;
+                break;
+            }
+        }
+
+        if (insertAsDecorationBlock || caretParagraph is null)
+        {
+            var insertAtIndex = caretBlockIndex >= 0 ? caretBlockIndex + 1 : doc.Blocks.Length;
+            operations.Add(new InsertBlockOperation(
+                insertAtIndex,
+                new DecorationBlock(
+                    BlockId.New(),
+                    assetRef.Id,
+                    widthPt,
+                    heightPt,
+                    ParagraphAlignment.Center,
+                    imageData.FileName)));
+        }
+        else
+        {
+            operations.Add(new InsertInlinesAtCaretOperation(
+                caret,
+                [
+                    new InlineImage(
+                        InlineId.New(),
+                        assetRef.Id,
+                        widthPt,
+                        heightPt,
+                        InlineVerticalAlignment.Baseline,
+                        imageData.FileName),
+                ],
+                remapMusicalSectionToContext: false));
+        }
+
+        var editResult = Session.ApplyTransaction(new EditTransaction(
+            "Insert Image",
+            [.. operations],
+            Session.Selection));
+
+        if (editResult.IsFailure)
+        {
+            return Result.Fail<AssetReference>(editResult.Error);
+        }
+
+        if (newPayload is not null)
+        {
+            _sessionAssetPayloads[assetRef.Id] = newPayload;
+        }
+
+        return Result.Ok(assetRef);
     }
 
     public RecoveryWriteRequest BuildRecoveryWriteRequest()
@@ -405,21 +555,15 @@ public sealed class ProjectDocumentWorkspace : IDisposable
 
     private ImmutableArray<ProjectAssetPayload> FilterRequiredAssets(BookDocument document)
     {
-        if (PackageAssets.IsDefaultOrEmpty || document.Assets.IsDefaultOrEmpty)
+        if (_sessionAssetPayloads.Count == 0 || document.Assets.IsDefaultOrEmpty)
         {
             return ImmutableArray<ProjectAssetPayload>.Empty;
         }
 
-        var declaredAssetIds = new HashSet<AssetId>();
+        var builder = ImmutableArray.CreateBuilder<ProjectAssetPayload>(document.Assets.Length);
         foreach (var asset in document.Assets)
         {
-            declaredAssetIds.Add(asset.Id);
-        }
-
-        var builder = ImmutableArray.CreateBuilder<ProjectAssetPayload>(PackageAssets.Length);
-        foreach (var payload in PackageAssets)
-        {
-            if (declaredAssetIds.Contains(payload.AssetId))
+            if (_sessionAssetPayloads.TryGetValue(asset.Id, out var payload))
             {
                 builder.Add(payload);
             }

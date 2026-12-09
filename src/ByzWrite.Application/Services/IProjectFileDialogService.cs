@@ -14,4 +14,9 @@ public interface IProjectFileDialogService
     Task<string?> PickSaveProjectFileAsync(
         ProjectFileDialogRequest request,
         CancellationToken cancellationToken = default);
+
+    Task<string?> PickOpenImageFileAsync(
+        ProjectFileDialogRequest request,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult<string?>(null);
 }

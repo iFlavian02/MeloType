@@ -343,6 +343,33 @@ public sealed class SingleLineLayoutEngine
                     break;
                 }
 
+                case InlineImage image:
+                {
+                    var widthPt = Math.Max(1.0, image.WidthPt);
+                    var heightPt = Math.Max(1.0, image.HeightPt);
+                    var itemOriginX = hasItems
+                        ? Math.Max(cursorX + 4.0, prevRightExtent + 4.0)
+                        : originXPt;
+                    var imageBounds = new RectPt(itemOriginX, -heightPt, widthPt, heightPt);
+
+                    rowFragments.Add(new LineFragment(
+                        LineFragmentKind.InlineImage,
+                        paragraph.Id,
+                        image.Id,
+                        new PointPt(itemOriginX, 0.0),
+                        imageBounds,
+                        imageBounds,
+                        widthPt,
+                        assetId: image.AssetId));
+
+                    cursorX = itemOriginX + widthPt;
+                    prevRightExtent = cursorX;
+                    prevMinGapAfter = 0.0;
+                    previousWasCluster = false;
+                    hasItems = true;
+                    break;
+                }
+
                 case SoftLineBreak softBreak:
                 {
                     FlushRow(softBreak);

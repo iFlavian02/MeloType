@@ -6,7 +6,8 @@ public sealed record PdfExportOptions(
     string OutputPath,
     bool EmbedPermittedFonts = true,
     string? Title = null,
-    string? Author = null);
+    string? Author = null,
+    bool RequireIdenticalFonts = true);
 
 public interface IPdfExporter
 {

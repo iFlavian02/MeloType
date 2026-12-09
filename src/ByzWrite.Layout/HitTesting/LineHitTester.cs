@@ -14,6 +14,7 @@ public enum HitTestKind
     Ison = 4,
     Lyrics = 5,
     Martyria = 6,
+    InlineImage = 7,
 }
 
 public sealed record LineHitTestResult(
@@ -57,6 +58,10 @@ public static class LineHitTester
             {
                 return HitTestTextFragment(fragment, pointPt);
             }
+            else if (fragment.Kind == LineFragmentKind.InlineImage && fragment.BoundsPt.Contains(pointPt))
+            {
+                return HitTestInlineImageFragment(fragment, pointPt);
+            }
         }
 
         if (!snapToNearest)
@@ -68,6 +73,11 @@ public static class LineHitTester
         if (nearest.Kind == LineFragmentKind.TextRun)
         {
             return HitTestTextFragment(nearest, pointPt);
+        }
+
+        if (nearest.Kind == LineFragmentKind.InlineImage)
+        {
+            return HitTestInlineImageFragment(nearest, pointPt);
         }
 
         if (nearest.Kind == LineFragmentKind.SoftLineBreak)
@@ -291,6 +301,20 @@ public static class LineHitTester
             caret,
             fragment.BoundsPt,
             GraphemeIndex: graphemeIndex);
+    }
+
+    private static LineHitTestResult HitTestInlineImageFragment(LineFragment fragment, PointPt pointPt)
+    {
+        var caret = pointPt.X < (fragment.BoundsPt.Left + fragment.BoundsPt.Right) * 0.5
+            ? CaretPosition.BeforeInline(fragment.BlockId, fragment.InlineId)
+            : CaretPosition.AfterInline(fragment.BlockId, fragment.InlineId);
+
+        return new LineHitTestResult(
+            HitTestKind.InlineImage,
+            fragment.BlockId,
+            fragment.InlineId,
+            caret,
+            fragment.BoundsPt);
     }
 
     private static LineFragment FindNearestFragment(

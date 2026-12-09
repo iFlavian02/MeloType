@@ -158,6 +158,15 @@ public sealed class PsbookProjectStore : IProjectStore
         ImmutableArray<ProjectAssetPayload> assets = default,
         ImmutableArray<byte> previewPng = default,
         CancellationToken cancellationToken = default)
+        => SavePackageAsync(filePath, document, assets, previewPng, previousManifest: null, cancellationToken);
+
+    public Task<Result<ProjectManifest, Diagnostic>> SavePackageAsync(
+        string filePath,
+        BookDocument document,
+        ImmutableArray<ProjectAssetPayload> assets,
+        ImmutableArray<byte> previewPng,
+        ProjectManifest? previousManifest,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
@@ -220,7 +229,8 @@ public sealed class PsbookProjectStore : IProjectStore
                     _fontResolver,
                     _clock(),
                     appVersion,
-                    allowFontEmbedding);
+                    allowFontEmbedding,
+                    previousManifest);
 
                 if (writeResult.IsSuccess)
                 {

@@ -12,6 +12,7 @@ using ByzWrite.Infrastructure.Storage;
 using ByzWrite.Layout.Composition;
 using ByzWrite.Layout.Contracts;
 using ByzWrite.Layout.Lines;
+using ByzWrite.Layout.Preflight;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ByzWrite.Infrastructure.DependencyInjection;
@@ -30,6 +31,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IFileSystemService, LocalFileSystemService>();
         services.AddSingleton<IAtomicFileCommitter, LocalAtomicFileCommitter>();
         services.AddSingleton<IProjectStore, PsbookProjectStore>();
+        services.AddSingleton<IImageAssetLoader, SkiaImageAssetLoader>();
         services.AddSingleton(_ => new RecoveryStoreOptions());
         services.AddSingleton<IRecoveryStore, LocalRecoveryStore>();
         services.AddSingleton<IFontAssetDiscoveryService, HarfBuzzFontAssetDiscoveryService>();
@@ -37,6 +39,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<DefaultFontResolver>();
         services.AddSingleton<IFontResolver>(static sp => sp.GetRequiredService<DefaultFontResolver>());
         services.AddSingleton<ILoadedFontProvider>(static sp => sp.GetRequiredService<DefaultFontResolver>());
+        services.AddSingleton<IDocumentResourcePreflightService, DocumentResourcePreflightService>();
         services.AddSingleton(_ => new TextShaperOptions());
         services.AddSingleton<ITextShaper, HarfBuzzTextShaper>();
         services.AddSingleton<INotationGlyphMetricsProvider, HarfBuzzNotationGlyphMetricsProvider>();
