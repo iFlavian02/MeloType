@@ -63,6 +63,8 @@ public sealed class SingleLineLayoutEngine
             ? paragraphStyle.LineHeightMultiplier
             : 1.35;
         var minRowHeightPt = Math.Max(defaultTextStyle.FontSizePt * lineHeightMultiplier, 14.0);
+        var defaultRowAnchorYPt = ComputeDefaultRowAnchorYPt(defaultMusicStyle, defaultTextStyle);
+        var textRunBaselineOffsetY = ComputeNeumeVisualBaselineOffsetYPt(defaultMusicStyle);
 
         var rowRuns = ImmutableArray.CreateBuilder<DisplayGlyphRun>();
         var rowFragments = ImmutableArray.CreateBuilder<LineFragment>();
@@ -90,8 +92,8 @@ public sealed class SingleLineLayoutEngine
                 rowMaxBottom = rowFragments.Max(static f => f.BoundsPt.Bottom);
             }
 
-            var rowBaseline = Math.Max(0.0, -rowMinTop);
-            var deltaY = currentTopY + rowBaseline;
+            var rowAnchorY = Math.Max(defaultRowAnchorYPt, -rowMinTop);
+            var deltaY = currentTopY + rowAnchorY;
 
             var normalizedRowRuns = ShiftRunsVertically(rowRuns, deltaY);
             var normalizedRowFragments = ShiftFragmentsVertically(rowFragments, deltaY);
@@ -101,7 +103,7 @@ public sealed class SingleLineLayoutEngine
 
             if (!hasFlushedAnyRow)
             {
-                firstRowBaselineYPt = rowBaseline;
+                firstRowBaselineYPt = rowAnchorY + textRunBaselineOffsetY;
             }
 
             var rowRight = normalizedRowFragments.Length > 0
@@ -109,7 +111,7 @@ public sealed class SingleLineLayoutEngine
                 : originXPt;
             var rowBottom = normalizedRowFragments.Length > 0
                 ? Math.Max(deltaY, rowMaxBottom + deltaY)
-                : currentTopY + (trailingBreak is not null ? minRowHeightPt : defaultMusicStyle.FontSizePt);
+                : currentTopY + Math.Max(rowAnchorY, trailingBreak is not null ? minRowHeightPt : defaultMusicStyle.FontSizePt);
 
             maxLineRight = Math.Max(maxLineRight, rowRight);
             maxLineBottom = hasFlushedAnyRow ? Math.Max(maxLineBottom, rowBottom) : rowBottom;
@@ -258,18 +260,18 @@ public sealed class SingleLineLayoutEngine
                     {
                         displayGlyphs.Add(new DisplayGlyph(
                             sg.GlyphId,
-                            new PointPt(penX + sg.OffsetXPt, sg.OffsetYPt),
+                            new PointPt(penX + sg.OffsetXPt, textRunBaselineOffsetY + sg.OffsetYPt),
                             sg.AdvanceXPt));
                         penX += sg.AdvanceXPt;
                     }
 
-                    var runBounds = TranslateRect(shaped.BoundingBoxPt, itemOriginX, 0.0);
+                    var runBounds = TranslateRect(shaped.BoundingBoxPt, itemOriginX, textRunBaselineOffsetY);
                     rowRuns.Add(new DisplayGlyphRun(
                         paragraph.Id,
                         textRun.Id,
                         resolvedText.EffectiveFont,
                         textStyle.ColorHex,
-                        new PointPt(itemOriginX, 0.0),
+                        new PointPt(itemOriginX, textRunBaselineOffsetY),
                         displayGlyphs.MoveToImmutable(),
                         runBounds));
 
@@ -277,7 +279,7 @@ public sealed class SingleLineLayoutEngine
                         LineFragmentKind.TextRun,
                         paragraph.Id,
                         textRun.Id,
-                        new PointPt(itemOriginX, 0.0),
+                        new PointPt(itemOriginX, textRunBaselineOffsetY),
                         runBounds,
                         runBounds,
                         shaped.TotalAdvancePt,
@@ -547,6 +549,77 @@ public sealed class SingleLineLayoutEngine
         }
 
         return shifted.MoveToImmutable();
+    }
+
+    private double ComputeDefaultRowAnchorYPt(MusicStyle defaultMusicStyle, TextStyle defaultTextStyle)
+    {
+        var resolvedProfile = _fontResolver.ResolveNotationProfile(defaultMusicStyle.FontProfileId);
+        var maxAscenderPt = 0.0;
+        if (resolvedProfile.Profile is { } profile)
+        {
+            foreach (var subFont in profile.SubFonts)
+            {
+                if (subFont.UnitsPerEm > 0 && subFont.AscenderUnits is > 0)
+                {
+                    var ascenderPt = (double)subFont.AscenderUnits.Value
+                        / subFont.UnitsPerEm
+                        * subFont.ScaleFactor
+                        * defaultMusicStyle.FontSizePt;
+                    if (ascenderPt > maxAscenderPt)
+                    {
+                        maxAscenderPt = ascenderPt;
+                    }
+                }
+            }
+        }
+
+        // Reserve consistent ascender headroom for base neumes, stacked components, and ison marks
+        // so adding taller signs above or below a cluster does not shift existing elements vertically.
+        return Math.Max(
+            Math.Max(maxAscenderPt, defaultMusicStyle.FontSizePt * 2.25),
+            defaultTextStyle.FontSizePt);
+    }
+
+    private double ComputeNeumeVisualBaselineOffsetYPt(MusicStyle defaultMusicStyle)
+    {
+        var resolvedProfile = _fontResolver.ResolveNotationProfile(defaultMusicStyle.FontProfileId);
+        if (resolvedProfile.Profile is not { } profile || profile.Signs.IsDefaultOrEmpty)
+        {
+            return 0.0;
+        }
+
+        SignId? referenceSignId = null;
+        SignId[] preferredSigns =
+        [
+            new SignId("neume.oligon"),
+            new SignId("neume.ison"),
+        ];
+
+        foreach (var candidate in preferredSigns)
+        {
+            if (profile.TryGetSign(candidate, out _))
+            {
+                referenceSignId = candidate;
+                break;
+            }
+        }
+
+        referenceSignId ??= profile.Signs[0].SignId;
+
+        var referenceCluster = new NeumeCluster(
+            new InlineId("__baseline_ref__"),
+            new MusicSectionId("__baseline_sec__"),
+            referenceSignId.Value,
+            musicFontProfileId: defaultMusicStyle.FontProfileId,
+            musicStyleId: defaultMusicStyle.Id);
+
+        var measured = _clusterComposer.Compose(referenceCluster, defaultMusicStyle);
+        if (measured.IsFailure || measured.Value.NeumeBoundsPt.Height <= 0.0)
+        {
+            return 0.0;
+        }
+
+        return measured.Value.NeumeBoundsPt.Bottom;
     }
 
     private static RectPt TranslateRect(RectPt rect, double dx, double dy)

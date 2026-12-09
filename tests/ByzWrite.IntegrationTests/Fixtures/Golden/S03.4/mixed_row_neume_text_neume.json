@@ -1,37 +1,37 @@
 {
   "fixture": "mixed_row_neume_text_neume",
   "lineIndex": 0,
-  "baselineYPt": 42.958,
+  "baselineYPt": 30.218,
   "lineBoundsPt": {
     "x": 0,
     "y": 0,
     "width": 176.961,
-    "height": 52.797,
+    "height": 59.339,
     "right": 176.961,
-    "bottom": 52.797
+    "bottom": 59.339
   },
   "fragments": [
     {
       "kind": "NeumeCluster",
       "inlineId": "inl_m1_1",
       "originXPt": 0,
-      "originYPt": 42.958,
+      "originYPt": 49.5,
       "advanceWidthPt": 33.333,
       "boundsPt": {
         "x": 1.386,
-        "y": 12.601,
+        "y": 19.143,
         "width": 29.423,
         "height": 38.194,
         "right": 30.809,
-        "bottom": 50.795
+        "bottom": 57.337
       },
       "coreBoundsPt": {
         "x": 1.386,
-        "y": 12.601,
+        "y": 19.143,
         "width": 29.423,
         "height": 11.075,
         "right": 30.809,
-        "bottom": 23.676
+        "bottom": 30.218
       },
       "componentCount": 1,
       "isonSignId": null,
@@ -42,23 +42,23 @@
       "kind": "NeumeCluster",
       "inlineId": "inl_m1_2",
       "originXPt": 38.833,
-      "originYPt": 42.958,
+      "originYPt": 49.5,
       "advanceWidthPt": 15.469,
       "boundsPt": {
         "x": 40.648,
-        "y": 17.617,
+        "y": 24.159,
         "width": 12.794,
         "height": 35.179,
         "right": 53.442,
-        "bottom": 52.797
+        "bottom": 59.339
       },
       "coreBoundsPt": {
         "x": 40.648,
-        "y": 17.617,
+        "y": 24.159,
         "width": 12.794,
         "height": 7.745,
         "right": 53.442,
-        "bottom": 25.362
+        "bottom": 31.904
       },
       "componentCount": 0,
       "isonSignId": null,
@@ -69,23 +69,23 @@
       "kind": "TextRun",
       "inlineId": "inl_m1_t",
       "originXPt": 59.802,
-      "originYPt": 42.958,
+      "originYPt": 30.218,
       "advanceWidthPt": 35.739,
       "boundsPt": {
         "x": 60.253,
-        "y": 35.32,
+        "y": 22.58,
         "width": 34.837,
         "height": 9.99,
         "right": 95.09,
-        "bottom": 45.311
+        "bottom": 32.57
       },
       "coreBoundsPt": {
         "x": 60.253,
-        "y": 35.32,
+        "y": 22.58,
         "width": 34.837,
         "height": 9.99,
         "right": 95.09,
-        "bottom": 45.311
+        "bottom": 32.57
       },
       "componentCount": 0,
       "isonSignId": null,
@@ -96,23 +96,23 @@
       "kind": "NeumeCluster",
       "inlineId": "inl_m1_3",
       "originXPt": 101.041,
-      "originYPt": 42.958,
+      "originYPt": 49.5,
       "advanceWidthPt": 27.35,
       "boundsPt": {
         "x": 102.695,
-        "y": 0,
+        "y": 6.542,
         "width": 24.256,
         "height": 50.795,
         "right": 126.951,
-        "bottom": 50.795
+        "bottom": 57.337
       },
       "coreBoundsPt": {
         "x": 102.695,
-        "y": 10.968,
+        "y": 17.51,
         "width": 24.256,
         "height": 14.652,
         "right": 126.951,
-        "bottom": 25.62
+        "bottom": 32.162
       },
       "componentCount": 1,
       "isonSignId": "ison.ni",
@@ -123,23 +123,23 @@
       "kind": "TextRun",
       "inlineId": "inl_m1_t2",
       "originXPt": 133.891,
-      "originYPt": 42.958,
+      "originYPt": 30.218,
       "advanceWidthPt": 43.071,
       "boundsPt": {
         "x": 136.539,
-        "y": 37.888,
+        "y": 25.147,
         "width": 39.644,
         "height": 5.221,
         "right": 176.183,
-        "bottom": 43.108
+        "bottom": 30.368
       },
       "coreBoundsPt": {
         "x": 136.539,
-        "y": 37.888,
+        "y": 25.147,
         "width": 39.644,
         "height": 5.221,
         "right": 176.183,
-        "bottom": 43.108
+        "bottom": 30.368
       },
       "componentCount": 0,
       "isonSignId": null,

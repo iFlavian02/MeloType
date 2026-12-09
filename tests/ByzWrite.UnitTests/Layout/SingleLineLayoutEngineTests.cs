@@ -83,6 +83,76 @@ public sealed class SingleLineLayoutEngineTests
         Assert.Single(result.HitTestIndex.Targets, t => t.CaretPosition.InlineId == cluster.Id);
     }
 
+    [Fact]
+    public void Adding_taller_neumes_and_stacked_signs_above_or_below_does_not_shift_existing_elements()
+    {
+        var engine = CreateEngine();
+        var styles = DocumentStyles.CreateDefault();
+
+        var firstCluster = new NeumeCluster(new InlineId("inl_1"), Sec1, new SignId("neume.oligon"));
+        var basePara = new FlowParagraph(
+            ParaId,
+            DocumentStyles.BuiltinParagraphStyleId,
+            inlines: [firstCluster]);
+
+        var expandedPara = new FlowParagraph(
+            ParaId,
+            DocumentStyles.BuiltinParagraphStyleId,
+            inlines:
+            [
+                firstCluster,
+                new NeumeCluster(
+                    new InlineId("inl_2"),
+                    Sec1,
+                    new SignId("neume.petaste"),
+                    [
+                        new SignComponent(new ComponentId("cmp_above"), new SignId("time.klasma"), SemanticRole.AttachedComponent, AnchorRole.Above),
+                        new SignComponent(new ComponentId("cmp_below"), new SignId("quality.psifiston"), SemanticRole.AttachedComponent, AnchorRole.Below),
+                    ],
+                    lyrics: new LyricsAttachment("Doam"),
+                    isonChange: IsonChange.Set(PitchDescriptor.Ni, new SignId("ison.ni"))),
+            ]);
+
+        var baseResult = engine.LayoutParagraph(basePara, styles).Value;
+        var expandedResult = engine.LayoutParagraph(expandedPara, styles).Value;
+
+        Assert.Equal(baseResult.Line.BaselineYPt, expandedResult.Line.BaselineYPt, 6);
+        Assert.Equal(baseResult.Fragments[0].OriginPt.Y, expandedResult.Fragments[0].OriginPt.Y, 6);
+        Assert.Equal(baseResult.Fragments[0].CoreBoundsPt.Top, expandedResult.Fragments[0].CoreBoundsPt.Top, 6);
+        Assert.Equal(baseResult.Fragments[0].CoreBoundsPt.Bottom, expandedResult.Fragments[0].CoreBoundsPt.Bottom, 6);
+        Assert.Equal(baseResult.Line.GlyphRuns[0].Glyphs[0].PositionPt.Y, expandedResult.Line.GlyphRuns[0].Glyphs[0].PositionPt.Y, 6);
+    }
+
+    [Fact]
+    public void Free_text_aligns_to_same_visual_baseline_as_neume_clusters()
+    {
+        var engine = CreateEngine();
+        var styles = DocumentStyles.CreateDefault();
+
+        var textRun = new TextRun(new InlineId("inl_t1"), "(Glas 1)", DocumentStyles.BuiltinTextStyleId);
+        var neumeCluster = new NeumeCluster(new InlineId("inl_c1"), Sec1, new SignId("neume.oligon"));
+
+        var mixedPara = new FlowParagraph(
+            ParaId,
+            DocumentStyles.BuiltinParagraphStyleId,
+            inlines: [neumeCluster, textRun]);
+        var textOnlyPara = new FlowParagraph(
+            ParaId,
+            DocumentStyles.BuiltinParagraphStyleId,
+            inlines: [textRun]);
+
+        var mixedResult = engine.LayoutParagraph(mixedPara, styles).Value;
+        var textOnlyResult = engine.LayoutParagraph(textOnlyPara, styles).Value;
+
+        var neumeFragment = mixedResult.Fragments[0];
+        var textFragment = mixedResult.Fragments[1];
+
+        Assert.Equal(mixedResult.Line.BaselineYPt, textFragment.OriginPt.Y, 6);
+        Assert.Equal(neumeFragment.CoreBoundsPt.Bottom, textFragment.OriginPt.Y, 6);
+        Assert.Equal(textOnlyResult.Line.BaselineYPt, mixedResult.Line.BaselineYPt, 6);
+        Assert.Equal(textOnlyResult.Fragments[0].OriginPt.Y, textFragment.OriginPt.Y, 6);
+    }
+
     private static SingleLineLayoutEngine CreateEngine()
     {
         var profile = new NotationFontProfile(
@@ -96,7 +166,10 @@ public sealed class SingleLineLayoutEngineTests
             new ProfileMetrics(22.0, 0.25, -0.35, 0.0),
             [
                 new SignMapping(new SignId("neume.oligon"), new GlyphRef("sub", glyphId: 49), PlacementMode.Advance),
+                new SignMapping(new SignId("neume.petaste"), new GlyphRef("sub", glyphId: 50), PlacementMode.Advance),
                 new SignMapping(new SignId("time.klasma"), new GlyphRef("sub", glyphId: 97), PlacementMode.BackstrikeFromBaseEnd, AdvancePolicy.ZeroAdvance),
+                new SignMapping(new SignId("quality.psifiston"), new GlyphRef("sub", glyphId: 98), PlacementMode.BackstrikeFromBaseEnd, AdvancePolicy.ZeroAdvance),
+                new SignMapping(new SignId("ison.ni"), new GlyphRef("sub", glyphId: 99), PlacementMode.BackstrikeFromBaseEnd, AdvancePolicy.ZeroAdvance),
             ]);
 
         var resolver = new FakeFontResolver(profile);
@@ -134,7 +207,18 @@ public sealed class SingleLineLayoutEngineTests
     private sealed class FakeGlyphMetrics : INotationGlyphMetricsProvider
     {
         public Result<NotationGlyphMetrics, Diagnostic> MeasureGlyph(FontProfileId profileId, GlyphRef glyphRef, double fontSizePt)
-            => Result.Ok(new NotationGlyphMetrics((uint)(glyphRef.GlyphId ?? 1), 12.0, new RectPt(0, -10, 12, 8)));
+        {
+            var id = (uint)(glyphRef.GlyphId ?? 1);
+            var bounds = id switch
+            {
+                50 => new RectPt(0, -26, 12, 8),   // taller neume
+                97 => new RectPt(0, -34, 8, 6),    // stacked sign above
+                98 => new RectPt(0, -14, 10, 6),   // stacked sign below
+                99 => new RectPt(0, -44, 10, 8),   // high ison mark
+                _ => new RectPt(0, -23, 12, 4),    // oligon at elevated visual baseline (-19)
+            };
+            return Result.Ok(new NotationGlyphMetrics(id, 12.0, bounds));
+        }
     }
 
     private sealed class FakeTextShaper : ITextShaper

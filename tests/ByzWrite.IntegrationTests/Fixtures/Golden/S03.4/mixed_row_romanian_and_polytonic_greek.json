@@ -1,37 +1,37 @@
 {
   "fixture": "mixed_row_romanian_and_polytonic_greek",
   "lineIndex": 0,
-  "baselineYPt": 35.256,
+  "baselineYPt": 30.218,
   "lineBoundsPt": {
     "x": 0,
     "y": 0,
     "width": 168.04,
-    "height": 45.221,
+    "height": 59.466,
     "right": 168.04,
-    "bottom": 45.221
+    "bottom": 59.466
   },
   "fragments": [
     {
       "kind": "Martyria",
       "inlineId": "inl_m3_mart",
       "originXPt": 0,
-      "originYPt": 35.256,
+      "originYPt": 49.5,
       "advanceWidthPt": 16.231,
       "boundsPt": {
         "x": 7.938,
-        "y": 12.708,
+        "y": 26.952,
         "width": 6.8,
         "height": 21.27,
         "right": 14.738,
-        "bottom": 33.978
+        "bottom": 48.222
       },
       "coreBoundsPt": {
         "x": 7.938,
-        "y": 12.708,
+        "y": 26.952,
         "width": 6.8,
         "height": 21.27,
         "right": 14.738,
-        "bottom": 33.978
+        "bottom": 48.222
       },
       "componentCount": 1,
       "isonSignId": null,
@@ -42,23 +42,23 @@
       "kind": "NeumeCluster",
       "inlineId": "inl_m3_1",
       "originXPt": 21.731,
-      "originYPt": 35.256,
+      "originYPt": 49.5,
       "advanceWidthPt": 33.333,
       "boundsPt": {
         "x": 23.117,
-        "y": 0,
+        "y": 14.244,
         "width": 29.423,
         "height": 45.221,
         "right": 52.54,
-        "bottom": 45.221
+        "bottom": 59.466
       },
       "coreBoundsPt": {
         "x": 23.117,
-        "y": 0,
+        "y": 14.244,
         "width": 29.423,
         "height": 15.974,
         "right": 52.54,
-        "bottom": 15.974
+        "bottom": 30.218
       },
       "componentCount": 1,
       "isonSignId": null,
@@ -69,23 +69,23 @@
       "kind": "TextRun",
       "inlineId": "inl_m3_t",
       "originXPt": 60.564,
-      "originYPt": 35.256,
+      "originYPt": 30.218,
       "advanceWidthPt": 65.936,
       "boundsPt": {
         "x": 60.747,
-        "y": 27.527,
+        "y": 22.489,
         "width": 65.565,
         "height": 10.082,
         "right": 126.312,
-        "bottom": 37.608
+        "bottom": 32.57
       },
       "coreBoundsPt": {
         "x": 60.747,
-        "y": 27.527,
+        "y": 22.489,
         "width": 65.565,
         "height": 10.082,
         "right": 126.312,
-        "bottom": 37.608
+        "bottom": 32.57
       },
       "componentCount": 0,
       "isonSignId": null,
@@ -96,23 +96,23 @@
       "kind": "NeumeCluster",
       "inlineId": "inl_m3_2",
       "originXPt": 132,
-      "originYPt": 35.256,
+      "originYPt": 49.5,
       "advanceWidthPt": 33.333,
       "boundsPt": {
         "x": 133.794,
-        "y": 3.609,
+        "y": 17.854,
         "width": 34.246,
         "height": 41.505,
         "right": 168.04,
-        "bottom": 45.114
+        "bottom": 59.358
       },
       "coreBoundsPt": {
         "x": 133.794,
-        "y": 3.609,
+        "y": 17.854,
         "width": 34.246,
         "height": 22.097,
         "right": 168.04,
-        "bottom": 25.706
+        "bottom": 39.95
       },
       "componentCount": 1,
       "isonSignId": null,
