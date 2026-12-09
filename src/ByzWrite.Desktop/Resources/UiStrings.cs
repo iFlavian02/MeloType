@@ -135,6 +135,8 @@ public static class UiStrings
     public static string DialogSaveProjectAsTitle => Get(nameof(DialogSaveProjectAsTitle));
     public static string ProjectStoreUnavailableMessage => Get(nameof(ProjectStoreUnavailableMessage));
     public static string ProjectDialogUnavailableMessage => Get(nameof(ProjectDialogUnavailableMessage));
+    public static string MigrateLegacyFileButton => Get(nameof(MigrateLegacyFileButton));
+    public static string MigratedLegacyNoticeFormat => Get(nameof(MigratedLegacyNoticeFormat));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

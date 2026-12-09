@@ -258,11 +258,20 @@
                   BorderBrush="#DC2626"
                   BorderThickness="1"
                   IsVisible="{Binding HasFeedback}">
-            <TextBlock Name="EditorFeedbackText"
-                       Text="{Binding FeedbackMessage}"
-                       Foreground="#991B1B"
-                       TextWrapping="Wrap"
-                       FontSize="12" />
+            <DockPanel LastChildFill="True">
+              <Button Name="MigrateLegacyFileButton"
+                      DockPanel.Dock="Right"
+                      Margin="12,0,0,0"
+                      Content="{x:Static res:UiStrings.MigrateLegacyFileButton}"
+                      Command="{Binding MigratePendingLegacyDocumentCommand}"
+                      IsVisible="{Binding HasPendingLegacyMigration}" />
+              <TextBlock Name="EditorFeedbackText"
+                         VerticalAlignment="Center"
+                         Text="{Binding FeedbackMessage}"
+                         Foreground="#991B1B"
+                         TextWrapping="Wrap"
+                         FontSize="12" />
+            </DockPanel>
           </Border>
 
           <Border Name="LyricsEndOfSectionBanner"

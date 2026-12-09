@@ -42,5 +42,8 @@
     <Content Include="Fixtures\Golden\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="..\ByzWrite.UnitTests\Fixtures\Contracts\legacy-*.json" Link="Fixtures\Contracts\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 </Project>

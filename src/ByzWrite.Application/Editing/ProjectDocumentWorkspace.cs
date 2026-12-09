@@ -17,13 +17,19 @@ public sealed class ProjectDocumentWorkspace : IDisposable
         EditorSession session,
         string? currentFilePath,
         ImmutableArray<ProjectAssetPayload> packageAssets,
-        ProjectManifest? lastManifest)
+        ProjectManifest? lastManifest,
+        ProjectMigrationReport? migrationReport = null,
+        string? migratedFromFilePath = null,
+        bool requiresSaveAs = false)
     {
         Session = session;
         CurrentFilePath = string.IsNullOrWhiteSpace(currentFilePath) ? null : Path.GetFullPath(currentFilePath);
         PackageAssets = packageAssets.IsDefault ? ImmutableArray<ProjectAssetPayload>.Empty : packageAssets;
         LastManifest = lastManifest;
         LastSavedRevision = session.DocumentRevision;
+        MigrationReport = migrationReport;
+        MigratedFromFilePath = string.IsNullOrWhiteSpace(migratedFromFilePath) ? null : Path.GetFullPath(migratedFromFilePath);
+        RequiresSaveAs = requiresSaveAs;
     }
 
     public EditorSession Session { get; }
@@ -40,8 +46,17 @@ public sealed class ProjectDocumentWorkspace : IDisposable
 
     public DocumentRevision LastSavedRevision { get; private set; }
 
+    public ProjectMigrationReport? MigrationReport { get; private set; }
+
+    public string? MigratedFromFilePath { get; private set; }
+
+    public bool WasMigrated => MigrationReport is not null;
+
+    public bool RequiresSaveAs { get; private set; }
+
     public bool IsDirty
-        => Session.DocumentRevision != LastSavedRevision
+        => RequiresSaveAs
+           || Session.DocumentRevision != LastSavedRevision
            || (CurrentFilePath is null && Session.DocumentRevision != DocumentRevision.Initial);
 
     public static ProjectDocumentWorkspace CreateNew(
@@ -80,14 +95,23 @@ public sealed class ProjectDocumentWorkspace : IDisposable
             manifest);
     }
 
-    public static async Task<Result<ProjectDocumentWorkspace, Diagnostic>> OpenAsync(
+    public static Task<Result<ProjectDocumentWorkspace, Diagnostic>> OpenAsync(
         string filePath,
         IProjectStore projectStore,
         NotationCatalog catalog,
         CancellationToken cancellationToken = default)
+        => OpenAsync(filePath, projectStore, catalog, ProjectLoadOptions.Default, cancellationToken);
+
+    public static async Task<Result<ProjectDocumentWorkspace, Diagnostic>> OpenAsync(
+        string filePath,
+        IProjectStore projectStore,
+        NotationCatalog catalog,
+        ProjectLoadOptions options,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(projectStore);
         ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(options);
 
         if (string.IsNullOrWhiteSpace(filePath))
         {
@@ -96,19 +120,28 @@ public sealed class ProjectDocumentWorkspace : IDisposable
                 "Project file path cannot be empty.");
         }
 
-        var loadResult = await projectStore.LoadPackageAsync(filePath, cancellationToken).ConfigureAwait(false);
+        var loadResult = await projectStore.LoadPackageAsync(filePath, options, cancellationToken).ConfigureAwait(false);
         if (loadResult.IsFailure)
         {
             return Result.Fail<ProjectDocumentWorkspace>(loadResult.Error);
         }
 
         var package = loadResult.Value;
-        var workspace = CreateForDocument(
-            package.Document,
-            catalog,
-            filePath,
-            package.Assets,
-            package.Manifest);
+        var session = new EditorSession(package.Document, catalog);
+        var workspace = package.WasMigrated
+            ? new ProjectDocumentWorkspace(
+                session,
+                currentFilePath: null,
+                package.Assets,
+                package.Manifest,
+                migrationReport: package.Migration,
+                migratedFromFilePath: filePath,
+                requiresSaveAs: true)
+            : new ProjectDocumentWorkspace(
+                session,
+                currentFilePath: filePath,
+                package.Assets,
+                package.Manifest);
 
         return Result.Ok(workspace);
     }
@@ -118,6 +151,14 @@ public sealed class ProjectDocumentWorkspace : IDisposable
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(projectStore);
+
+        if (RequiresSaveAs)
+        {
+            return Result.Fail<ProjectManifest>(
+                DiagnosticCodes.PackageMigrationRequiresSaveAs,
+                "Migrated legacy packages must be saved with Save As to avoid overwriting the original file.",
+                MigratedFromFilePath);
+        }
 
         if (string.IsNullOrWhiteSpace(CurrentFilePath))
         {
@@ -170,6 +211,16 @@ public sealed class ProjectDocumentWorkspace : IDisposable
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;
 
+        if (RequiresSaveAs &&
+            MigratedFromFilePath is not null &&
+            string.Equals(fullTargetPath, MigratedFromFilePath, pathComparison))
+        {
+            return Result.Fail<ProjectManifest>(
+                DiagnosticCodes.PackageMigrationRequiresSaveAs,
+                "Choose a new file path in Save As to avoid overwriting the original legacy .psbook file.",
+                MigratedFromFilePath);
+        }
+
         var isIndependentCopy = CurrentFilePath is not null
             && !string.Equals(CurrentFilePath, fullTargetPath, pathComparison);
 
@@ -197,6 +248,7 @@ public sealed class ProjectDocumentWorkspace : IDisposable
             Session.RebindDocumentId(documentToSave.DocumentId);
         }
 
+        RequiresSaveAs = false;
         CurrentFilePath = fullTargetPath;
         LastSavedRevision = Session.DocumentRevision;
         LastManifest = saveResult.Value;

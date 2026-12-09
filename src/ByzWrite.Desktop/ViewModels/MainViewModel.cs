@@ -8,6 +8,7 @@ using ByzWrite.Core.Catalog;
 using ByzWrite.Core.Contracts;
 using ByzWrite.Core.Documents;
 using ByzWrite.Core.Results;
+using ByzWrite.Core.Validation;
 using ByzWrite.Desktop.Controls;
 using ByzWrite.Desktop.Resources;
 using ByzWrite.Layout.Lines;
@@ -33,6 +34,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private readonly IProjectStore? _projectStore;
     private readonly IProjectFileDialogService? _fileDialogService;
     private ProjectDocumentWorkspace? _workspace;
+    private string? _pendingLegacyMigrationPath;
     private bool _syncingMode;
 
     public MainViewModel(
@@ -144,6 +146,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial string FeedbackMessage { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool HasPendingLegacyMigration { get; private set; }
 
     [ObservableProperty]
     public partial bool ReplaceConflictingComponents { get; set; }
@@ -337,7 +342,47 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         var openResult = await ProjectDocumentWorkspace.OpenAsync(
             selectedPath,
             _projectStore,
-            catalogResult.Value);
+            catalogResult.Value,
+            ProjectLoadOptions.Default);
+
+        if (openResult.IsFailure)
+        {
+            SetFeedback(openResult.Error);
+            if (openResult.Error.Code == DiagnosticCodes.PackageMigrationRequired)
+            {
+                _pendingLegacyMigrationPath = selectedPath;
+                HasPendingLegacyMigration = true;
+            }
+
+            return;
+        }
+
+        ClearPendingLegacyMigration();
+        AttachWorkspace(openResult.Value);
+    }
+
+    [RelayCommand]
+    private async Task MigratePendingLegacyDocumentAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_pendingLegacyMigrationPath) ||
+            _catalogProvider is null ||
+            _projectStore is null)
+        {
+            return;
+        }
+
+        var catalogResult = _catalogProvider.LoadCatalog();
+        if (catalogResult.IsFailure)
+        {
+            SetFeedback(catalogResult.Error);
+            return;
+        }
+
+        var openResult = await ProjectDocumentWorkspace.OpenAsync(
+            _pendingLegacyMigrationPath,
+            _projectStore,
+            catalogResult.Value,
+            ProjectLoadOptions.WithExplicitMigration);
 
         if (openResult.IsFailure)
         {
@@ -345,7 +390,17 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        AttachWorkspace(openResult.Value);
+        var workspace = openResult.Value;
+        ClearPendingLegacyMigration();
+        AttachWorkspace(workspace);
+
+        if (workspace.MigrationReport is { } report)
+        {
+            var notice = UiStrings.MigratedLegacyNoticeFormat
+                .Replace("{0}", report.SourcePackageSchemaVersion, StringComparison.Ordinal)
+                .Replace("{1}", report.TargetPackageSchemaVersion, StringComparison.Ordinal);
+            SetInfoFeedback(notice);
+        }
     }
 
     [RelayCommand]
@@ -356,7 +411,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(_workspace.CurrentFilePath))
+        if (_workspace.RequiresSaveAs || string.IsNullOrWhiteSpace(_workspace.CurrentFilePath))
         {
             await SaveDocumentAsAsync();
             return;
@@ -399,13 +454,17 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var initialDirectory = string.IsNullOrWhiteSpace(_workspace.CurrentFilePath)
-            ? null
-            : Path.GetDirectoryName(_workspace.CurrentFilePath);
+        var initialDirectory = !string.IsNullOrWhiteSpace(_workspace.CurrentFilePath)
+            ? Path.GetDirectoryName(_workspace.CurrentFilePath)
+            : !string.IsNullOrWhiteSpace(_workspace.MigratedFromFilePath)
+                ? Path.GetDirectoryName(_workspace.MigratedFromFilePath)
+                : null;
 
         var suggestedName = !string.IsNullOrWhiteSpace(_workspace.CurrentFilePath)
             ? Path.GetFileName(_workspace.CurrentFilePath)
-            : BuildSuggestedFileName(_workspace.Session.CurrentSnapshot.Document.Metadata.Title);
+            : !string.IsNullOrWhiteSpace(_workspace.MigratedFromFilePath)
+                ? $"{Path.GetFileNameWithoutExtension(_workspace.MigratedFromFilePath)}-v1{ProjectPackagePath.FileExtension}"
+                : BuildSuggestedFileName(_workspace.Session.CurrentSnapshot.Document.Metadata.Title);
 
         var selectedPath = await _fileDialogService.PickSaveProjectFileAsync(
             new ProjectFileDialogRequest(
@@ -1237,14 +1296,29 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     private void SetFeedback(Diagnostic diagnostic)
     {
+        ClearPendingLegacyMigration();
         FeedbackMessage = $"{diagnostic.Code}: {diagnostic.Message}";
+        HasFeedback = true;
+    }
+
+    private void SetInfoFeedback(string message)
+    {
+        ClearPendingLegacyMigration();
+        FeedbackMessage = message;
         HasFeedback = true;
     }
 
     private void ClearFeedback()
     {
+        ClearPendingLegacyMigration();
         FeedbackMessage = string.Empty;
         HasFeedback = false;
+    }
+
+    private void ClearPendingLegacyMigration()
+    {
+        _pendingLegacyMigrationPath = null;
+        HasPendingLegacyMigration = false;
     }
 
     private void DetachActiveSession()

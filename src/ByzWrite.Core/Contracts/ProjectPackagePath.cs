@@ -41,6 +41,16 @@ public static class ProjectPackagePath
             return false;
         }
 
+        if (trimmed.Contains(':', StringComparison.Ordinal))
+        {
+            normalizedPath = string.Empty;
+            error = Diagnostic.Error(
+                DiagnosticCodes.PackageInvalidAssetPath,
+                $"Archive entry path '{rawPath}' contains disallowed ':' character.",
+                rawPath);
+            return false;
+        }
+
         foreach (var ch in trimmed)
         {
             if (char.IsControl(ch))
@@ -54,7 +64,7 @@ public static class ProjectPackagePath
             }
         }
 
-        if (trimmed.StartsWith('/') || (trimmed.Length >= 2 && char.IsLetter(trimmed[0]) && trimmed[1] == ':'))
+        if (trimmed.StartsWith('/'))
         {
             normalizedPath = string.Empty;
             error = Diagnostic.Error(
@@ -69,7 +79,8 @@ public static class ProjectPackagePath
         {
             if (segment.Length == 0 ||
                 string.Equals(segment, ".", StringComparison.Ordinal) ||
-                string.Equals(segment, "..", StringComparison.Ordinal))
+                string.Equals(segment, "..", StringComparison.Ordinal) ||
+                segment.IndexOfAny(['<', '>', '"', '|', '?', '*']) >= 0)
             {
                 normalizedPath = string.Empty;
                 error = Diagnostic.Error(
@@ -130,6 +141,53 @@ public static class ProjectPackagePath
             return false;
         }
 
+        return true;
+    }
+
+    public static bool TryResolveSafeTargetPath(
+        string rootDirectory,
+        string? entryPath,
+        out string fullTargetPath,
+        out Diagnostic? error)
+    {
+        if (string.IsNullOrWhiteSpace(rootDirectory))
+        {
+            fullTargetPath = string.Empty;
+            error = Diagnostic.Error(
+                DiagnosticCodes.PackageInvalidAssetPath,
+                "Target root directory cannot be empty.");
+            return false;
+        }
+
+        if (!TryNormalizeEntryPath(entryPath, out var normalized, out error))
+        {
+            fullTargetPath = string.Empty;
+            return false;
+        }
+
+        var fullRoot = Path.GetFullPath(rootDirectory)
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var rootWithSep = fullRoot + Path.DirectorySeparatorChar;
+        var candidate = Path.GetFullPath(Path.Combine(
+            fullRoot,
+            normalized.Replace('/', Path.DirectorySeparatorChar)));
+
+        var comparison = (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+        if (!candidate.StartsWith(rootWithSep, comparison))
+        {
+            fullTargetPath = string.Empty;
+            error = Diagnostic.Error(
+                DiagnosticCodes.PackageInvalidAssetPath,
+                $"Archive entry path '{entryPath}' escapes target root directory '{fullRoot}'.",
+                entryPath);
+            return false;
+        }
+
+        fullTargetPath = candidate;
+        error = null;
         return true;
     }
 }

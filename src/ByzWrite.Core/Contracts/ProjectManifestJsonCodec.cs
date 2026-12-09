@@ -127,19 +127,33 @@ public static class ProjectManifestJsonCodec
         }
 
         var schemaVersion = ReadRequiredString(root, "schemaVersion", diagnostics);
-        if (schemaVersion is not null && !ContractVersions.IsMajorSupported(schemaVersion, 1))
+        if (schemaVersion is not null)
         {
-            diagnostics.Add(Diagnostic.Error(
-                DiagnosticCodes.PackageUnsupportedVersion,
-                $"Unsupported project package schemaVersion '{schemaVersion}'. Expected 1.x.y."));
+            var pkgClass = ContractVersions.ClassifyPackageVersion(schemaVersion);
+            if (pkgClass != SchemaVersionClassification.Supported)
+            {
+                var message = pkgClass == SchemaVersionClassification.Future
+                    ? $"Unsupported future project package schemaVersion '{schemaVersion}'. Expected 1.0.x."
+                    : $"Unsupported project package schemaVersion '{schemaVersion}'. Expected 1.0.x.";
+                diagnostics.Add(Diagnostic.Error(
+                    DiagnosticCodes.PackageUnsupportedVersion,
+                    message));
+            }
         }
 
         var documentSchemaVersion = ReadRequiredString(root, "documentSchemaVersion", diagnostics);
-        if (documentSchemaVersion is not null && !ContractVersions.IsMajorSupported(documentSchemaVersion, 1))
+        if (documentSchemaVersion is not null)
         {
-            diagnostics.Add(Diagnostic.Error(
-                DiagnosticCodes.PackageUnsupportedVersion,
-                $"Unsupported documentSchemaVersion '{documentSchemaVersion}'. Expected 1.x.y."));
+            var docClass = ContractVersions.ClassifyDocumentVersion(documentSchemaVersion);
+            if (docClass != SchemaVersionClassification.Supported)
+            {
+                var message = docClass == SchemaVersionClassification.Future
+                    ? $"Unsupported future documentSchemaVersion '{documentSchemaVersion}'. Expected 1.0.x."
+                    : $"Unsupported documentSchemaVersion '{documentSchemaVersion}'. Expected 1.0.x.";
+                diagnostics.Add(Diagnostic.Error(
+                    DiagnosticCodes.PackageUnsupportedVersion,
+                    message));
+            }
         }
 
         var docIdText = ReadRequiredString(root, "documentId", diagnostics);

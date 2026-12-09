@@ -385,4 +385,10 @@
   <data name="ProjectDialogUnavailableMessage" xml:space="preserve">
     <value>File dialog service is not configured.</value>
   </data>
+  <data name="MigrateLegacyFileButton" xml:space="preserve">
+    <value>Migrate Legacy Copy...</value>
+  </data>
+  <data name="MigratedLegacyNoticeFormat" xml:space="preserve">
+    <value>Migrated legacy v{0} package to v{1} in memory. Use Save As to save a new copy without overwriting the original file.</value>
+  </data>
 </root>

@@ -1,5 +1,14 @@
 namespace ByzWrite.Core.Contracts;
 
+public enum SchemaVersionClassification
+{
+    Invalid = 0,
+    LegacyMigratable = 1,
+    LegacyUnsupported = 2,
+    Supported = 3,
+    Future = 4,
+}
+
 /// <summary>
 /// Independently versioned contract identifiers for document, catalog, font profile, and AI schemas.
 /// </summary>
@@ -7,22 +16,46 @@ public static class ContractVersions
 {
     public const string BookDocumentSchemaVersion = "1.0.0";
     public const string ProjectPackageFormatVersion = "1.0.0";
+    public const string LegacyProjectPackageFormatVersion09 = "0.9.0";
+    public const string LegacyBookDocumentSchemaVersion09 = "0.9.0";
     public const string TranscriptionContractVersion = "1.0.0";
     public const string NotationCatalogSchemaVersion = "1.0.0";
     public const string NotationFontProfileSchemaVersion = "1.0.0";
 
+    public static readonly SemanticVersion CurrentProjectPackageVersion = new(1, 0, 0);
+    public static readonly SemanticVersion CurrentBookDocumentVersion = new(1, 0, 0);
+    public static readonly SemanticVersion LegacyVersion09 = new(0, 9, 0);
+
     public static bool IsMajorSupported(string? version, int supportedMajor)
     {
-        if (string.IsNullOrWhiteSpace(version))
+        return SemanticVersion.TryParse(version, out var parsed) && parsed.Major == supportedMajor;
+    }
+
+    public static SchemaVersionClassification ClassifyPackageVersion(string? rawVersion)
+        => ClassifyV1ContractVersion(rawVersion);
+
+    public static SchemaVersionClassification ClassifyDocumentVersion(string? rawVersion)
+        => ClassifyV1ContractVersion(rawVersion);
+
+    private static SchemaVersionClassification ClassifyV1ContractVersion(string? rawVersion)
+    {
+        if (!SemanticVersion.TryParse(rawVersion, out var parsed))
         {
-            return false;
+            return SchemaVersionClassification.Invalid;
         }
 
-        var parts = version.Trim().Split('.');
-        return parts.Length == 3
-            && int.TryParse(parts[0], out var major)
-            && int.TryParse(parts[1], out _)
-            && int.TryParse(parts[2], out _)
-            && major == supportedMajor;
+        if (parsed.Major > 1 || (parsed.Major == 1 && parsed.Minor > 0))
+        {
+            return SchemaVersionClassification.Future;
+        }
+
+        if (parsed.Major == 1 && parsed.Minor == 0)
+        {
+            return SchemaVersionClassification.Supported;
+        }
+
+        return parsed == LegacyVersion09
+            ? SchemaVersionClassification.LegacyMigratable
+            : SchemaVersionClassification.LegacyUnsupported;
     }
 }

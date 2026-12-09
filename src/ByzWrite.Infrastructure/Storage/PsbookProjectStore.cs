@@ -76,7 +76,14 @@ public sealed class PsbookProjectStore : IProjectStore
     public Task<Result<ProjectPackage, Diagnostic>> LoadPackageAsync(
         string filePath,
         CancellationToken cancellationToken = default)
+        => LoadPackageAsync(filePath, ProjectLoadOptions.Default, cancellationToken);
+
+    public Task<Result<ProjectPackage, Diagnostic>> LoadPackageAsync(
+        string filePath,
+        ProjectLoadOptions options,
+        CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
 
         if (string.IsNullOrWhiteSpace(filePath))
@@ -109,7 +116,7 @@ public sealed class PsbookProjectStore : IProjectStore
         try
         {
             using var stream = _fileCommitter.OpenReadStream(filePath);
-            var readResult = PsbookArchiveSerializer.Read(stream, catalogResult.Value);
+            var readResult = PsbookArchiveSerializer.Read(stream, catalogResult.Value, options);
             if (readResult.IsFailure)
             {
                 _operationLogger.LogDiagnostic(opId, opName, readResult.Error);
@@ -182,6 +189,16 @@ public sealed class PsbookProjectStore : IProjectStore
                 filePath);
             _operationLogger.LogDiagnostic(opId, opName, invalidDir);
             return Task.FromResult(Result.Fail<ProjectManifest>(invalidDir));
+        }
+
+        if (File.Exists(fullPath) && IsTargetFutureVersionArchive(fullPath, out var futureVersion))
+        {
+            var futureDiag = Diagnostic.Error(
+                DiagnosticCodes.PackageFutureVersion,
+                $"Refusing to overwrite '{filePath}' because it uses future schema version '{futureVersion}'.",
+                filePath);
+            _operationLogger.LogDiagnostic(opId, opName, futureDiag);
+            return Task.FromResult(Result.Fail<ProjectManifest>(futureDiag));
         }
 
         var tempPath = Path.Combine(directory, $"{Path.GetFileName(fullPath)}.{Guid.NewGuid():N}.tmp");
@@ -289,6 +306,28 @@ public sealed class PsbookProjectStore : IProjectStore
                 DiagnosticCodes.PackageIoError,
                 $"Unsupported project path '{filePath}': {ex.Message}",
                 filePath));
+        }
+    }
+
+    private bool IsTargetFutureVersionArchive(string fullPath, out string? detectedVersion)
+    {
+        detectedVersion = null;
+        try
+        {
+            using var existingStream = _fileCommitter.OpenReadStream(fullPath);
+            return PsbookArchiveSerializer.TryDetectFutureVersion(existingStream, ProjectArchiveLimits.Default, out detectedVersion);
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+        catch (NotSupportedException)
+        {
+            return false;
         }
     }
 

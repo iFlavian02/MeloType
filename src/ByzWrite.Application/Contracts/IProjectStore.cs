@@ -20,6 +20,11 @@ public interface IProjectStore
         string filePath,
         CancellationToken cancellationToken = default);
 
+    Task<Result<ProjectPackage, Diagnostic>> LoadPackageAsync(
+        string filePath,
+        ProjectLoadOptions options,
+        CancellationToken cancellationToken = default);
+
     Task<Result<ProjectManifest, Diagnostic>> SavePackageAsync(
         string filePath,
         BookDocument document,

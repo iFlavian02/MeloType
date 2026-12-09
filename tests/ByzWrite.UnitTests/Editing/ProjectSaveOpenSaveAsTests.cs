@@ -166,6 +166,12 @@ public sealed class ProjectSaveOpenSaveAsTests
         public Task<Result<ProjectPackage, Diagnostic>> LoadPackageAsync(string filePath, CancellationToken cancellationToken = default)
             => Task.FromResult(Result.Fail<ProjectPackage>(DiagnosticCodes.PackageIoError, "Simulated load package failure."));
 
+        public Task<Result<ProjectPackage, Diagnostic>> LoadPackageAsync(
+            string filePath,
+            ProjectLoadOptions options,
+            CancellationToken cancellationToken = default)
+            => Task.FromResult(Result.Fail<ProjectPackage>(DiagnosticCodes.PackageIoError, "Simulated load package failure."));
+
         public Task<Result<ProjectManifest, Diagnostic>> SavePackageAsync(
             string filePath,
             BookDocument document,

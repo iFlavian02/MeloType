@@ -89,6 +89,11 @@ public static class DiagnosticCodes
     public const string PackageMissingEntry = "PKG_MISSING_ENTRY";
     public const string PackageInvalidManifest = "PKG_INVALID_MANIFEST";
     public const string PackageUnsupportedVersion = "PKG_UNSUPPORTED_VERSION";
+    public const string PackageFutureVersion = "PKG_FUTURE_VERSION";
+    public const string PackageMigrationRequired = "PKG_MIGRATION_REQUIRED";
+    public const string PackageMigrationFailed = "PKG_MIGRATION_FAILED";
+    public const string PackageMigrationRequiresSaveAs = "PKG_MIGRATION_REQUIRES_SAVE_AS";
+    public const string PackageResourceLimitExceeded = "PKG_RESOURCE_LIMIT_EXCEEDED";
     public const string PackageDocumentIdMismatch = "PKG_DOCUMENT_ID_MISMATCH";
     public const string PackageInvalidAssetPath = "PKG_INVALID_ASSET_PATH";
     public const string PackageAssetIntegrityMismatch = "PKG_ASSET_INTEGRITY_MISMATCH";

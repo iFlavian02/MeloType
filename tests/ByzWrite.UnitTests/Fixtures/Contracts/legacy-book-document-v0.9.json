@@ -1,0 +1,144 @@
+{
+  "schemaVersion": "0.9.0",
+  "documentId": "doc_legacy_09",
+  "metadata": {
+    "title": "Legacy Troparion v0.9",
+    "primaryLanguage": "el"
+  },
+  "pageSettings": {
+    "widthPt": 595.28,
+    "heightPt": 841.89,
+    "marginPt": 56.69
+  },
+  "styles": {
+    "defaultParagraphStyleId": "para.body",
+    "defaultTextStyleId": "text.body",
+    "defaultMusicStyleId": "music.default",
+    "paragraphStyles": [
+      {
+        "id": "para.body",
+        "name": "Body",
+        "alignment": "Left",
+        "lineHeightMultiplier": 1.35,
+        "spaceBeforePt": 0,
+        "spaceAfterPt": 6,
+        "firstLineIndentPt": 0,
+        "defaultTextStyleId": "text.body",
+        "defaultMusicStyleId": "music.default"
+      }
+    ],
+    "textStyles": [
+      {
+        "id": "text.body",
+        "name": "Body Text",
+        "fontFamily": "Noto Serif",
+        "fontSizePt": 11,
+        "colorHex": "#1A1A1A",
+        "isBold": false,
+        "isItalic": false,
+        "isUnderline": false,
+        "language": "el"
+      },
+      {
+        "id": "text.lyrics",
+        "name": "Lyrics",
+        "fontFamily": "Noto Serif",
+        "fontSizePt": 10,
+        "colorHex": "#1A1A1A",
+        "isBold": false,
+        "isItalic": false,
+        "isUnderline": false,
+        "language": "el"
+      }
+    ],
+    "musicStyles": [
+      {
+        "id": "music.default",
+        "name": "Default Chant",
+        "fontProfileId": "ez-psaltica",
+        "fontSizePt": 24,
+        "primaryColorHex": "#111111",
+        "rubricColorHex": "#B3261E",
+        "clusterGapEm": 0.25,
+        "lyricsTextStyleId": "text.lyrics"
+      }
+    ]
+  },
+  "musicSections": [
+    {
+      "id": "sec_legacy_1",
+      "name": "Legacy Mode 1",
+      "initialPitch": { "stepName": "Pa", "octaveOffset": 0, "referenceHz": null },
+      "scaleProfile": { "profileId": "scale.diatonic.default", "displayName": "Diatonic" },
+      "tempo": 74,
+      "isonPolicy": {
+        "isEnabled": true,
+        "initialIsonPitch": { "stepName": "Pa", "octaveOffset": 0, "referenceHz": null }
+      },
+      "defaultMusicStyleId": "music.default",
+      "defaultFontProfile": "ez-psaltica"
+    }
+  ],
+  "blocks": [
+    {
+      "kind": "FlowParagraph",
+      "id": "blk_legacy_1",
+      "paragraphStyleId": "para.body",
+      "inlines": [
+        {
+          "kind": "MartyriaNode",
+          "id": "inl_legacy_m1",
+          "musicSectionId": "sec_legacy_1",
+          "noteSignId": "martyria.pa_note",
+          "martyriaSignId": "martyria.pa_sign",
+          "targetPitch": { "stepName": "Pa", "octaveOffset": 0, "referenceHz": null },
+          "musicalRole": "SectionOpening",
+          "musicStyleId": "music.default",
+          "fontProfileId": "ez-psaltica"
+        },
+        {
+          "kind": "NeumeCluster",
+          "id": "inl_legacy_c1",
+          "musicSectionId": "sec_legacy_1",
+          "baseSign": "neume.oligon",
+          "components": [
+            {
+              "id": "cmp_legacy_klasma",
+              "signId": "time.klasma",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above"
+            }
+          ],
+          "lyricsText": "Κύ",
+          "isonChange": {
+            "kind": "Set",
+            "pitch": { "stepName": "Pa", "octaveOffset": 0, "referenceHz": null },
+            "signId": "ison.pa"
+          },
+          "fontProfileId": "ez-psaltica",
+          "musicStyleId": "music.default"
+        },
+        {
+          "kind": "InlineImage",
+          "id": "inl_legacy_img",
+          "assetId": "ast_legacy_cross",
+          "widthPt": 16,
+          "heightPt": 16,
+          "verticalAlignment": "Middle",
+          "altText": "Legacy Cross"
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "ast_legacy_cross",
+      "kind": "Image",
+      "path": "assets/legacy-cross.png",
+      "mediaType": "image/png",
+      "sha256": "02a3e298f1533f62558c58e4c70edcab9af5a50d62d925fd5390942020fb0fb8",
+      "sizeBytes": 16,
+      "displayName": "Legacy Cross"
+    }
+  ]
+}

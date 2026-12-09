@@ -322,7 +322,8 @@ public sealed record ProjectPackage
         ProjectManifest manifest,
         BookDocument document,
         ImmutableArray<ProjectAssetPayload> assets = default,
-        ImmutableArray<byte> previewPng = default)
+        ImmutableArray<byte> previewPng = default,
+        ProjectMigrationReport? migration = null)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(document);
@@ -331,6 +332,7 @@ public sealed record ProjectPackage
         Document = document;
         Assets = ImmutableArrayEquality.Normalize(assets);
         PreviewPng = ImmutableArrayEquality.Normalize(previewPng);
+        Migration = migration;
     }
 
     public ProjectManifest Manifest { get; init; }
@@ -340,6 +342,10 @@ public sealed record ProjectPackage
     public ImmutableArray<ProjectAssetPayload> Assets { get; init; }
 
     public ImmutableArray<byte> PreviewPng { get; init; }
+
+    public ProjectMigrationReport? Migration { get; init; }
+
+    public bool WasMigrated => Migration is not null;
 
     public bool TryGetAsset(AssetId assetId, out ProjectAssetPayload? payload)
     {
@@ -389,7 +395,8 @@ public sealed record ProjectPackage
         return Equals(Manifest, other.Manifest)
             && Equals(Document, other.Document)
             && ImmutableArrayEquality.SequenceEqual(Assets, other.Assets)
-            && PreviewPng.AsSpan().SequenceEqual(other.PreviewPng.AsSpan());
+            && PreviewPng.AsSpan().SequenceEqual(other.PreviewPng.AsSpan())
+            && Equals(Migration, other.Migration);
     }
 
     public override int GetHashCode()
@@ -399,6 +406,7 @@ public sealed record ProjectPackage
         hash.Add(Document);
         hash.Add(ImmutableArrayEquality.GetHashCode(Assets));
         hash.AddBytes(PreviewPng.AsSpan());
+        hash.Add(Migration);
         return hash.ToHashCode();
     }
 }
