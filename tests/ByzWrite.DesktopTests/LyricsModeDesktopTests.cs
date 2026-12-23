@@ -10,6 +10,7 @@ using ByzWrite.Core.Documents;
 using ByzWrite.Desktop.Composition;
 using ByzWrite.Desktop.Controls;
 using ByzWrite.Desktop.Input;
+using ByzWrite.Desktop.Services;
 using ByzWrite.Desktop.ViewModels;
 using ByzWrite.Desktop.Views;
 using ByzWrite.Layout.Contracts;
@@ -22,7 +23,7 @@ namespace ByzWrite.DesktopTests;
 public sealed class LyricsModeDesktopTests
 {
     [AvaloniaFact]
-    public void LyricsMode_anchored_field_scales_with_zoom_and_handles_Doam_Space_ne_Space_empty_and_Undo()
+    public async Task LyricsMode_anchored_field_scales_with_zoom_and_handles_Doam_Space_ne_Space_empty_and_Undo()
     {
         using var provider = CompositionRoot.BuildServiceProvider();
         var window = provider.GetRequiredService<MainWindow>();
@@ -54,32 +55,24 @@ public sealed class LyricsModeDesktopTests
             // Anchor on c1 and enter Lyrics Mode (F12)
             vm.ActiveSession.MoveCaret(CaretPosition.AfterInline(para.Id, c1.Id));
             window.KeyPressQwerty(PhysicalKey.F12, RawInputModifiers.None);
-            Dispatcher.UIThread.RunJobs();
+            await WaitForPagedLayoutAsync(vm.ActivePagedLayoutCoordinator);
 
             Assert.Equal(EditorMode.Lyrics, vm.ActiveMode);
             Assert.True(editorSurface.IsLyricsFieldVisible);
             Assert.False(endBanner.IsVisible);
 
             // Verify anchored field sits directly under c1 at 75%, 100%, and 150% zoom
+            await WaitForPagedLayoutAsync(vm.ActivePagedLayoutCoordinator);
             foreach (var zoom in new[] { 0.75, 1.0, 1.5 })
             {
                 editorSurface.ZoomFactor = zoom;
                 var fieldRect = editorSurface.LyricsFieldRectDip;
                 Assert.NotNull(fieldRect);
-
-                var layout = Assert.IsType<ByzWrite.Layout.Lines.SingleLineLayoutResult>(vm.ActiveLineLayout);
-                var frag1 = layout.Fragments.Single(f => f.InlineId == c1.Id);
-                var originOffset = new PointPt(
-                    editorSurface.PaddingPt - layout.Line.BoundsPt.Left,
-                    editorSurface.PaddingPt - layout.Line.BoundsPt.Top);
-                var clusterBottomDip = ViewportCoordinateTransform.PointPtToDip(
-                    new PointPt(frag1.CoreBoundsPt.Left, frag1.CoreBoundsPt.Bottom),
-                    zoom,
-                    originOffset);
+                Assert.True(editorSurface.TryGetFragmentBoundsDip(para.Id, c1.Id, out var c1BoundsDip));
 
                 Assert.True(
-                    fieldRect.Value.Top >= clusterBottomDip.Y,
-                    $"Expected anchored field top ({fieldRect.Value.Top}) >= cluster bottom ({clusterBottomDip.Y}) at zoom {zoom}.");
+                    fieldRect.Value.Top >= c1BoundsDip.Bottom,
+                    $"Expected anchored field top ({fieldRect.Value.Top}) >= cluster bottom ({c1BoundsDip.Bottom}) at zoom {zoom}.");
             }
 
             // Type "Doam" -> Space -> "ne" -> Space -> Space (empty on c3 = EC10 + EC12)
@@ -143,7 +136,7 @@ public sealed class LyricsModeDesktopTests
     }
 
     [AvaloniaFact]
-    public void LyricsMode_IME_EC11_preedit_Romanian_Greek_composition_and_pointer_reanchoring_work()
+    public async Task LyricsMode_IME_EC11_preedit_Romanian_Greek_composition_and_pointer_reanchoring_work()
     {
         using var provider = CompositionRoot.BuildServiceProvider();
         var window = provider.GetRequiredService<MainWindow>();
@@ -168,7 +161,7 @@ public sealed class LyricsModeDesktopTests
 
             vm.ActiveSession.MoveCaret(CaretPosition.AfterInline(para.Id, c1.Id));
             window.KeyPressQwerty(PhysicalKey.F12, RawInputModifiers.None);
-            Dispatcher.UIThread.RunJobs();
+            await WaitForPagedLayoutAsync(vm.ActivePagedLayoutCoordinator);
 
             // Obtain EditorTextInputMethodClient from EditorSurfaceControl
             var imeArgs = new TextInputMethodClientRequestedEventArgs
@@ -211,16 +204,10 @@ public sealed class LyricsModeDesktopTests
             Assert.Equal("Șά", ((NeumeCluster)((FlowParagraph)vm.ActiveSession.CurrentSnapshot.Document.Blocks[0]).Inlines[0]).Lyrics?.Text);
 
             // Click back on c1 -> re-anchors lyrics field onto c1 and loads "Șά"
-            var layout = vm.ActiveLineLayout!;
-            var frag1 = layout.Fragments.Single(f => f.InlineId == c1.Id);
-            var originOffset = new PointPt(
-                editorSurface.PaddingPt - layout.Line.BoundsPt.Left,
-                editorSurface.PaddingPt - layout.Line.BoundsPt.Top);
-            var c1CenterPt = new PointPt(
-                (frag1.CoreBoundsPt.Left + frag1.CoreBoundsPt.Right) * 0.5,
-                (frag1.CoreBoundsPt.Top + frag1.CoreBoundsPt.Bottom) * 0.5);
-            var c1LocalDip = ViewportCoordinateTransform.PointPtToDip(c1CenterPt, editorSurface.ZoomFactor, originOffset);
-            var c1WindowPoint = editorSurface.TranslatePoint(new Point(c1LocalDip.X, c1LocalDip.Y), window);
+            await WaitForPagedLayoutAsync(vm.ActivePagedLayoutCoordinator);
+            Assert.True(editorSurface.TryGetFragmentBoundsDip(para.Id, c1.Id, out var c1RectDip));
+            var c1LocalDip = new Point(c1RectDip.Center.X, c1RectDip.Center.Y);
+            var c1WindowPoint = editorSurface.TranslatePoint(c1LocalDip, window);
             Assert.NotNull(c1WindowPoint);
 
             window.MouseDown(c1WindowPoint.Value, MouseButton.Left);
@@ -234,5 +221,25 @@ public sealed class LyricsModeDesktopTests
         {
             window.Close();
         }
+    }
+
+    private static async Task WaitForPagedLayoutAsync(PagedLayoutCoordinator? coordinator)
+    {
+        if (coordinator is null)
+        {
+            Dispatcher.UIThread.RunJobs();
+            return;
+        }
+
+        var waitTask = coordinator.WaitForIdleAsync(TestContext.Current.CancellationToken);
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+        while (!waitTask.IsCompleted && DateTime.UtcNow < deadline)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+        }
+
+        Dispatcher.UIThread.RunJobs();
+        await waitTask;
     }
 }

@@ -204,6 +204,10 @@ public sealed class EditorInputController
                 EditorKey.Tab or
                 EditorKey.Left or
                 EditorKey.Right or
+                EditorKey.Up or
+                EditorKey.Down or
+                EditorKey.PageUp or
+                EditorKey.PageDown or
                 EditorKey.Home or
                 EditorKey.End)
         {

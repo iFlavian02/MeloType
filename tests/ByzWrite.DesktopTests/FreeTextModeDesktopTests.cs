@@ -9,6 +9,7 @@ using ByzWrite.Core.Documents;
 using ByzWrite.Desktop.Composition;
 using ByzWrite.Desktop.Controls;
 using ByzWrite.Desktop.Input;
+using ByzWrite.Desktop.Services;
 using ByzWrite.Desktop.ViewModels;
 using ByzWrite.Desktop.Views;
 using ByzWrite.Layout.Lines;
@@ -79,7 +80,7 @@ public sealed class FreeTextModeDesktopTests
     }
 
     [AvaloniaFact]
-    public void FreeText_styles_Enter_ShiftEnter_grapheme_selection_and_IME_work_in_MainWindow()
+    public async Task FreeText_styles_Enter_ShiftEnter_grapheme_selection_and_IME_work_in_MainWindow()
     {
         using var provider = CompositionRoot.BuildServiceProvider();
         var window = provider.GetRequiredService<MainWindow>();
@@ -148,8 +149,10 @@ public sealed class FreeTextModeDesktopTests
 
             // Move to end, Shift+Enter inserts SoftLineBreak -> caret Y moves to visual row 2
             window.KeyPressQwerty(PhysicalKey.End, RawInputModifiers.None);
+            await WaitForPagedLayoutAsync(vm.ActivePagedLayoutCoordinator);
             var caretYBeforeSoftBreak = editorSurface.CaretRectDip.Y;
             window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.Shift);
+            await WaitForPagedLayoutAsync(vm.ActivePagedLayoutCoordinator);
             Assert.Single(vm.ActiveSession.CurrentSnapshot.Document.Blocks);
             Assert.Contains(((FlowParagraph)vm.ActiveSession.CurrentSnapshot.Document.Blocks[0]).Inlines, static i => i is SoftLineBreak);
             Assert.True(editorSurface.CaretRectDip.Y > caretYBeforeSoftBreak);
@@ -175,5 +178,25 @@ public sealed class FreeTextModeDesktopTests
         {
             window.Close();
         }
+    }
+
+    private static async Task WaitForPagedLayoutAsync(PagedLayoutCoordinator? coordinator)
+    {
+        if (coordinator is null)
+        {
+            Dispatcher.UIThread.RunJobs();
+            return;
+        }
+
+        var waitTask = coordinator.WaitForIdleAsync(TestContext.Current.CancellationToken);
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+        while (!waitTask.IsCompleted && DateTime.UtcNow < deadline)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+        }
+
+        Dispatcher.UIThread.RunJobs();
+        await waitTask;
     }
 }

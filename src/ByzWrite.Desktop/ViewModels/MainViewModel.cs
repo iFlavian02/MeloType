@@ -11,6 +11,7 @@ using ByzWrite.Core.Results;
 using ByzWrite.Core.Validation;
 using ByzWrite.Desktop.Controls;
 using ByzWrite.Desktop.Resources;
+using ByzWrite.Desktop.Services;
 using ByzWrite.Layout.Contracts;
 using ByzWrite.Layout.Lines;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -38,9 +39,11 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private readonly AutosaveOptions _autosaveOptions;
     private readonly IDocumentResourcePreflightService? _resourcePreflightService;
     private readonly IImageAssetLoader? _imageAssetLoader;
+    private readonly PagedLayoutCoordinator? _pagedLayoutCoordinator;
     private readonly SynchronizationContext? _uiSyncContext;
     private ProjectDocumentWorkspace? _workspace;
     private string? _pendingLegacyMigrationPath;
+    private bool _feedbackOwnedByPagedLayout;
     private bool _syncingMode;
     private bool _disposed;
 
@@ -57,7 +60,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         IRecoveryStore? recoveryStore = null,
         AutosaveOptions? autosaveOptions = null,
         IDocumentResourcePreflightService? resourcePreflightService = null,
-        IImageAssetLoader? imageAssetLoader = null)
+        IImageAssetLoader? imageAssetLoader = null,
+        ILayoutEngine? pagedLayoutEngine = null,
+        IPagedSurfacePainter? pagedSurfacePainter = null,
+        IUiThreadDispatcher? uiDispatcher = null)
     {
         ArgumentNullException.ThrowIfNull(shellController);
         ArgumentNullException.ThrowIfNull(backendRegistry);
@@ -69,6 +75,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _catalogProvider = catalogProvider;
         _lineLayoutEngine = lineLayoutEngine;
         LinePreviewPainter = linePreviewPainter;
+        PagedSurfacePainter = pagedSurfacePainter;
         _clipboard = clipboard ?? new InMemoryClipboard();
         _projectStore = projectStore;
         _fileDialogService = fileDialogService;
@@ -78,6 +85,17 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _imageAssetLoader = imageAssetLoader;
         _uiSyncContext = SynchronizationContext.Current;
 
+        if (pagedLayoutEngine is not null)
+        {
+            _pagedLayoutCoordinator = new PagedLayoutCoordinator(
+                pagedLayoutEngine,
+                _logger,
+                uiDispatcher ?? new SynchronizationContextUiDispatcher(_uiSyncContext));
+            _pagedLayoutCoordinator.LayoutPublished += OnPagedLayoutPublished;
+            _pagedLayoutCoordinator.LayoutFailed += OnPagedLayoutFailed;
+            _pagedLayoutCoordinator.StateChanged += OnPagedLayoutStateChanged;
+        }
+
         _shellController.StateChanged += OnShellStateChanged;
         ApplyShellState(_shellController.CurrentState);
         RegisteredBackends = _backendRegistry.GetAllBackends();
@@ -86,6 +104,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public ImmutableArray<BackendRuntimeInfo> RegisteredBackends { get; }
 
     public ILinePreviewPainter? LinePreviewPainter { get; }
+
+    public IPagedSurfacePainter? PagedSurfacePainter { get; }
+
+    public PagedLayoutCoordinator? ActivePagedLayoutCoordinator => _pagedLayoutCoordinator;
 
     public EditorSession? ActiveSession { get; private set; }
 
@@ -152,6 +174,45 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial SingleLineLayoutResult? ActiveLineLayout { get; private set; }
+
+    [ObservableProperty]
+    public partial LayoutSnapshot? ActivePagedLayout { get; private set; }
+
+    [ObservableProperty]
+    public partial LayoutJobIdentity? ActivePagedLayoutIdentity { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsPagedLayoutInProgress { get; private set; }
+
+    [ObservableProperty]
+    public partial Diagnostic? LastPagedLayoutError { get; private set; }
+
+    [ObservableProperty]
+    public partial double ZoomFactor { get; set; } = 1.0;
+
+    partial void OnZoomFactorChanged(double value)
+    {
+        if (!double.IsFinite(value) || value <= 0.0)
+        {
+            ZoomFactor = 1.0;
+            return;
+        }
+
+        var clamped = Math.Clamp(value, 0.25, 4.0);
+        if (Math.Abs(clamped - value) > 1e-9)
+        {
+            ZoomFactor = clamped;
+        }
+    }
+
+    [RelayCommand]
+    private void ZoomIn() => ZoomFactor = Math.Clamp(Math.Round(ZoomFactor + 0.25, 2), 0.25, 4.0);
+
+    [RelayCommand]
+    private void ZoomOut() => ZoomFactor = Math.Clamp(Math.Round(ZoomFactor - 0.25, 2), 0.25, 4.0);
+
+    [RelayCommand]
+    private void ResetZoom() => ZoomFactor = 1.0;
 
     [ObservableProperty]
     public partial bool CanUndo { get; private set; }
@@ -691,6 +752,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _workspace = workspace;
         ActiveSession = session;
         ActiveInputController = controller;
+        _pagedLayoutCoordinator?.AttachSession(session, scheduleInitialLayout: false);
 
         if (_recoveryStore is not null)
         {
@@ -1653,41 +1715,111 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             : UiStrings.VisualOffsetDefault;
     }
 
+    public void RequestPagedLayout(PageSettings? pageSettingsOverride = null)
+    {
+        if (ActiveSession is null || _pagedLayoutCoordinator is null)
+        {
+            return;
+        }
+
+        _ = _pagedLayoutCoordinator.ScheduleIfNeeded(ActiveSession, pageSettingsOverride, force: true);
+    }
+
+    [RelayCommand]
+    private void CloseDocument()
+    {
+        DetachActiveSession();
+        HasOpenDocument = false;
+        DocumentRevision = 0;
+        ActiveLineLayout = null;
+        ApplyShellState(_shellController.CurrentState);
+    }
+
+    private void OnPagedLayoutPublished(object? sender, PagedLayoutPublication publication)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        ActivePagedLayout = publication.Layout;
+        ActivePagedLayoutIdentity = publication.Identity;
+        LastPagedLayoutError = null;
+        IsPagedLayoutInProgress = false;
+
+        if (_feedbackOwnedByPagedLayout)
+        {
+            ClearFeedback();
+        }
+    }
+
+    private void OnPagedLayoutFailed(object? sender, PagedLayoutFailure failure)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        LastPagedLayoutError = failure.Error;
+        IsPagedLayoutInProgress = false;
+        SetFeedback(failure.Error, ownedByPagedLayout: true);
+    }
+
+    private void OnPagedLayoutStateChanged(object? sender, EventArgs e)
+    {
+        if (_disposed || _pagedLayoutCoordinator is null)
+        {
+            return;
+        }
+
+        IsPagedLayoutInProgress = _pagedLayoutCoordinator.IsLayoutInProgress;
+    }
+
     private void RefreshLineLayout()
     {
-        if (_lineLayoutEngine is null || ActiveSession is null)
+        if (ActiveSession is null)
         {
             ActiveLineLayout = null;
             return;
         }
 
-        var doc = ActiveSession.PreviewDocument;
-        FlowParagraph? activePara = null;
-        foreach (var block in doc.Blocks)
-        {
-            if (block.Id == ActiveSession.Caret.BlockId && block is FlowParagraph fp)
-            {
-                activePara = fp;
-                break;
-            }
-        }
-
-        activePara ??= doc.Blocks.OfType<FlowParagraph>().FirstOrDefault();
-        if (activePara is null)
+        if (_lineLayoutEngine is null)
         {
             ActiveLineLayout = null;
-            return;
-        }
-
-        var layoutResult = _lineLayoutEngine.LayoutParagraph(activePara, doc.Styles);
-        if (layoutResult.IsSuccess)
-        {
-            ActiveLineLayout = layoutResult.Value;
         }
         else
         {
-            SetFeedback(layoutResult.Error);
+            var doc = ActiveSession.PreviewDocument;
+            FlowParagraph? activePara = null;
+            foreach (var block in doc.Blocks)
+            {
+                if (block.Id == ActiveSession.Caret.BlockId && block is FlowParagraph fp)
+                {
+                    activePara = fp;
+                    break;
+                }
+            }
+
+            activePara ??= doc.Blocks.OfType<FlowParagraph>().FirstOrDefault();
+            if (activePara is null)
+            {
+                ActiveLineLayout = null;
+            }
+            else
+            {
+                var layoutResult = _lineLayoutEngine.LayoutParagraph(activePara, doc.Styles);
+                if (layoutResult.IsSuccess)
+                {
+                    ActiveLineLayout = layoutResult.Value;
+                }
+                else
+                {
+                    SetFeedback(layoutResult.Error);
+                }
+            }
         }
+
+        _ = _pagedLayoutCoordinator?.ScheduleIfNeeded(ActiveSession);
     }
 
     private void PopulatePalette(NeumeKeyMap keyMap)
@@ -1710,9 +1842,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         ];
     }
 
-    private void SetFeedback(Diagnostic diagnostic)
+    private void SetFeedback(Diagnostic diagnostic, bool ownedByPagedLayout = false)
     {
         ClearPendingLegacyMigration();
+        _feedbackOwnedByPagedLayout = ownedByPagedLayout;
         FeedbackMessage = $"{diagnostic.Code}: {diagnostic.Message}";
         HasFeedback = true;
     }
@@ -1720,6 +1853,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private void SetInfoFeedback(string message)
     {
         ClearPendingLegacyMigration();
+        _feedbackOwnedByPagedLayout = false;
         FeedbackMessage = message;
         HasFeedback = true;
     }
@@ -1727,6 +1861,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private void ClearFeedback()
     {
         ClearPendingLegacyMigration();
+        _feedbackOwnedByPagedLayout = false;
         FeedbackMessage = string.Empty;
         HasFeedback = false;
     }
@@ -1739,6 +1874,16 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     private void DetachActiveSession()
     {
+        _pagedLayoutCoordinator?.DetachSession();
+        ActivePagedLayout = null;
+        ActivePagedLayoutIdentity = null;
+        IsPagedLayoutInProgress = false;
+        LastPagedLayoutError = null;
+        if (_feedbackOwnedByPagedLayout)
+        {
+            ClearFeedback();
+        }
+
         if (ActiveAutosaveCoordinator is not null)
         {
             ActiveAutosaveCoordinator.StateChanged -= OnAutosaveStateChanged;
@@ -1787,6 +1932,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _disposed = true;
         _shellController.StateChanged -= OnShellStateChanged;
         DetachActiveSession();
+
+        if (_pagedLayoutCoordinator is not null)
+        {
+            _pagedLayoutCoordinator.LayoutPublished -= OnPagedLayoutPublished;
+            _pagedLayoutCoordinator.LayoutFailed -= OnPagedLayoutFailed;
+            _pagedLayoutCoordinator.StateChanged -= OnPagedLayoutStateChanged;
+            _pagedLayoutCoordinator.Dispose();
+        }
+
         _ = _logger;
     }
 }

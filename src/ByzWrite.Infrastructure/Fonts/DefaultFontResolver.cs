@@ -434,6 +434,7 @@ public sealed class DefaultFontResolver : IFontResolver, ILoadedFontProvider, ID
     {
         lock (_textCacheLock)
         {
+            ObjectDisposedException.ThrowIf(_disposed, this);
             var key = new TextFontCacheKey(requestedFamily, isBold, isItalic);
             if (_textFontCache.TryGetValue(key, out var existing))
             {
@@ -635,21 +636,26 @@ public sealed class DefaultFontResolver : IFontResolver, ILoadedFontProvider, ID
 
     public void Dispose()
     {
-        if (_disposed)
+        LoadedFontHandle[] handlesToDispose;
+        lock (_textCacheLock)
         {
-            return;
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            handlesToDispose = [.. _ownedHandles];
+            _ownedHandles.Clear();
+            _subFontHandles.Clear();
+            _textFontCache.Clear();
+            _profiles.Clear();
         }
 
-        _disposed = true;
-        foreach (var handle in _ownedHandles)
+        foreach (var handle in handlesToDispose)
         {
             handle.Dispose();
         }
-
-        _ownedHandles.Clear();
-        _subFontHandles.Clear();
-        _textFontCache.Clear();
-        _profiles.Clear();
     }
 
     private sealed record LoadedProfileEntry(

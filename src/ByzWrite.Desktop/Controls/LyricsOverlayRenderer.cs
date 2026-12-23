@@ -79,6 +79,51 @@ internal static class LyricsOverlayRenderer
         return new Rect(finalLeftDip, topLeftDip.Y, finalWidthDip, baseHeightDip);
     }
 
+    public static Rect? ComputePagedFieldRectDip(
+        LayoutSnapshot? layout,
+        PageViewportIndex viewportIndex,
+        double surfaceWidthDip,
+        EditorSession? session,
+        double zoomFactor)
+    {
+        if (layout is null || session is null || !session.LyricsState.HasTargetCluster || session.LyricsState.ClusterId is not { } clusterId)
+        {
+            return null;
+        }
+
+        var resolved = LyricsAnchorResolver.ResolveLyricsFieldRectPt(layout, clusterId);
+        if (resolved is null)
+        {
+            return null;
+        }
+
+        var (pageIndex, rectPt) = resolved.Value;
+        if ((uint)pageIndex >= (uint)viewportIndex.PageCount)
+        {
+            return null;
+        }
+
+        var mapped = viewportIndex.PageRectPtToDip(pageIndex, rectPt, zoomFactor, surfaceWidthDip);
+        return FinalizeFieldRectDip(new Rect(mapped.X, mapped.Y, mapped.Width, mapped.Height), session, zoomFactor);
+    }
+
+    private static Rect FinalizeFieldRectDip(Rect rawRectDip, EditorSession session, double zoomFactor)
+    {
+        var baseWidthDip = Math.Max(48.0 * zoomFactor, rawRectDip.Width);
+        var baseHeightDip = Math.Max(22.0 * zoomFactor, rawRectDip.Height);
+        var centerXDip = rawRectDip.X + (rawRectDip.Width * 0.5);
+
+        var displayText = BuildDisplayText(session, out _, out _);
+        var fontSizeDip = GetFontSizeDip(zoomFactor);
+        var padXDip = GetHorizontalPaddingDip(zoomFactor);
+        var measuredTextWidth = MeasureWidth(displayText, fontSizeDip);
+
+        var finalWidthDip = Math.Max(baseWidthDip, measuredTextWidth + (padXDip * 2.0) + 6.0);
+        var finalLeftDip = Math.Max(2.0, centerXDip - (finalWidthDip * 0.5));
+
+        return new Rect(finalLeftDip, rawRectDip.Y, finalWidthDip, baseHeightDip);
+    }
+
     public static Rect ComputeCaretRectDip(
         Rect fieldRectDip,
         EditorSession session,
@@ -140,7 +185,44 @@ internal static class LyricsOverlayRenderer
             return;
         }
 
-        var rect = fieldRect.Value;
+        RenderField(context, fieldRect.Value, session, zoomFactor);
+    }
+
+    public static void RenderPaged(
+        DrawingContext context,
+        LayoutSnapshot? layout,
+        PageViewportIndex viewportIndex,
+        double surfaceWidthDip,
+        EditorSession session,
+        double zoomFactor,
+        double paddingPt)
+    {
+        if (!session.LyricsState.IsActive)
+        {
+            return;
+        }
+
+        if (session.LyricsState.NeedsClusterSelection)
+        {
+            RenderPromptBadge(context, zoomFactor, paddingPt);
+            return;
+        }
+
+        var fieldRect = ComputePagedFieldRectDip(layout, viewportIndex, surfaceWidthDip, session, zoomFactor);
+        if (fieldRect is null)
+        {
+            return;
+        }
+
+        RenderField(context, fieldRect.Value, session, zoomFactor);
+    }
+
+    private static void RenderField(
+        DrawingContext context,
+        Rect rect,
+        EditorSession session,
+        double zoomFactor)
+    {
         context.DrawRectangle(FieldBackground, FieldBorderPen, rect, 4.0, 4.0);
 
         var fontSizeDip = GetFontSizeDip(zoomFactor);

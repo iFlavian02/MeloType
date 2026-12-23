@@ -55,6 +55,8 @@ public static class AvaloniaInputMapper
             Key.Right => EditorKey.Right,
             Key.Up => EditorKey.Up,
             Key.Down => EditorKey.Down,
+            Key.PageUp => EditorKey.PageUp,
+            Key.PageDown => EditorKey.PageDown,
             Key.Home => EditorKey.Home,
             Key.End => EditorKey.End,
             Key.Back => EditorKey.Backspace,

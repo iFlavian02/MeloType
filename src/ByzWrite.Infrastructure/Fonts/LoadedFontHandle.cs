@@ -85,15 +85,20 @@ public sealed class LoadedFontHandle : IDisposable
 
     public System.Threading.Lock SyncLock { get; } = new();
 
+    public bool IsDisposed => Volatile.Read(ref _disposed);
+
     public bool TryResolveNotationGlyphId(GlyphRef glyphRef, out uint glyphId)
     {
         ArgumentNullException.ThrowIfNull(glyphRef);
-        ObjectDisposedException.ThrowIf(_disposed, this);
 
         if (glyphRef.GlyphId.HasValue)
         {
-            glyphId = (uint)glyphRef.GlyphId.Value;
-            return glyphId != 0;
+            lock (SyncLock)
+            {
+                ObjectDisposedException.ThrowIf(_disposed, this);
+                glyphId = (uint)glyphRef.GlyphId.Value;
+                return glyphId != 0;
+            }
         }
 
         if (glyphRef.CharCode.HasValue)
@@ -101,6 +106,7 @@ public sealed class LoadedFontHandle : IDisposable
             var cp = (uint)glyphRef.CharCode.Value;
             lock (SyncLock)
             {
+                ObjectDisposedException.ThrowIf(_disposed, this);
                 if (HbFont.TryGetGlyph(cp, out glyphId) && glyphId != 0)
                 {
                     return true;
@@ -116,6 +122,11 @@ public sealed class LoadedFontHandle : IDisposable
             }
         }
 
+        lock (SyncLock)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+        }
+
         glyphId = 0;
         return false;
     }
@@ -123,10 +134,10 @@ public sealed class LoadedFontHandle : IDisposable
     public bool CoversUnicodeSample(string sample)
     {
         ArgumentNullException.ThrowIfNull(sample);
-        ObjectDisposedException.ThrowIf(_disposed, this);
 
         lock (SyncLock)
         {
+            ObjectDisposedException.ThrowIf(_disposed, this);
             foreach (var rune in sample.EnumerateRunes())
             {
                 if (!HbFont.TryGetGlyph((uint)rune.Value, out var gid) || gid == 0)
@@ -141,15 +152,18 @@ public sealed class LoadedFontHandle : IDisposable
 
     public void Dispose()
     {
-        if (_disposed)
+        lock (SyncLock)
         {
-            return;
-        }
+            if (_disposed)
+            {
+                return;
+            }
 
-        _disposed = true;
-        HbFont.Dispose();
-        HbFace.Dispose();
-        _blob.Dispose();
-        SkTypeface.Dispose();
+            _disposed = true;
+            HbFont.Dispose();
+            HbFace.Dispose();
+            _blob.Dispose();
+            SkTypeface.Dispose();
+        }
     }
 }

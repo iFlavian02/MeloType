@@ -185,6 +185,7 @@ public sealed class HarfBuzzTextShaper : ITextShaper
 
         lock (handle.SyncLock)
         {
+            ObjectDisposedException.ThrowIf(handle.IsDisposed, handle);
             using var buffer = new HarfBuzzSharp.Buffer();
             buffer.AddUtf16(text);
             buffer.ClusterLevel = ClusterLevel.MonotoneGraphemes;
@@ -216,6 +217,7 @@ public sealed class HarfBuzzTextShaper : ITextShaper
 
         lock (handle.SyncLock)
         {
+            ObjectDisposedException.ThrowIf(handle.IsDisposed, handle);
             for (var i = 0; i < infos.Length; i++)
             {
                 var glyphId = infos[i].Codepoint;

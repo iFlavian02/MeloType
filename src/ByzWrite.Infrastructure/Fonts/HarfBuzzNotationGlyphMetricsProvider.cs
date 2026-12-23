@@ -51,6 +51,7 @@ public sealed class HarfBuzzNotationGlyphMetricsProvider : INotationGlyphMetrics
 
         lock (handle.SyncLock)
         {
+            ObjectDisposedException.ThrowIf(handle.IsDisposed, handle);
             var scale = (fontSizePt * handle.ScaleFactor) / handle.Identity.UnitsPerEm;
             var advanceXPt = handle.HbFont.GetHorizontalGlyphAdvance(gid) * scale;
 

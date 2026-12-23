@@ -39,6 +39,32 @@ public static class LyricsAnchorResolver
         return null;
     }
 
+    /// <summary>
+    /// Computes the page index and page-local anchored syllable editing box rectangle in typographic points (<c>pt</c>)
+    /// for a target <see cref="NeumeCluster"/> in a paginated <see cref="LayoutSnapshot"/>.
+    /// </summary>
+    public static (int PageIndex, RectPt FieldRectPt)? ResolveLyricsFieldRectPt(
+        LayoutSnapshot layout,
+        InlineId clusterId,
+        double minWidthPt = DefaultMinFieldWidthPt,
+        double minHeightPt = DefaultFieldHeightPt)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+
+        foreach (var page in layout.Pages)
+        {
+            foreach (var fragment in page.Fragments)
+            {
+                if (fragment.Kind == LineFragmentKind.NeumeCluster && fragment.InlineId == clusterId)
+                {
+                    return (page.PageIndex, ComputeFieldRectForFragment(fragment, minWidthPt, minHeightPt));
+                }
+            }
+        }
+
+        return null;
+    }
+
     private static RectPt ComputeFieldRectForFragment(
         LineFragment fragment,
         double minWidthPt,

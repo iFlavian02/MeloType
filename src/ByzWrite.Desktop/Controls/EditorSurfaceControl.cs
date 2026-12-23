@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -7,6 +8,8 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using ByzWrite.Application.Editing;
 using ByzWrite.Core.Documents;
 using ByzWrite.Desktop.Input;
@@ -54,6 +57,42 @@ public sealed class EditorSurfaceControl : Control
             o => o.PaddingPt,
             (o, v) => o.PaddingPt = v);
 
+    public static readonly DirectProperty<EditorSurfaceControl, LayoutSnapshot?> PagedLayoutProperty =
+        AvaloniaProperty.RegisterDirect<EditorSurfaceControl, LayoutSnapshot?>(
+            nameof(PagedLayout),
+            o => o.PagedLayout,
+            (o, v) => o.PagedLayout = v);
+
+    public static readonly DirectProperty<EditorSurfaceControl, IPagedSurfacePainter?> PagedPainterProperty =
+        AvaloniaProperty.RegisterDirect<EditorSurfaceControl, IPagedSurfacePainter?>(
+            nameof(PagedPainter),
+            o => o.PagedPainter,
+            (o, v) => o.PagedPainter = v);
+
+    public static readonly DirectProperty<EditorSurfaceControl, double> PageGapPtProperty =
+        AvaloniaProperty.RegisterDirect<EditorSurfaceControl, double>(
+            nameof(PageGapPt),
+            o => o.PageGapPt,
+            (o, v) => o.PageGapPt = v);
+
+    public static readonly DirectProperty<EditorSurfaceControl, double> ViewportPaddingPtProperty =
+        AvaloniaProperty.RegisterDirect<EditorSurfaceControl, double>(
+            nameof(ViewportPaddingPt),
+            o => o.ViewportPaddingPt,
+            (o, v) => o.ViewportPaddingPt = v);
+
+    public static readonly DirectProperty<EditorSurfaceControl, int> OverscanPagesProperty =
+        AvaloniaProperty.RegisterDirect<EditorSurfaceControl, int>(
+            nameof(OverscanPages),
+            o => o.OverscanPages,
+            (o, v) => o.OverscanPages = v);
+
+    public static readonly DirectProperty<EditorSurfaceControl, Rect?> ExplicitViewportDipProperty =
+        AvaloniaProperty.RegisterDirect<EditorSurfaceControl, Rect?>(
+            nameof(ExplicitViewportDip),
+            o => o.ExplicitViewportDip,
+            (o, v) => o.ExplicitViewportDip = v);
+
     private static readonly Typeface PreeditTypeface = new("Times New Roman", FontStyle.Normal, FontWeight.Normal);
     private static readonly Typeface IsonBadgeTypeface = new("Segoe UI", FontStyle.Normal, FontWeight.SemiBold);
     private static readonly IBrush ActiveClusterFill = new SolidColorBrush(Color.FromArgb(32, 37, 99, 235));
@@ -75,6 +114,8 @@ public sealed class EditorSurfaceControl : Control
     private static readonly IPen VisualTargetDraggingPen = new Pen(new SolidColorBrush(Color.FromArgb(220, 217, 119, 6)), 1.8, DashStyle.Dash);
 
     private const double DragThresholdDip = 1.0;
+    private const int MaxOverscanPages = 4;
+    private const double CaretScrollMarginDip = 24.0;
 
     private enum PointerDragMode
     {
@@ -87,9 +128,20 @@ public sealed class EditorSurfaceControl : Control
     private EditorInputController? _inputController;
     private SingleLineLayoutResult? _layoutResult;
     private ILinePreviewPainter? _painter;
+    private LayoutSnapshot? _pagedLayout;
+    private IPagedSurfacePainter? _pagedPainter;
+    private PageViewportIndex _viewportIndex = PageViewportIndex.Empty;
+    private ScrollViewer? _hostScrollViewer;
     private EditorTextInputMethodClient? _imeClient;
     private double _zoomFactor = 1.0;
     private double _paddingPt = 8.0;
+    private double _pageGapPt = 16.0;
+    private double _viewportPaddingPt = 20.0;
+    private int _overscanPages = 1;
+    private Rect? _explicitViewportDip;
+    private double? _desiredVerticalXPt;
+    private bool _scrollToCaretPending;
+    private bool _deferredScrollPosted;
     private PointerDragMode _pointerDragMode;
     private CaretPosition? _selectionAnchor;
     private VisualAdjustmentTarget? _pendingVisualTarget;
@@ -121,6 +173,7 @@ public sealed class EditorSurfaceControl : Control
 
             _inputController = value;
             _imeClient = null;
+            _desiredVerticalXPt = null;
 
             if (_inputController is not null)
             {
@@ -128,6 +181,127 @@ public sealed class EditorSurfaceControl : Control
                 _imeClient = new EditorTextInputMethodClient(this, _inputController, () => CaretRectDip);
             }
 
+            InvalidateVisual();
+        }
+    }
+
+    public LayoutSnapshot? PagedLayout
+    {
+        get => _pagedLayout;
+        set
+        {
+            if (ReferenceEquals(_pagedLayout, value))
+            {
+                return;
+            }
+
+            _pagedLayout = value;
+            RebuildViewportIndex();
+            _imeClient?.NotifyUpdated();
+            InvalidateMeasure();
+            InvalidateVisual();
+
+            if (_scrollToCaretPending && IsUsingPagedLayout)
+            {
+                _scrollToCaretPending = false;
+                EnsureCaretVisible();
+                ScheduleDeferredScrollToCaret();
+            }
+        }
+    }
+
+    public IPagedSurfacePainter? PagedPainter
+    {
+        get => _pagedPainter;
+        set
+        {
+            if (ReferenceEquals(_pagedPainter, value))
+            {
+                return;
+            }
+
+            _pagedPainter = value;
+            InvalidateVisual();
+        }
+    }
+
+    public double PageGapPt
+    {
+        get => _pageGapPt;
+        set
+        {
+            if (!double.IsFinite(value) || value < 0.0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, "PageGapPt must be a finite non-negative number.");
+            }
+
+            if (_pageGapPt.Equals(value))
+            {
+                return;
+            }
+
+            _pageGapPt = value;
+            RebuildViewportIndex();
+            _imeClient?.NotifyUpdated();
+            InvalidateMeasure();
+            InvalidateVisual();
+        }
+    }
+
+    public double ViewportPaddingPt
+    {
+        get => _viewportPaddingPt;
+        set
+        {
+            if (!double.IsFinite(value) || value < 0.0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, "ViewportPaddingPt must be a finite non-negative number.");
+            }
+
+            if (_viewportPaddingPt.Equals(value))
+            {
+                return;
+            }
+
+            _viewportPaddingPt = value;
+            RebuildViewportIndex();
+            _imeClient?.NotifyUpdated();
+            InvalidateMeasure();
+            InvalidateVisual();
+        }
+    }
+
+    public int OverscanPages
+    {
+        get => _overscanPages;
+        set
+        {
+            if (value is < 0 or > MaxOverscanPages)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, $"OverscanPages must be between 0 and {MaxOverscanPages}.");
+            }
+
+            if (_overscanPages == value)
+            {
+                return;
+            }
+
+            _overscanPages = value;
+            InvalidateVisual();
+        }
+    }
+
+    public Rect? ExplicitViewportDip
+    {
+        get => _explicitViewportDip;
+        set
+        {
+            if (_explicitViewportDip == value)
+            {
+                return;
+            }
+
+            _explicitViewportDip = value;
             InvalidateVisual();
         }
     }
@@ -168,6 +342,10 @@ public sealed class EditorSurfaceControl : Control
             _imeClient?.NotifyUpdated();
             InvalidateMeasure();
             InvalidateVisual();
+            if (IsUsingPagedLayout)
+            {
+                ScheduleDeferredScrollToCaret();
+            }
         }
     }
 
@@ -205,8 +383,210 @@ public sealed class EditorSurfaceControl : Control
 
     public bool IsEndOfSectionIndicatorVisible => _inputController?.Session.IsEndOfSectionIndicatorVisible ?? false;
 
+    public bool IsUsingPagedLayout => _pagedLayout is not null && !_pagedLayout.Pages.IsEmpty;
+
+    public PageViewportIndex ViewportIndex => _viewportIndex;
+
+    public VisiblePageRange LastVisibleRange { get; private set; } = VisiblePageRange.Empty;
+
+    public ImmutableArray<int> LastPaintedPageIndices { get; private set; } = ImmutableArray<int>.Empty;
+
+    public int LastPaintedPageCount => LastPaintedPageIndices.Length;
+
+    public double? DesiredVerticalXPt => _desiredVerticalXPt;
+
+    public PagedCaretLocation? ResolveCaretLocationPt()
+        => IsUsingPagedLayout && _inputController is not null
+            ? PagedCaretNavigator.ResolveCaretLocation(_pagedLayout!, _inputController.Session.Caret)
+            : null;
+
+    public bool TryGetFragmentBoundsDip(BlockId blockId, InlineId inlineId, out Rect boundsDip)
+    {
+        if (IsUsingPagedLayout)
+        {
+            var found = PagedCaretNavigator.FindFragment(_pagedLayout!, blockId, inlineId);
+            if (found is { } match && (uint)match.PageIndex < (uint)_viewportIndex.PageCount)
+            {
+                var ptRect = match.Fragment.Kind == LineFragmentKind.TextRun
+                    ? match.Fragment.BoundsPt
+                    : match.Fragment.CoreBoundsPt;
+                var mapped = _viewportIndex.PageRectPtToDip(match.PageIndex, ptRect, _zoomFactor, ResolveSurfaceWidthDip());
+                boundsDip = new Rect(mapped.X, mapped.Y, mapped.Width, mapped.Height);
+                return true;
+            }
+
+            boundsDip = default;
+            return false;
+        }
+
+        if (_layoutResult is not null)
+        {
+            var originOffset = new PointPt(
+                _paddingPt - _layoutResult.Line.BoundsPt.Left,
+                _paddingPt - _layoutResult.Line.BoundsPt.Top);
+            foreach (var fragment in _layoutResult.Fragments)
+            {
+                if (fragment.BlockId == blockId && fragment.InlineId == inlineId)
+                {
+                    var ptRect = fragment.Kind == LineFragmentKind.TextRun
+                        ? fragment.BoundsPt
+                        : fragment.CoreBoundsPt;
+                    var tl = ViewportCoordinateTransform.PointPtToDip(new PointPt(ptRect.Left, ptRect.Top), _zoomFactor, originOffset);
+                    var br = ViewportCoordinateTransform.PointPtToDip(new PointPt(ptRect.Right, ptRect.Bottom), _zoomFactor, originOffset);
+                    boundsDip = new Rect(tl.X, tl.Y, br.X - tl.X, br.Y - tl.Y);
+                    return true;
+                }
+            }
+        }
+
+        boundsDip = default;
+        return false;
+    }
+
+    public bool TryGetComponentBoundsDip(BlockId blockId, InlineId clusterId, ComponentId componentId, out Rect boundsDip)
+    {
+        if (IsUsingPagedLayout)
+        {
+            var found = PagedCaretNavigator.FindFragment(_pagedLayout!, blockId, clusterId);
+            if (found is { } match && (uint)match.PageIndex < (uint)_viewportIndex.PageCount)
+            {
+                foreach (var comp in match.Fragment.Components)
+                {
+                    if (comp.ComponentId == componentId)
+                    {
+                        var mapped = _viewportIndex.PageRectPtToDip(match.PageIndex, comp.BoundsPt, _zoomFactor, ResolveSurfaceWidthDip());
+                        boundsDip = new Rect(mapped.X, mapped.Y, mapped.Width, mapped.Height);
+                        return true;
+                    }
+                }
+            }
+
+            boundsDip = default;
+            return false;
+        }
+
+        if (_layoutResult is not null)
+        {
+            var originOffset = new PointPt(
+                _paddingPt - _layoutResult.Line.BoundsPt.Left,
+                _paddingPt - _layoutResult.Line.BoundsPt.Top);
+            foreach (var fragment in _layoutResult.Fragments)
+            {
+                if (fragment.BlockId == blockId && fragment.InlineId == clusterId)
+                {
+                    foreach (var comp in fragment.Components)
+                    {
+                        if (comp.ComponentId == componentId)
+                        {
+                            var tl = ViewportCoordinateTransform.PointPtToDip(new PointPt(comp.BoundsPt.Left, comp.BoundsPt.Top), _zoomFactor, originOffset);
+                            var br = ViewportCoordinateTransform.PointPtToDip(new PointPt(comp.BoundsPt.Right, comp.BoundsPt.Bottom), _zoomFactor, originOffset);
+                            boundsDip = new Rect(tl.X, tl.Y, br.X - tl.X, br.Y - tl.Y);
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+
+        boundsDip = default;
+        return false;
+    }
+
+    public bool EnsureCaretVisible()
+    {
+        if (!IsUsingPagedLayout || _hostScrollViewer is null || _inputController is null)
+        {
+            return false;
+        }
+
+        var viewport = _hostScrollViewer.Viewport;
+        if (viewport.Width <= 0.0 || viewport.Height <= 0.0)
+        {
+            return false;
+        }
+
+        var targetRect = _inputController.Session.Mode == EditorMode.Lyrics && ComputeLyricsFieldRectDip() is { } lyricsRect
+            ? lyricsRect
+            : CaretRectDip;
+
+        var offset = _hostScrollViewer.Offset;
+        var nextX = offset.X;
+        var nextY = offset.Y;
+        var marginY = Math.Min(CaretScrollMarginDip, viewport.Height * 0.25);
+        var marginX = Math.Min(CaretScrollMarginDip, viewport.Width * 0.25);
+
+        if (targetRect.Top - marginY < nextY)
+        {
+            nextY = Math.Max(0.0, targetRect.Top - marginY);
+        }
+        else if (targetRect.Bottom + marginY > nextY + viewport.Height)
+        {
+            nextY = Math.Max(0.0, targetRect.Bottom + marginY - viewport.Height);
+        }
+
+        if (targetRect.Left - marginX < nextX)
+        {
+            nextX = Math.Max(0.0, targetRect.Left - marginX);
+        }
+        else if (targetRect.Right + marginX > nextX + viewport.Width)
+        {
+            nextX = Math.Max(0.0, targetRect.Right + marginX - viewport.Width);
+        }
+
+        var maxY = Math.Max(0.0, _viewportIndex.GetTotalHeightDip(_zoomFactor) - viewport.Height);
+        var maxX = Math.Max(0.0, ResolveSurfaceWidthDip() - viewport.Width);
+        nextX = Math.Clamp(nextX, 0.0, maxX);
+        nextY = Math.Clamp(nextY, 0.0, maxY);
+
+        if (Math.Abs(nextX - offset.X) < 0.5 && Math.Abs(nextY - offset.Y) < 0.5)
+        {
+            return false;
+        }
+
+        _hostScrollViewer.Offset = new Vector(nextX, nextY);
+        InvalidateVisual();
+        return true;
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        DetachScrollViewer();
+
+        _hostScrollViewer = this.FindAncestorOfType<ScrollViewer>();
+        if (_hostScrollViewer is not null)
+        {
+            _hostScrollViewer.ScrollChanged += OnHostScrollChanged;
+            _hostScrollViewer.PropertyChanged += OnHostScrollViewerPropertyChanged;
+        }
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        DetachScrollViewer();
+        base.OnDetachedFromVisualTree(e);
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
+        if (IsUsingPagedLayout)
+        {
+            var contentWidthDip = _viewportIndex.GetContentWidthDip(_zoomFactor);
+            var totalHeightDip = _viewportIndex.GetTotalHeightDip(_zoomFactor);
+            var measuredWidth = double.IsFinite(availableSize.Width)
+                ? Math.Max(contentWidthDip, availableSize.Width)
+                : contentWidthDip;
+            var measuredHeight = totalHeightDip;
+
+            if (ComputeLyricsFieldRectDip() is { } pagedLyricsRect)
+            {
+                measuredWidth = Math.Max(measuredWidth, pagedLyricsRect.Right + 16.0);
+                measuredHeight = Math.Max(measuredHeight, pagedLyricsRect.Bottom + 32.0);
+            }
+
+            return new Size(measuredWidth, measuredHeight);
+        }
+
         var scale = ViewportCoordinateTransform.DipPerPt * _zoomFactor;
         if (_layoutResult is null)
         {
@@ -215,16 +595,16 @@ public sealed class EditorSurfaceControl : Control
 
         var widthPt = Math.Max(1.0, _layoutResult.Line.BoundsPt.Width + (_paddingPt * 2.0));
         var heightPt = Math.Max(1.0, _layoutResult.Line.BoundsPt.Height + (_paddingPt * 2.0));
-        var measuredWidth = widthPt * scale;
-        var measuredHeight = heightPt * scale;
+        var singleWidth = widthPt * scale;
+        var singleHeight = heightPt * scale;
 
         if (ComputeLyricsFieldRectDip() is { } lyricsRect)
         {
-            measuredWidth = Math.Max(measuredWidth, lyricsRect.Right + 16.0);
-            measuredHeight = Math.Max(measuredHeight, lyricsRect.Bottom + 32.0);
+            singleWidth = Math.Max(singleWidth, lyricsRect.Right + 16.0);
+            singleHeight = Math.Max(singleHeight, lyricsRect.Bottom + 32.0);
         }
 
-        return new Size(measuredWidth, measuredHeight);
+        return new Size(singleWidth, singleHeight);
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -235,16 +615,13 @@ public sealed class EditorSurfaceControl : Control
         Focus();
 
         if (_inputController is not null &&
-            _layoutResult is not null &&
+            (IsUsingPagedLayout || _layoutResult is not null) &&
             e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
+            _desiredVerticalXPt = null;
             var session = _inputController.Session;
             var dip = e.GetPosition(this);
-            var originOffset = new PointPt(
-                _paddingPt - _layoutResult.Line.BoundsPt.Left,
-                _paddingPt - _layoutResult.Line.BoundsPt.Top);
-            var pointPt = ViewportCoordinateTransform.DipToPointPt(dip.X, dip.Y, _zoomFactor, originOffset);
-            var exactHit = LineHitTester.HitTest(_layoutResult, pointPt, snapToNearest: false);
+            var exactHit = HitTestSurfaceDip(dip, snapToNearest: false);
             var hasShift = (e.KeyModifiers & KeyModifiers.Shift) == KeyModifiers.Shift;
             var hasAlt = (e.KeyModifiers & KeyModifiers.Alt) == KeyModifiers.Alt;
 
@@ -278,7 +655,7 @@ public sealed class EditorSurfaceControl : Control
             }
             else
             {
-                var hit = exactHit ?? LineHitTester.HitTest(_layoutResult, pointPt, snapToNearest: true);
+                var hit = exactHit ?? HitTestSurfaceDip(dip, snapToNearest: true);
                 if (hit is not null)
                 {
                     var targetCaret = session.Mode == EditorMode.Lyrics &&
@@ -318,7 +695,7 @@ public sealed class EditorSurfaceControl : Control
 
         if (_pointerDragMode == PointerDragMode.None ||
             _inputController is null ||
-            _layoutResult is null ||
+            (!IsUsingPagedLayout && _layoutResult is null) ||
             !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;
@@ -329,14 +706,15 @@ public sealed class EditorSurfaceControl : Control
 
         if (_pointerDragMode == PointerDragMode.SelectionDrag)
         {
-            var originOffset = new PointPt(
-                _paddingPt - _layoutResult.Line.BoundsPt.Left,
-                _paddingPt - _layoutResult.Line.BoundsPt.Top);
-            var pointPt = ViewportCoordinateTransform.DipToPointPt(dip.X, dip.Y, _zoomFactor, originOffset);
-            var hit = LineHitTester.HitTest(_layoutResult, pointPt, snapToNearest: true);
+            var hit = HitTestSurfaceDip(dip, snapToNearest: true);
             if (hit is not null && _selectionAnchor is not null)
             {
                 session.SetSelection(new DocumentSelection(_selectionAnchor, hit.CaretPosition));
+                if (IsUsingPagedLayout)
+                {
+                    EnsureCaretVisible();
+                }
+
                 e.Handled = true;
             }
 
@@ -425,8 +803,27 @@ public sealed class EditorSurfaceControl : Control
         }
 
         var mapped = AvaloniaInputMapper.FromKeyEvent(e);
+        if (IsUsingPagedLayout && TryHandlePagedNavigationKeyDown(mapped))
+        {
+            LastDispatchResult = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+            e.Handled = true;
+            return;
+        }
+
+        var isModifierOnly = mapped.Key == EditorKey.None;
+        if (!isModifierOnly && !_inputController.Session.IsComposing)
+        {
+            _desiredVerticalXPt = null;
+        }
+
         var result = _inputController.HandleKeyDown(mapped);
         LastDispatchResult = result;
+        if (result.Handled)
+        {
+            _scrollToCaretPending = true;
+            EnsureCaretVisible();
+        }
+
         if (_pointerDragMode is PointerDragMode.VisualAdjustmentActive or PointerDragMode.VisualAdjustmentPending &&
             !_inputController.Session.IsDraggingVisualAdjustment &&
             mapped.Key == EditorKey.Escape)
@@ -450,10 +847,13 @@ public sealed class EditorSurfaceControl : Control
             return;
         }
 
+        _desiredVerticalXPt = null;
         var result = _inputController.HandleTextInput(new EditorTextInputEvent(e.Text ?? string.Empty));
         LastDispatchResult = result;
         if (result.Handled)
         {
+            _scrollToCaretPending = true;
+            EnsureCaretVisible();
             e.Handled = true;
         }
     }
@@ -462,6 +862,15 @@ public sealed class EditorSurfaceControl : Control
     {
         base.Render(context);
         ArgumentNullException.ThrowIfNull(context);
+
+        if (IsUsingPagedLayout)
+        {
+            RenderPaged(context);
+            return;
+        }
+
+        LastVisibleRange = VisiblePageRange.Empty;
+        LastPaintedPageIndices = ImmutableArray<int>.Empty;
 
         if (_layoutResult is not null && _painter is not null)
         {
@@ -624,11 +1033,18 @@ public sealed class EditorSurfaceControl : Control
     }
 
     private Rect? ComputeLyricsFieldRectDip()
-        => LyricsOverlayRenderer.ComputeFieldRectDip(
-            _layoutResult,
-            _inputController?.Session,
-            _zoomFactor,
-            _paddingPt);
+        => IsUsingPagedLayout
+            ? LyricsOverlayRenderer.ComputePagedFieldRectDip(
+                _pagedLayout,
+                _viewportIndex,
+                ResolveSurfaceWidthDip(),
+                _inputController?.Session,
+                _zoomFactor)
+            : LyricsOverlayRenderer.ComputeFieldRectDip(
+                _layoutResult,
+                _inputController?.Session,
+                _zoomFactor,
+                _paddingPt);
 
     private void DrawSelectionHighlight(
         DrawingContext context,
@@ -811,6 +1227,24 @@ public sealed class EditorSurfaceControl : Control
         }
 
         var scale = ViewportCoordinateTransform.DipPerPt * _zoomFactor;
+        if (IsUsingPagedLayout && _inputController is not null)
+        {
+            var location = PagedCaretNavigator.ResolveCaretLocation(_pagedLayout!, _inputController.Session.Caret);
+            if (location is not null && (uint)location.PageIndex < (uint)_viewportIndex.PageCount)
+            {
+                var mapped = _viewportIndex.PageRectPtToDip(
+                    location.PageIndex,
+                    location.CaretRectPt,
+                    _zoomFactor,
+                    ResolveSurfaceWidthDip());
+                return new Rect(
+                    mapped.X,
+                    mapped.Y,
+                    Math.Max(2.0, mapped.Width),
+                    Math.Max(12.0, mapped.Height));
+            }
+        }
+
         if (_layoutResult is null || _inputController is null)
         {
             return new Rect(_paddingPt * scale, _paddingPt * scale, Math.Max(2.0, 1.5 * scale), 16.0 * scale);
@@ -899,6 +1333,523 @@ public sealed class EditorSurfaceControl : Control
                 2);
             break;
         }
+    }
+
+    private void RenderPaged(DrawingContext context)
+    {
+        var layout = _pagedLayout!;
+        var viewport = ResolveCurrentViewportDip();
+        var surfaceWidthDip = ResolveSurfaceWidthDip();
+        var range = _viewportIndex.GetVisiblePageRange(viewport.Top, viewport.Bottom, _zoomFactor, _overscanPages);
+
+        LastVisibleRange = range;
+        LastPaintedPageIndices = range.ToRenderIndices();
+
+        if (!range.IsEmpty && _pagedPainter is not null)
+        {
+            var slices = ImmutableArray.CreateBuilder<PagedDocumentSurfaceControl.PageDrawSlice>(range.RenderCount);
+            for (var i = 0; i < LastPaintedPageIndices.Length; i++)
+            {
+                var pageIndex = LastPaintedPageIndices[i];
+                if ((uint)pageIndex >= (uint)layout.Pages.Length)
+                {
+                    continue;
+                }
+
+                var page = layout.Pages[pageIndex];
+                var pageRectDip = _viewportIndex.GetPageRectDip(pageIndex, _zoomFactor, surfaceWidthDip);
+                slices.Add(new PagedDocumentSurfaceControl.PageDrawSlice(page, pageRectDip));
+            }
+
+            var sliceArray = slices.ToImmutable();
+            if (!sliceArray.IsEmpty)
+            {
+                for (var i = 0; i < sliceArray.Length; i++)
+                {
+                    _pagedPainter.PreparePage(layout, sliceArray[i].Page);
+                }
+
+                context.Custom(new PagedDocumentSurfaceControl.PagedSurfaceDrawOp(
+                    new Rect(Bounds.Size),
+                    layout,
+                    sliceArray,
+                    _pagedPainter,
+                    _zoomFactor));
+            }
+        }
+
+        if (_inputController is null)
+        {
+            return;
+        }
+
+        var session = _inputController.Session;
+        if (!session.Selection.IsCollapsed && !range.IsEmpty)
+        {
+            DrawPagedSelectionHighlight(context, layout, session, surfaceWidthDip);
+        }
+
+        var highlightedClusterId = session.Mode == EditorMode.Lyrics
+            ? session.LyricsState.ClusterId
+            : session.ActiveCluster?.Id;
+
+        if (highlightedClusterId is { } activeClusterId &&
+            PagedCaretNavigator.FindClusterFragment(layout, activeClusterId) is { } activeMatch &&
+            activeMatch.PageIndex >= range.FirstRenderPageIndex &&
+            activeMatch.PageIndex <= range.LastRenderPageIndex)
+        {
+            var frag = activeMatch.Fragment;
+            var highlightPt = new RectPt(
+                frag.CoreBoundsPt.Left - 2.0,
+                frag.CoreBoundsPt.Top - 2.0,
+                Math.Max(4.0, frag.CoreBoundsPt.Width + 4.0),
+                Math.Max(4.0, frag.CoreBoundsPt.Height + 4.0));
+            var mapped = _viewportIndex.PageRectPtToDip(activeMatch.PageIndex, highlightPt, _zoomFactor, surfaceWidthDip);
+            var highlightRect = new Rect(mapped.X, mapped.Y, Math.Max(4.0, mapped.Width), Math.Max(4.0, mapped.Height));
+
+            if (session.Mode == EditorMode.Ison)
+            {
+                DrawIsonHighlight(context, session, highlightRect);
+            }
+            else
+            {
+                context.DrawRectangle(ActiveClusterFill, ActiveClusterPen, highlightRect, 3, 3);
+            }
+        }
+
+        if (session.Mode == EditorMode.Lyrics)
+        {
+            LyricsOverlayRenderer.RenderPaged(context, layout, _viewportIndex, surfaceWidthDip, session, _zoomFactor, _paddingPt);
+            return;
+        }
+
+        if ((session.ActiveVisualDrag?.Target ?? session.SelectedVisualTarget) is { } visualTarget)
+        {
+            DrawPagedVisualTargetHighlight(
+                context,
+                layout,
+                visualTarget,
+                session.IsDraggingVisualAdjustment,
+                range,
+                surfaceWidthDip);
+        }
+
+        var caretRect = CaretRectDip;
+        context.FillRectangle(GetCaretBrush(session.Mode), caretRect);
+
+        if (session.IsComposing)
+        {
+            DrawPreeditBadge(context, session.PreeditText, caretRect);
+        }
+    }
+
+    private void DrawPagedSelectionHighlight(
+        DrawingContext context,
+        LayoutSnapshot layout,
+        EditorSession session,
+        double surfaceWidthDip)
+    {
+        var doc = session.CurrentSnapshot.Document;
+        if (!FreeTextEditPlanner.TryOrderSelection(doc, session.Selection, out var startCaret, out var endCaret))
+        {
+            return;
+        }
+
+        for (var i = 0; i < LastPaintedPageIndices.Length; i++)
+        {
+            var pageIndex = LastPaintedPageIndices[i];
+            if ((uint)pageIndex >= (uint)layout.Pages.Length)
+            {
+                continue;
+            }
+
+            var page = layout.Pages[pageIndex];
+            foreach (var fragment in page.Fragments)
+            {
+                if (fragment.Kind == LineFragmentKind.SoftLineBreak)
+                {
+                    continue;
+                }
+
+                if (fragment.Kind == LineFragmentKind.TextRun && fragment.ShapedText is not null && fragment.GraphemeLength > 0)
+                {
+                    var fragStart = CaretPosition.InText(fragment.BlockId, fragment.InlineId, fragment.GraphemeStartOffset, TextAffinity.Leading);
+                    var fragEnd = CaretPosition.InText(fragment.BlockId, fragment.InlineId, fragment.GraphemeEndOffset, TextAffinity.Trailing);
+
+                    if (CaretNavigator.Compare(doc, fragEnd, startCaret) <= 0 ||
+                        CaretNavigator.Compare(doc, fragStart, endCaret) >= 0)
+                    {
+                        continue;
+                    }
+
+                    var sliceStart = fragment.GraphemeStartOffset;
+                    if (CaretNavigator.Compare(doc, fragStart, startCaret) < 0 &&
+                        startCaret.BlockId == fragment.BlockId &&
+                        startCaret.InlineId == fragment.InlineId &&
+                        startCaret.Boundary == InlineBoundary.TextOffset)
+                    {
+                        sliceStart = Math.Clamp(startCaret.GraphemeOffset, fragment.GraphemeStartOffset, fragment.GraphemeEndOffset);
+                    }
+
+                    var sliceEnd = fragment.GraphemeEndOffset;
+                    if (CaretNavigator.Compare(doc, fragEnd, endCaret) > 0 &&
+                        endCaret.BlockId == fragment.BlockId &&
+                        endCaret.InlineId == fragment.InlineId &&
+                        endCaret.Boundary == InlineBoundary.TextOffset)
+                    {
+                        sliceEnd = Math.Clamp(endCaret.GraphemeOffset, fragment.GraphemeStartOffset, fragment.GraphemeEndOffset);
+                    }
+
+                    if (sliceStart < sliceEnd)
+                    {
+                        var localStart = sliceStart - fragment.GraphemeStartOffset;
+                        var localEnd = sliceEnd - fragment.GraphemeStartOffset;
+                        var leftPt = fragment.OriginPt.X + ShapedTextMetrics.GetCaretXPt(fragment.ShapedText, localStart);
+                        var rightPt = fragment.OriginPt.X + ShapedTextMetrics.GetCaretXPt(fragment.ShapedText, localEnd);
+                        var mapped = _viewportIndex.PageRectPtToDip(
+                            pageIndex,
+                            new RectPt(leftPt, fragment.BoundsPt.Top, Math.Max(0.5, rightPt - leftPt), fragment.BoundsPt.Height),
+                            _zoomFactor,
+                            surfaceWidthDip);
+                        context.FillRectangle(
+                            SelectionFill,
+                            new Rect(mapped.X, mapped.Y, Math.Max(2.0, mapped.Width), Math.Max(12.0, mapped.Height)));
+                    }
+                }
+                else
+                {
+                    var fragBefore = CaretPosition.BeforeInline(fragment.BlockId, fragment.InlineId);
+                    var fragAfter = CaretPosition.AfterInline(fragment.BlockId, fragment.InlineId);
+                    if (CaretNavigator.Compare(doc, fragBefore, startCaret) >= 0 &&
+                        CaretNavigator.Compare(doc, fragAfter, endCaret) <= 0)
+                    {
+                        var mapped = _viewportIndex.PageRectPtToDip(
+                            pageIndex,
+                            fragment.CoreBoundsPt,
+                            _zoomFactor,
+                            surfaceWidthDip);
+                        context.FillRectangle(
+                            SelectionFill,
+                            new Rect(mapped.X, mapped.Y, Math.Max(4.0, mapped.Width), Math.Max(12.0, mapped.Height)));
+                    }
+                }
+            }
+        }
+    }
+
+    private void DrawPagedVisualTargetHighlight(
+        DrawingContext context,
+        LayoutSnapshot layout,
+        VisualAdjustmentTarget target,
+        bool isDragging,
+        VisiblePageRange range,
+        double surfaceWidthDip)
+    {
+        var found = PagedCaretNavigator.FindFragment(layout, target.BlockId, target.ClusterId);
+        if (found is not { } match ||
+            match.PageIndex < range.FirstRenderPageIndex ||
+            match.PageIndex > range.LastRenderPageIndex)
+        {
+            return;
+        }
+
+        var fragment = match.Fragment;
+        RectPt? targetRectPt = target.Kind switch
+        {
+            VisualAdjustmentTargetKind.Component when target.ComponentId is { } compId =>
+                fragment.Components.FirstOrDefault(c => c.ComponentId == compId)?.BoundsPt,
+            VisualAdjustmentTargetKind.Ison => fragment.IsonBoundsPt,
+            VisualAdjustmentTargetKind.Lyrics => fragment.LyricsBoundsPt,
+            VisualAdjustmentTargetKind.ClusterBase => fragment.CoreBoundsPt,
+            _ => null,
+        };
+
+        if (targetRectPt is not { } rectPt)
+        {
+            return;
+        }
+
+        var expanded = new RectPt(rectPt.Left - 2.0, rectPt.Top - 2.0, rectPt.Width + 4.0, rectPt.Height + 4.0);
+        var mapped = _viewportIndex.PageRectPtToDip(match.PageIndex, expanded, _zoomFactor, surfaceWidthDip);
+        context.DrawRectangle(
+            null,
+            isDragging ? VisualTargetDraggingPen : VisualTargetSelectedPen,
+            new Rect(mapped.X, mapped.Y, Math.Max(4.0, mapped.Width), Math.Max(4.0, mapped.Height)),
+            2,
+            2);
+    }
+
+    private static void DrawIsonHighlight(DrawingContext context, EditorSession session, Rect highlightRect)
+    {
+        var isonStatus = session.ActiveIsonStatus;
+        var (fill, pen, badgeFill, badgeTextBrush, badgeLabel) = isonStatus.LocalState switch
+        {
+            IsonLocalMarkerState.Set => (
+                IsonSetFill,
+                IsonSetPen,
+                IsonSetBadgeFill,
+                IsonSetBadgeText,
+                $"Set: {isonStatus.LocalPitch?.StepName ?? "?"}"),
+            IsonLocalMarkerState.Stop => (
+                IsonStopFill,
+                IsonStopPen,
+                IsonStopBadgeFill,
+                IsonStopBadgeText,
+                "Stop"),
+            _ => (
+                IsonNoneFill,
+                IsonNonePen,
+                IsonNoneBadgeFill,
+                IsonNoneBadgeText,
+                "No marker"),
+        };
+
+        context.DrawRectangle(fill, pen, highlightRect, 3, 3);
+
+        var badgeText = new FormattedText(
+            badgeLabel,
+            CultureInfo.CurrentUICulture,
+            FlowDirection.LeftToRight,
+            IsonBadgeTypeface,
+            10.0,
+            badgeTextBrush);
+        var badgeWidth = Math.Max(26.0, badgeText.Width + 8.0);
+        var badgeHeight = Math.Max(14.0, badgeText.Height + 2.0);
+        var badgeX = Math.Max(2.0, highlightRect.X);
+        var badgeY = Math.Max(2.0, highlightRect.Y - badgeHeight - 3.0);
+        var badgeRect = new Rect(badgeX, badgeY, badgeWidth, badgeHeight);
+        context.DrawRectangle(badgeFill, pen, badgeRect, 3, 3);
+        context.DrawText(badgeText, new Point(badgeRect.X + 4.0, badgeRect.Y + 1.0));
+    }
+
+    private void DrawPreeditBadge(DrawingContext context, string preedit, Rect caretRect)
+    {
+        var preeditText = new FormattedText(
+            preedit,
+            CultureInfo.CurrentUICulture,
+            FlowDirection.LeftToRight,
+            PreeditTypeface,
+            14.0 * _zoomFactor,
+            Brushes.Purple);
+        var badgeRect = new Rect(
+            caretRect.X + 3,
+            caretRect.Y,
+            Math.Max(12, preeditText.Width + 6),
+            Math.Max(18, preeditText.Height + 2));
+        context.DrawRectangle(Brushes.Lavender, new Pen(Brushes.Purple, 1), badgeRect, 2, 2);
+        context.DrawText(preeditText, new Point(badgeRect.X + 3, badgeRect.Y + 1));
+    }
+
+    private LineHitTestResult? HitTestSurfaceDip(Point dip, bool snapToNearest)
+    {
+        if (IsUsingPagedLayout)
+        {
+            return _viewportIndex.HitTestDip(
+                _pagedLayout!,
+                dip.X,
+                dip.Y,
+                _zoomFactor,
+                ResolveSurfaceWidthDip(),
+                snapToNearest)?.LineHit;
+        }
+
+        if (_layoutResult is null)
+        {
+            return null;
+        }
+
+        var originOffset = new PointPt(
+            _paddingPt - _layoutResult.Line.BoundsPt.Left,
+            _paddingPt - _layoutResult.Line.BoundsPt.Top);
+        var pointPt = ViewportCoordinateTransform.DipToPointPt(dip.X, dip.Y, _zoomFactor, originOffset);
+        return LineHitTester.HitTest(_layoutResult, pointPt, snapToNearest);
+    }
+
+    private bool TryHandlePagedNavigationKeyDown(EditorKeyEvent mapped)
+    {
+        if (_inputController is null)
+        {
+            return false;
+        }
+
+        var session = _inputController.Session;
+        if (session.IsComposing || session.Mode == EditorMode.Lyrics)
+        {
+            return false;
+        }
+
+        var hasShift = (mapped.Modifiers & EditorKeyModifiers.Shift) == EditorKeyModifiers.Shift;
+        var hasDisallowedModifiers = (mapped.Modifiers & (EditorKeyModifiers.Alt | EditorKeyModifiers.Control | EditorKeyModifiers.Meta)) != 0;
+        if (hasDisallowedModifiers)
+        {
+            return false;
+        }
+
+        CaretPosition? target = null;
+        switch (mapped.Key)
+        {
+            case EditorKey.Up:
+            case EditorKey.Down:
+            {
+                _desiredVerticalXPt ??= PagedCaretNavigator.ResolveCaretLocation(_pagedLayout!, session.Caret)?.CaretRectPt.Left ?? 0.0;
+                var delta = mapped.Key == EditorKey.Up ? -1 : 1;
+                target = PagedCaretNavigator.MoveVertical(_pagedLayout!, session.Caret, delta, _desiredVerticalXPt.Value);
+                break;
+            }
+
+            case EditorKey.PageUp:
+            case EditorKey.PageDown:
+            {
+                _desiredVerticalXPt ??= PagedCaretNavigator.ResolveCaretLocation(_pagedLayout!, session.Caret)?.CaretRectPt.Left ?? 0.0;
+                var direction = mapped.Key == EditorKey.PageUp ? -1 : 1;
+                var viewportHeightDip = ResolveCurrentViewportDip().Height;
+                var scale = ViewportCoordinateTransform.DipPerPt * _zoomFactor;
+                var viewportHeightPt = viewportHeightDip > 0.0 ? viewportHeightDip / scale : 600.0;
+                target = PagedCaretNavigator.MovePage(
+                    _pagedLayout!,
+                    _viewportIndex,
+                    session.Caret,
+                    direction,
+                    viewportHeightPt,
+                    _desiredVerticalXPt.Value);
+                break;
+            }
+
+            case EditorKey.Home:
+            case EditorKey.End:
+            {
+                _desiredVerticalXPt = null;
+                target = PagedCaretNavigator.MoveToVisualRowEdge(_pagedLayout!, session.Caret, toEnd: mapped.Key == EditorKey.End);
+                break;
+            }
+
+            default:
+                return false;
+        }
+
+        if (target is null)
+        {
+            return false;
+        }
+
+        if (hasShift)
+        {
+            session.SetSelection(new DocumentSelection(session.Selection.Anchor, target));
+        }
+        else
+        {
+            session.MoveCaret(target);
+        }
+
+        EnsureCaretVisible();
+        return true;
+    }
+
+    private void RebuildViewportIndex()
+    {
+        var options = new PageViewportLayoutOptions(_pageGapPt, _viewportPaddingPt);
+        _viewportIndex = _pagedLayout is null
+            ? PageViewportIndex.Empty
+            : PageViewportIndex.Build(_pagedLayout, options);
+    }
+
+    private void DetachScrollViewer()
+    {
+        if (_hostScrollViewer is not null)
+        {
+            _hostScrollViewer.ScrollChanged -= OnHostScrollChanged;
+            _hostScrollViewer.PropertyChanged -= OnHostScrollViewerPropertyChanged;
+            _hostScrollViewer = null;
+        }
+    }
+
+    private void OnHostScrollChanged(object? sender, ScrollChangedEventArgs e)
+    {
+        if (IsUsingPagedLayout)
+        {
+            InvalidateVisual();
+        }
+    }
+
+    private void OnHostScrollViewerPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (IsUsingPagedLayout &&
+            (e.Property == ScrollViewer.ViewportProperty || e.Property == ScrollViewer.OffsetProperty))
+        {
+            InvalidateVisual();
+        }
+    }
+
+    private double ResolveSurfaceWidthDip()
+    {
+        if (Bounds.Width > 0.0)
+        {
+            return Bounds.Width;
+        }
+
+        if (_explicitViewportDip is { Width: > 0.0 } explicitViewport)
+        {
+            return explicitViewport.Width;
+        }
+
+        if (_hostScrollViewer is { Viewport.Width: > 0.0 } scrollViewer)
+        {
+            return scrollViewer.Viewport.Width;
+        }
+
+        if (DesiredSize.Width > 0.0)
+        {
+            return DesiredSize.Width;
+        }
+
+        return _viewportIndex.GetContentWidthDip(_zoomFactor);
+    }
+
+    private Rect ResolveCurrentViewportDip()
+    {
+        if (_explicitViewportDip is { } explicitViewport)
+        {
+            return explicitViewport;
+        }
+
+        if (_hostScrollViewer is { } scrollViewer &&
+            scrollViewer.Viewport.Width > 0.0 &&
+            scrollViewer.Viewport.Height > 0.0)
+        {
+            var topLeft = scrollViewer.TranslatePoint(new Point(0.0, 0.0), this);
+            if (topLeft is { } mapped)
+            {
+                return new Rect(mapped.X, mapped.Y, scrollViewer.Viewport.Width, scrollViewer.Viewport.Height);
+            }
+
+            return new Rect(
+                scrollViewer.Offset.X,
+                scrollViewer.Offset.Y,
+                scrollViewer.Viewport.Width,
+                scrollViewer.Viewport.Height);
+        }
+
+        return new Rect(0.0, 0.0, Bounds.Width, Bounds.Height);
+    }
+
+    private void ScheduleDeferredScrollToCaret()
+    {
+        if (_deferredScrollPosted)
+        {
+            return;
+        }
+
+        _deferredScrollPosted = true;
+        Dispatcher.UIThread.Post(
+            () =>
+            {
+                _deferredScrollPosted = false;
+                if (IsUsingPagedLayout)
+                {
+                    EnsureCaretVisible();
+                }
+            },
+            DispatcherPriority.Render);
     }
 
     private static double ResolveClusterFontSizePt(BookDocument document, BlockId blockId, InlineId clusterId)

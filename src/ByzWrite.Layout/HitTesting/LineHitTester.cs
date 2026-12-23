@@ -48,8 +48,47 @@ public static class LineHitTester
         bool snapToNearest = false)
     {
         ArgumentNullException.ThrowIfNull(page);
-        return HitTestFragments(page.Fragments, pagePointPt, snapToNearest);
+        if (!page.Fragments.IsEmpty)
+        {
+            return HitTestFragments(page.Fragments, pagePointPt, snapToNearest);
+        }
+
+        if (!snapToNearest || page.Anchors.IsEmpty)
+        {
+            return null;
+        }
+
+        PageAnchor? bestAnchor = null;
+        var bestDist = double.PositiveInfinity;
+        foreach (var anchor in page.Anchors)
+        {
+            if (anchor.Kind is not (PageAnchorKind.Block or PageAnchorKind.Heading))
+            {
+                continue;
+            }
+
+            var dist = Math.Abs(pagePointPt.Y - ((anchor.BoundsPt.Top + anchor.BoundsPt.Bottom) * 0.5));
+            if (dist < bestDist)
+            {
+                bestDist = dist;
+                bestAnchor = anchor;
+            }
+        }
+
+        bestAnchor ??= page.Anchors[0];
+        return new LineHitTestResult(
+            HitTestKind.None,
+            bestAnchor.BlockId,
+            default,
+            CaretPosition.AtBlockStart(bestAnchor.BlockId),
+            bestAnchor.BoundsPt);
     }
+
+    internal static LineHitTestResult? HitTestRowFragments(
+        ImmutableArray<LineFragment> rowFragments,
+        PointPt pointPt,
+        bool snapToNearest)
+        => HitTestFragments(rowFragments, pointPt, snapToNearest);
 
     /// <summary>
     /// Resolves the visual caret rectangle in typographic points (<c>pt</c>) for a logical <see cref="CaretPosition"/>.
@@ -168,8 +207,9 @@ public static class LineHitTester
         {
             LineFragment? fallbackTextFragment = null;
 
-            foreach (var fragment in fragments)
+            for (var i = 0; i < fragments.Length; i++)
             {
+                var fragment = fragments[i];
                 if (fragment.BlockId == caret.BlockId && fragment.InlineId == inlineId)
                 {
                     if (fragment.Kind == LineFragmentKind.TextRun && fragment.ShapedText is not null)
@@ -190,6 +230,14 @@ public static class LineHitTester
                             : caret.GraphemeOffset;
 
                         if (targetOffset < fragment.GraphemeStartOffset || targetOffset > fragment.GraphemeEndOffset)
+                        {
+                            continue;
+                        }
+
+                        if (caret.Boundary == InlineBoundary.TextOffset &&
+                            targetOffset == fragment.GraphemeEndOffset &&
+                            caret.Affinity == TextAffinity.Leading &&
+                            HasContinuationTextFragment(fragments, i + 1, caret.BlockId, inlineId, targetOffset))
                         {
                             continue;
                         }
@@ -355,16 +403,43 @@ public static class LineHitTester
         return null;
     }
 
+    private static bool HasContinuationTextFragment(
+        ImmutableArray<LineFragment> fragments,
+        int startIndex,
+        BlockId blockId,
+        InlineId inlineId,
+        int graphemeOffset)
+    {
+        for (var i = startIndex; i < fragments.Length; i++)
+        {
+            var candidate = fragments[i];
+            if (candidate.BlockId == blockId &&
+                candidate.InlineId == inlineId &&
+                candidate.Kind == LineFragmentKind.TextRun &&
+                candidate.GraphemeStartOffset == graphemeOffset)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static LineHitTestResult HitTestTextFragment(LineFragment fragment, PointPt pointPt)
     {
-        var graphemeIndex = fragment.GraphemeStartOffset;
+        var localIndex = 0;
         if (fragment.ShapedText is not null)
         {
             var localX = pointPt.X - fragment.OriginPt.X;
-            graphemeIndex = fragment.GraphemeStartOffset + ShapedTextMetrics.HitTestGraphemeIndex(fragment.ShapedText, localX);
+            localIndex = ShapedTextMetrics.HitTestGraphemeIndex(fragment.ShapedText, localX);
         }
 
-        var caret = CaretPosition.InText(fragment.BlockId, fragment.InlineId, graphemeIndex);
+        var graphemeIndex = fragment.GraphemeStartOffset + localIndex;
+        var affinity = fragment.GraphemeLength > 0 && localIndex == fragment.GraphemeLength
+            ? TextAffinity.Trailing
+            : TextAffinity.Leading;
+
+        var caret = CaretPosition.InText(fragment.BlockId, fragment.InlineId, graphemeIndex, affinity);
         return new LineHitTestResult(
             HitTestKind.TextRun,
             fragment.BlockId,

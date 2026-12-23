@@ -23,7 +23,11 @@ public sealed class EditorSession : IDisposable
 {
     private readonly NotationCatalog _catalog;
     private readonly UndoRedoHistory _history;
-    private CancellationTokenSource? _activeLayoutCts;
+    private readonly System.Threading.Lock _layoutJobLock = new();
+    private LayoutJobLease? _activeLayoutLease;
+    private long _layoutSequence;
+    private long _activeLayoutSequence;
+    private bool _isDisposed;
     private TextStyle? _pendingTextStyleOverride;
 
     public EditorSession(
@@ -65,6 +69,19 @@ public sealed class EditorSession : IDisposable
     public CaretPosition Caret => Selection.Active;
 
     public DocumentRevision DocumentRevision => CurrentSnapshot.Revision;
+
+    public ChangeSet? LastChangeSet { get; private set; }
+
+    public bool IsDisposed
+    {
+        get
+        {
+            lock (_layoutJobLock)
+            {
+                return _isDisposed;
+            }
+        }
+    }
 
     public NotationCatalog Catalog => _catalog;
 
@@ -123,10 +140,12 @@ public sealed class EditorSession : IDisposable
             return;
         }
 
-        CurrentSnapshot = CurrentSnapshot with
-        {
-            Document = CurrentSnapshot.Document with { DocumentId = newDocumentId },
-        };
+        CommitSnapshotAndInvalidateLayout(
+            CurrentSnapshot with
+            {
+                Document = CurrentSnapshot.Document with { DocumentId = newDocumentId },
+            },
+            changeSet: null);
         _history.RebindDocumentId(newDocumentId);
         SnapshotChanged?.Invoke(this, CurrentSnapshot);
         StateChanged?.Invoke(this, EventArgs.Empty);
@@ -154,7 +173,7 @@ public sealed class EditorSession : IDisposable
         }
 
         ActiveMode = mode;
-        ActiveVisualDrag = null;
+        ClearActiveVisualDrag();
         _pendingTextStyleOverride = null;
         IsEndOfSectionIndicatorVisible = false;
         _history.BreakCoalescing();
@@ -170,7 +189,7 @@ public sealed class EditorSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(caret);
         ClearPreeditCore();
-        ActiveVisualDrag = null;
+        ClearActiveVisualDrag();
         var preserveDraft = false;
         if (ActiveMode == EditorMode.Lyrics && LyricsState.HasTargetCluster)
         {
@@ -207,7 +226,7 @@ public sealed class EditorSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(selection);
         ClearPreeditCore();
-        ActiveVisualDrag = null;
+        ClearActiveVisualDrag();
         if (ActiveMode == EditorMode.Lyrics && LyricsState.IsDirty)
         {
             var sameTarget = TryResolveLyricsTargetCluster(
@@ -236,7 +255,7 @@ public sealed class EditorSession : IDisposable
     public void SelectAll()
     {
         ClearPreeditCore();
-        ActiveVisualDrag = null;
+        ClearActiveVisualDrag();
 
         if (ActiveMode == EditorMode.Lyrics && LyricsState.HasTargetCluster)
         {
@@ -308,6 +327,7 @@ public sealed class EditorSession : IDisposable
 
         SelectedVisualTarget = target;
         ActiveVisualDrag = previewState;
+        CancelActiveLayout();
         StateChanged?.Invoke(this, EventArgs.Empty);
         return Result.Ok(previewState);
     }
@@ -365,6 +385,7 @@ public sealed class EditorSession : IDisposable
         };
 
         ActiveVisualDrag = updated;
+        CancelActiveLayout();
         StateChanged?.Invoke(this, EventArgs.Empty);
         return Result.Ok(updated);
     }
@@ -376,7 +397,7 @@ public sealed class EditorSession : IDisposable
             return false;
         }
 
-        ActiveVisualDrag = null;
+        ClearActiveVisualDrag();
         StateChanged?.Invoke(this, EventArgs.Empty);
         return true;
     }
@@ -388,7 +409,7 @@ public sealed class EditorSession : IDisposable
             return Result.Ok<DocumentEditResult?>(null);
         }
 
-        ActiveVisualDrag = null;
+        ClearActiveVisualDrag();
 
         if (Equals(drag.PreviewOverrides, drag.InitialOverrides))
         {
@@ -414,7 +435,7 @@ public sealed class EditorSession : IDisposable
 
     public Result<DocumentEditResult?, Diagnostic> ResetPosition(VisualAdjustmentTarget? target = null)
     {
-        ActiveVisualDrag = null;
+        ClearActiveVisualDrag();
         ClearPreeditCore();
 
         BlockId blockId;
@@ -475,7 +496,7 @@ public sealed class EditorSession : IDisposable
 
     public Result<DocumentEditResult?, Diagnostic> ResetAllClusterPositions()
     {
-        ActiveVisualDrag = null;
+        ClearActiveVisualDrag();
         ClearPreeditCore();
 
         if (!TryResolveActiveCluster(out var blockId, out var cluster))
@@ -2281,7 +2302,6 @@ public sealed class EditorSession : IDisposable
             return result;
         }
 
-        CancelActiveLayout();
         ClearPreeditCore();
         ActiveVisualDrag = null;
         var editResult = result.Value;
@@ -2291,7 +2311,7 @@ public sealed class EditorSession : IDisposable
             coalesceKey,
             typedCharacterCount);
 
-        CurrentSnapshot = editResult.Snapshot;
+        CommitSnapshotAndInvalidateLayout(editResult.Snapshot, editResult.ChangeSet);
         Selection = editResult.SelectionRemap.SelectionAfter;
         IsEndOfSectionIndicatorVisible = false;
         PruneSelectedVisualTarget();
@@ -2309,11 +2329,12 @@ public sealed class EditorSession : IDisposable
             return Result.Fail<DocumentSnapshot>(DiagnosticCodes.EditInvalidRange, "Nothing to undo.");
         }
 
-        CancelActiveLayout();
         ClearPreeditCore();
         ActiveVisualDrag = null;
         _pendingTextStyleOverride = null;
-        CurrentSnapshot = new DocumentSnapshot(transition.Document, CurrentSnapshot.Revision.Next());
+        CommitSnapshotAndInvalidateLayout(
+            new DocumentSnapshot(transition.Document, CurrentSnapshot.Revision.Next()),
+            changeSet: null);
         Selection = transition.Selection;
         IsEndOfSectionIndicatorVisible = false;
         PruneSelectedVisualTarget();
@@ -2331,11 +2352,12 @@ public sealed class EditorSession : IDisposable
             return Result.Fail<DocumentSnapshot>(DiagnosticCodes.EditInvalidRange, "Nothing to redo.");
         }
 
-        CancelActiveLayout();
         ClearPreeditCore();
         ActiveVisualDrag = null;
         _pendingTextStyleOverride = null;
-        CurrentSnapshot = new DocumentSnapshot(transition.Document, CurrentSnapshot.Revision.Next());
+        CommitSnapshotAndInvalidateLayout(
+            new DocumentSnapshot(transition.Document, CurrentSnapshot.Revision.Next()),
+            changeSet: null);
         Selection = transition.Selection;
         IsEndOfSectionIndicatorVisible = false;
         PruneSelectedVisualTarget();
@@ -2348,7 +2370,7 @@ public sealed class EditorSession : IDisposable
     public Result<ClipboardPayload, Diagnostic> Copy(IInternalClipboard clipboard)
     {
         ArgumentNullException.ThrowIfNull(clipboard);
-        ActiveVisualDrag = null;
+        ClearActiveVisualDrag();
 
         var extracted = ClipboardPlanner.ExtractFragment(CurrentSnapshot.Document, Selection);
         if (extracted.IsFailure)
@@ -2364,7 +2386,7 @@ public sealed class EditorSession : IDisposable
     public Result<DocumentEditResult, Diagnostic> Cut(IInternalClipboard clipboard)
     {
         ArgumentNullException.ThrowIfNull(clipboard);
-        ActiveVisualDrag = null;
+        ClearActiveVisualDrag();
 
         var copied = Copy(clipboard);
         if (copied.IsFailure)
@@ -2381,7 +2403,7 @@ public sealed class EditorSession : IDisposable
     public Result<DocumentEditResult, Diagnostic> Paste(IInternalClipboard clipboard)
     {
         ArgumentNullException.ThrowIfNull(clipboard);
-        ActiveVisualDrag = null;
+        ClearActiveVisualDrag();
 
         var payload = clipboard.CurrentPayload;
         if (payload is null || payload.IsEmpty)
@@ -2399,33 +2421,153 @@ public sealed class EditorSession : IDisposable
     }
 
     /// <summary>
+    /// Starts a cancellable layout job bound to the current session, document identity,
+    /// <see cref="DocumentRevision"/>, and a monotonically increasing request sequence (EC14).
+    /// Disposing the returned lease never cancels or clears a newer request.
+    /// </summary>
+    public LayoutJobLease BeginLayoutRequest()
+        => BeginLayoutRequestCore(autoDisposeOnCancel: false);
+
+    /// <summary>
     /// Starts a cancellable layout job bound to the current <see cref="DocumentRevision"/> (EC14).
     /// </summary>
     public (DocumentRevision Revision, CancellationToken Token) BeginLayoutJob()
     {
-        CancelActiveLayout();
-        _activeLayoutCts = new CancellationTokenSource();
-        return (CurrentSnapshot.Revision, _activeLayoutCts.Token);
+        var lease = BeginLayoutRequestCore(autoDisposeOnCancel: true);
+        return (lease.Identity.Revision, lease.Token);
     }
 
     public bool IsLayoutRevisionCurrent(DocumentRevision revision)
-        => revision == CurrentSnapshot.Revision;
+    {
+        lock (_layoutJobLock)
+        {
+            return !_isDisposed && revision == CurrentSnapshot.Revision;
+        }
+    }
+
+    public bool IsLayoutJobCurrent(LayoutJobIdentity identity)
+    {
+        lock (_layoutJobLock)
+        {
+            return !_isDisposed
+                && identity.SessionId == SessionId
+                && identity.DocumentId == CurrentSnapshot.Document.DocumentId
+                && identity.Revision == CurrentSnapshot.Revision
+                && identity.RequestSequence > 0
+                && identity.RequestSequence == _layoutSequence
+                && identity.RequestSequence == _activeLayoutSequence;
+        }
+    }
+
+    public void CancelActiveLayout()
+    {
+        LayoutJobLease? previousLease;
+        lock (_layoutJobLock)
+        {
+            _layoutSequence++;
+            _activeLayoutSequence = 0;
+            previousLease = _activeLayoutLease;
+            _activeLayoutLease = null;
+        }
+
+        previousLease?.CancelFromSession();
+    }
+
+    internal void ReleaseLayoutJob(LayoutJobLease lease)
+    {
+        lock (_layoutJobLock)
+        {
+            if (ReferenceEquals(_activeLayoutLease, lease))
+            {
+                _activeLayoutLease = null;
+            }
+        }
+    }
 
     public void Dispose()
     {
-        _activeLayoutCts?.Cancel();
-        _activeLayoutCts?.Dispose();
-        _activeLayoutCts = null;
+        LayoutJobLease? previousLease;
+        lock (_layoutJobLock)
+        {
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            _isDisposed = true;
+            _layoutSequence++;
+            _activeLayoutSequence = 0;
+            previousLease = _activeLayoutLease;
+            _activeLayoutLease = null;
+        }
+
+        previousLease?.CancelFromSession();
     }
 
-    private void CancelActiveLayout()
+    private LayoutJobLease BeginLayoutRequestCore(bool autoDisposeOnCancel)
     {
-        if (_activeLayoutCts is not null)
+        LayoutJobLease? previousLease;
+        LayoutJobLease newLease;
+        lock (_layoutJobLock)
         {
-            _activeLayoutCts.Cancel();
-            _activeLayoutCts.Dispose();
-            _activeLayoutCts = null;
+            if (_isDisposed)
+            {
+                var disposedIdentity = new LayoutJobIdentity(
+                    SessionId,
+                    CurrentSnapshot.Document.DocumentId,
+                    CurrentSnapshot.Revision,
+                    RequestSequence: 0);
+                return new LayoutJobLease(
+                    this,
+                    disposedIdentity,
+                    cts: null,
+                    autoDisposeOnCancel: false,
+                    token: new CancellationToken(canceled: true));
+            }
+
+            _layoutSequence++;
+            _activeLayoutSequence = _layoutSequence;
+            previousLease = _activeLayoutLease;
+
+            var cts = new CancellationTokenSource();
+            var identity = new LayoutJobIdentity(
+                SessionId,
+                CurrentSnapshot.Document.DocumentId,
+                CurrentSnapshot.Revision,
+                _layoutSequence);
+            newLease = new LayoutJobLease(this, identity, cts, autoDisposeOnCancel, cts.Token);
+            _activeLayoutLease = newLease;
         }
+
+        previousLease?.CancelFromSession();
+        return newLease;
+    }
+
+    private void CommitSnapshotAndInvalidateLayout(DocumentSnapshot nextSnapshot, ChangeSet? changeSet)
+    {
+        LayoutJobLease? previousLease;
+        lock (_layoutJobLock)
+        {
+            CurrentSnapshot = nextSnapshot;
+            LastChangeSet = changeSet;
+            _layoutSequence++;
+            _activeLayoutSequence = 0;
+            previousLease = _activeLayoutLease;
+            _activeLayoutLease = null;
+        }
+
+        previousLease?.CancelFromSession();
+    }
+
+    private void ClearActiveVisualDrag()
+    {
+        if (ActiveVisualDrag is null)
+        {
+            return;
+        }
+
+        ActiveVisualDrag = null;
+        CancelActiveLayout();
     }
 
     private bool ClearPreeditCore()

@@ -9,6 +9,7 @@ using ByzWrite.Core.Documents;
 using ByzWrite.Core.Validation;
 using ByzWrite.Desktop.Composition;
 using ByzWrite.Desktop.Controls;
+using ByzWrite.Desktop.Services;
 using ByzWrite.Desktop.ViewModels;
 using ByzWrite.Desktop.Views;
 using ByzWrite.Layout.Contracts;
@@ -21,7 +22,7 @@ namespace ByzWrite.DesktopTests;
 public sealed class SelectionClipboardAdjustmentsDesktopTests
 {
     [AvaloniaFact]
-    public void Mixed_pointer_drag_selection_copy_cut_paste_and_menu_commands_work_in_MainWindow()
+    public async Task Mixed_pointer_drag_selection_copy_cut_paste_and_menu_commands_work_in_MainWindow()
     {
         using var provider = CompositionRoot.BuildServiceProvider();
         var window = provider.GetRequiredService<MainWindow>();
@@ -40,26 +41,14 @@ public sealed class SelectionClipboardAdjustmentsDesktopTests
             window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
             window.KeyTextInput(" Kyrie");
-            Dispatcher.UIThread.RunJobs();
+            await WaitForPagedLayoutAsync(vm.ActivePagedLayoutCoordinator);
 
-            var layout = vm.ActiveLineLayout!;
-            var startFrag = layout.Fragments[0];
-            var endFrag = layout.Fragments[1];
-            var originOffset = new PointPt(
-                editorSurface.PaddingPt - layout.Line.BoundsPt.Left,
-                editorSurface.PaddingPt - layout.Line.BoundsPt.Top);
+            var initPara = Assert.IsType<FlowParagraph>(Assert.Single(vm.ActiveSession!.CurrentSnapshot.Document.Blocks));
+            Assert.True(editorSurface.TryGetFragmentBoundsDip(initPara.Id, initPara.Inlines[0].Id, out var startRect));
+            Assert.True(editorSurface.TryGetFragmentBoundsDip(initPara.Id, initPara.Inlines[1].Id, out var endRect));
 
-            var startLocal = ViewportCoordinateTransform.PointPtToDip(
-                new PointPt(startFrag.CoreBoundsPt.Left + 1.0, startFrag.CoreBoundsPt.Top + startFrag.CoreBoundsPt.Height * 0.5),
-                editorSurface.ZoomFactor,
-                originOffset);
-            var endLocal = ViewportCoordinateTransform.PointPtToDip(
-                new PointPt(endFrag.BoundsPt.Right - 1.0, endFrag.BoundsPt.Top + endFrag.BoundsPt.Height * 0.5),
-                editorSurface.ZoomFactor,
-                originOffset);
-
-            var startDip = editorSurface.TranslatePoint(new Point(startLocal.X, startLocal.Y), window)!.Value;
-            var endDip = editorSurface.TranslatePoint(new Point(endLocal.X, endLocal.Y), window)!.Value;
+            var startDip = editorSurface.TranslatePoint(new Point(startRect.Left + 1.0, startRect.Center.Y), window)!.Value;
+            var endDip = editorSurface.TranslatePoint(new Point(endRect.Right - 1.0, endRect.Center.Y), window)!.Value;
 
             // Pointer drag selection across neume + text
             window.MouseDown(startDip, MouseButton.Left);
@@ -100,7 +89,7 @@ public sealed class SelectionClipboardAdjustmentsDesktopTests
     }
 
     [AvaloniaFact]
-    public void Pointer_drag_component_and_ison_100_moves_escape_cancels_and_release_commits_single_undo_plus_ResetPosition()
+    public async Task Pointer_drag_component_and_ison_100_moves_escape_cancels_and_release_commits_single_undo_plus_ResetPosition()
     {
         using var provider = CompositionRoot.BuildServiceProvider();
         var window = provider.GetRequiredService<MainWindow>();
@@ -120,22 +109,15 @@ public sealed class SelectionClipboardAdjustmentsDesktopTests
             window.KeyPressQwerty(PhysicalKey.Digit4, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.F10, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.Digit2, RawInputModifiers.None);
-            Dispatcher.UIThread.RunJobs();
+            await WaitForPagedLayoutAsync(vm.ActivePagedLayoutCoordinator);
 
             var revBeforeDrag = vm.DocumentRevision;
             var undoBeforeDrag = vm.ActiveSession!.History.UndoCount;
-            var layout = vm.ActiveLineLayout!;
-            var frag = layout.Fragments[0];
-            var compBox = Assert.Single(frag.Components);
-            var originOffset = new PointPt(
-                editorSurface.PaddingPt - layout.Line.BoundsPt.Left,
-                editorSurface.PaddingPt - layout.Line.BoundsPt.Top);
-
-            var compCenterLocal = ViewportCoordinateTransform.PointPtToDip(
-                new PointPt(compBox.BoundsPt.Left + compBox.BoundsPt.Width * 0.5, compBox.BoundsPt.Top + compBox.BoundsPt.Height * 0.5),
-                editorSurface.ZoomFactor,
-                originOffset);
-            var compCenterDip = editorSurface.TranslatePoint(new Point(compCenterLocal.X, compCenterLocal.Y), window)!.Value;
+            var dragPara = Assert.IsType<FlowParagraph>(vm.ActiveSession.CurrentSnapshot.Document.Blocks[0]);
+            var dragCluster = Assert.IsType<NeumeCluster>(dragPara.Inlines[0]);
+            var dragComp = Assert.Single(dragCluster.Components);
+            Assert.True(editorSurface.TryGetComponentBoundsDip(dragPara.Id, dragCluster.Id, dragComp.Id, out var compRect));
+            var compCenterDip = editorSurface.TranslatePoint(new Point(compRect.Center.X, compRect.Center.Y), window)!.Value;
 
             // 1. EC16: 100 mouse moves + Escape cancels cleanly with 0 Undo entries
             window.MouseDown(compCenterDip, MouseButton.Left);
@@ -150,24 +132,15 @@ public sealed class SelectionClipboardAdjustmentsDesktopTests
 
             window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
             window.MouseUp(new Point(compCenterDip.X + 20, compCenterDip.Y - 10), MouseButton.Left);
-            Dispatcher.UIThread.RunJobs();
+            await WaitForPagedLayoutAsync(vm.ActivePagedLayoutCoordinator);
 
             Assert.False(vm.IsDraggingVisualAdjustment);
             Assert.Equal(revBeforeDrag, vm.DocumentRevision);
             Assert.Equal(undoBeforeDrag, vm.ActiveSession.History.UndoCount);
 
             // 2. 100 mouse moves + release compresses to 1 Undo step
-            layout = vm.ActiveLineLayout!;
-            frag = layout.Fragments[0];
-            compBox = Assert.Single(frag.Components);
-            originOffset = new PointPt(
-                editorSurface.PaddingPt - layout.Line.BoundsPt.Left,
-                editorSurface.PaddingPt - layout.Line.BoundsPt.Top);
-            compCenterLocal = ViewportCoordinateTransform.PointPtToDip(
-                new PointPt(compBox.BoundsPt.Left + compBox.BoundsPt.Width * 0.5, compBox.BoundsPt.Top + compBox.BoundsPt.Height * 0.5),
-                editorSurface.ZoomFactor,
-                originOffset);
-            compCenterDip = editorSurface.TranslatePoint(new Point(compCenterLocal.X, compCenterLocal.Y), window)!.Value;
+            Assert.True(editorSurface.TryGetComponentBoundsDip(dragPara.Id, dragCluster.Id, dragComp.Id, out compRect));
+            compCenterDip = editorSurface.TranslatePoint(new Point(compRect.Center.X, compRect.Center.Y), window)!.Value;
 
             window.MouseDown(compCenterDip, MouseButton.Left);
             for (var i = 1; i <= 100; i++)
@@ -261,5 +234,25 @@ public sealed class SelectionClipboardAdjustmentsDesktopTests
         {
             window.Close();
         }
+    }
+
+    private static async Task WaitForPagedLayoutAsync(PagedLayoutCoordinator? coordinator)
+    {
+        if (coordinator is null)
+        {
+            Dispatcher.UIThread.RunJobs();
+            return;
+        }
+
+        var waitTask = coordinator.WaitForIdleAsync(TestContext.Current.CancellationToken);
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+        while (!waitTask.IsCompleted && DateTime.UtcNow < deadline)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+        }
+
+        Dispatcher.UIThread.RunJobs();
+        await waitTask;
     }
 }

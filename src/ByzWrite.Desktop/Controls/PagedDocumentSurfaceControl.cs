@@ -483,9 +483,9 @@ public sealed class PagedDocumentSurfaceControl : Control
         return new Rect(0.0, 0.0, Bounds.Width, Bounds.Height);
     }
 
-    private sealed record PageDrawSlice(PageLayout Page, ViewportRectDip PageRectDip);
+    internal sealed record PageDrawSlice(PageLayout Page, ViewportRectDip PageRectDip);
 
-    private sealed class PagedSurfaceDrawOp(
+    internal sealed class PagedSurfaceDrawOp(
         Rect bounds,
         LayoutSnapshot snapshot,
         ImmutableArray<PageDrawSlice> slices,

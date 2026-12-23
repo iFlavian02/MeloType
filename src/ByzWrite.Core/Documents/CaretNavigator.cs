@@ -271,6 +271,36 @@ public static class CaretNavigator
         return CaretPosition.AtBlockEnd(document.Blocks[^1].Id);
     }
 
+    public static int Compare(BookDocument document, CaretPosition left, CaretPosition right)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+
+        var normLeft = Normalize(document, left);
+        var normRight = Normalize(document, right);
+
+        var leftBlockIndex = IndexOfBlock(document, normLeft.BlockId);
+        var rightBlockIndex = IndexOfBlock(document, normRight.BlockId);
+        if (leftBlockIndex != rightBlockIndex)
+        {
+            return leftBlockIndex.CompareTo(rightBlockIndex);
+        }
+
+        if (leftBlockIndex < 0)
+        {
+            return normLeft.GraphemeOffset.CompareTo(normRight.GraphemeOffset);
+        }
+
+        if (document.Blocks[leftBlockIndex] is not FlowParagraph paragraph)
+        {
+            return normLeft.Boundary.CompareTo(normRight.Boundary);
+        }
+
+        var table = BuildStopTable(paragraph);
+        return ResolveStopIndex(paragraph, table, normLeft).CompareTo(ResolveStopIndex(paragraph, table, normRight));
+    }
+
     public static bool AreLogicallyEquivalent(BookDocument document, CaretPosition left, CaretPosition right)
     {
         ArgumentNullException.ThrowIfNull(document);

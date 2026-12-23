@@ -180,6 +180,7 @@ public sealed class ArchitectureTests
             typeof(ViewportRectDip),
             typeof(PagePointHit),
             typeof(PagedHitTestResult),
+            typeof(PagedCaretLocation),
             typeof(PerformanceTimeline),
             typeof(PerformanceEvent),
             typeof(RationalBeat),

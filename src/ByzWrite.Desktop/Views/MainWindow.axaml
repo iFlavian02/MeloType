@@ -352,24 +352,19 @@
                        FontSize="12" />
           </Border>
 
-          <ScrollViewer HorizontalScrollBarVisibility="Auto"
+          <ScrollViewer Name="EditorScrollViewer"
+                        HorizontalScrollBarVisibility="Auto"
                         VerticalScrollBarVisibility="Auto">
-            <Border Background="#FFFDF9"
-                    BorderBrush="#CBD5E1"
-                    BorderThickness="1"
-                    CornerRadius="6"
-                    Padding="24"
-                    MinHeight="240"
-                    MinWidth="520"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Top">
-              <controls:EditorSurfaceControl Name="EditorSurface"
-                                             InputController="{Binding ActiveInputController}"
-                                             LayoutResult="{Binding ActiveLineLayout}"
-                                             Painter="{Binding LinePreviewPainter}"
-                                             ZoomFactor="1.5"
-                                             PaddingPt="20" />
-            </Border>
+            <controls:EditorSurfaceControl Name="EditorSurface"
+                                           HorizontalAlignment="Stretch"
+                                           VerticalAlignment="Top"
+                                           InputController="{Binding ActiveInputController}"
+                                           PagedLayout="{Binding ActivePagedLayout}"
+                                           PagedPainter="{Binding PagedSurfacePainter}"
+                                           LayoutResult="{Binding ActiveLineLayout}"
+                                           Painter="{Binding LinePreviewPainter}"
+                                           ZoomFactor="{Binding ZoomFactor, Mode=TwoWay}"
+                                           PaddingPt="20" />
           </ScrollViewer>
         </DockPanel>
       </Border>

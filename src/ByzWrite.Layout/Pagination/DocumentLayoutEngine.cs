@@ -1491,6 +1491,7 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
                 Components = shiftedComponents,
                 IsonBoundsPt = frag.IsonBoundsPt is { } ib ? TranslateRect(ib, dx, dy) : null,
                 LyricsBoundsPt = frag.LyricsBoundsPt is { } lb ? TranslateRect(lb, dx, dy) : null,
+                LineIndex = pageLineIndex,
             });
         }
 

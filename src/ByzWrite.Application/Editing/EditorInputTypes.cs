@@ -27,6 +27,8 @@ public enum EditorKey
     OemComma = 19,
     OemBackslash = 30,
     OemEqual = 31,
+    PageUp = 32,
+    PageDown = 33,
     D0 = 20,
     D1 = 21,
     D2 = 22,
