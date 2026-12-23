@@ -34,6 +34,7 @@ public static class CompositionRoot
         services.AddSingleton<IProjectFileDialogService, AvaloniaProjectFileDialogService>();
         services.AddSingleton(_ => new AutosaveOptions());
         services.AddSingleton<ILinePreviewPainter, SkiaLinePreviewPainter>();
+        services.AddSingleton<IPagedSurfacePainter, SkiaPagedSurfacePainter>();
 
         services.AddTransient<MainViewModel>();
         services.AddTransient<MainWindow>();
