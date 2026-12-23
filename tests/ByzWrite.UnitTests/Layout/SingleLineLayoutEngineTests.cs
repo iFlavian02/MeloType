@@ -179,7 +179,7 @@ public sealed class SingleLineLayoutEngineTests
             ]);
 
         var legacy = engine.LayoutParagraph(para, styles, originXPt: 12.0, lineIndex: 3).Value;
-        var wrapped = engine.LayoutParagraphWrapped(para, styles, double.PositiveInfinity, originXPt: 12.0, startingLineIndex: 3).Value;
+        var wrapped = engine.LayoutParagraphWrapped(para, styles, double.PositiveInfinity, originXPt: 12.0, startingLineIndex: 3, cancellationToken: TestContext.Current.CancellationToken).Value;
 
         Assert.Equal(2, wrapped.Rows.Length);
         Assert.Equal(3, wrapped.Rows[0].Line.LineIndex);
@@ -245,7 +245,7 @@ public sealed class SingleLineLayoutEngineTests
                 new TextRun(new InlineId("inl_after"), "after break", DocumentStyles.BuiltinTextStyleId),
             ]);
 
-        var wrappedResult = engine.LayoutParagraphWrapped(para, styles, maxWidthPt: 110.0);
+        var wrappedResult = engine.LayoutParagraphWrapped(para, styles, maxWidthPt: 110.0, cancellationToken: TestContext.Current.CancellationToken);
         Assert.True(wrappedResult.IsSuccess);
         var wrapped = wrappedResult.Value;
 
@@ -319,7 +319,7 @@ public sealed class SingleLineLayoutEngineTests
                 new NeumeCluster(trailingClusterId, Sec1, new SignId("neume.oligon"), lyrics: new LyricsAttachment("a")),
             ]);
 
-        var wrapped = engine.LayoutParagraphWrapped(para, styles, maxWidthPt: 70.0).Value;
+        var wrapped = engine.LayoutParagraphWrapped(para, styles, maxWidthPt: 70.0, cancellationToken: TestContext.Current.CancellationToken).Value;
 
         var overflowDiagnostics = wrapped.Diagnostics
             .Where(static d => d.Code == DiagnosticCodes.LayoutLineOverflow)
@@ -371,7 +371,7 @@ public sealed class SingleLineLayoutEngineTests
             new FlowParagraph(ParaId, DocumentStyles.BuiltinParagraphStyleId, inlines: [wideCluster]),
             styles).Value;
 
-        var wrapped = engine.LayoutParagraphWrapped(para, styles, maxWidthPt: 80.0).Value;
+        var wrapped = engine.LayoutParagraphWrapped(para, styles, maxWidthPt: 80.0, cancellationToken: TestContext.Current.CancellationToken).Value;
 
         var overflowDiag = Assert.Single(wrapped.Diagnostics, static d => d.Code == DiagnosticCodes.LayoutLineOverflow);
         Assert.Equal(DiagnosticSeverity.Warning, overflowDiag.Severity);
@@ -405,7 +405,7 @@ public sealed class SingleLineLayoutEngineTests
         var styles = DocumentStyles.CreateDefault();
         var para = new FlowParagraph(ParaId, DocumentStyles.BuiltinParagraphStyleId, inlines: []);
 
-        var result = engine.LayoutParagraphWrapped(para, styles, invalidWidth);
+        var result = engine.LayoutParagraphWrapped(para, styles, invalidWidth, cancellationToken: TestContext.Current.CancellationToken);
         Assert.True(result.IsFailure);
         Assert.Equal(DiagnosticCodes.DocInvalidDimensions, result.Error.Code);
     }

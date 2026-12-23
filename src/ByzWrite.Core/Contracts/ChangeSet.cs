@@ -45,7 +45,8 @@ public sealed record ChangeSet
         ImmutableArray<InlineId> affectedInlineIds = default,
         ImmutableArray<MusicSectionId> affectedSectionIds = default,
         ImmutableArray<StyleId> affectedStyleIds = default,
-        ImmutableArray<AssetId> affectedAssetIds = default)
+        ImmutableArray<AssetId> affectedAssetIds = default,
+        DocumentRevision? baseRevision = null)
     {
         ArgumentNullException.ThrowIfNull(reflowRange);
 
@@ -56,6 +57,7 @@ public sealed record ChangeSet
         AffectedSectionIds = ImmutableArrayEquality.Normalize(affectedSectionIds);
         AffectedStyleIds = ImmutableArrayEquality.Normalize(affectedStyleIds);
         AffectedAssetIds = ImmutableArrayEquality.Normalize(affectedAssetIds);
+        BaseRevision = baseRevision;
     }
 
     public ChangeFlags Flags { get; init; }
@@ -72,6 +74,8 @@ public sealed record ChangeSet
 
     public ImmutableArray<AssetId> AffectedAssetIds { get; init; }
 
+    public DocumentRevision? BaseRevision { get; init; }
+
     public bool Equals(ChangeSet? other)
     {
         if (other is null)
@@ -86,6 +90,7 @@ public sealed record ChangeSet
 
         return Flags == other.Flags
             && Equals(ReflowRange, other.ReflowRange)
+            && BaseRevision == other.BaseRevision
             && ImmutableArrayEquality.SequenceEqual(AffectedBlockIds, other.AffectedBlockIds)
             && ImmutableArrayEquality.SequenceEqual(AffectedInlineIds, other.AffectedInlineIds)
             && ImmutableArrayEquality.SequenceEqual(AffectedSectionIds, other.AffectedSectionIds)
@@ -98,6 +103,7 @@ public sealed record ChangeSet
         var hash = new HashCode();
         hash.Add(Flags);
         hash.Add(ReflowRange);
+        hash.Add(BaseRevision);
         hash.Add(ImmutableArrayEquality.GetHashCode(AffectedBlockIds));
         hash.Add(ImmutableArrayEquality.GetHashCode(AffectedInlineIds));
         hash.Add(ImmutableArrayEquality.GetHashCode(AffectedSectionIds));

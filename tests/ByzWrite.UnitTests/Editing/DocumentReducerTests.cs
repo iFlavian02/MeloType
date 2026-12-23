@@ -169,4 +169,76 @@ public sealed class DocumentReducerTests
         Assert.NotNull(remapped.RightInlineId);
         Assert.NotEqual(run.Id, remapped.RightInlineId);
     }
+
+    [Fact]
+    public void ChangeSet_records_base_revision_and_document_ordered_affected_blocks()
+    {
+        var sec = MusicSection.CreateDefault(new MusicSectionId("sec_ord"), "Section");
+        var p0 = new FlowParagraph(new BlockId("blk_z_first"), DocumentStyles.BuiltinParagraphStyleId, inlines: [new TextRun(new InlineId("inl_0"), "zero", DocumentStyles.BuiltinTextStyleId)]);
+        var p1 = new FlowParagraph(new BlockId("blk_m_mid"), DocumentStyles.BuiltinParagraphStyleId, inlines: [new TextRun(new InlineId("inl_1"), "one", DocumentStyles.BuiltinTextStyleId)]);
+        var p2 = new FlowParagraph(new BlockId("blk_a_last"), DocumentStyles.BuiltinParagraphStyleId, inlines: [new TextRun(new InlineId("inl_2"), "two", DocumentStyles.BuiltinTextStyleId)]);
+
+        var doc = new BookDocument(
+            BookDocument.CurrentSchemaVersion,
+            new DocumentId("doc_order"),
+            DocumentMetadata.Empty,
+            PageSettings.DefaultA4,
+            DocumentStyles.CreateDefault(),
+            [sec],
+            [p0, p1, p2]);
+        var snap = new DocumentSnapshot(doc, new DocumentRevision(5));
+
+        var tx = new EditTransaction(
+            "Out-of-order block edits",
+            [
+                new ReplaceTextOperation(p2.Id, new InlineId("inl_2"), 0, 3, "TWO"),
+                new ReplaceTextOperation(p0.Id, new InlineId("inl_0"), 0, 4, "ZERO"),
+            ],
+            DocumentSelection.Collapsed(CaretPosition.AtBlockStart(p0.Id)));
+
+        var res = DocumentReducer.Apply(snap, tx, Catalog);
+        Assert.True(res.IsSuccess);
+        Assert.Equal(new DocumentRevision(5), res.Value.ChangeSet.BaseRevision);
+        Assert.Equal(new DocumentRevision(6), res.Value.Snapshot.Revision);
+        Assert.Equal([p0.Id, p2.Id], res.Value.ChangeSet.AffectedBlockIds);
+        Assert.Equal(p0.Id, res.Value.ChangeSet.ReflowRange.StartBlockId);
+        Assert.Equal(p2.Id, res.Value.ChangeSet.ReflowRange.EndBlockId);
+        Assert.False(res.Value.ChangeSet.ReflowRange.FullDocument);
+    }
+
+    [Fact]
+    public void DeleteSelection_across_paragraphs_marks_merged_end_paragraph_as_affected()
+    {
+        var sec = MusicSection.CreateDefault(new MusicSectionId("sec_del"), "Section");
+        var p0 = new FlowParagraph(new BlockId("blk_d0"), DocumentStyles.BuiltinParagraphStyleId, inlines: [new TextRun(new InlineId("inl_d0"), "alpha", DocumentStyles.BuiltinTextStyleId)]);
+        var p1 = new FlowParagraph(new BlockId("blk_d1"), DocumentStyles.BuiltinParagraphStyleId, inlines: [new TextRun(new InlineId("inl_d1"), "beta", DocumentStyles.BuiltinTextStyleId)]);
+        var p2 = new FlowParagraph(new BlockId("blk_d2"), DocumentStyles.BuiltinParagraphStyleId, inlines: [new TextRun(new InlineId("inl_d2"), "gamma", DocumentStyles.BuiltinTextStyleId)]);
+
+        var doc = new BookDocument(
+            BookDocument.CurrentSchemaVersion,
+            new DocumentId("doc_del"),
+            DocumentMetadata.Empty,
+            PageSettings.DefaultA4,
+            DocumentStyles.CreateDefault(),
+            [sec],
+            [p0, p1, p2]);
+        var snap = DocumentSnapshot.CreateInitial(doc);
+
+        var selection = new DocumentSelection(
+            CaretPosition.InText(p0.Id, new InlineId("inl_d0"), 2),
+            CaretPosition.InText(p2.Id, new InlineId("inl_d2"), 3));
+        var tx = new EditTransaction(
+            "Delete multi-block selection",
+            [new DeleteSelectionOperation(selection)],
+            selection);
+
+        var res = DocumentReducer.Apply(snap, tx, Catalog);
+        Assert.True(res.IsSuccess);
+        Assert.Equal(snap.Revision, res.Value.ChangeSet.BaseRevision);
+        Assert.Contains(p0.Id, res.Value.ChangeSet.AffectedBlockIds);
+        Assert.Contains(p1.Id, res.Value.ChangeSet.AffectedBlockIds);
+        Assert.Contains(p2.Id, res.Value.ChangeSet.AffectedBlockIds);
+        Assert.Equal(p0.Id, res.Value.ChangeSet.ReflowRange.StartBlockId);
+        Assert.Equal(p2.Id, res.Value.ChangeSet.ReflowRange.EndBlockId);
+    }
 }

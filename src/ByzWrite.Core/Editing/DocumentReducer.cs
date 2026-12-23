@@ -51,7 +51,7 @@ public static class DocumentReducer
 
         var nextRevision = snapshot.Revision.Next();
         var nextSnapshot = new DocumentSnapshot(ctx.Document, nextRevision);
-        var changeSet = ctx.BuildChangeSet();
+        var changeSet = ctx.BuildChangeSet(snapshot.Revision);
         var selectionRemap = new SelectionRemap(
             ctx.SelectionAfter,
             ctx.SplitRightInlineIds.ToImmutableDictionary());
@@ -1062,6 +1062,7 @@ public static class DocumentReducer
         ImmutableArray<InlineNode> endSuffix = ImmutableArray<InlineNode>.Empty;
         if (endBlock is FlowParagraph endPara)
         {
+            ctx.MarkBlock(endPara.Id);
             var split = ExtractSuffixInlines(ctx, endPara, endCaret);
             if (split.IsFailure)
             {
@@ -1611,6 +1612,7 @@ public static class DocumentReducer
 
     private sealed class ReducerContext
     {
+        private readonly BookDocument _initialDocument;
         private readonly HashSet<BlockId> _affectedBlocks = [];
         private readonly HashSet<InlineId> _affectedInlines = [];
         private readonly HashSet<MusicSectionId> _affectedSections = [];
@@ -1619,6 +1621,7 @@ public static class DocumentReducer
 
         public ReducerContext(BookDocument initialDocument, DocumentSelection selectionBefore)
         {
+            _initialDocument = initialDocument;
             Document = initialDocument;
             SelectionAfter = selectionBefore;
         }
@@ -1669,20 +1672,66 @@ public static class DocumentReducer
             }
         }
 
-        public ChangeSet BuildChangeSet()
+        public ChangeSet BuildChangeSet(DocumentRevision baseRevision)
         {
-            var reflowRange = ForceFullReflow || _affectedBlocks.Count == 0
+            var orderedBlocks = BuildOrderedAffectedBlocks();
+            var reflowRange = ForceFullReflow || orderedBlocks.IsEmpty
                 ? ReflowRange.Full
-                : new ReflowRange(_affectedBlocks.First(), _affectedBlocks.Last(), false);
+                : new ReflowRange(orderedBlocks[0], orderedBlocks[^1], false);
 
             return new ChangeSet(
                 Flags,
                 reflowRange,
-                [.. _affectedBlocks],
+                orderedBlocks,
                 [.. _affectedInlines],
                 [.. _affectedSections],
                 [.. _affectedStyles],
-                [.. _affectedAssets]);
+                [.. _affectedAssets],
+                baseRevision);
+        }
+
+        private ImmutableArray<BlockId> BuildOrderedAffectedBlocks()
+        {
+            if (_affectedBlocks.Count == 0)
+            {
+                return ImmutableArray<BlockId>.Empty;
+            }
+
+            var newIndexById = new Dictionary<BlockId, int>(Document.Blocks.Length);
+            for (var i = 0; i < Document.Blocks.Length; i++)
+            {
+                newIndexById[Document.Blocks[i].Id] = i;
+            }
+
+            var oldIndexById = new Dictionary<BlockId, int>(_initialDocument.Blocks.Length);
+            for (var i = 0; i < _initialDocument.Blocks.Length; i++)
+            {
+                oldIndexById[_initialDocument.Blocks[i].Id] = i;
+            }
+
+            var ordered = _affectedBlocks.ToArray();
+            Array.Sort(ordered, (a, b) =>
+            {
+                var newA = newIndexById.TryGetValue(a, out var na) ? na : -1;
+                var newB = newIndexById.TryGetValue(b, out var nb) ? nb : -1;
+                var oldA = oldIndexById.TryGetValue(a, out var oa) ? oa : -1;
+                var oldB = oldIndexById.TryGetValue(b, out var ob) ? ob : -1;
+
+                var primaryA = newA >= 0 ? newA : (oldA >= 0 ? oldA : int.MaxValue);
+                var primaryB = newB >= 0 ? newB : (oldB >= 0 ? oldB : int.MaxValue);
+                var cmp = primaryA.CompareTo(primaryB);
+                if (cmp != 0)
+                {
+                    return cmp;
+                }
+
+                var secondaryA = oldA >= 0 ? oldA : int.MaxValue;
+                var secondaryB = oldB >= 0 ? oldB : int.MaxValue;
+                cmp = secondaryA.CompareTo(secondaryB);
+                return cmp != 0 ? cmp : StringComparer.Ordinal.Compare(a.Value, b.Value);
+            });
+
+            return [.. ordered];
         }
     }
 }

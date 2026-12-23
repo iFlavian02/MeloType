@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using ByzWrite.Core.Contracts;
 using ByzWrite.Core.Documents;
+using ByzWrite.Core.Fonts;
 using ByzWrite.Core.Results;
 using ByzWrite.Core.Validation;
 using ByzWrite.Layout.Contracts;
@@ -9,16 +10,23 @@ using ByzWrite.Layout.Lines;
 namespace ByzWrite.Layout.Pagination;
 
 /// <summary>
-/// Deterministic full document pagination engine converting a <see cref="DocumentSnapshot"/>
+/// Deterministic document pagination engine converting a <see cref="DocumentSnapshot"/>
 /// and <see cref="PageSettings"/> into page-local <see cref="PageLayout"/> display lists in points (<c>pt</c>).
+/// Supports incremental reflow from a known base revision via <see cref="ChangeSet"/> with automatic
+/// fallback to full layout when inputs, settings, or resolved font resources change.
 /// </summary>
 public sealed class DocumentLayoutEngine : ILayoutEngine
 {
     private const double Epsilon = 1e-6;
     private const double DefaultDecorationSpaceAfterPt = 6.0;
+    private const string DefaultLyricsFallbackFontFamily = "Times New Roman";
+    private const double DefaultLyricsFallbackFontSizePt = 10.0;
 
     private readonly IFontResolver _fontResolver;
     private readonly SingleLineLayoutEngine _lineEngine;
+    private readonly System.Threading.Lock _cacheLock = new();
+    private CachedLayoutState? _cachedState;
+    private LayoutExecutionMetrics? _lastExecutionMetrics;
 
     public DocumentLayoutEngine(
         IFontResolver fontResolver,
@@ -31,6 +39,26 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
         _lineEngine = lineEngine;
     }
 
+    public LayoutExecutionMetrics? LastExecutionMetrics
+    {
+        get
+        {
+            lock (_cacheLock)
+            {
+                return _lastExecutionMetrics;
+            }
+        }
+    }
+
+    public void ClearCache()
+    {
+        lock (_cacheLock)
+        {
+            _cachedState = null;
+            _lastExecutionMetrics = null;
+        }
+    }
+
     public Task<Result<LayoutSnapshot, Diagnostic>> LayoutAsync(
         DocumentSnapshot snapshot,
         PageSettings pageSettings,
@@ -41,13 +69,21 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
         ArgumentNullException.ThrowIfNull(pageSettings);
 
         cancellationToken.ThrowIfCancellationRequested();
-        var result = Layout(snapshot, pageSettings, cancellationToken);
-        return Task.FromResult(result);
+        return Task.Run(
+            () => Layout(snapshot, pageSettings, changeSet, cancellationToken),
+            cancellationToken);
     }
 
     public Result<LayoutSnapshot, Diagnostic> Layout(
         DocumentSnapshot snapshot,
         PageSettings pageSettings,
+        CancellationToken cancellationToken = default)
+        => Layout(snapshot, pageSettings, changeSet: null, cancellationToken);
+
+    public Result<LayoutSnapshot, Diagnostic> Layout(
+        DocumentSnapshot snapshot,
+        PageSettings pageSettings,
+        ChangeSet? changeSet,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
@@ -61,6 +97,14 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
             return Result.Fail<LayoutSnapshot>(settingsError);
         }
 
+        CachedLayoutState? cachedSnapshot;
+        lock (_cacheLock)
+        {
+            cachedSnapshot = _cachedState;
+        }
+
+        var plan = TryPlanIncremental(cachedSnapshot, snapshot, pageSettings, changeSet, out var fallbackReason);
+
         var contentWidthPt = pageSettings.WidthPt - pageSettings.InnerMarginPt - pageSettings.OuterMarginPt;
         var contentHeightPt = pageSettings.HeightPt - pageSettings.TopMarginPt - pageSettings.BottomMarginPt;
         var pageSizePt = new SizePt(pageSettings.WidthPt, pageSettings.HeightPt);
@@ -68,415 +112,1146 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
 
         var document = snapshot.Document;
         var styles = document.Styles;
-        var fontProfileVersions = CollectFontProfileVersions(document);
 
-        var preparedBlocks = new List<PreparedBlock>(document.Blocks.Length);
-        foreach (var block in document.Blocks)
+        PreparedBlock[] preparedBlocks;
+        var reusedPreparedBlockCount = 0;
+        var recomputedPreparedBlockCount = 0;
+
+        if (plan is not null && cachedSnapshot is not null)
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            preparedBlocks = new PreparedBlock[document.Blocks.Length];
+            var oldBlocks = cachedSnapshot.Blocks;
+            var oldPrepared = cachedSnapshot.PreparedBlocks;
 
-            switch (block)
+            var dirtyStart = plan.PrefixLen;
+            var dirtyNewEnd = document.Blocks.Length - plan.SuffixLen;
+
+            for (var i = 0; i < plan.PrefixLen; i++)
             {
-                case FlowParagraph paragraph:
+                cancellationToken.ThrowIfCancellationRequested();
+                preparedBlocks[i] = oldPrepared[i];
+                reusedPreparedBlockCount++;
+            }
+
+            for (var i = dirtyStart; i < dirtyNewEnd; i++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var preparedResult = PrepareBlock(document.Blocks[i], styles, contentWidthPt, cancellationToken);
+                if (preparedResult.IsFailure)
                 {
-                    var paraStyle = styles.FindParagraphStyle(paragraph.ParagraphStyleId)
-                        ?? styles.FindParagraphStyle(styles.DefaultParagraphStyleId);
-
-                    var firstLineIndentPt = paraStyle?.FirstLineIndentPt ?? 0.0;
-                    var wrappedResult = _lineEngine.LayoutParagraphWrapped(
-                        paragraph,
-                        styles,
-                        contentWidthPt,
-                        originXPt: 0.0,
-                        startingLineIndex: 0,
-                        firstLineIndentPt: firstLineIndentPt);
-
-                    if (wrappedResult.IsFailure)
-                    {
-                        return Result.Fail<LayoutSnapshot>(wrappedResult.Error);
-                    }
-
-                    var wrapped = wrappedResult.Value;
-                    preparedBlocks.Add(new PreparedBlock(
-                        Block: paragraph,
-                        Paragraph: paragraph,
-                        Wrapped: wrapped,
-                        Alignment: paraStyle?.Alignment ?? ParagraphAlignment.Left,
-                        SpaceBeforePt: Math.Max(0.0, paraStyle?.SpaceBeforePt ?? 0.0),
-                        SpaceAfterPt: Math.Max(0.0, paraStyle?.SpaceAfterPt ?? 0.0),
-                        KeepWithNext: paragraph.KeepWithNext,
-                        HeadingLevel: paragraph.HeadingLevel,
-                        Diagnostics: wrapped.Diagnostics,
-                        TotalHeightPt: ComputeParagraphTotalHeight(wrapped.Rows),
-                        FirstAtomicHeightPt: ComputeParagraphFirstAtomicHeight(wrapped.Rows)));
-                    break;
+                    return Result.Fail<LayoutSnapshot>(preparedResult.Error);
                 }
 
-                case DecorationBlock decoration:
-                {
-                    var widthPt = Math.Max(1.0, decoration.WidthPt);
-                    var heightPt = Math.Max(1.0, decoration.HeightPt);
-                    var diagnostics = ImmutableArray<Diagnostic>.Empty;
-                    if (widthPt > contentWidthPt + Epsilon)
-                    {
-                        diagnostics =
-                        [
-                            Diagnostic.Warning(
-                                DiagnosticCodes.LayoutLineOverflow,
-                                $"Block '{decoration.Id.Value}' (DecorationBlock) width {widthPt:F2}pt exceeds page content width {contentWidthPt:F2}pt and was placed at authored size.",
-                                decoration.Id.Value),
-                        ];
-                    }
+                preparedBlocks[i] = preparedResult.Value;
+                recomputedPreparedBlockCount++;
+            }
 
-                    preparedBlocks.Add(new PreparedBlock(
-                        Block: decoration,
-                        Decoration: decoration,
-                        Alignment: decoration.Alignment,
-                        SpaceBeforePt: 0.0,
-                        SpaceAfterPt: DefaultDecorationSpaceAfterPt,
-                        KeepWithNext: false,
-                        HeadingLevel: null,
-                        Diagnostics: diagnostics,
-                        DecorationWidthPt: widthPt,
-                        DecorationHeightPt: heightPt,
-                        TotalHeightPt: heightPt,
-                        FirstAtomicHeightPt: heightPt));
-                    break;
+            for (var s = 0; s < plan.SuffixLen; s++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var newIdx = dirtyNewEnd + s;
+                var oldIdx = oldBlocks.Length - plan.SuffixLen + s;
+                preparedBlocks[newIdx] = oldPrepared[oldIdx];
+                reusedPreparedBlockCount++;
+            }
+        }
+        else
+        {
+            preparedBlocks = new PreparedBlock[document.Blocks.Length];
+            for (var i = 0; i < document.Blocks.Length; i++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var preparedResult = PrepareBlock(document.Blocks[i], styles, contentWidthPt, cancellationToken);
+                if (preparedResult.IsFailure)
+                {
+                    return Result.Fail<LayoutSnapshot>(preparedResult.Error);
                 }
 
-                default:
-                {
-                    preparedBlocks.Add(new PreparedBlock(
-                        Block: block,
-                        Alignment: ParagraphAlignment.Left,
-                        SpaceBeforePt: 0.0,
-                        SpaceAfterPt: 0.0,
-                        KeepWithNext: false,
-                        HeadingLevel: null,
-                        Diagnostics: ImmutableArray<Diagnostic>.Empty,
-                        TotalHeightPt: 0.0,
-                        FirstAtomicHeightPt: 0.0));
-                    break;
-                }
+                preparedBlocks[i] = preparedResult.Value;
+                recomputedPreparedBlockCount++;
             }
         }
 
-        var pages = ImmutableArray.CreateBuilder<PageLayout>();
+        var referencedMusicProfiles = CollectReferencedMusicProfiles(document, preparedBlocks);
+        var resourceFingerprint = CaptureResourceFingerprint(styles, referencedMusicProfiles, cancellationToken);
+
+        if (plan is not null && cachedSnapshot is not null &&
+            !Equals(resourceFingerprint, cachedSnapshot.ResourceFingerprint))
+        {
+            // Font or resource resolution changed since cached state: re-prepare all blocks from scratch.
+            plan = null;
+            fallbackReason = LayoutFullFallbackReason.FontOrResourceChanged;
+            reusedPreparedBlockCount = 0;
+            recomputedPreparedBlockCount = 0;
+
+            for (var i = 0; i < document.Blocks.Length; i++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var preparedResult = PrepareBlock(document.Blocks[i], styles, contentWidthPt, cancellationToken);
+                if (preparedResult.IsFailure)
+                {
+                    return Result.Fail<LayoutSnapshot>(preparedResult.Error);
+                }
+
+                preparedBlocks[i] = preparedResult.Value;
+                recomputedPreparedBlockCount++;
+            }
+
+            referencedMusicProfiles = CollectReferencedMusicProfiles(document, preparedBlocks);
+            resourceFingerprint = CaptureResourceFingerprint(styles, referencedMusicProfiles, cancellationToken);
+        }
+
+        var fontProfileVersions = CollectFontProfileVersions(resourceFingerprint);
+
+        var isIncremental = plan is not null && cachedSnapshot is not null;
+        var cachedPageRecords = ImmutableArray.CreateBuilder<CachedPageRecord>();
         var allHitTargets = ImmutableArray.CreateBuilder<HitTestTarget>();
         var allDiagnostics = ImmutableArray.CreateBuilder<Diagnostic>();
 
-        var currentPageIndex = 0;
-        var currentContentBounds = ComputePageContentBounds(pageSettings, currentPageIndex);
-        var currentPage = new PageBuilder(currentPageIndex, pageSizePt, currentContentBounds);
-        var cursorY = pageSettings.TopMarginPt;
-        var pageHasContent = false;
-        var pendingSpaceAfterPt = 0.0;
-        var brokenKeepChainEndIndex = -1;
+        var reusedPrefixPageCount = 0;
+        var reusedSuffixPageCount = 0;
+        var repaginatedPageCount = 0;
 
-        void StartNewPage()
+        if (isIncremental &&
+            plan!.PrefixLen == document.Blocks.Length &&
+            cachedSnapshot!.Blocks.Length == document.Blocks.Length)
         {
-            pages.Add(currentPage.Build());
-            currentPageIndex++;
-            currentContentBounds = ComputePageContentBounds(pageSettings, currentPageIndex);
-            currentPage = new PageBuilder(currentPageIndex, pageSizePt, currentContentBounds);
-            cursorY = pageSettings.TopMarginPt;
-            pageHasContent = false;
-            pendingSpaceAfterPt = 0.0;
+            // No-op revision where all blocks match and no settings/resources changed.
+            foreach (var rec in cachedSnapshot.Pages)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                cachedPageRecords.Add(rec);
+                if (!rec.HitTargets.IsEmpty)
+                {
+                    allHitTargets.AddRange(rec.HitTargets);
+                }
+
+                if (!rec.Diagnostics.IsEmpty)
+                {
+                    allDiagnostics.AddRange(rec.Diagnostics);
+                }
+            }
+
+            reusedPrefixPageCount = cachedSnapshot.Pages.Length;
         }
-
-        for (var i = 0; i < preparedBlocks.Count; i++)
+        else
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            var startBlockIndex = 0;
+            var currentPageIndex = 0;
+            var dirtyNewEndExclusive = 0;
+            var blockIndexDelta = 0;
+            var lastNextOddChapterBlockIndex = -1;
 
-            var prepared = preparedBlocks[i];
-
-            if (prepared.KeepWithNext &&
-                i > brokenKeepChainEndIndex &&
-                i + 1 < preparedBlocks.Count &&
-                preparedBlocks[i + 1].IsFlowableContent)
+            if (isIncremental)
             {
-                var chainEnd = i;
-                while (chainEnd + 1 < preparedBlocks.Count &&
-                    preparedBlocks[chainEnd].KeepWithNext &&
-                    preparedBlocks[chainEnd + 1].IsFlowableContent)
+                var firstDirtyBlockIndex = plan!.PrefixLen;
+                while (firstDirtyBlockIndex > 0)
                 {
-                    chainEnd++;
-                }
-
-                var requiredChainHeight = 0.0;
-                for (var j = i; j < chainEnd; j++)
-                {
-                    requiredChainHeight += preparedBlocks[j].TotalHeightPt;
-                    requiredChainHeight += preparedBlocks[j].SpaceAfterPt + preparedBlocks[j + 1].SpaceBeforePt;
-                }
-
-                requiredChainHeight += preparedBlocks[chainEnd].FirstAtomicHeightPt;
-
-                var effectiveTopGap = pageHasContent
-                    ? Math.Max(0.0, pendingSpaceAfterPt + prepared.SpaceBeforePt)
-                    : 0.0;
-
-                if (requiredChainHeight > contentHeightPt + Epsilon)
-                {
-                    allDiagnostics.Add(Diagnostic.Warning(
-                        DiagnosticCodes.LayoutKeepChainBroken,
-                        $"Keep-with-next chain starting at block '{prepared.Block.Id.Value}' requires {requiredChainHeight:F2}pt which exceeds page content height {contentHeightPt:F2}pt; breaking chain to maintain forward progress.",
-                        prepared.Block.Id.Value));
-                    brokenKeepChainEndIndex = chainEnd;
-                }
-                else if (pageHasContent && (cursorY + effectiveTopGap + requiredChainHeight) > pageBottomY + Epsilon)
-                {
-                    StartNewPage();
-                }
-            }
-
-            if (!prepared.Diagnostics.IsDefaultOrEmpty)
-            {
-                allDiagnostics.AddRange(prepared.Diagnostics);
-            }
-
-            switch (prepared.Block)
-            {
-                case FlowParagraph paragraph:
-                {
-                    var wrapped = prepared.Wrapped!;
-                    var rows = wrapped.Rows;
-
-                    if (rows.IsEmpty)
+                    var prevNewKeep = preparedBlocks[firstDirtyBlockIndex - 1].KeepWithNext;
+                    var prevOldKeep = (firstDirtyBlockIndex - 1) < cachedSnapshot!.PreparedBlocks.Length &&
+                        cachedSnapshot.PreparedBlocks[firstDirtyBlockIndex - 1].KeepWithNext;
+                    if (!prevNewKeep && !prevOldKeep)
                     {
-                        var gapBefore = pageHasContent
-                            ? Math.Max(0.0, pendingSpaceAfterPt + prepared.SpaceBeforePt)
-                            : 0.0;
-                        var anchorRect = new RectPt(currentContentBounds.Left, cursorY + gapBefore, currentContentBounds.Width, 0.0);
-                        currentPage.Anchors.Add(new PageAnchor(
-                            paragraph.HeadingLevel.HasValue ? PageAnchorKind.Heading : PageAnchorKind.Block,
-                            currentPageIndex,
-                            paragraph.Id,
-                            anchorRect,
-                            HeadingLevel: paragraph.HeadingLevel));
-                        allHitTargets.Add(new HitTestTarget(
-                            currentPageIndex,
-                            anchorRect,
-                            CaretPosition.AtBlockStart(paragraph.Id)));
-                        pendingSpaceAfterPt = prepared.SpaceAfterPt;
                         break;
                     }
 
-                    for (var r = 0; r < rows.Length; r++)
+                    firstDirtyBlockIndex--;
+                }
+
+                dirtyNewEndExclusive = document.Blocks.Length - plan.SuffixLen;
+                blockIndexDelta = document.Blocks.Length - cachedSnapshot!.Blocks.Length;
+                lastNextOddChapterBlockIndex = FindLastNextOddChapterBlockIndex(preparedBlocks);
+
+                var reusePrefixPages = ComputePrefixReusePageCount(cachedSnapshot.Pages, firstDirtyBlockIndex);
+                for (var p = 0; p < reusePrefixPages; p++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var rec = cachedSnapshot.Pages[p];
+                    cachedPageRecords.Add(rec);
+                    if (!rec.HitTargets.IsEmpty)
                     {
-                        var row = rows[r];
-                        var rowHeight = row.Line.BoundsPt.Height;
-                        var gapBefore = r == 0
-                            ? (pageHasContent ? Math.Max(0.0, pendingSpaceAfterPt + prepared.SpaceBeforePt) : 0.0)
-                            : (pageHasContent ? Math.Max(0.0, row.Line.BoundsPt.Top - rows[r - 1].Line.BoundsPt.Bottom) : 0.0);
+                        allHitTargets.AddRange(rec.HitTargets);
+                    }
 
-                        if (pageHasContent && (cursorY + gapBefore + rowHeight) > pageBottomY + Epsilon)
+                    if (!rec.Diagnostics.IsEmpty)
+                    {
+                        allDiagnostics.AddRange(rec.Diagnostics);
+                    }
+                }
+
+                reusedPrefixPageCount = reusePrefixPages;
+                currentPageIndex = reusePrefixPages;
+                startBlockIndex = reusePrefixPages < cachedSnapshot.Pages.Length
+                    ? cachedSnapshot.Pages[reusePrefixPages].StartBlockIndex
+                    : 0;
+            }
+
+            var currentContentBounds = ComputePageContentBounds(pageSettings, currentPageIndex);
+            var currentPage = new PageBuilder(
+                currentPageIndex,
+                pageSizePt,
+                currentContentBounds,
+                startBlockIndex,
+                startsAtCleanBlockBoundary: true,
+                startedByHardPageBreak: startBlockIndex > 0 &&
+                    startBlockIndex <= cachedSnapshot?.Blocks.Length &&
+                    isIncremental &&
+                    reusedPrefixPageCount > 0 &&
+                    cachedSnapshot!.Pages[reusedPrefixPageCount].StartedByHardPageBreak);
+            var cursorY = pageSettings.TopMarginPt;
+            var pageHasContent = false;
+            var pendingSpaceAfterPt = 0.0;
+            var brokenKeepChainEndIndex = -1;
+            var paritySensitiveBase = pageSettings.MirrorMargins &&
+                Math.Abs(pageSettings.InnerMarginPt - pageSettings.OuterMarginPt) > Epsilon;
+
+            bool CanReuseSuffixFrom(int newBlockIdx, int newPageIdx, out int oldPageIdx)
+            {
+                oldPageIdx = -1;
+                if (!isIncremental || newBlockIdx < dirtyNewEndExclusive)
+                {
+                    return false;
+                }
+
+                var oldBlockIdx = newBlockIdx - blockIndexDelta;
+                if (!cachedSnapshot!.CleanPageByStartBlockIndex.TryGetValue(oldBlockIdx, out oldPageIdx))
+                {
+                    return false;
+                }
+
+                var paritySensitive = paritySensitiveBase || lastNextOddChapterBlockIndex >= newBlockIdx;
+                if (paritySensitive && (newPageIdx % 2 != oldPageIdx % 2))
+                {
+                    return false;
+                }
+
+                return true;
+            }
+
+            void EmitCurrentPage()
+            {
+                var record = currentPage.BuildRecord();
+                cachedPageRecords.Add(record);
+                if (!record.HitTargets.IsEmpty)
+                {
+                    allHitTargets.AddRange(record.HitTargets);
+                }
+
+                if (!record.Diagnostics.IsEmpty)
+                {
+                    allDiagnostics.AddRange(record.Diagnostics);
+                }
+
+                repaginatedPageCount++;
+            }
+
+            void StartNewPage(int nextStartBlockIndex, bool startsAtCleanBlockBoundary, bool startedByHardPageBreak)
+            {
+                EmitCurrentPage();
+                currentPageIndex++;
+                currentContentBounds = ComputePageContentBounds(pageSettings, currentPageIndex);
+                currentPage = new PageBuilder(
+                    currentPageIndex,
+                    pageSizePt,
+                    currentContentBounds,
+                    nextStartBlockIndex,
+                    startsAtCleanBlockBoundary,
+                    startedByHardPageBreak);
+                cursorY = pageSettings.TopMarginPt;
+                pageHasContent = false;
+                pendingSpaceAfterPt = 0.0;
+            }
+
+            void AppendReusedSuffix(int oldPageIndex)
+            {
+                var pageDelta = currentPageIndex - oldPageIndex;
+                for (var oldP = oldPageIndex; oldP < cachedSnapshot!.Pages.Length; oldP++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var source = cachedSnapshot.Pages[oldP];
+                    var rebased = RebaseCachedPageRecord(source, pageDelta, blockIndexDelta);
+                    cachedPageRecords.Add(rebased);
+                    if (!rebased.HitTargets.IsEmpty)
+                    {
+                        allHitTargets.AddRange(rebased.HitTargets);
+                    }
+
+                    if (!rebased.Diagnostics.IsEmpty)
+                    {
+                        allDiagnostics.AddRange(rebased.Diagnostics);
+                    }
+                }
+
+                reusedSuffixPageCount = cachedSnapshot.Pages.Length - oldPageIndex;
+            }
+
+            var reusedSuffix = false;
+            var pendingBlockDiagnostics = new List<Diagnostic>();
+
+            for (var i = startBlockIndex; i < preparedBlocks.Length; i++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (currentPage.IsEmpty &&
+                    !pageHasContent &&
+                    brokenKeepChainEndIndex < i &&
+                    CanReuseSuffixFrom(i, currentPageIndex, out var topOldPageIdx))
+                {
+                    AppendReusedSuffix(topOldPageIdx);
+                    reusedSuffix = true;
+                    break;
+                }
+
+                pendingBlockDiagnostics.Clear();
+                var prepared = preparedBlocks[i];
+                var brokenKeepChainEndIndexBeforeBlock = brokenKeepChainEndIndex;
+                var pushedToNewPageForThisBlock = false;
+
+                if (prepared.KeepWithNext &&
+                    i > brokenKeepChainEndIndex &&
+                    i + 1 < preparedBlocks.Length &&
+                    preparedBlocks[i + 1].IsFlowableContent)
+                {
+                    var chainEnd = i;
+                    while (chainEnd + 1 < preparedBlocks.Length &&
+                        preparedBlocks[chainEnd].KeepWithNext &&
+                        preparedBlocks[chainEnd + 1].IsFlowableContent)
+                    {
+                        chainEnd++;
+                    }
+
+                    var requiredChainHeight = 0.0;
+                    for (var j = i; j < chainEnd; j++)
+                    {
+                        requiredChainHeight += preparedBlocks[j].TotalHeightPt;
+                        requiredChainHeight += preparedBlocks[j].SpaceAfterPt + preparedBlocks[j + 1].SpaceBeforePt;
+                    }
+
+                    requiredChainHeight += preparedBlocks[chainEnd].FirstAtomicHeightPt;
+
+                    var effectiveTopGap = pageHasContent
+                        ? Math.Max(0.0, pendingSpaceAfterPt + prepared.SpaceBeforePt)
+                        : 0.0;
+
+                    if (requiredChainHeight > contentHeightPt + Epsilon)
+                    {
+                        pendingBlockDiagnostics.Add(Diagnostic.Warning(
+                            DiagnosticCodes.LayoutKeepChainBroken,
+                            $"Keep-with-next chain starting at block '{prepared.Block.Id.Value}' requires {requiredChainHeight:F2}pt which exceeds page content height {contentHeightPt:F2}pt; breaking chain to maintain forward progress.",
+                            prepared.Block.Id.Value));
+                        brokenKeepChainEndIndex = chainEnd;
+                    }
+                    else if (pageHasContent && (cursorY + effectiveTopGap + requiredChainHeight) > pageBottomY + Epsilon)
+                    {
+                        StartNewPage(
+                            nextStartBlockIndex: i,
+                            startsAtCleanBlockBoundary: brokenKeepChainEndIndexBeforeBlock < i,
+                            startedByHardPageBreak: false);
+                        pushedToNewPageForThisBlock = true;
+                    }
+                }
+
+                if (pushedToNewPageForThisBlock &&
+                    brokenKeepChainEndIndexBeforeBlock < i &&
+                    CanReuseSuffixFrom(i, currentPageIndex, out var keepOldPageIdx))
+                {
+                    pendingBlockDiagnostics.Clear();
+                    AppendReusedSuffix(keepOldPageIdx);
+                    reusedSuffix = true;
+                    break;
+                }
+
+                if (!prepared.Diagnostics.IsDefaultOrEmpty)
+                {
+                    pendingBlockDiagnostics.AddRange(prepared.Diagnostics);
+                }
+
+                switch (prepared.Block)
+                {
+                    case FlowParagraph paragraph:
+                    {
+                        var wrapped = prepared.Wrapped!;
+                        var rows = wrapped.Rows;
+
+                        if (rows.IsEmpty)
                         {
-                            StartNewPage();
-                            gapBefore = 0.0;
-                        }
-
-                        var targetY = cursorY + gapBefore;
-                        var alignDx = ComputeHorizontalAlignmentOffset(prepared.Alignment, contentWidthPt, row.Line.BoundsPt.Width);
-                        var dx = currentContentBounds.Left + alignDx;
-                        var dy = targetY - row.Line.BoundsPt.Top;
-
-                        var (translatedLine, translatedFragments) = TranslateRowToPage(
-                            row,
-                            paragraph.Id,
-                            currentPage.Lines.Count,
-                            dx,
-                            dy);
-
-                        currentPage.Lines.Add(translatedLine);
-                        currentPage.Fragments.AddRange(translatedFragments);
-
-                        if (r == 0)
-                        {
+                            FlushDiagnostics(currentPage, pendingBlockDiagnostics, i);
+                            var gapBefore = pageHasContent
+                                ? Math.Max(0.0, pendingSpaceAfterPt + prepared.SpaceBeforePt)
+                                : 0.0;
+                            var anchorRect = new RectPt(currentContentBounds.Left, cursorY + gapBefore, currentContentBounds.Width, 0.0);
+                            currentPage.NoteReferencedBlock(i);
                             currentPage.Anchors.Add(new PageAnchor(
                                 paragraph.HeadingLevel.HasValue ? PageAnchorKind.Heading : PageAnchorKind.Block,
                                 currentPageIndex,
                                 paragraph.Id,
-                                translatedLine.BoundsPt,
+                                anchorRect,
                                 HeadingLevel: paragraph.HeadingLevel));
-                        }
-
-                        foreach (var frag in translatedFragments)
-                        {
-                            allHitTargets.Add(new HitTestTarget(
+                            currentPage.HitTargets.Add(new HitTestTarget(
                                 currentPageIndex,
-                                frag.BoundsPt,
-                                CaretPosition.AfterInline(frag.BlockId, frag.InlineId)));
+                                anchorRect,
+                                CaretPosition.AtBlockStart(paragraph.Id)));
+                            pendingSpaceAfterPt = prepared.SpaceAfterPt;
+                            break;
+                        }
 
-                            if (frag.Kind == LineFragmentKind.NeumeCluster)
+                        var suffixReusedDuringRow0 = false;
+                        for (var r = 0; r < rows.Length; r++)
+                        {
+                            var row = rows[r];
+                            var rowHeight = row.Line.BoundsPt.Height;
+                            var gapBefore = r == 0
+                                ? (pageHasContent ? Math.Max(0.0, pendingSpaceAfterPt + prepared.SpaceBeforePt) : 0.0)
+                                : (pageHasContent ? Math.Max(0.0, row.Line.BoundsPt.Top - rows[r - 1].Line.BoundsPt.Bottom) : 0.0);
+
+                            if (pageHasContent && (cursorY + gapBefore + rowHeight) > pageBottomY + Epsilon)
+                            {
+                                StartNewPage(
+                                    nextStartBlockIndex: i,
+                                    startsAtCleanBlockBoundary: r == 0 && brokenKeepChainEndIndexBeforeBlock < i,
+                                    startedByHardPageBreak: false);
+                                gapBefore = 0.0;
+
+                                if (r == 0 &&
+                                    brokenKeepChainEndIndexBeforeBlock < i &&
+                                    CanReuseSuffixFrom(i, currentPageIndex, out var row0OldPageIdx))
+                                {
+                                    pendingBlockDiagnostics.Clear();
+                                    AppendReusedSuffix(row0OldPageIdx);
+                                    reusedSuffix = true;
+                                    suffixReusedDuringRow0 = true;
+                                    break;
+                                }
+                            }
+
+                            if (r == 0)
+                            {
+                                FlushDiagnostics(currentPage, pendingBlockDiagnostics, i);
+                            }
+
+                            var targetY = cursorY + gapBefore;
+                            var alignDx = ComputeHorizontalAlignmentOffset(prepared.Alignment, contentWidthPt, row.Line.BoundsPt.Width);
+                            var dx = currentContentBounds.Left + alignDx;
+                            var dy = targetY - row.Line.BoundsPt.Top;
+
+                            var (translatedLine, translatedFragments) = TranslateRowToPage(
+                                row,
+                                paragraph.Id,
+                                currentPage.Lines.Count,
+                                dx,
+                                dy);
+
+                            currentPage.NoteReferencedBlock(i);
+                            currentPage.Lines.Add(translatedLine);
+                            currentPage.Fragments.AddRange(translatedFragments);
+
+                            if (r == 0)
                             {
                                 currentPage.Anchors.Add(new PageAnchor(
-                                    PageAnchorKind.MusicCluster,
+                                    paragraph.HeadingLevel.HasValue ? PageAnchorKind.Heading : PageAnchorKind.Block,
                                     currentPageIndex,
-                                    frag.BlockId,
-                                    frag.BoundsPt,
-                                    frag.InlineId,
-                                    frag.MusicSectionId));
+                                    paragraph.Id,
+                                    translatedLine.BoundsPt,
+                                    HeadingLevel: paragraph.HeadingLevel));
                             }
-                            else if (frag.Kind == LineFragmentKind.Martyria)
+
+                            foreach (var frag in translatedFragments)
                             {
-                                currentPage.Anchors.Add(new PageAnchor(
-                                    PageAnchorKind.Martyria,
+                                currentPage.HitTargets.Add(new HitTestTarget(
                                     currentPageIndex,
-                                    frag.BlockId,
                                     frag.BoundsPt,
-                                    frag.InlineId,
-                                    frag.MusicSectionId));
+                                    CaretPosition.AfterInline(frag.BlockId, frag.InlineId)));
+
+                                if (frag.Kind == LineFragmentKind.NeumeCluster)
+                                {
+                                    currentPage.Anchors.Add(new PageAnchor(
+                                        PageAnchorKind.MusicCluster,
+                                        currentPageIndex,
+                                        frag.BlockId,
+                                        frag.BoundsPt,
+                                        frag.InlineId,
+                                        frag.MusicSectionId));
+                                }
+                                else if (frag.Kind == LineFragmentKind.Martyria)
+                                {
+                                    currentPage.Anchors.Add(new PageAnchor(
+                                        PageAnchorKind.Martyria,
+                                        currentPageIndex,
+                                        frag.BlockId,
+                                        frag.BoundsPt,
+                                        frag.InlineId,
+                                        frag.MusicSectionId));
+                                }
+                                else if (frag.Kind == LineFragmentKind.InlineImage && frag.AssetId.HasValue)
+                                {
+                                    currentPage.Images.Add(new DisplayImageCommand(
+                                        DisplayImageKind.InlineImage,
+                                        frag.BlockId,
+                                        frag.AssetId.Value,
+                                        frag.BoundsPt,
+                                        frag.InlineId));
+                                }
                             }
-                            else if (frag.Kind == LineFragmentKind.InlineImage && frag.AssetId.HasValue)
+
+                            if (rowHeight > contentHeightPt + Epsilon)
                             {
-                                currentPage.Images.Add(new DisplayImageCommand(
-                                    DisplayImageKind.InlineImage,
-                                    frag.BlockId,
-                                    frag.AssetId.Value,
-                                    frag.BoundsPt,
-                                    frag.InlineId));
+                                currentPage.Diagnostics.Add(Diagnostic.Warning(
+                                    DiagnosticCodes.LayoutPageOverflow,
+                                    $"Block '{paragraph.Id.Value}' (FlowParagraph) row {r} height {rowHeight:F2}pt exceeds page content height {contentHeightPt:F2}pt and was placed at authored size.",
+                                    paragraph.Id.Value));
+                            }
+
+                            cursorY = targetY + rowHeight;
+                            pageHasContent = true;
+                            pendingSpaceAfterPt = 0.0;
+                        }
+
+                        if (suffixReusedDuringRow0)
+                        {
+                            break;
+                        }
+
+                        pendingSpaceAfterPt = prepared.SpaceAfterPt;
+                        break;
+                    }
+
+                    case DecorationBlock decoration:
+                    {
+                        var widthPt = prepared.DecorationWidthPt;
+                        var heightPt = prepared.DecorationHeightPt;
+                        var gapBefore = pageHasContent ? Math.Max(0.0, pendingSpaceAfterPt) : 0.0;
+
+                        if (pageHasContent && (cursorY + gapBefore + heightPt) > pageBottomY + Epsilon)
+                        {
+                            StartNewPage(
+                                nextStartBlockIndex: i,
+                                startsAtCleanBlockBoundary: brokenKeepChainEndIndexBeforeBlock < i,
+                                startedByHardPageBreak: false);
+                            gapBefore = 0.0;
+
+                            if (brokenKeepChainEndIndexBeforeBlock < i &&
+                                CanReuseSuffixFrom(i, currentPageIndex, out var decOldPageIdx))
+                            {
+                                pendingBlockDiagnostics.Clear();
+                                AppendReusedSuffix(decOldPageIdx);
+                                reusedSuffix = true;
+                                break;
                             }
                         }
 
-                        if (rowHeight > contentHeightPt + Epsilon)
+                        FlushDiagnostics(currentPage, pendingBlockDiagnostics, i);
+
+                        var targetY = cursorY + gapBefore;
+                        var alignDx = ComputeHorizontalAlignmentOffset(decoration.Alignment, contentWidthPt, widthPt);
+                        var rect = new RectPt(currentContentBounds.Left + alignDx, targetY, widthPt, heightPt);
+
+                        currentPage.NoteReferencedBlock(i);
+                        currentPage.Images.Add(new DisplayImageCommand(
+                            DisplayImageKind.DecorationBlock,
+                            decoration.Id,
+                            decoration.AssetId,
+                            rect,
+                            AltText: decoration.AltText));
+
+                        currentPage.Anchors.Add(new PageAnchor(
+                            PageAnchorKind.Decoration,
+                            currentPageIndex,
+                            decoration.Id,
+                            rect));
+
+                        currentPage.HitTargets.Add(new HitTestTarget(
+                            currentPageIndex,
+                            rect,
+                            CaretPosition.AtBlockEnd(decoration.Id)));
+
+                        if (heightPt > contentHeightPt + Epsilon)
                         {
-                            allDiagnostics.Add(Diagnostic.Warning(
+                            currentPage.Diagnostics.Add(Diagnostic.Warning(
                                 DiagnosticCodes.LayoutPageOverflow,
-                                $"Block '{paragraph.Id.Value}' (FlowParagraph) row {r} height {rowHeight:F2}pt exceeds page content height {contentHeightPt:F2}pt and was placed at authored size.",
-                                paragraph.Id.Value));
+                                $"Block '{decoration.Id.Value}' (DecorationBlock) height {heightPt:F2}pt exceeds page content height {contentHeightPt:F2}pt and was placed at authored size.",
+                                decoration.Id.Value));
                         }
 
-                        cursorY = targetY + rowHeight;
+                        cursorY = targetY + heightPt;
                         pageHasContent = true;
-                        pendingSpaceAfterPt = 0.0;
+                        pendingSpaceAfterPt = DefaultDecorationSpaceAfterPt;
+                        break;
                     }
 
-                    pendingSpaceAfterPt = prepared.SpaceAfterPt;
-                    break;
-                }
-
-                case DecorationBlock decoration:
-                {
-                    var widthPt = prepared.DecorationWidthPt;
-                    var heightPt = prepared.DecorationHeightPt;
-                    var gapBefore = pageHasContent ? Math.Max(0.0, pendingSpaceAfterPt) : 0.0;
-
-                    if (pageHasContent && (cursorY + gapBefore + heightPt) > pageBottomY + Epsilon)
+                    case PageBreakBlock pageBreak:
                     {
-                        StartNewPage();
-                        gapBefore = 0.0;
+                        FlushDiagnostics(currentPage, pendingBlockDiagnostics, i);
+                        var anchorRect = new RectPt(currentContentBounds.Left, cursorY, currentContentBounds.Width, 0.0);
+                        currentPage.NoteReferencedBlock(i);
+                        currentPage.Anchors.Add(new PageAnchor(
+                            PageAnchorKind.PageBreak,
+                            currentPageIndex,
+                            pageBreak.Id,
+                            anchorRect));
+                        currentPage.HitTargets.Add(new HitTestTarget(
+                            currentPageIndex,
+                            anchorRect,
+                            CaretPosition.AtBlockEnd(pageBreak.Id)));
+                        StartNewPage(
+                            nextStartBlockIndex: i + 1,
+                            startsAtCleanBlockBoundary: brokenKeepChainEndIndex < i + 1,
+                            startedByHardPageBreak: true);
+                        break;
                     }
 
-                    var targetY = cursorY + gapBefore;
-                    var alignDx = ComputeHorizontalAlignmentOffset(decoration.Alignment, contentWidthPt, widthPt);
-                    var rect = new RectPt(currentContentBounds.Left + alignDx, targetY, widthPt, heightPt);
-
-                    currentPage.Images.Add(new DisplayImageCommand(
-                        DisplayImageKind.DecorationBlock,
-                        decoration.Id,
-                        decoration.AssetId,
-                        rect,
-                        AltText: decoration.AltText));
-
-                    currentPage.Anchors.Add(new PageAnchor(
-                        PageAnchorKind.Decoration,
-                        currentPageIndex,
-                        decoration.Id,
-                        rect));
-
-                    allHitTargets.Add(new HitTestTarget(
-                        currentPageIndex,
-                        rect,
-                        CaretPosition.AtBlockEnd(decoration.Id)));
-
-                    if (heightPt > contentHeightPt + Epsilon)
+                    case ChapterBreakBlock chapterBreak:
                     {
-                        allDiagnostics.Add(Diagnostic.Warning(
-                            DiagnosticCodes.LayoutPageOverflow,
-                            $"Block '{decoration.Id.Value}' (DecorationBlock) height {heightPt:F2}pt exceeds page content height {contentHeightPt:F2}pt and was placed at authored size.",
-                            decoration.Id.Value));
-                    }
-
-                    cursorY = targetY + heightPt;
-                    pageHasContent = true;
-                    pendingSpaceAfterPt = DefaultDecorationSpaceAfterPt;
-                    break;
-                }
-
-                case PageBreakBlock pageBreak:
-                {
-                    var anchorRect = new RectPt(currentContentBounds.Left, cursorY, currentContentBounds.Width, 0.0);
-                    currentPage.Anchors.Add(new PageAnchor(
-                        PageAnchorKind.PageBreak,
-                        currentPageIndex,
-                        pageBreak.Id,
-                        anchorRect));
-                    allHitTargets.Add(new HitTestTarget(
-                        currentPageIndex,
-                        anchorRect,
-                        CaretPosition.AtBlockEnd(pageBreak.Id)));
-                    StartNewPage();
-                    break;
-                }
-
-                case ChapterBreakBlock chapterBreak:
-                {
-                    if (chapterBreak.PagePolicy == ChapterPagePolicy.NextPage && pageHasContent)
-                    {
-                        StartNewPage();
-                    }
-                    else if (chapterBreak.PagePolicy == ChapterPagePolicy.NextOddPage)
-                    {
-                        if (pageHasContent)
+                        FlushDiagnostics(currentPage, pendingBlockDiagnostics, i);
+                        if (chapterBreak.PagePolicy == ChapterPagePolicy.NextPage && pageHasContent)
                         {
-                            StartNewPage();
+                            currentPage.NoteReferencedBlock(i);
+                            StartNewPage(
+                                nextStartBlockIndex: i,
+                                startsAtCleanBlockBoundary: false,
+                                startedByHardPageBreak: false);
+                        }
+                        else if (chapterBreak.PagePolicy == ChapterPagePolicy.NextOddPage)
+                        {
+                            if (pageHasContent)
+                            {
+                                currentPage.NoteReferencedBlock(i);
+                                StartNewPage(
+                                    nextStartBlockIndex: i,
+                                    startsAtCleanBlockBoundary: false,
+                                    startedByHardPageBreak: false);
+                            }
+
+                            if (currentPageIndex % 2 == 1)
+                            {
+                                currentPage.NoteReferencedBlock(i);
+                                StartNewPage(
+                                    nextStartBlockIndex: i,
+                                    startsAtCleanBlockBoundary: false,
+                                    startedByHardPageBreak: false);
+                            }
                         }
 
-                        if (currentPageIndex % 2 == 1)
-                        {
-                            StartNewPage();
-                        }
+                        var anchorRect = new RectPt(currentContentBounds.Left, cursorY, currentContentBounds.Width, 0.0);
+                        currentPage.NoteReferencedBlock(i);
+                        currentPage.Anchors.Add(new PageAnchor(
+                            PageAnchorKind.ChapterBreak,
+                            currentPageIndex,
+                            chapterBreak.Id,
+                            anchorRect));
+                        currentPage.HitTargets.Add(new HitTestTarget(
+                            currentPageIndex,
+                            anchorRect,
+                            CaretPosition.AtBlockEnd(chapterBreak.Id)));
+                        break;
                     }
 
-                    var anchorRect = new RectPt(currentContentBounds.Left, cursorY, currentContentBounds.Width, 0.0);
-                    currentPage.Anchors.Add(new PageAnchor(
-                        PageAnchorKind.ChapterBreak,
-                        currentPageIndex,
-                        chapterBreak.Id,
-                        anchorRect));
-                    allHitTargets.Add(new HitTestTarget(
-                        currentPageIndex,
-                        anchorRect,
-                        CaretPosition.AtBlockEnd(chapterBreak.Id)));
-                    break;
+                    case TocBlock toc:
+                    {
+                        FlushDiagnostics(currentPage, pendingBlockDiagnostics, i);
+                        var anchorRect = new RectPt(currentContentBounds.Left, cursorY, currentContentBounds.Width, 0.0);
+                        currentPage.NoteReferencedBlock(i);
+                        currentPage.Anchors.Add(new PageAnchor(
+                            PageAnchorKind.TableOfContents,
+                            currentPageIndex,
+                            toc.Id,
+                            anchorRect));
+                        currentPage.HitTargets.Add(new HitTestTarget(
+                            currentPageIndex,
+                            anchorRect,
+                            CaretPosition.AtBlockEnd(toc.Id)));
+                        break;
+                    }
                 }
 
-                case TocBlock toc:
+                if (reusedSuffix)
                 {
-                    var anchorRect = new RectPt(currentContentBounds.Left, cursorY, currentContentBounds.Width, 0.0);
-                    currentPage.Anchors.Add(new PageAnchor(
-                        PageAnchorKind.TableOfContents,
-                        currentPageIndex,
-                        toc.Id,
-                        anchorRect));
-                    allHitTargets.Add(new HitTestTarget(
-                        currentPageIndex,
-                        anchorRect,
-                        CaretPosition.AtBlockEnd(toc.Id)));
                     break;
+                }
+            }
+
+            if (!reusedSuffix)
+            {
+                EmitCurrentPage();
+            }
+        }
+
+        var finalPageRecords = cachedPageRecords.ToImmutable();
+        var pages = ImmutableArray.CreateBuilder<PageLayout>(finalPageRecords.Length);
+        var cleanPageByStartBlock = ImmutableDictionary.CreateBuilder<int, int>();
+        foreach (var rec in finalPageRecords)
+        {
+            pages.Add(rec.Page);
+            if (rec.StartsAtCleanBlockBoundary)
+            {
+                cleanPageByStartBlock[rec.StartBlockIndex] = rec.Page.PageIndex;
+            }
+        }
+
+        var layoutSnapshot = new LayoutSnapshot(
+            snapshot.Revision,
+            fontProfileVersions,
+            pages.MoveToImmutable(),
+            new HitTestIndex(allHitTargets.ToImmutable()),
+            allDiagnostics.ToImmutable());
+
+        var metrics = new LayoutExecutionMetrics(
+            isIncremental ? LayoutExecutionMode.Incremental : LayoutExecutionMode.Full,
+            isIncremental ? LayoutFullFallbackReason.None : fallbackReason,
+            document.Blocks.Length,
+            reusedPreparedBlockCount,
+            recomputedPreparedBlockCount,
+            finalPageRecords.Length,
+            reusedPrefixPageCount,
+            reusedSuffixPageCount,
+            repaginatedPageCount);
+
+        var newCache = new CachedLayoutState(
+            document.DocumentId,
+            snapshot.Revision,
+            pageSettings,
+            styles,
+            document.Assets,
+            resourceFingerprint,
+            referencedMusicProfiles,
+            document.Blocks,
+            [.. preparedBlocks],
+            finalPageRecords,
+            cleanPageByStartBlock.ToImmutable());
+
+        lock (_cacheLock)
+        {
+            _lastExecutionMetrics = metrics;
+            if (_cachedState is null ||
+                newCache.DocumentId != _cachedState.DocumentId ||
+                !Equals(newCache.PageSettings, _cachedState.PageSettings) ||
+                !Equals(newCache.ResourceFingerprint, _cachedState.ResourceFingerprint) ||
+                newCache.Revision >= _cachedState.Revision)
+            {
+                _cachedState = newCache;
+            }
+        }
+
+        return Result.Ok(layoutSnapshot);
+    }
+
+    private static void FlushDiagnostics(PageBuilder page, List<Diagnostic> pending, int blockIndex)
+    {
+        if (pending.Count == 0)
+        {
+            return;
+        }
+
+        page.NoteReferencedBlock(blockIndex);
+        foreach (var diag in pending)
+        {
+            page.Diagnostics.Add(diag);
+        }
+
+        pending.Clear();
+    }
+
+    private Result<PreparedBlock, Diagnostic> PrepareBlock(
+        DocumentBlock block,
+        DocumentStyles styles,
+        double contentWidthPt,
+        CancellationToken cancellationToken)
+    {
+        switch (block)
+        {
+            case FlowParagraph paragraph:
+            {
+                var paraStyle = styles.FindParagraphStyle(paragraph.ParagraphStyleId)
+                    ?? styles.FindParagraphStyle(styles.DefaultParagraphStyleId);
+
+                var firstLineIndentPt = paraStyle?.FirstLineIndentPt ?? 0.0;
+                var wrappedResult = _lineEngine.LayoutParagraphWrapped(
+                    paragraph,
+                    styles,
+                    contentWidthPt,
+                    originXPt: 0.0,
+                    startingLineIndex: 0,
+                    firstLineIndentPt: firstLineIndentPt,
+                    cancellationToken: cancellationToken);
+
+                if (wrappedResult.IsFailure)
+                {
+                    return Result.Fail<PreparedBlock>(wrappedResult.Error);
+                }
+
+                var wrapped = wrappedResult.Value;
+                var musicProfiles = CollectParagraphMusicProfiles(paragraph);
+                return Result.Ok(new PreparedBlock(
+                    Block: paragraph,
+                    Paragraph: paragraph,
+                    Wrapped: wrapped,
+                    Alignment: paraStyle?.Alignment ?? ParagraphAlignment.Left,
+                    SpaceBeforePt: Math.Max(0.0, paraStyle?.SpaceBeforePt ?? 0.0),
+                    SpaceAfterPt: Math.Max(0.0, paraStyle?.SpaceAfterPt ?? 0.0),
+                    KeepWithNext: paragraph.KeepWithNext,
+                    HeadingLevel: paragraph.HeadingLevel,
+                    Diagnostics: wrapped.Diagnostics,
+                    ReferencedMusicProfiles: musicProfiles,
+                    TotalHeightPt: ComputeParagraphTotalHeight(wrapped.Rows),
+                    FirstAtomicHeightPt: ComputeParagraphFirstAtomicHeight(wrapped.Rows)));
+            }
+
+            case DecorationBlock decoration:
+            {
+                var widthPt = Math.Max(1.0, decoration.WidthPt);
+                var heightPt = Math.Max(1.0, decoration.HeightPt);
+                var diagnostics = ImmutableArray<Diagnostic>.Empty;
+                if (widthPt > contentWidthPt + Epsilon)
+                {
+                    diagnostics =
+                    [
+                        Diagnostic.Warning(
+                            DiagnosticCodes.LayoutLineOverflow,
+                            $"Block '{decoration.Id.Value}' (DecorationBlock) width {widthPt:F2}pt exceeds page content width {contentWidthPt:F2}pt and was placed at authored size.",
+                            decoration.Id.Value),
+                    ];
+                }
+
+                return Result.Ok(new PreparedBlock(
+                    Block: decoration,
+                    Decoration: decoration,
+                    Alignment: decoration.Alignment,
+                    SpaceBeforePt: 0.0,
+                    SpaceAfterPt: DefaultDecorationSpaceAfterPt,
+                    KeepWithNext: false,
+                    HeadingLevel: null,
+                    Diagnostics: diagnostics,
+                    ReferencedMusicProfiles: ImmutableArray<FontProfileId>.Empty,
+                    DecorationWidthPt: widthPt,
+                    DecorationHeightPt: heightPt,
+                    TotalHeightPt: heightPt,
+                    FirstAtomicHeightPt: heightPt));
+            }
+
+            default:
+            {
+                return Result.Ok(new PreparedBlock(
+                    Block: block,
+                    Alignment: ParagraphAlignment.Left,
+                    SpaceBeforePt: 0.0,
+                    SpaceAfterPt: 0.0,
+                    KeepWithNext: false,
+                    HeadingLevel: null,
+                    Diagnostics: ImmutableArray<Diagnostic>.Empty,
+                    ReferencedMusicProfiles: ImmutableArray<FontProfileId>.Empty,
+                    TotalHeightPt: 0.0,
+                    FirstAtomicHeightPt: 0.0));
+            }
+        }
+    }
+
+    private static IncrementalPlan? TryPlanIncremental(
+        CachedLayoutState? cached,
+        DocumentSnapshot snapshot,
+        PageSettings pageSettings,
+        ChangeSet? changeSet,
+        out LayoutFullFallbackReason fallbackReason)
+    {
+        if (cached is null)
+        {
+            fallbackReason = LayoutFullFallbackReason.NoPreviousCache;
+            return null;
+        }
+
+        if (changeSet is null)
+        {
+            fallbackReason = LayoutFullFallbackReason.MissingChangeSet;
+            return null;
+        }
+
+        if (changeSet.BaseRevision is null)
+        {
+            fallbackReason = LayoutFullFallbackReason.UnknownBaseRevision;
+            return null;
+        }
+
+        var document = snapshot.Document;
+        if (document.DocumentId != cached.DocumentId)
+        {
+            fallbackReason = LayoutFullFallbackReason.DocumentChanged;
+            return null;
+        }
+
+        if (changeSet.BaseRevision.Value != cached.Revision)
+        {
+            fallbackReason = LayoutFullFallbackReason.BaseRevisionMismatch;
+            return null;
+        }
+
+        if (!Equals(pageSettings, cached.PageSettings))
+        {
+            fallbackReason = LayoutFullFallbackReason.PageSettingsChanged;
+            return null;
+        }
+
+        if (changeSet.Flags.HasFlag(ChangeFlags.Assets) ||
+            !ArraySequenceEqual(cached.Assets, document.Assets))
+        {
+            fallbackReason = LayoutFullFallbackReason.DocumentAssetsChanged;
+            return null;
+        }
+
+        if (!Equals(cached.Styles, document.Styles))
+        {
+            fallbackReason = LayoutFullFallbackReason.DocumentStylesChanged;
+            return null;
+        }
+
+        const ChangeFlags knownFlags = ChangeFlags.Semantic | ChangeFlags.Layout | ChangeFlags.Styles | ChangeFlags.Assets;
+        if (changeSet.ReflowRange.FullDocument ||
+            changeSet.Flags == ChangeFlags.None ||
+            (changeSet.Flags & ~knownFlags) != 0)
+        {
+            fallbackReason = LayoutFullFallbackReason.GlobalOrUnclassifiedChange;
+            return null;
+        }
+
+        var oldBlocks = cached.Blocks;
+        var newBlocks = document.Blocks;
+
+        var oldIndexById = new Dictionary<BlockId, int>(oldBlocks.Length);
+        for (var i = 0; i < oldBlocks.Length; i++)
+        {
+            oldIndexById[oldBlocks[i].Id] = i;
+        }
+
+        var newIndexById = new Dictionary<BlockId, int>(newBlocks.Length);
+        for (var i = 0; i < newBlocks.Length; i++)
+        {
+            newIndexById[newBlocks[i].Id] = i;
+        }
+
+        var invalidatedBlockIds = new HashSet<BlockId>();
+        foreach (var id in changeSet.AffectedBlockIds)
+        {
+            invalidatedBlockIds.Add(id);
+        }
+
+        if (changeSet.ReflowRange.StartBlockId is { } rangeStartId)
+        {
+            invalidatedBlockIds.Add(rangeStartId);
+        }
+
+        if (changeSet.ReflowRange.EndBlockId is { } rangeEndId)
+        {
+            invalidatedBlockIds.Add(rangeEndId);
+        }
+
+        if (invalidatedBlockIds.Count == 0)
+        {
+            fallbackReason = LayoutFullFallbackReason.GlobalOrUnclassifiedChange;
+            return null;
+        }
+
+        foreach (var id in invalidatedBlockIds)
+        {
+            if (!oldIndexById.ContainsKey(id) && !newIndexById.ContainsKey(id))
+            {
+                fallbackReason = LayoutFullFallbackReason.GlobalOrUnclassifiedChange;
+                return null;
+            }
+        }
+
+        // Expand ReflowRange span across both old and new block arrays.
+        if (changeSet.ReflowRange.StartBlockId is { } rStart &&
+            changeSet.ReflowRange.EndBlockId is { } rEnd)
+        {
+            if (newIndexById.TryGetValue(rStart, out var ns) &&
+                newIndexById.TryGetValue(rEnd, out var ne))
+            {
+                var lo = Math.Min(ns, ne);
+                var hi = Math.Max(ns, ne);
+                for (var i = lo; i <= hi; i++)
+                {
+                    invalidatedBlockIds.Add(newBlocks[i].Id);
+                }
+            }
+
+            if (oldIndexById.TryGetValue(rStart, out var os) &&
+                oldIndexById.TryGetValue(rEnd, out var oe))
+            {
+                var lo = Math.Min(os, oe);
+                var hi = Math.Max(os, oe);
+                for (var i = lo; i <= hi; i++)
+                {
+                    invalidatedBlockIds.Add(oldBlocks[i].Id);
                 }
             }
         }
 
-        pages.Add(currentPage.Build());
+        var minLen = Math.Min(oldBlocks.Length, newBlocks.Length);
+        var prefixLen = 0;
+        while (prefixLen < minLen)
+        {
+            var oldBlock = oldBlocks[prefixLen];
+            var newBlock = newBlocks[prefixLen];
+            if (oldBlock.Id != newBlock.Id ||
+                invalidatedBlockIds.Contains(newBlock.Id) ||
+                (!ReferenceEquals(oldBlock, newBlock) && !Equals(oldBlock, newBlock)))
+            {
+                break;
+            }
 
-        return Result.Ok(new LayoutSnapshot(
-            snapshot.Revision,
-            fontProfileVersions,
-            pages.ToImmutable(),
-            new HitTestIndex(allHitTargets.ToImmutable()),
-            allDiagnostics.ToImmutable()));
+            prefixLen++;
+        }
+
+        var suffixLen = 0;
+        var maxSuffix = minLen - prefixLen;
+        while (suffixLen < maxSuffix)
+        {
+            var oldBlock = oldBlocks[oldBlocks.Length - 1 - suffixLen];
+            var newBlock = newBlocks[newBlocks.Length - 1 - suffixLen];
+            if (oldBlock.Id != newBlock.Id ||
+                invalidatedBlockIds.Contains(newBlock.Id) ||
+                (!ReferenceEquals(oldBlock, newBlock) && !Equals(oldBlock, newBlock)))
+            {
+                break;
+            }
+
+            suffixLen++;
+        }
+
+        // Verify no block outside invalidatedBlockIds in the middle was silently mutated.
+        var newMiddleEnd = newBlocks.Length - suffixLen;
+        for (var i = prefixLen; i < newMiddleEnd; i++)
+        {
+            var nb = newBlocks[i];
+            if (invalidatedBlockIds.Contains(nb.Id))
+            {
+                continue;
+            }
+
+            if (!oldIndexById.TryGetValue(nb.Id, out var oi))
+            {
+                fallbackReason = LayoutFullFallbackReason.GlobalOrUnclassifiedChange;
+                return null;
+            }
+
+            var ob = oldBlocks[oi];
+            if (!ReferenceEquals(ob, nb) && !Equals(ob, nb))
+            {
+                fallbackReason = LayoutFullFallbackReason.GlobalOrUnclassifiedChange;
+                return null;
+            }
+        }
+
+        var oldMiddleEnd = oldBlocks.Length - suffixLen;
+        for (var i = prefixLen; i < oldMiddleEnd; i++)
+        {
+            var ob = oldBlocks[i];
+            if (invalidatedBlockIds.Contains(ob.Id))
+            {
+                continue;
+            }
+
+            if (!newIndexById.TryGetValue(ob.Id, out var ni))
+            {
+                fallbackReason = LayoutFullFallbackReason.GlobalOrUnclassifiedChange;
+                return null;
+            }
+
+            var nb = newBlocks[ni];
+            if (!ReferenceEquals(ob, nb) && !Equals(ob, nb))
+            {
+                fallbackReason = LayoutFullFallbackReason.GlobalOrUnclassifiedChange;
+                return null;
+            }
+        }
+
+        fallbackReason = LayoutFullFallbackReason.None;
+        return new IncrementalPlan(prefixLen, suffixLen);
+    }
+
+    private static int ComputePrefixReusePageCount(
+        ImmutableArray<CachedPageRecord> cachedPages,
+        int firstDirtyBlockIndex)
+    {
+        var best = 0;
+        var priorMaxRef = -1;
+
+        for (var p = 0; p < cachedPages.Length; p++)
+        {
+            var page = cachedPages[p];
+            if (page.StartsAtCleanBlockBoundary && priorMaxRef < firstDirtyBlockIndex)
+            {
+                var strictlyBeforeDirty = page.StartBlockIndex < firstDirtyBlockIndex;
+                var exactHardBreakBoundary = page.StartBlockIndex == firstDirtyBlockIndex && page.StartedByHardPageBreak;
+                if (strictlyBeforeDirty || exactHardBreakBoundary)
+                {
+                    best = p;
+                }
+            }
+
+            if (page.MaxReferencedBlockIndex > priorMaxRef)
+            {
+                priorMaxRef = page.MaxReferencedBlockIndex;
+            }
+
+            if (priorMaxRef >= firstDirtyBlockIndex)
+            {
+                break;
+            }
+        }
+
+        return best;
+    }
+
+    private static int FindLastNextOddChapterBlockIndex(PreparedBlock[] preparedBlocks)
+    {
+        for (var i = preparedBlocks.Length - 1; i >= 0; i--)
+        {
+            if (preparedBlocks[i].Block is ChapterBreakBlock { PagePolicy: ChapterPagePolicy.NextOddPage })
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private static CachedPageRecord RebaseCachedPageRecord(
+        CachedPageRecord source,
+        int pageDelta,
+        int blockIndexDelta)
+    {
+        if (pageDelta == 0)
+        {
+            return blockIndexDelta == 0
+                ? source
+                : source with
+                {
+                    StartBlockIndex = source.StartBlockIndex + blockIndexDelta,
+                    MaxReferencedBlockIndex = source.MaxReferencedBlockIndex + blockIndexDelta,
+                };
+        }
+
+        var newPageIndex = source.Page.PageIndex + pageDelta;
+        var newAnchors = source.Page.Anchors.IsEmpty
+            ? source.Page.Anchors
+            : [.. source.Page.Anchors.Select(a => a with { PageIndex = newPageIndex })];
+
+        var newPage = source.Page with
+        {
+            PageIndex = newPageIndex,
+            Anchors = newAnchors,
+        };
+
+        var newHitTargets = source.HitTargets.IsEmpty
+            ? source.HitTargets
+            : [.. source.HitTargets.Select(t => t with { PageIndex = newPageIndex })];
+
+        return new CachedPageRecord(
+            newPage,
+            newHitTargets,
+            source.Diagnostics,
+            source.StartBlockIndex + blockIndexDelta,
+            source.StartsAtCleanBlockBoundary,
+            source.StartedByHardPageBreak,
+            source.MaxReferencedBlockIndex + blockIndexDelta);
     }
 
     private static Diagnostic? ValidatePageSettings(PageSettings pageSettings)
@@ -525,7 +1300,30 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
         return null;
     }
 
-    private ImmutableDictionary<FontProfileId, string> CollectFontProfileVersions(BookDocument document)
+    private static ImmutableArray<FontProfileId> CollectParagraphMusicProfiles(FlowParagraph paragraph)
+    {
+        HashSet<FontProfileId>? ids = null;
+        foreach (var inline in paragraph.Inlines)
+        {
+            switch (inline)
+            {
+                case NeumeCluster cluster:
+                    ids ??= [];
+                    ids.Add(cluster.MusicFontProfileId);
+                    break;
+                case MartyriaNode martyria:
+                    ids ??= [];
+                    ids.Add(martyria.MusicFontProfileId);
+                    break;
+            }
+        }
+
+        return ids is null ? ImmutableArray<FontProfileId>.Empty : [.. ids];
+    }
+
+    private static ImmutableArray<FontProfileId> CollectReferencedMusicProfiles(
+        BookDocument document,
+        PreparedBlock[] preparedBlocks)
     {
         var profileIds = new HashSet<FontProfileId>();
         foreach (var musicStyle in document.Styles.MusicStyles)
@@ -533,34 +1331,74 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
             profileIds.Add(musicStyle.FontProfileId);
         }
 
-        foreach (var block in document.Blocks)
+        foreach (var prepared in preparedBlocks)
         {
-            if (block is not FlowParagraph paragraph)
+            foreach (var profileId in prepared.ReferencedMusicProfiles)
             {
-                continue;
-            }
-
-            foreach (var inline in paragraph.Inlines)
-            {
-                switch (inline)
-                {
-                    case NeumeCluster cluster:
-                        profileIds.Add(cluster.MusicFontProfileId);
-                        break;
-                    case MartyriaNode martyria:
-                        profileIds.Add(martyria.MusicFontProfileId);
-                        break;
-                }
+                profileIds.Add(profileId);
             }
         }
 
-        var builder = ImmutableDictionary.CreateBuilder<FontProfileId, string>();
-        foreach (var profileId in profileIds)
+        var ordered = profileIds.ToArray();
+        Array.Sort(ordered, static (a, b) => StringComparer.Ordinal.Compare(a.Value, b.Value));
+        return [.. ordered];
+    }
+
+    private ResolvedResourceFingerprint CaptureResourceFingerprint(
+        DocumentStyles styles,
+        ImmutableArray<FontProfileId> orderedMusicProfileIds,
+        CancellationToken cancellationToken)
+    {
+        var notationEntries = ImmutableArray.CreateBuilder<ResolvedNotationProfileEntry>(orderedMusicProfileIds.Length);
+        foreach (var profileId in orderedMusicProfileIds)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var resolved = _fontResolver.ResolveNotationProfile(profileId);
-            if (resolved.Profile is { } profile)
+            notationEntries.Add(ResolvedNotationProfileEntry.From(resolved));
+        }
+
+        var textKeys = new HashSet<TextFontRequestKey>();
+        foreach (var ts in styles.TextStyles)
+        {
+            textKeys.Add(new TextFontRequestKey(ts.FontFamily, ts.FontSizePt, ts.IsBold, ts.IsItalic, ts.Language));
+        }
+
+        if (styles.MusicStyles.Any(static ms => ms.LyricsTextStyleId is null))
+        {
+            textKeys.Add(new TextFontRequestKey(
+                DefaultLyricsFallbackFontFamily,
+                DefaultLyricsFallbackFontSizePt,
+                false,
+                false,
+                null));
+        }
+
+        var orderedTextKeys = textKeys.ToArray();
+        Array.Sort(orderedTextKeys, TextFontRequestKey.Compare);
+
+        var textEntries = ImmutableArray.CreateBuilder<ResolvedTextFontEntry>(orderedTextKeys.Length);
+        foreach (var key in orderedTextKeys)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var result = _fontResolver.ResolveTextFont(key.FontFamily, key.FontSizePt, key.IsBold, key.IsItalic, key.Language);
+            textEntries.Add(ResolvedTextFontEntry.From(key, result));
+        }
+
+        return new ResolvedResourceFingerprint(
+            _fontResolver.LoadDiagnostics,
+            notationEntries.MoveToImmutable(),
+            textEntries.MoveToImmutable());
+    }
+
+    private static ImmutableDictionary<FontProfileId, string> CollectFontProfileVersions(
+        ResolvedResourceFingerprint fingerprint)
+    {
+        var builder = ImmutableDictionary.CreateBuilder<FontProfileId, string>();
+        foreach (var entry in fingerprint.NotationProfiles)
+        {
+            if (entry.Profile is { } profile)
             {
-                builder[profileId] = profile.ProfileVersion;
+                builder[entry.RequestedProfileId] = profile.ProfileVersion;
             }
         }
 
@@ -669,8 +1507,16 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
     private static RectPt TranslateRect(RectPt rect, double dx, double dy)
         => new(rect.X + dx, rect.Y + dy, rect.Width, rect.Height);
 
-    private sealed class PageBuilder(int pageIndex, SizePt sizePt, RectPt contentBoundsPt)
+    private sealed class PageBuilder(
+        int pageIndex,
+        SizePt sizePt,
+        RectPt contentBoundsPt,
+        int startBlockIndex,
+        bool startsAtCleanBlockBoundary,
+        bool startedByHardPageBreak)
     {
+        private int _maxReferencedBlockIndex = -1;
+
         public ImmutableArray<LineLayout>.Builder Lines { get; } = ImmutableArray.CreateBuilder<LineLayout>();
 
         public ImmutableArray<DisplayImageCommand>.Builder Images { get; } = ImmutableArray.CreateBuilder<DisplayImageCommand>();
@@ -679,16 +1525,62 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
 
         public ImmutableArray<PageAnchor>.Builder Anchors { get; } = ImmutableArray.CreateBuilder<PageAnchor>();
 
-        public PageLayout Build()
+        public ImmutableArray<HitTestTarget>.Builder HitTargets { get; } = ImmutableArray.CreateBuilder<HitTestTarget>();
+
+        public ImmutableArray<Diagnostic>.Builder Diagnostics { get; } = ImmutableArray.CreateBuilder<Diagnostic>();
+
+        public bool IsEmpty
+            => Lines.Count == 0 && Images.Count == 0 && Fragments.Count == 0 && Anchors.Count == 0 && Diagnostics.Count == 0;
+
+        public void NoteReferencedBlock(int blockIndex)
+        {
+            if (blockIndex > _maxReferencedBlockIndex)
+            {
+                _maxReferencedBlockIndex = blockIndex;
+            }
+        }
+
+        public CachedPageRecord BuildRecord()
             => new(
-                pageIndex,
-                sizePt,
-                Lines.ToImmutable(),
-                contentBoundsPt,
-                Images.ToImmutable(),
-                Fragments.ToImmutable(),
-                Anchors.ToImmutable());
+                new PageLayout(
+                    pageIndex,
+                    sizePt,
+                    Lines.ToImmutable(),
+                    contentBoundsPt,
+                    Images.ToImmutable(),
+                    Fragments.ToImmutable(),
+                    Anchors.ToImmutable()),
+                HitTargets.ToImmutable(),
+                Diagnostics.ToImmutable(),
+                startBlockIndex,
+                startsAtCleanBlockBoundary,
+                startedByHardPageBreak,
+                _maxReferencedBlockIndex);
     }
+
+    private sealed record IncrementalPlan(int PrefixLen, int SuffixLen);
+
+    private sealed record CachedPageRecord(
+        PageLayout Page,
+        ImmutableArray<HitTestTarget> HitTargets,
+        ImmutableArray<Diagnostic> Diagnostics,
+        int StartBlockIndex,
+        bool StartsAtCleanBlockBoundary,
+        bool StartedByHardPageBreak,
+        int MaxReferencedBlockIndex);
+
+    private sealed record CachedLayoutState(
+        DocumentId DocumentId,
+        DocumentRevision Revision,
+        PageSettings PageSettings,
+        DocumentStyles Styles,
+        ImmutableArray<AssetReference> Assets,
+        ResolvedResourceFingerprint ResourceFingerprint,
+        ImmutableArray<FontProfileId> ReferencedMusicProfiles,
+        ImmutableArray<DocumentBlock> Blocks,
+        ImmutableArray<PreparedBlock> PreparedBlocks,
+        ImmutableArray<CachedPageRecord> Pages,
+        ImmutableDictionary<int, int> CleanPageByStartBlockIndex);
 
     private sealed record PreparedBlock(
         DocumentBlock Block,
@@ -698,6 +1590,7 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
         bool KeepWithNext,
         int? HeadingLevel,
         ImmutableArray<Diagnostic> Diagnostics,
+        ImmutableArray<FontProfileId> ReferencedMusicProfiles,
         double TotalHeightPt,
         double FirstAtomicHeightPt,
         FlowParagraph? Paragraph = null,
@@ -707,5 +1600,285 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
         double DecorationHeightPt = 0.0)
     {
         public bool IsFlowableContent => Paragraph is not null || Decoration is not null;
+    }
+
+    private readonly record struct TextFontRequestKey(
+        string FontFamily,
+        double FontSizePt,
+        bool IsBold,
+        bool IsItalic,
+        string? Language)
+    {
+        public static int Compare(TextFontRequestKey a, TextFontRequestKey b)
+        {
+            var cmp = StringComparer.Ordinal.Compare(a.FontFamily, b.FontFamily);
+            if (cmp != 0)
+            {
+                return cmp;
+            }
+
+            cmp = a.FontSizePt.CompareTo(b.FontSizePt);
+            if (cmp != 0)
+            {
+                return cmp;
+            }
+
+            cmp = a.IsBold.CompareTo(b.IsBold);
+            if (cmp != 0)
+            {
+                return cmp;
+            }
+
+            cmp = a.IsItalic.CompareTo(b.IsItalic);
+            if (cmp != 0)
+            {
+                return cmp;
+            }
+
+            return StringComparer.Ordinal.Compare(a.Language, b.Language);
+        }
+    }
+
+    private static ImmutableArray<T> NormalizeArray<T>(ImmutableArray<T> array)
+        => array.IsDefault ? ImmutableArray<T>.Empty : array;
+
+    private static bool ArraySequenceEqual<T>(ImmutableArray<T> left, ImmutableArray<T> right)
+    {
+        if (left.IsDefaultOrEmpty && right.IsDefaultOrEmpty)
+        {
+            return true;
+        }
+
+        if (left.Length != right.Length)
+        {
+            return false;
+        }
+
+        var comparer = EqualityComparer<T>.Default;
+        for (var i = 0; i < left.Length; i++)
+        {
+            if (!comparer.Equals(left[i], right[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static int ArrayHashCode<T>(ImmutableArray<T> array)
+    {
+        if (array.IsDefaultOrEmpty)
+        {
+            return 0;
+        }
+
+        var hash = new HashCode();
+        var comparer = EqualityComparer<T>.Default;
+        for (var i = 0; i < array.Length; i++)
+        {
+            hash.Add(array[i], comparer);
+        }
+
+        return hash.ToHashCode();
+    }
+
+    private sealed record ResolvedSubFontEntry(
+        SubFontDescriptor Descriptor,
+        bool IsLoaded,
+        HashVerificationStatus HashStatus,
+        FontIdentity? ActualIdentity,
+        ImmutableArray<Diagnostic> Diagnostics)
+    {
+        public static ResolvedSubFontEntry From(ResolvedSubFont subFont)
+            => new(
+                subFont.Descriptor,
+                subFont.IsLoaded,
+                subFont.HashStatus,
+                subFont.ActualIdentity,
+                NormalizeArray(subFont.Diagnostics));
+
+        public bool Equals(ResolvedSubFontEntry? other)
+        {
+            if (other is null)
+            {
+                return false;
+            }
+
+            if (ReferenceEquals(this, other))
+            {
+                return true;
+            }
+
+            return Equals(Descriptor, other.Descriptor)
+                && IsLoaded == other.IsLoaded
+                && HashStatus == other.HashStatus
+                && Equals(ActualIdentity, other.ActualIdentity)
+                && ArraySequenceEqual(Diagnostics, other.Diagnostics);
+        }
+
+        public override int GetHashCode()
+        {
+            var hash = new HashCode();
+            hash.Add(Descriptor);
+            hash.Add(IsLoaded);
+            hash.Add(HashStatus);
+            hash.Add(ActualIdentity);
+            hash.Add(ArrayHashCode(Diagnostics));
+            return hash.ToHashCode();
+        }
+    }
+
+    private sealed record ResolvedNotationProfileEntry(
+        FontProfileId RequestedProfileId,
+        NotationFontProfile? Profile,
+        bool IsFallback,
+        NotationFallbackMode FallbackMode,
+        CompositionStrategy? EffectiveCompositionStrategy,
+        ImmutableArray<ResolvedSubFontEntry> SubFonts,
+        ImmutableArray<Diagnostic> Diagnostics)
+    {
+        public static ResolvedNotationProfileEntry From(ResolvedNotationProfile resolved)
+            => new(
+                resolved.RequestedProfileId,
+                resolved.Profile,
+                resolved.IsFallback,
+                resolved.FallbackMode,
+                resolved.EffectiveCompositionStrategy,
+                resolved.SubFonts.IsDefaultOrEmpty
+                    ? ImmutableArray<ResolvedSubFontEntry>.Empty
+                    : [.. resolved.SubFonts.Select(ResolvedSubFontEntry.From)],
+                NormalizeArray(resolved.Diagnostics));
+
+        public bool Equals(ResolvedNotationProfileEntry? other)
+        {
+            if (other is null)
+            {
+                return false;
+            }
+
+            if (ReferenceEquals(this, other))
+            {
+                return true;
+            }
+
+            return RequestedProfileId == other.RequestedProfileId
+                && Equals(Profile, other.Profile)
+                && IsFallback == other.IsFallback
+                && FallbackMode == other.FallbackMode
+                && EffectiveCompositionStrategy == other.EffectiveCompositionStrategy
+                && ArraySequenceEqual(SubFonts, other.SubFonts)
+                && ArraySequenceEqual(Diagnostics, other.Diagnostics);
+        }
+
+        public override int GetHashCode()
+        {
+            var hash = new HashCode();
+            hash.Add(RequestedProfileId);
+            hash.Add(Profile);
+            hash.Add(IsFallback);
+            hash.Add(FallbackMode);
+            hash.Add(EffectiveCompositionStrategy);
+            hash.Add(ArrayHashCode(SubFonts));
+            hash.Add(ArrayHashCode(Diagnostics));
+            return hash.ToHashCode();
+        }
+    }
+
+    private sealed record ResolvedTextFontEntry(
+        TextFontRequestKey RequestKey,
+        bool IsSuccess,
+        ResolvedFontRef? EffectiveFont,
+        FontIdentity? Identity,
+        bool IsFallback,
+        ImmutableArray<Diagnostic> Diagnostics,
+        Diagnostic? Error)
+    {
+        public static ResolvedTextFontEntry From(
+            TextFontRequestKey key,
+            Result<ResolvedTextFont, Diagnostic> result)
+            => result.IsSuccess
+                ? new(
+                    key,
+                    true,
+                    result.Value.EffectiveFont,
+                    result.Value.Identity,
+                    result.Value.IsFallback,
+                    NormalizeArray(result.Value.Diagnostics),
+                    null)
+                : new(
+                    key,
+                    false,
+                    null,
+                    null,
+                    false,
+                    ImmutableArray<Diagnostic>.Empty,
+                    result.Error);
+
+        public bool Equals(ResolvedTextFontEntry? other)
+        {
+            if (other is null)
+            {
+                return false;
+            }
+
+            if (ReferenceEquals(this, other))
+            {
+                return true;
+            }
+
+            return RequestKey == other.RequestKey
+                && IsSuccess == other.IsSuccess
+                && Equals(EffectiveFont, other.EffectiveFont)
+                && Equals(Identity, other.Identity)
+                && IsFallback == other.IsFallback
+                && ArraySequenceEqual(Diagnostics, other.Diagnostics)
+                && Equals(Error, other.Error);
+        }
+
+        public override int GetHashCode()
+        {
+            var hash = new HashCode();
+            hash.Add(RequestKey);
+            hash.Add(IsSuccess);
+            hash.Add(EffectiveFont);
+            hash.Add(Identity);
+            hash.Add(IsFallback);
+            hash.Add(ArrayHashCode(Diagnostics));
+            hash.Add(Error);
+            return hash.ToHashCode();
+        }
+    }
+
+    private sealed record ResolvedResourceFingerprint(
+        ImmutableArray<Diagnostic> LoadDiagnostics,
+        ImmutableArray<ResolvedNotationProfileEntry> NotationProfiles,
+        ImmutableArray<ResolvedTextFontEntry> TextFonts)
+    {
+        public bool Equals(ResolvedResourceFingerprint? other)
+        {
+            if (other is null)
+            {
+                return false;
+            }
+
+            if (ReferenceEquals(this, other))
+            {
+                return true;
+            }
+
+            return ArraySequenceEqual(LoadDiagnostics, other.LoadDiagnostics)
+                && ArraySequenceEqual(NotationProfiles, other.NotationProfiles)
+                && ArraySequenceEqual(TextFonts, other.TextFonts);
+        }
+
+        public override int GetHashCode()
+        {
+            var hash = new HashCode();
+            hash.Add(ArrayHashCode(LoadDiagnostics));
+            hash.Add(ArrayHashCode(NotationProfiles));
+            hash.Add(ArrayHashCode(TextFonts));
+            return hash.ToHashCode();
+        }
     }
 }

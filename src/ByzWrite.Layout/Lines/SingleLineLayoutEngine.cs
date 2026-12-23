@@ -86,7 +86,8 @@ public sealed class SingleLineLayoutEngine
         double maxWidthPt,
         double originXPt = 0.0,
         int startingLineIndex = 0,
-        double firstLineIndentPt = 0.0)
+        double firstLineIndentPt = 0.0,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
         ArgumentNullException.ThrowIfNull(styles);
@@ -105,7 +106,8 @@ public sealed class SingleLineLayoutEngine
             maxWidthPt,
             originXPt,
             startingLineIndex,
-            firstLineIndentPt);
+            firstLineIndentPt,
+            cancellationToken);
     }
 
     private Result<ParagraphLayoutResult, Diagnostic> LayoutParagraphCore(
@@ -114,10 +116,13 @@ public sealed class SingleLineLayoutEngine
         double maxWidthPt,
         double originXPt,
         int startingLineIndex,
-        double firstLineIndentPt = 0.0)
+        double firstLineIndentPt = 0.0,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
         ArgumentNullException.ThrowIfNull(styles);
+
+        cancellationToken.ThrowIfCancellationRequested();
 
         const double widthEpsilon = 1e-6;
         const double rowSpacingPt = 4.0;
@@ -344,6 +349,7 @@ public sealed class SingleLineLayoutEngine
 
         foreach (var inline in paragraph.Inlines)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             switch (inline)
             {
                 case NeumeCluster cluster:
@@ -519,6 +525,7 @@ public sealed class SingleLineLayoutEngine
                     var segIdx = 0;
                     while (segIdx < segments.Length)
                     {
+                        cancellationToken.ThrowIfCancellationRequested();
                         EnsureNonOverflowRow();
 
                         var lastIdx = segments.Length - 1;

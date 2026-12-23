@@ -113,8 +113,8 @@ public sealed class WrappedParagraphGoldenTests
         var engine = new SingleLineLayoutEngine(resolver, shaper, composer);
         var styles = MixedRowGoldenTests.CreateTestStyles();
 
-        var firstRun = engine.LayoutParagraphWrapped(paragraph, styles, maxWidthPt);
-        var secondRun = engine.LayoutParagraphWrapped(paragraph, styles, maxWidthPt);
+        var firstRun = engine.LayoutParagraphWrapped(paragraph, styles, maxWidthPt, cancellationToken: TestContext.Current.CancellationToken);
+        var secondRun = engine.LayoutParagraphWrapped(paragraph, styles, maxWidthPt, cancellationToken: TestContext.Current.CancellationToken);
         Assert.True(firstRun.IsSuccess, firstRun.IsFailure ? firstRun.Error.Message : string.Empty);
         Assert.True(secondRun.IsSuccess);
 
@@ -166,7 +166,7 @@ public sealed class WrappedParagraphGoldenTests
 
         // Legacy unbounded equivalence.
         var legacy = engine.LayoutParagraph(paragraph, styles).Value;
-        var unbounded = engine.LayoutParagraphWrapped(paragraph, styles, double.PositiveInfinity).Value;
+        var unbounded = engine.LayoutParagraphWrapped(paragraph, styles, double.PositiveInfinity, cancellationToken: TestContext.Current.CancellationToken).Value;
         Assert.Equal(legacy.Line.BoundsPt, unbounded.BoundsPt);
         Assert.Equal(legacy.Line.BaselineYPt, unbounded.Rows[0].Line.BaselineYPt, 6);
         Assert.Equal(legacy.Fragments.Length, unbounded.Rows.Sum(static r => r.Fragments.Length));
@@ -226,7 +226,7 @@ public sealed class WrappedParagraphGoldenTests
                 new NeumeCluster(trailingTextId, Sec1, new SignId("neume.oligon"), lyrics: new LyricsAttachment("pa")),
             ]);
 
-        var textWrapped = engine.LayoutParagraphWrapped(textPara, styles, maxWidthPt: 75.0).Value;
+        var textWrapped = engine.LayoutParagraphWrapped(textPara, styles, maxWidthPt: 75.0, cancellationToken: TestContext.Current.CancellationToken).Value;
         var textDiag = Assert.Single(textWrapped.Diagnostics, static d => d.Code == DiagnosticCodes.LayoutLineOverflow);
         Assert.Equal(DiagnosticSeverity.Warning, textDiag.Severity);
         Assert.Equal(overwideTextId.Value, textDiag.SourceId);
@@ -257,7 +257,7 @@ public sealed class WrappedParagraphGoldenTests
         var authoredSingle = engine.LayoutParagraph(
             new FlowParagraph(ParaId, DocumentStyles.BuiltinParagraphStyleId, inlines: [wideCluster]),
             styles).Value;
-        var clusterWrapped = engine.LayoutParagraphWrapped(clusterPara, styles, maxWidthPt: 60.0).Value;
+        var clusterWrapped = engine.LayoutParagraphWrapped(clusterPara, styles, maxWidthPt: 60.0, cancellationToken: TestContext.Current.CancellationToken).Value;
 
         var clusterDiag = Assert.Single(clusterWrapped.Diagnostics, static d => d.Code == DiagnosticCodes.LayoutLineOverflow);
         Assert.Equal(DiagnosticSeverity.Warning, clusterDiag.Severity);

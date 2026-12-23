@@ -191,6 +191,38 @@ public sealed record LayoutSnapshot
     public ImmutableArray<Diagnostic> Diagnostics { get; init; }
 }
 
+public enum LayoutExecutionMode
+{
+    Full = 0,
+    Incremental = 1,
+}
+
+public enum LayoutFullFallbackReason
+{
+    None = 0,
+    NoPreviousCache = 1,
+    MissingChangeSet = 2,
+    UnknownBaseRevision = 3,
+    BaseRevisionMismatch = 4,
+    DocumentChanged = 5,
+    PageSettingsChanged = 6,
+    FontOrResourceChanged = 7,
+    GlobalOrUnclassifiedChange = 8,
+    DocumentStylesChanged = 9,
+    DocumentAssetsChanged = 10,
+}
+
+public sealed record LayoutExecutionMetrics(
+    LayoutExecutionMode Mode,
+    LayoutFullFallbackReason FallbackReason,
+    int TotalBlockCount,
+    int ReusedPreparedBlockCount,
+    int RecomputedPreparedBlockCount,
+    int TotalPageCount,
+    int ReusedPrefixPageCount,
+    int ReusedSuffixPageCount,
+    int RepaginatedPageCount);
+
 public interface ILayoutEngine
 {
     Task<Result<LayoutSnapshot, Diagnostic>> LayoutAsync(
