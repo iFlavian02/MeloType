@@ -83,6 +83,7 @@ public static class DiagnosticCodes
 
     // Layout
     public const string LayoutManualOverlap = "LAYOUT_MANUAL_OVERLAP";
+    public const string LayoutLineOverflow = "LAYOUT_LINE_OVERFLOW";
 
     // Persistence & .psbook package
     public const string PackageInvalidArchive = "PKG_INVALID_ARCHIVE";

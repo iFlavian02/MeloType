@@ -38,7 +38,8 @@ public sealed record LineFragment
         RectPt? lyricsBoundsPt = null,
         ShapedTextResult? shapedText = null,
         int graphemeLength = 0,
-        AssetId? assetId = null)
+        AssetId? assetId = null,
+        int graphemeStartOffset = 0)
     {
         Kind = kind;
         BlockId = blockId;
@@ -54,6 +55,7 @@ public sealed record LineFragment
         LyricsText = lyricsText;
         LyricsBoundsPt = lyricsBoundsPt;
         ShapedText = shapedText;
+        GraphemeStartOffset = graphemeStartOffset;
         GraphemeLength = graphemeLength;
         AssetId = assetId;
     }
@@ -86,9 +88,71 @@ public sealed record LineFragment
 
     public ShapedTextResult? ShapedText { get; init; }
 
+    public int GraphemeStartOffset { get; init; }
+
     public int GraphemeLength { get; init; }
 
+    public int GraphemeEndOffset => GraphemeStartOffset + GraphemeLength;
+
     public AssetId? AssetId { get; init; }
+}
+
+public sealed record WrappedRowLayout
+{
+    public WrappedRowLayout(
+        LineLayout line,
+        ImmutableArray<LineFragment> fragments,
+        bool hasOverflow = false,
+        bool endsWithSoftLineBreak = false)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+
+        Line = line;
+        Fragments = fragments.IsDefault ? ImmutableArray<LineFragment>.Empty : fragments;
+        HasOverflow = hasOverflow;
+        EndsWithSoftLineBreak = endsWithSoftLineBreak;
+    }
+
+    public LineLayout Line { get; init; }
+
+    public ImmutableArray<LineFragment> Fragments { get; init; }
+
+    public bool HasOverflow { get; init; }
+
+    public bool EndsWithSoftLineBreak { get; init; }
+}
+
+public sealed record ParagraphLayoutResult
+{
+    public ParagraphLayoutResult(
+        BlockId blockId,
+        RectPt boundsPt,
+        double maxWidthPt,
+        ImmutableArray<WrappedRowLayout> rows,
+        HitTestIndex hitTestIndex,
+        ImmutableArray<Diagnostic> diagnostics = default)
+    {
+        ArgumentNullException.ThrowIfNull(hitTestIndex);
+
+        BlockId = blockId;
+        BoundsPt = boundsPt;
+        MaxWidthPt = maxWidthPt;
+        Rows = rows.IsDefault ? ImmutableArray<WrappedRowLayout>.Empty : rows;
+        HitTestIndex = hitTestIndex;
+        Diagnostics = diagnostics.IsDefault ? ImmutableArray<Diagnostic>.Empty : diagnostics;
+    }
+
+    public BlockId BlockId { get; init; }
+
+    public RectPt BoundsPt { get; init; }
+
+    public double MaxWidthPt { get; init; }
+
+    public ImmutableArray<WrappedRowLayout> Rows { get; init; }
+
+    public HitTestIndex HitTestIndex { get; init; }
+
+    public ImmutableArray<Diagnostic> Diagnostics { get; init; }
 }
 
 public sealed record SingleLineLayoutResult

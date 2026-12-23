@@ -128,20 +128,36 @@ public static class LineHitTester
 
         if (caret.InlineId is { } inlineId)
         {
+            LineFragment? fallbackTextFragment = null;
+
             foreach (var fragment in layout.Fragments)
             {
                 if (fragment.BlockId == caret.BlockId && fragment.InlineId == inlineId)
                 {
                     if (fragment.Kind == LineFragmentKind.TextRun && fragment.ShapedText is not null)
                     {
-                        var offset = caret.Boundary switch
+                        fallbackTextFragment = fragment;
+                        if (caret.Boundary == InlineBoundary.Before && fragment.GraphemeStartOffset > 0)
                         {
-                            InlineBoundary.Before => 0,
-                            InlineBoundary.After => fragment.GraphemeLength,
-                            _ => Math.Clamp(caret.GraphemeOffset, 0, fragment.GraphemeLength),
-                        };
+                            continue;
+                        }
 
-                        var xPt = fragment.OriginPt.X + ShapedTextMetrics.GetCaretXPt(fragment.ShapedText, offset);
+                        if (caret.Boundary == InlineBoundary.After)
+                        {
+                            continue;
+                        }
+
+                        var targetOffset = caret.Boundary == InlineBoundary.Before
+                            ? 0
+                            : caret.GraphemeOffset;
+
+                        if (targetOffset < fragment.GraphemeStartOffset || targetOffset > fragment.GraphemeEndOffset)
+                        {
+                            continue;
+                        }
+
+                        var localOffset = Math.Clamp(targetOffset - fragment.GraphemeStartOffset, 0, fragment.GraphemeLength);
+                        var xPt = fragment.OriginPt.X + ShapedTextMetrics.GetCaretXPt(fragment.ShapedText, localOffset);
                         return new RectPt(
                             xPt,
                             fragment.BoundsPt.Top,
@@ -176,6 +192,23 @@ public static class LineHitTester
                         caretWidthPt,
                         Math.Max(14.0, fragment.CoreBoundsPt.Height));
                 }
+            }
+
+            if (fallbackTextFragment is { ShapedText: not null })
+            {
+                var localOffset = caret.Boundary switch
+                {
+                    InlineBoundary.Before => 0,
+                    InlineBoundary.After => fallbackTextFragment.GraphemeLength,
+                    _ => Math.Clamp(caret.GraphemeOffset - fallbackTextFragment.GraphemeStartOffset, 0, fallbackTextFragment.GraphemeLength),
+                };
+
+                var xPt = fallbackTextFragment.OriginPt.X + ShapedTextMetrics.GetCaretXPt(fallbackTextFragment.ShapedText, localOffset);
+                return new RectPt(
+                    xPt,
+                    fallbackTextFragment.BoundsPt.Top,
+                    caretWidthPt,
+                    Math.Max(12.0, fallbackTextFragment.BoundsPt.Height));
             }
         }
 
@@ -286,11 +319,11 @@ public static class LineHitTester
 
     private static LineHitTestResult HitTestTextFragment(LineFragment fragment, PointPt pointPt)
     {
-        var graphemeIndex = 0;
+        var graphemeIndex = fragment.GraphemeStartOffset;
         if (fragment.ShapedText is not null)
         {
             var localX = pointPt.X - fragment.OriginPt.X;
-            graphemeIndex = ShapedTextMetrics.HitTestGraphemeIndex(fragment.ShapedText, localX);
+            graphemeIndex = fragment.GraphemeStartOffset + ShapedTextMetrics.HitTestGraphemeIndex(fragment.ShapedText, localX);
         }
 
         var caret = CaretPosition.InText(fragment.BlockId, fragment.InlineId, graphemeIndex);

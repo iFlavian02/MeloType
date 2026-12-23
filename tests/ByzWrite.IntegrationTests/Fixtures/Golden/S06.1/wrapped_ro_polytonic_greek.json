@@ -1,0 +1,247 @@
+{
+  "fixture": "wrapped_ro_polytonic_greek",
+  "maxWidthPt": 170,
+  "paragraphBoundsPt": {
+    "x": 0,
+    "y": 0,
+    "width": 170.79,
+    "height": 176.324,
+    "right": 170.79,
+    "bottom": 176.324
+  },
+  "rows": [
+    {
+      "lineIndex": 0,
+      "baselineYPt": 30.218,
+      "boundsPt": {
+        "x": 0,
+        "y": 0,
+        "width": 164.178,
+        "height": 59.466,
+        "right": 164.178,
+        "bottom": 59.466
+      },
+      "hasOverflow": false,
+      "endsWithSoftLineBreak": false,
+      "glyphRunCount": 6,
+      "fragments": [
+        {
+          "kind": "Martyria",
+          "inlineId": "inl_w1_mart",
+          "originXPt": 0,
+          "originYPt": 49.5,
+          "advanceWidthPt": 16.231,
+          "boundsPt": {
+            "x": 7.938,
+            "y": 26.952,
+            "width": 6.8,
+            "height": 21.27,
+            "right": 14.738,
+            "bottom": 48.222
+          },
+          "coreBoundsPt": {
+            "x": 7.938,
+            "y": 26.952,
+            "width": 6.8,
+            "height": 21.27,
+            "right": 14.738,
+            "bottom": 48.222
+          },
+          "graphemeStartOffset": 0,
+          "graphemeLength": 0,
+          "lyricsText": null
+        },
+        {
+          "kind": "NeumeCluster",
+          "inlineId": "inl_w1_c1",
+          "originXPt": 21.731,
+          "originYPt": 49.5,
+          "advanceWidthPt": 33.333,
+          "boundsPt": {
+            "x": 23.117,
+            "y": 14.244,
+            "width": 29.423,
+            "height": 45.221,
+            "right": 52.54,
+            "bottom": 59.466
+          },
+          "coreBoundsPt": {
+            "x": 23.117,
+            "y": 14.244,
+            "width": 29.423,
+            "height": 15.974,
+            "right": 52.54,
+            "bottom": 30.218
+          },
+          "graphemeStartOffset": 0,
+          "graphemeLength": 0,
+          "lyricsText": "\u0103\u00E2\u00EE\u0219\u021B"
+        },
+        {
+          "kind": "TextRun",
+          "inlineId": "inl_w1_t1",
+          "originXPt": 60.564,
+          "originYPt": 30.218,
+          "advanceWidthPt": 103.614,
+          "boundsPt": {
+            "x": 60.747,
+            "y": 22.489,
+            "width": 100.493,
+            "height": 10.103,
+            "right": 161.24,
+            "bottom": 32.592
+          },
+          "coreBoundsPt": {
+            "x": 60.747,
+            "y": 22.489,
+            "width": 100.493,
+            "height": 10.103,
+            "right": 161.24,
+            "bottom": 32.592
+          },
+          "graphemeStartOffset": 0,
+          "graphemeLength": 21,
+          "lyricsText": null
+        }
+      ]
+    },
+    {
+      "lineIndex": 1,
+      "baselineYPt": 93.683,
+      "boundsPt": {
+        "x": 0,
+        "y": 63.466,
+        "width": 170.79,
+        "height": 59.358,
+        "right": 170.79,
+        "bottom": 122.824
+      },
+      "hasOverflow": false,
+      "endsWithSoftLineBreak": false,
+      "glyphRunCount": 5,
+      "fragments": [
+        {
+          "kind": "TextRun",
+          "inlineId": "inl_w1_t1",
+          "originXPt": 0,
+          "originYPt": 93.683,
+          "advanceWidthPt": 26.614,
+          "boundsPt": {
+            "x": 0.059,
+            "y": 85.954,
+            "width": 23.617,
+            "height": 10.103,
+            "right": 23.676,
+            "bottom": 96.057
+          },
+          "coreBoundsPt": {
+            "x": 0.059,
+            "y": 85.954,
+            "width": 23.617,
+            "height": 10.103,
+            "right": 23.676,
+            "bottom": 96.057
+          },
+          "graphemeStartOffset": 21,
+          "graphemeLength": 5,
+          "lyricsText": null
+        },
+        {
+          "kind": "NeumeCluster",
+          "inlineId": "inl_w1_c2",
+          "originXPt": 32.114,
+          "originYPt": 112.966,
+          "advanceWidthPt": 33.333,
+          "boundsPt": {
+            "x": 33.908,
+            "y": 81.319,
+            "width": 34.246,
+            "height": 41.505,
+            "right": 68.154,
+            "bottom": 122.824
+          },
+          "coreBoundsPt": {
+            "x": 33.908,
+            "y": 81.319,
+            "width": 34.246,
+            "height": 22.097,
+            "right": 68.154,
+            "bottom": 103.416
+          },
+          "graphemeStartOffset": 0,
+          "graphemeLength": 0,
+          "lyricsText": "\u03C8\u03C5\u03C7\u1FF6\u03BD"
+        },
+        {
+          "kind": "TextRun",
+          "inlineId": "inl_w1_t2",
+          "originXPt": 73.654,
+          "originYPt": 93.683,
+          "advanceWidthPt": 97.136,
+          "boundsPt": {
+            "x": 73.842,
+            "y": 86.046,
+            "width": 93.887,
+            "height": 10.13,
+            "right": 167.729,
+            "bottom": 96.176
+          },
+          "coreBoundsPt": {
+            "x": 73.842,
+            "y": 86.046,
+            "width": 93.887,
+            "height": 10.13,
+            "right": 167.729,
+            "bottom": 96.176
+          },
+          "graphemeStartOffset": 0,
+          "graphemeLength": 20,
+          "lyricsText": null
+        }
+      ]
+    },
+    {
+      "lineIndex": 2,
+      "baselineYPt": 157.042,
+      "boundsPt": {
+        "x": 0,
+        "y": 126.824,
+        "width": 29.976,
+        "height": 49.5,
+        "right": 29.976,
+        "bottom": 176.324
+      },
+      "hasOverflow": false,
+      "endsWithSoftLineBreak": false,
+      "glyphRunCount": 1,
+      "fragments": [
+        {
+          "kind": "TextRun",
+          "inlineId": "inl_w1_t2",
+          "originXPt": 0.038,
+          "originYPt": 157.042,
+          "advanceWidthPt": 29.938,
+          "boundsPt": {
+            "x": 0,
+            "y": 149.404,
+            "width": 29.197,
+            "height": 9.99,
+            "right": 29.197,
+            "bottom": 159.394
+          },
+          "coreBoundsPt": {
+            "x": 0,
+            "y": 149.404,
+            "width": 29.197,
+            "height": 9.99,
+            "right": 29.197,
+            "bottom": 159.394
+          },
+          "graphemeStartOffset": 20,
+          "graphemeLength": 7,
+          "lyricsText": null
+        }
+      ]
+    }
+  ]
+}

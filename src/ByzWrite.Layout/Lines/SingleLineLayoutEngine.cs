@@ -1,8 +1,10 @@
 using System.Collections.Immutable;
 using ByzWrite.Core.Documents;
 using ByzWrite.Core.Results;
+using ByzWrite.Core.Validation;
 using ByzWrite.Layout.Composition;
 using ByzWrite.Layout.Contracts;
+using ByzWrite.Layout.Text;
 
 namespace ByzWrite.Layout.Lines;
 
@@ -37,8 +39,86 @@ public sealed class SingleLineLayoutEngine
         double originXPt = 0.0,
         int lineIndex = 0)
     {
+        var wrappedResult = LayoutParagraphCore(
+            paragraph,
+            styles,
+            double.PositiveInfinity,
+            originXPt,
+            lineIndex);
+
+        if (wrappedResult.IsFailure)
+        {
+            return Result.Fail<SingleLineLayoutResult>(wrappedResult.Error);
+        }
+
+        var wrapped = wrappedResult.Value;
+        var allRuns = ImmutableArray.CreateBuilder<DisplayGlyphRun>();
+        var allFragments = ImmutableArray.CreateBuilder<LineFragment>();
+
+        foreach (var row in wrapped.Rows)
+        {
+            allRuns.AddRange(row.Line.GlyphRuns);
+            allFragments.AddRange(row.Fragments);
+        }
+
+        var firstRowBaselineYPt = wrapped.Rows.IsEmpty
+            ? 0.0
+            : wrapped.Rows[0].Line.BaselineYPt;
+
+        var line = new LineLayout(lineIndex, wrapped.BoundsPt, firstRowBaselineYPt, allRuns.ToImmutable());
+
+        return Result.Ok(new SingleLineLayoutResult(
+            line,
+            allFragments.ToImmutable(),
+            wrapped.HitTestIndex,
+            wrapped.Diagnostics));
+    }
+
+    /// <summary>
+    /// Breaks a mixed <see cref="FlowParagraph"/> into deterministic visual rows constrained to
+    /// <paramref name="maxWidthPt"/> (or unconstrained when <see cref="double.PositiveInfinity"/>).
+    /// Overwide indivisible items stay on their own row at authored size with a
+    /// <see cref="DiagnosticCodes.LayoutLineOverflow"/> warning diagnostic.
+    /// </summary>
+    public Result<ParagraphLayoutResult, Diagnostic> LayoutParagraphWrapped(
+        FlowParagraph paragraph,
+        DocumentStyles styles,
+        double maxWidthPt,
+        double originXPt = 0.0,
+        int startingLineIndex = 0)
+    {
         ArgumentNullException.ThrowIfNull(paragraph);
         ArgumentNullException.ThrowIfNull(styles);
+
+        if (double.IsNaN(maxWidthPt) || maxWidthPt <= 0.0)
+        {
+            return Result.Fail<ParagraphLayoutResult>(
+                DiagnosticCodes.DocInvalidDimensions,
+                $"Max row width '{maxWidthPt}' must be positive or PositiveInfinity.",
+                paragraph.Id.Value);
+        }
+
+        return LayoutParagraphCore(
+            paragraph,
+            styles,
+            maxWidthPt,
+            originXPt,
+            startingLineIndex);
+    }
+
+    private Result<ParagraphLayoutResult, Diagnostic> LayoutParagraphCore(
+        FlowParagraph paragraph,
+        DocumentStyles styles,
+        double maxWidthPt,
+        double originXPt,
+        int startingLineIndex)
+    {
+        ArgumentNullException.ThrowIfNull(paragraph);
+        ArgumentNullException.ThrowIfNull(styles);
+
+        const double widthEpsilon = 1e-6;
+        const double rowSpacingPt = 4.0;
+        var isWidthConstrained = !double.IsPositiveInfinity(maxWidthPt);
 
         var paragraphStyle = styles.FindParagraphStyle(paragraph.ParagraphStyleId)
             ?? styles.FindParagraphStyle(styles.DefaultParagraphStyleId);
@@ -55,8 +135,8 @@ public sealed class SingleLineLayoutEngine
             ? styles.FindTextStyle(lsid)
             : null;
 
-        var allRuns = ImmutableArray.CreateBuilder<DisplayGlyphRun>();
-        var allFragments = ImmutableArray.CreateBuilder<LineFragment>();
+        var rows = ImmutableArray.CreateBuilder<WrappedRowLayout>();
+        var allHitTargets = ImmutableArray.CreateBuilder<HitTestTarget>();
         var diagnostics = ImmutableArray.CreateBuilder<Diagnostic>();
 
         var lineHeightMultiplier = paragraphStyle is not null && paragraphStyle.LineHeightMultiplier > 0.0
@@ -75,14 +155,14 @@ public sealed class SingleLineLayoutEngine
         SignId? previousSignId = null;
         var previousWasCluster = false;
         var hasItems = false;
+        var rowHasOverflow = false;
 
         var currentTopY = 0.0;
-        var firstRowBaselineYPt = 0.0;
         var hasFlushedAnyRow = false;
         var maxLineRight = originXPt;
         var maxLineBottom = defaultMusicStyle.FontSizePt;
 
-        void FlushRow(SoftLineBreak? trailingBreak)
+        void FlushRow(SoftLineBreak? trailingBreak, bool advanceToNextRow)
         {
             var rowMinTop = 0.0;
             var rowMaxBottom = defaultMusicStyle.FontSizePt;
@@ -98,14 +178,6 @@ public sealed class SingleLineLayoutEngine
             var normalizedRowRuns = ShiftRunsVertically(rowRuns, deltaY);
             var normalizedRowFragments = ShiftFragmentsVertically(rowFragments, deltaY);
 
-            allRuns.AddRange(normalizedRowRuns);
-            allFragments.AddRange(normalizedRowFragments);
-
-            if (!hasFlushedAnyRow)
-            {
-                firstRowBaselineYPt = rowAnchorY + textRunBaselineOffsetY;
-            }
-
             var rowRight = normalizedRowFragments.Length > 0
                 ? Math.Max(cursorX, normalizedRowFragments.Max(static f => f.BoundsPt.Right))
                 : originXPt;
@@ -116,23 +188,55 @@ public sealed class SingleLineLayoutEngine
             maxLineRight = Math.Max(maxLineRight, rowRight);
             maxLineBottom = hasFlushedAnyRow ? Math.Max(maxLineBottom, rowBottom) : rowBottom;
 
+            var finalRowFragments = normalizedRowFragments;
+            var rowHeight = Math.Max(rowBottom - currentTopY, minRowHeightPt);
+            var nextTopY = currentTopY + rowHeight + rowSpacingPt;
+
             if (trailingBreak is not null)
             {
-                var rowHeight = Math.Max(rowBottom - currentTopY, minRowHeightPt);
-                var nextTopY = currentTopY + rowHeight + 4.0;
                 var breakMarkerRect = new RectPt(rowRight, currentTopY, 4.0, Math.Max(12.0, rowHeight));
 
-                allFragments.Add(new LineFragment(
+                var breakFragment = new LineFragment(
                     LineFragmentKind.SoftLineBreak,
                     paragraph.Id,
                     trailingBreak.Id,
                     new PointPt(originXPt, nextTopY),
                     breakMarkerRect,
                     breakMarkerRect,
-                    0.0));
+                    0.0);
 
+                finalRowFragments = normalizedRowFragments.Add(breakFragment);
+                maxLineBottom = Math.Max(maxLineBottom, nextTopY + minRowHeightPt);
+            }
+
+            var rowBounds = new RectPt(
+                originXPt,
+                currentTopY,
+                Math.Max(0.0, rowRight - originXPt),
+                Math.Max(0.0, rowBottom - currentTopY));
+            var rowLine = new LineLayout(
+                startingLineIndex + rows.Count,
+                rowBounds,
+                deltaY + textRunBaselineOffsetY,
+                normalizedRowRuns);
+
+            rows.Add(new WrappedRowLayout(
+                rowLine,
+                finalRowFragments,
+                hasOverflow: rowHasOverflow,
+                endsWithSoftLineBreak: trailingBreak is not null));
+
+            foreach (var fragment in finalRowFragments)
+            {
+                allHitTargets.Add(new HitTestTarget(
+                    PageIndex: 0,
+                    BoundsPt: fragment.BoundsPt,
+                    CaretPosition: CaretPosition.AfterInline(fragment.BlockId, fragment.InlineId)));
+            }
+
+            if (trailingBreak is not null || advanceToNextRow)
+            {
                 currentTopY = nextTopY;
-                maxLineBottom = Math.Max(maxLineBottom, currentTopY + minRowHeightPt);
             }
 
             hasFlushedAnyRow = true;
@@ -143,6 +247,90 @@ public sealed class SingleLineLayoutEngine
             prevMinGapAfter = 0.0;
             previousWasCluster = false;
             hasItems = false;
+            rowHasOverflow = false;
+        }
+
+        void EnsureNonOverflowRow()
+        {
+            if (rowHasOverflow && hasItems)
+            {
+                FlushRow(trailingBreak: null, advanceToNextRow: true);
+            }
+        }
+
+        void RecordOverflow(InlineId inlineId, string kindLabel, double actualWidthPt)
+        {
+            rowHasOverflow = true;
+            diagnostics.Add(Diagnostic.Warning(
+                DiagnosticCodes.LayoutLineOverflow,
+                $"Inline '{inlineId.Value}' ({kindLabel}) width {actualWidthPt:F2}pt exceeds max row width {maxWidthPt:F2}pt and was kept on its own row at authored size.",
+                inlineId.Value));
+        }
+
+        double ComputeTextRunOriginX(double leftOverhang, double fontSizePt)
+        {
+            if (!hasItems)
+            {
+                return originXPt + leftOverhang;
+            }
+
+            if (previousWasCluster)
+            {
+                var textGap = Math.Max(prevMinGapAfter, 0.20 * fontSizePt);
+                return Math.Max(
+                    cursorX + textGap,
+                    prevRightExtent + textGap + leftOverhang);
+            }
+
+            return cursorX;
+        }
+
+        void CommitTextSlice(
+            TextRun textRun,
+            TextStyle textStyle,
+            ResolvedFontRef effectiveFont,
+            ShapedTextResult shaped,
+            double itemOriginX,
+            int graphemeStartOffset)
+        {
+            var displayGlyphs = ImmutableArray.CreateBuilder<DisplayGlyph>(shaped.Glyphs.Length);
+            var penX = itemOriginX;
+            foreach (var sg in shaped.Glyphs)
+            {
+                displayGlyphs.Add(new DisplayGlyph(
+                    sg.GlyphId,
+                    new PointPt(penX + sg.OffsetXPt, textRunBaselineOffsetY + sg.OffsetYPt),
+                    sg.AdvanceXPt));
+                penX += sg.AdvanceXPt;
+            }
+
+            var runBounds = TranslateRect(shaped.BoundingBoxPt, itemOriginX, textRunBaselineOffsetY);
+            rowRuns.Add(new DisplayGlyphRun(
+                paragraph.Id,
+                textRun.Id,
+                effectiveFont,
+                textStyle.ColorHex,
+                new PointPt(itemOriginX, textRunBaselineOffsetY),
+                displayGlyphs.MoveToImmutable(),
+                runBounds));
+
+            rowFragments.Add(new LineFragment(
+                LineFragmentKind.TextRun,
+                paragraph.Id,
+                textRun.Id,
+                new PointPt(itemOriginX, textRunBaselineOffsetY),
+                runBounds,
+                runBounds,
+                shaped.TotalAdvancePt,
+                shapedText: shaped,
+                graphemeLength: shaped.GraphemeToFirstGlyphIndex.Length,
+                graphemeStartOffset: graphemeStartOffset));
+
+            cursorX = itemOriginX + shaped.TotalAdvancePt;
+            prevRightExtent = Math.Max(runBounds.Right, cursorX);
+            prevMinGapAfter = 0.0;
+            previousWasCluster = false;
+            hasItems = true;
         }
 
         foreach (var inline in paragraph.Inlines)
@@ -151,6 +339,8 @@ public sealed class SingleLineLayoutEngine
             {
                 case NeumeCluster cluster:
                 {
+                    EnsureNonOverflowRow();
+
                     var musicStyle = cluster.MusicStyleId is { } msid
                         ? styles.FindMusicStyle(msid) ?? defaultMusicStyle
                         : defaultMusicStyle;
@@ -161,7 +351,7 @@ public sealed class SingleLineLayoutEngine
                     var composedResult = _clusterComposer.Compose(cluster, musicStyle, clusterLyricsStyle, previousSignId);
                     if (composedResult.IsFailure)
                     {
-                        return Result.Fail<SingleLineLayoutResult>(composedResult.Error);
+                        return Result.Fail<ParagraphLayoutResult>(composedResult.Error);
                     }
 
                     var composed = composedResult.Value;
@@ -170,19 +360,37 @@ public sealed class SingleLineLayoutEngine
                     var extraBefore = cluster.VisualOverrides.ExtraSpaceBeforeEm * musicStyle.FontSizePt;
                     var extraAfter = cluster.VisualOverrides.ExtraSpaceAfterEm * musicStyle.FontSizePt;
 
-                    double itemOriginX;
-                    if (!hasItems)
+                    double ComputeClusterOriginX()
                     {
-                        itemOriginX = originXPt + composed.LeftOverhangPt + extraBefore;
-                    }
-                    else
-                    {
+                        if (!hasItems)
+                        {
+                            return originXPt + composed.LeftOverhangPt + extraBefore;
+                        }
+
                         var effectiveGap = previousWasCluster
                             ? prevMinGapAfter
                             : Math.Max(prevMinGapAfter, 0.25 * musicStyle.FontSizePt);
-                        itemOriginX = Math.Max(
+                        return Math.Max(
                             cursorX + effectiveGap + extraBefore,
                             prevRightExtent + effectiveGap + composed.LeftOverhangPt + extraBefore);
+                    }
+
+                    double ComputeClusterActualRight(double candidateOriginX)
+                    {
+                        var candidateCursorX = candidateOriginX + composed.AdvanceWidthPt + extraAfter;
+                        var candidateOverhangRight = candidateOriginX + composed.AdvanceWidthPt + composed.RightOverhangPt;
+                        var candidateCombinedRight = candidateOriginX + composed.CombinedBoundsPt.Right;
+                        return Math.Max(candidateCombinedRight, Math.Max(candidateOverhangRight, candidateCursorX));
+                    }
+
+                    var itemOriginX = ComputeClusterOriginX();
+                    var actualRight = ComputeClusterActualRight(itemOriginX);
+
+                    if (isWidthConstrained && hasItems && (actualRight - originXPt) > maxWidthPt + widthEpsilon)
+                    {
+                        FlushRow(trailingBreak: null, advanceToNextRow: true);
+                        itemOriginX = ComputeClusterOriginX();
+                        actualRight = ComputeClusterActualRight(itemOriginX);
                     }
 
                     EmitComposedClusterRuns(
@@ -208,11 +416,19 @@ public sealed class SingleLineLayoutEngine
                     previousSignId = cluster.BaseSignId;
                     previousWasCluster = true;
                     hasItems = true;
+
+                    if (isWidthConstrained && (actualRight - originXPt) > maxWidthPt + widthEpsilon)
+                    {
+                        RecordOverflow(cluster.Id, "NeumeCluster", actualRight - originXPt);
+                    }
+
                     break;
                 }
 
                 case TextRun textRun:
                 {
+                    EnsureNonOverflowRow();
+
                     var textStyle = styles.FindTextStyle(textRun.TextStyleId) ?? defaultTextStyle;
                     var resolvedTextResult = _fontResolver.ResolveTextFont(
                         textStyle.FontFamily,
@@ -222,101 +438,226 @@ public sealed class SingleLineLayoutEngine
                         textStyle.Language);
                     if (resolvedTextResult.IsFailure)
                     {
-                        return Result.Fail<SingleLineLayoutResult>(resolvedTextResult.Error);
+                        return Result.Fail<ParagraphLayoutResult>(resolvedTextResult.Error);
                     }
 
                     var resolvedText = resolvedTextResult.Value;
                     diagnostics.AddRange(resolvedText.Diagnostics);
 
-                    var shapedResult = _textShaper.Shape(textRun.Text, resolvedText.EffectiveFont, textStyle.Language);
-                    if (shapedResult.IsFailure)
+                    if (!isWidthConstrained)
                     {
-                        return Result.Fail<SingleLineLayoutResult>(shapedResult.Error);
+                        var shapedResult = _textShaper.Shape(textRun.Text, resolvedText.EffectiveFont, textStyle.Language);
+                        if (shapedResult.IsFailure)
+                        {
+                            return Result.Fail<ParagraphLayoutResult>(shapedResult.Error);
+                        }
+
+                        var shaped = shapedResult.Value;
+                        var leftOverhang = Math.Max(0.0, -shaped.BoundingBoxPt.Left);
+                        var itemOriginX = ComputeTextRunOriginX(leftOverhang, textStyle.FontSizePt);
+                        CommitTextSlice(textRun, textStyle, resolvedText.EffectiveFont, shaped, itemOriginX, graphemeStartOffset: 0);
+                        break;
                     }
 
-                    var shaped = shapedResult.Value;
-                    var leftOverhang = Math.Max(0.0, -shaped.BoundingBoxPt.Left);
+                    var segments = TextBreakScanner.Segment(textRun.Text);
+                    if (segments.IsEmpty)
+                    {
+                        var shapedResult = _textShaper.Shape(textRun.Text, resolvedText.EffectiveFont, textStyle.Language);
+                        if (shapedResult.IsFailure)
+                        {
+                            return Result.Fail<ParagraphLayoutResult>(shapedResult.Error);
+                        }
 
-                    double itemOriginX;
-                    if (!hasItems)
-                    {
-                        itemOriginX = originXPt + leftOverhang;
-                    }
-                    else if (previousWasCluster)
-                    {
-                        var textGap = Math.Max(prevMinGapAfter, 0.20 * textStyle.FontSizePt);
-                        itemOriginX = Math.Max(
-                            cursorX + textGap,
-                            prevRightExtent + textGap + leftOverhang);
-                    }
-                    else
-                    {
-                        itemOriginX = cursorX;
+                        var shaped = shapedResult.Value;
+                        var leftOverhang = Math.Max(0.0, -shaped.BoundingBoxPt.Left);
+                        var itemOriginX = ComputeTextRunOriginX(leftOverhang, textStyle.FontSizePt);
+                        CommitTextSlice(textRun, textStyle, resolvedText.EffectiveFont, shaped, itemOriginX, graphemeStartOffset: 0);
+                        break;
                     }
 
-                    var displayGlyphs = ImmutableArray.CreateBuilder<DisplayGlyph>(shaped.Glyphs.Length);
-                    var penX = itemOriginX;
-                    foreach (var sg in shaped.Glyphs)
+                    Result<(ShapedTextResult Shaped, double ItemOriginX, double VisibleRightPt), Diagnostic> MeasureRange(
+                        int startSegIndex,
+                        int endSegIndex)
                     {
-                        displayGlyphs.Add(new DisplayGlyph(
-                            sg.GlyphId,
-                            new PointPt(penX + sg.OffsetXPt, textRunBaselineOffsetY + sg.OffsetYPt),
-                            sg.AdvanceXPt));
-                        penX += sg.AdvanceXPt;
+                        var startSeg = segments[startSegIndex];
+                        var endSeg = segments[endSegIndex];
+                        var utf16Len = (endSeg.Utf16Start + endSeg.Utf16Length) - startSeg.Utf16Start;
+                        var sliceText = textRun.Text.Substring(startSeg.Utf16Start, utf16Len);
+
+                        var shapedResult = _textShaper.Shape(sliceText, resolvedText.EffectiveFont, textStyle.Language);
+                        if (shapedResult.IsFailure)
+                        {
+                            return Result.Fail<(ShapedTextResult, double, double)>(shapedResult.Error);
+                        }
+
+                        var shaped = shapedResult.Value;
+                        var leftOverhang = Math.Max(0.0, -shaped.BoundingBoxPt.Left);
+                        var candidateOriginX = ComputeTextRunOriginX(leftOverhang, textStyle.FontSizePt);
+
+                        var totalGraphemes = (endSeg.GraphemeStart + endSeg.GraphemeLength) - startSeg.GraphemeStart;
+                        var trimmedGraphemes = (endSeg.GraphemeStart + endSeg.TrimmedGraphemeLength) - startSeg.GraphemeStart;
+                        var visibleRight = ComputeVisibleTextRightPt(
+                            shaped,
+                            candidateOriginX,
+                            totalGraphemes,
+                            trimmedGraphemes,
+                            endSeg.IsWhitespaceOnly && startSegIndex == endSegIndex);
+
+                        return Result.Ok((shaped, candidateOriginX, visibleRight));
                     }
 
-                    var runBounds = TranslateRect(shaped.BoundingBoxPt, itemOriginX, textRunBaselineOffsetY);
-                    rowRuns.Add(new DisplayGlyphRun(
-                        paragraph.Id,
-                        textRun.Id,
-                        resolvedText.EffectiveFont,
-                        textStyle.ColorHex,
-                        new PointPt(itemOriginX, textRunBaselineOffsetY),
-                        displayGlyphs.MoveToImmutable(),
-                        runBounds));
+                    var segIdx = 0;
+                    while (segIdx < segments.Length)
+                    {
+                        EnsureNonOverflowRow();
 
-                    rowFragments.Add(new LineFragment(
-                        LineFragmentKind.TextRun,
-                        paragraph.Id,
-                        textRun.Id,
-                        new PointPt(itemOriginX, textRunBaselineOffsetY),
-                        runBounds,
-                        runBounds,
-                        shaped.TotalAdvancePt,
-                        shapedText: shaped,
-                        graphemeLength: shaped.GraphemeToFirstGlyphIndex.Length));
+                        var lastIdx = segments.Length - 1;
+                        var fullRemainingResult = MeasureRange(segIdx, lastIdx);
+                        if (fullRemainingResult.IsFailure)
+                        {
+                            return Result.Fail<ParagraphLayoutResult>(fullRemainingResult.Error);
+                        }
 
-                    cursorX = itemOriginX + shaped.TotalAdvancePt;
-                    prevRightExtent = Math.Max(runBounds.Right, cursorX);
-                    prevMinGapAfter = 0.0;
-                    previousWasCluster = false;
-                    hasItems = true;
+                        var fullRemaining = fullRemainingResult.Value;
+                        if ((fullRemaining.VisibleRightPt - originXPt) <= maxWidthPt + widthEpsilon)
+                        {
+                            CommitTextSlice(
+                                textRun,
+                                textStyle,
+                                resolvedText.EffectiveFont,
+                                fullRemaining.Shaped,
+                                fullRemaining.ItemOriginX,
+                                segments[segIdx].GraphemeStart);
+                            break;
+                        }
+
+                        var minAtomicEndIdx = segIdx;
+                        if (!hasItems && segments[segIdx].IsWhitespaceOnly && segIdx + 1 < segments.Length)
+                        {
+                            minAtomicEndIdx = segIdx + 1;
+                        }
+
+                        var bestEndIdx = -1;
+                        ShapedTextResult? bestShaped = null;
+                        var bestOriginX = 0.0;
+
+                        for (var endIdx = minAtomicEndIdx; endIdx < lastIdx; endIdx++)
+                        {
+                            var candidateResult = MeasureRange(segIdx, endIdx);
+                            if (candidateResult.IsFailure)
+                            {
+                                return Result.Fail<ParagraphLayoutResult>(candidateResult.Error);
+                            }
+
+                            var candidate = candidateResult.Value;
+                            if ((candidate.VisibleRightPt - originXPt) <= maxWidthPt + widthEpsilon)
+                            {
+                                bestEndIdx = endIdx;
+                                bestShaped = candidate.Shaped;
+                                bestOriginX = candidate.ItemOriginX;
+                            }
+                            else
+                            {
+                                break;
+                            }
+                        }
+
+                        if (bestEndIdx >= segIdx && bestShaped is not null)
+                        {
+                            CommitTextSlice(
+                                textRun,
+                                textStyle,
+                                resolvedText.EffectiveFont,
+                                bestShaped,
+                                bestOriginX,
+                                segments[segIdx].GraphemeStart);
+
+                            segIdx = bestEndIdx + 1;
+                            if (segIdx < segments.Length)
+                            {
+                                FlushRow(trailingBreak: null, advanceToNextRow: true);
+                            }
+
+                            continue;
+                        }
+
+                        if (hasItems)
+                        {
+                            FlushRow(trailingBreak: null, advanceToNextRow: true);
+                            continue;
+                        }
+
+                        var atomicResult = MeasureRange(segIdx, minAtomicEndIdx);
+                        if (atomicResult.IsFailure)
+                        {
+                            return Result.Fail<ParagraphLayoutResult>(atomicResult.Error);
+                        }
+
+                        var atomic = atomicResult.Value;
+                        CommitTextSlice(
+                            textRun,
+                            textStyle,
+                            resolvedText.EffectiveFont,
+                            atomic.Shaped,
+                            atomic.ItemOriginX,
+                            segments[segIdx].GraphemeStart);
+
+                        if ((atomic.VisibleRightPt - originXPt) > maxWidthPt + widthEpsilon)
+                        {
+                            RecordOverflow(textRun.Id, "TextRun", atomic.VisibleRightPt - originXPt);
+                        }
+
+                        segIdx = minAtomicEndIdx + 1;
+                        if (segIdx < segments.Length)
+                        {
+                            FlushRow(trailingBreak: null, advanceToNextRow: true);
+                        }
+                    }
+
                     break;
                 }
 
                 case MartyriaNode martyria:
                 {
+                    EnsureNonOverflowRow();
+
                     var musicStyle = styles.FindMusicStyle(martyria.MusicStyleId) ?? defaultMusicStyle;
                     var composedResult = _clusterComposer.ComposeMartyria(martyria, musicStyle);
                     if (composedResult.IsFailure)
                     {
-                        return Result.Fail<SingleLineLayoutResult>(composedResult.Error);
+                        return Result.Fail<ParagraphLayoutResult>(composedResult.Error);
                     }
 
                     var composed = composedResult.Value;
                     diagnostics.AddRange(composed.Diagnostics);
 
-                    double itemOriginX;
-                    if (!hasItems)
+                    double ComputeMartyriaOriginX()
                     {
-                        itemOriginX = originXPt + composed.LeftOverhangPt;
-                    }
-                    else
-                    {
+                        if (!hasItems)
+                        {
+                            return originXPt + composed.LeftOverhangPt;
+                        }
+
                         var gap = Math.Max(prevMinGapAfter, 0.25 * musicStyle.FontSizePt);
-                        itemOriginX = Math.Max(
+                        return Math.Max(
                             cursorX + gap,
                             prevRightExtent + gap + composed.LeftOverhangPt);
+                    }
+
+                    double ComputeMartyriaActualRight(double candidateOriginX)
+                    {
+                        var candidateCursorX = candidateOriginX + composed.AdvanceWidthPt;
+                        return Math.Max(candidateOriginX + composed.CombinedBoundsPt.Right, candidateCursorX);
+                    }
+
+                    var itemOriginX = ComputeMartyriaOriginX();
+                    var actualRight = ComputeMartyriaActualRight(itemOriginX);
+
+                    if (isWidthConstrained && hasItems && (actualRight - originXPt) > maxWidthPt + widthEpsilon)
+                    {
+                        FlushRow(trailingBreak: null, advanceToNextRow: true);
+                        itemOriginX = ComputeMartyriaOriginX();
+                        actualRight = ComputeMartyriaActualRight(itemOriginX);
                     }
 
                     EmitComposedClusterRuns(
@@ -342,16 +683,34 @@ public sealed class SingleLineLayoutEngine
                     previousSignId = martyria.NoteSignId;
                     previousWasCluster = true;
                     hasItems = true;
+
+                    if (isWidthConstrained && (actualRight - originXPt) > maxWidthPt + widthEpsilon)
+                    {
+                        RecordOverflow(martyria.Id, "Martyria", actualRight - originXPt);
+                    }
+
                     break;
                 }
 
                 case InlineImage image:
                 {
+                    EnsureNonOverflowRow();
+
                     var widthPt = Math.Max(1.0, image.WidthPt);
                     var heightPt = Math.Max(1.0, image.HeightPt);
+
                     var itemOriginX = hasItems
                         ? Math.Max(cursorX + 4.0, prevRightExtent + 4.0)
                         : originXPt;
+                    var actualRight = itemOriginX + widthPt;
+
+                    if (isWidthConstrained && hasItems && (actualRight - originXPt) > maxWidthPt + widthEpsilon)
+                    {
+                        FlushRow(trailingBreak: null, advanceToNextRow: true);
+                        itemOriginX = originXPt;
+                        actualRight = itemOriginX + widthPt;
+                    }
+
                     var imageBounds = new RectPt(itemOriginX, -heightPt, widthPt, heightPt);
 
                     rowFragments.Add(new LineFragment(
@@ -369,12 +728,18 @@ public sealed class SingleLineLayoutEngine
                     prevMinGapAfter = 0.0;
                     previousWasCluster = false;
                     hasItems = true;
+
+                    if (isWidthConstrained && (actualRight - originXPt) > maxWidthPt + widthEpsilon)
+                    {
+                        RecordOverflow(image.Id, "InlineImage", actualRight - originXPt);
+                    }
+
                     break;
                 }
 
                 case SoftLineBreak softBreak:
                 {
-                    FlushRow(softBreak);
+                    FlushRow(softBreak, advanceToNextRow: true);
                     break;
                 }
             }
@@ -382,27 +747,45 @@ public sealed class SingleLineLayoutEngine
 
         if (!hasFlushedAnyRow || rowFragments.Count > 0)
         {
-            FlushRow(trailingBreak: null);
+            FlushRow(trailingBreak: null, advanceToNextRow: false);
         }
 
-        var normalizedRuns = allRuns.ToImmutable();
-        var normalizedFragments = allFragments.ToImmutable();
+        var paragraphBounds = new RectPt(originXPt, 0.0, Math.Max(0.0, maxLineRight - originXPt), maxLineBottom);
 
-        var lineBounds = new RectPt(originXPt, 0.0, Math.Max(0.0, maxLineRight - originXPt), maxLineBottom);
-        var line = new LineLayout(lineIndex, lineBounds, firstRowBaselineYPt, normalizedRuns);
-
-        var hitTargets = normalizedFragments
-            .Select(static f => new HitTestTarget(
-                PageIndex: 0,
-                BoundsPt: f.BoundsPt,
-                CaretPosition: CaretPosition.AfterInline(f.BlockId, f.InlineId)))
-            .ToImmutableArray();
-
-        return Result.Ok(new SingleLineLayoutResult(
-            line,
-            normalizedFragments,
-            new HitTestIndex(hitTargets),
+        return Result.Ok(new ParagraphLayoutResult(
+            paragraph.Id,
+            paragraphBounds,
+            maxWidthPt,
+            rows.ToImmutable(),
+            new HitTestIndex(allHitTargets.ToImmutable()),
             diagnostics.ToImmutable()));
+    }
+
+    private static double ComputeVisibleTextRightPt(
+        ShapedTextResult shaped,
+        double itemOriginX,
+        int totalGraphemes,
+        int trimmedGraphemes,
+        bool isWhitespaceOnly)
+    {
+        if (isWhitespaceOnly || trimmedGraphemes >= totalGraphemes)
+        {
+            return Math.Max(itemOriginX + shaped.BoundingBoxPt.Right, itemOriginX + shaped.TotalAdvancePt);
+        }
+
+        var clampedTrimmed = Math.Clamp(trimmedGraphemes, 0, shaped.GraphemeToFirstGlyphIndex.Length);
+        var trimmedAdvancePt = ShapedTextMetrics.GetCaretXPt(shaped, clampedTrimmed);
+        var maxTrimmedInkRight = trimmedAdvancePt;
+
+        foreach (var glyph in shaped.Glyphs)
+        {
+            if (glyph.GraphemeClusterIndex < clampedTrimmed && glyph.BoundsPt.Right > maxTrimmedInkRight)
+            {
+                maxTrimmedInkRight = glyph.BoundsPt.Right;
+            }
+        }
+
+        return itemOriginX + maxTrimmedInkRight;
     }
 
     private static void EmitComposedClusterRuns(

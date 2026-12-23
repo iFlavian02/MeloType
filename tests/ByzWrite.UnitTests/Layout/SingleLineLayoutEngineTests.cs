@@ -2,8 +2,10 @@ using System.Collections.Immutable;
 using ByzWrite.Core.Documents;
 using ByzWrite.Core.Fonts;
 using ByzWrite.Core.Results;
+using ByzWrite.Core.Validation;
 using ByzWrite.Layout.Composition;
 using ByzWrite.Layout.Contracts;
+using ByzWrite.Layout.HitTesting;
 using ByzWrite.Layout.Lines;
 using Xunit;
 
@@ -151,6 +153,261 @@ public sealed class SingleLineLayoutEngineTests
         Assert.Equal(neumeFragment.CoreBoundsPt.Bottom, textFragment.OriginPt.Y, 6);
         Assert.Equal(textOnlyResult.Line.BaselineYPt, mixedResult.Line.BaselineYPt, 6);
         Assert.Equal(textOnlyResult.Fragments[0].OriginPt.Y, textFragment.OriginPt.Y, 6);
+    }
+
+    [Fact]
+    public void Wrapped_unconstrained_matches_legacy_single_line_geometry()
+    {
+        var engine = CreateEngine();
+        var styles = DocumentStyles.CreateDefault();
+
+        var para = new FlowParagraph(
+            ParaId,
+            DocumentStyles.BuiltinParagraphStyleId,
+            inlines:
+            [
+                new TextRun(new InlineId("inl_t0"), "Glas 1: ", DocumentStyles.BuiltinTextStyleId),
+                new NeumeCluster(
+                    new InlineId("inl_c1"),
+                    Sec1,
+                    new SignId("neume.oligon"),
+                    [new SignComponent(new ComponentId("cmp_1"), new SignId("time.klasma"), SemanticRole.AttachedComponent, AnchorRole.Above)],
+                    lyrics: new LyricsAttachment("Doamne")),
+                new SoftLineBreak(new InlineId("inl_br")),
+                new NeumeCluster(new InlineId("inl_c2"), Sec1, new SignId("neume.petaste"), lyrics: new LyricsAttachment("miluiește")),
+                new TextRun(new InlineId("inl_t1"), " amen.", DocumentStyles.BuiltinTextStyleId),
+            ]);
+
+        var legacy = engine.LayoutParagraph(para, styles, originXPt: 12.0, lineIndex: 3).Value;
+        var wrapped = engine.LayoutParagraphWrapped(para, styles, double.PositiveInfinity, originXPt: 12.0, startingLineIndex: 3).Value;
+
+        Assert.Equal(2, wrapped.Rows.Length);
+        Assert.Equal(3, wrapped.Rows[0].Line.LineIndex);
+        Assert.Equal(4, wrapped.Rows[1].Line.LineIndex);
+        Assert.True(wrapped.Rows[0].EndsWithSoftLineBreak);
+        Assert.False(wrapped.Rows[1].EndsWithSoftLineBreak);
+
+        Assert.Equal(legacy.Line.BoundsPt, wrapped.BoundsPt);
+        Assert.Equal(legacy.Line.BaselineYPt, wrapped.Rows[0].Line.BaselineYPt, 6);
+
+        var flatFragments = wrapped.Rows.SelectMany(static r => r.Fragments).ToImmutableArray();
+        Assert.Equal(legacy.Fragments.Length, flatFragments.Length);
+        for (var i = 0; i < legacy.Fragments.Length; i++)
+        {
+            Assert.Equal(legacy.Fragments[i].InlineId, flatFragments[i].InlineId);
+            Assert.Equal(legacy.Fragments[i].OriginPt, flatFragments[i].OriginPt);
+            Assert.Equal(legacy.Fragments[i].BoundsPt, flatFragments[i].BoundsPt);
+            Assert.Equal(legacy.Fragments[i].CoreBoundsPt, flatFragments[i].CoreBoundsPt);
+        }
+
+        var flatRuns = wrapped.Rows.SelectMany(static r => r.Line.GlyphRuns).ToImmutableArray();
+        Assert.Equal(legacy.Line.GlyphRuns.Length, flatRuns.Length);
+        for (var i = 0; i < legacy.Line.GlyphRuns.Length; i++)
+        {
+            Assert.Equal(legacy.Line.GlyphRuns[i].BoundsPt, flatRuns[i].BoundsPt);
+            Assert.Equal(legacy.Line.GlyphRuns[i].OriginPt, flatRuns[i].OriginPt);
+        }
+    }
+
+    [Fact]
+    public void Wrapped_breaks_at_permitted_boundaries_preserving_grapheme_spans_ids_and_manual_offsets()
+    {
+        var engine = CreateEngine();
+        var styles = DocumentStyles.CreateDefault();
+
+        var textId = new InlineId("inl_text_long");
+        var text = "alpha beta-gamma delta\u00A0epsilon zeta";
+        var clusterId = new InlineId("inl_c_offset");
+        var compId = new ComponentId("cmp_klasma");
+        var breakId = new InlineId("inl_soft_break");
+
+        var cluster = new NeumeCluster(
+            clusterId,
+            Sec1,
+            new SignId("neume.petaste"),
+            [new SignComponent(compId, new SignId("time.klasma"), SemanticRole.AttachedComponent, AnchorRole.Above)],
+            lyrics: new LyricsAttachment("miluiește"),
+            isonChange: IsonChange.Set(PitchDescriptor.Ni, new SignId("ison.ni")),
+            visualOverrides: new VisualOverrides(
+                baseOffsetEm: new OffsetEm(0.1, 0.0),
+                lyricsOffsetEm: new OffsetEm(0.05, 0.0),
+                extraSpaceBeforeEm: 0.2,
+                extraSpaceAfterEm: 0.2));
+
+        var para = new FlowParagraph(
+            ParaId,
+            DocumentStyles.BuiltinParagraphStyleId,
+            inlines:
+            [
+                new TextRun(textId, text, DocumentStyles.BuiltinTextStyleId),
+                cluster,
+                new SoftLineBreak(breakId),
+                new TextRun(new InlineId("inl_after"), "after break", DocumentStyles.BuiltinTextStyleId),
+            ]);
+
+        var wrappedResult = engine.LayoutParagraphWrapped(para, styles, maxWidthPt: 110.0);
+        Assert.True(wrappedResult.IsSuccess);
+        var wrapped = wrappedResult.Value;
+
+        Assert.True(wrapped.Rows.Length >= 4);
+        Assert.DoesNotContain(wrapped.Diagnostics, static d => d.Code == DiagnosticCodes.LayoutLineOverflow);
+
+        // Verify deterministic row ordering and vertical progression.
+        for (var i = 0; i < wrapped.Rows.Length; i++)
+        {
+            Assert.Equal(i, wrapped.Rows[i].Line.LineIndex);
+            if (i > 0)
+            {
+                Assert.True(wrapped.Rows[i].Line.BoundsPt.Top > wrapped.Rows[i - 1].Line.BoundsPt.Bottom);
+            }
+        }
+
+        // Verify exact contiguous grapheme ranges for the wrapped TextRun.
+        var textFragments = wrapped.Rows
+            .SelectMany(static r => r.Fragments)
+            .Where(f => f.InlineId == textId)
+            .ToArray();
+        Assert.True(textFragments.Length >= 2);
+        Assert.Equal(0, textFragments[0].GraphemeStartOffset);
+        for (var i = 1; i < textFragments.Length; i++)
+        {
+            Assert.Equal(textFragments[i - 1].GraphemeEndOffset, textFragments[i].GraphemeStartOffset);
+        }
+
+        Assert.Equal(text.Length, textFragments[^1].GraphemeEndOffset);
+
+        // Verify non-breaking space stayed indivisible (delta\u00A0epsilon on a single fragment).
+        var nbspIndex = text.IndexOf('\u00A0');
+        Assert.Contains(textFragments, f => f.GraphemeStartOffset <= nbspIndex && f.GraphemeEndOffset > nbspIndex + 1);
+
+        // Verify musical IDs, component, ison, lyrics, and actual ink height are preserved on the cluster fragment.
+        var clusterFrag = Assert.Single(wrapped.Rows.SelectMany(static r => r.Fragments), f => f.InlineId == clusterId);
+        Assert.Equal(new SignId("neume.petaste"), clusterFrag.BaseSignId);
+        Assert.Equal(new SignId("ison.ni"), clusterFrag.IsonSignId);
+        Assert.Equal("miluiește", clusterFrag.LyricsText);
+        Assert.Single(clusterFrag.Components, c => c.ComponentId == compId);
+
+        // Verify LineHitTester uses GraphemeStartOffset on a wrapped TextRun fragment.
+        var secondSlice = textFragments[1];
+        var secondRow = wrapped.Rows.First(r => r.Fragments.Contains(secondSlice));
+        var rowAsSingleLine = new SingleLineLayoutResult(secondRow.Line, secondRow.Fragments, wrapped.HitTestIndex, wrapped.Diagnostics);
+        var hit = LineHitTester.HitTest(
+            rowAsSingleLine,
+            new PointPt(secondSlice.OriginPt.X + 7.0, secondSlice.BoundsPt.Top + 4.0));
+        Assert.NotNull(hit);
+        Assert.Equal(secondSlice.GraphemeStartOffset + 1, hit.GraphemeIndex);
+        Assert.Equal(CaretPosition.InText(ParaId, textId, secondSlice.GraphemeStartOffset + 1), hit.CaretPosition);
+    }
+
+    [Fact]
+    public void Wrapped_overwide_text_word_stays_on_own_line_with_diagnostic_and_continues()
+    {
+        var engine = CreateEngine();
+        var styles = DocumentStyles.CreateDefault();
+
+        var textId = new InlineId("inl_overwide_text");
+        var overwideWord = "supercalifragilisticexpialidocious";
+        var fullText = $"hi {overwideWord} end";
+        var trailingClusterId = new InlineId("inl_trailing_cluster");
+
+        var para = new FlowParagraph(
+            ParaId,
+            DocumentStyles.BuiltinParagraphStyleId,
+            inlines:
+            [
+                new TextRun(textId, fullText, DocumentStyles.BuiltinTextStyleId),
+                new NeumeCluster(trailingClusterId, Sec1, new SignId("neume.oligon"), lyrics: new LyricsAttachment("a")),
+            ]);
+
+        var wrapped = engine.LayoutParagraphWrapped(para, styles, maxWidthPt: 70.0).Value;
+
+        var overflowDiagnostics = wrapped.Diagnostics
+            .Where(static d => d.Code == DiagnosticCodes.LayoutLineOverflow)
+            .ToArray();
+        var overflowDiag = Assert.Single(overflowDiagnostics);
+        Assert.Equal(DiagnosticSeverity.Warning, overflowDiag.Severity);
+        Assert.Equal(textId.Value, overflowDiag.SourceId);
+        Assert.DoesNotContain(overwideWord, overflowDiag.Message, StringComparison.Ordinal);
+
+        var overflowRow = Assert.Single(wrapped.Rows, static r => r.HasOverflow);
+        var overflowFrag = Assert.Single(overflowRow.Fragments);
+        Assert.Equal(textId, overflowFrag.InlineId);
+        Assert.Equal(3, overflowFrag.GraphemeStartOffset);
+        Assert.Equal(overwideWord.Length + 1, overflowFrag.GraphemeLength);
+        Assert.Equal((overwideWord.Length + 1) * 7.0, overflowFrag.AdvanceWidthPt, 6);
+
+        // Preceding word is on row before, following word + cluster laid out on row after.
+        var overflowRowIndex = wrapped.Rows.IndexOf(overflowRow);
+        Assert.True(overflowRowIndex > 0);
+        Assert.True(overflowRowIndex < wrapped.Rows.Length - 1);
+        Assert.Contains(wrapped.Rows.Skip(overflowRowIndex + 1).SelectMany(static r => r.Fragments), f => f.InlineId == trailingClusterId);
+    }
+
+    [Fact]
+    public void Wrapped_overwide_neume_with_wide_syllable_stays_on_own_line_with_diagnostic_and_continues()
+    {
+        var engine = CreateEngine();
+        var styles = DocumentStyles.CreateDefault();
+
+        var firstId = new InlineId("inl_c1");
+        var wideId = new InlineId("inl_c_wide");
+        var afterId = new InlineId("inl_c3");
+        var afterTextId = new InlineId("inl_t_after");
+        var wideSyllable = "supercalifragilistic";
+
+        var wideCluster = new NeumeCluster(wideId, Sec1, new SignId("neume.oligon"), lyrics: new LyricsAttachment(wideSyllable));
+        var para = new FlowParagraph(
+            ParaId,
+            DocumentStyles.BuiltinParagraphStyleId,
+            inlines:
+            [
+                new NeumeCluster(firstId, Sec1, new SignId("neume.oligon"), lyrics: new LyricsAttachment("a")),
+                wideCluster,
+                new NeumeCluster(afterId, Sec1, new SignId("neume.oligon"), lyrics: new LyricsAttachment("b")),
+                new TextRun(afterTextId, "ok", DocumentStyles.BuiltinTextStyleId),
+            ]);
+
+        var singleClusterLegacy = engine.LayoutParagraph(
+            new FlowParagraph(ParaId, DocumentStyles.BuiltinParagraphStyleId, inlines: [wideCluster]),
+            styles).Value;
+
+        var wrapped = engine.LayoutParagraphWrapped(para, styles, maxWidthPt: 80.0).Value;
+
+        var overflowDiag = Assert.Single(wrapped.Diagnostics, static d => d.Code == DiagnosticCodes.LayoutLineOverflow);
+        Assert.Equal(DiagnosticSeverity.Warning, overflowDiag.Severity);
+        Assert.Equal(wideId.Value, overflowDiag.SourceId);
+        Assert.DoesNotContain(wideSyllable, overflowDiag.Message, StringComparison.Ordinal);
+
+        var overflowRow = Assert.Single(wrapped.Rows, static r => r.HasOverflow);
+        var overflowFrag = Assert.Single(overflowRow.Fragments);
+        Assert.Equal(wideId, overflowFrag.InlineId);
+
+        // Authored geometry preserved (same width and lyrics width as unconstrained single-cluster layout).
+        Assert.Equal(singleClusterLegacy.Fragments[0].BoundsPt.Width, overflowFrag.BoundsPt.Width, 6);
+        Assert.Equal(singleClusterLegacy.Fragments[0].LyricsBoundsPt!.Value.Width, overflowFrag.LyricsBoundsPt!.Value.Width, 6);
+
+        // Following content continues cleanly on subsequent row(s).
+        var overflowRowIndex = wrapped.Rows.IndexOf(overflowRow);
+        Assert.Equal(1, overflowRowIndex);
+        Assert.True(wrapped.Rows.Length >= 3);
+        var afterFragments = wrapped.Rows.Skip(overflowRowIndex + 1).SelectMany(static r => r.Fragments).ToArray();
+        Assert.Contains(afterFragments, f => f.InlineId == afterId);
+        Assert.Contains(afterFragments, f => f.InlineId == afterTextId);
+    }
+
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(-10.0)]
+    [InlineData(double.NaN)]
+    public void Wrapped_invalid_max_width_returns_diagnostic_failure(double invalidWidth)
+    {
+        var engine = CreateEngine();
+        var styles = DocumentStyles.CreateDefault();
+        var para = new FlowParagraph(ParaId, DocumentStyles.BuiltinParagraphStyleId, inlines: []);
+
+        var result = engine.LayoutParagraphWrapped(para, styles, invalidWidth);
+        Assert.True(result.IsFailure);
+        Assert.Equal(DiagnosticCodes.DocInvalidDimensions, result.Error.Code);
     }
 
     private static SingleLineLayoutEngine CreateEngine()

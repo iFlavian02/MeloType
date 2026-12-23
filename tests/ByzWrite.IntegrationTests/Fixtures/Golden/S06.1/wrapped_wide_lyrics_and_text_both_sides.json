@@ -1,0 +1,221 @@
+{
+  "fixture": "wrapped_wide_lyrics_and_text_both_sides",
+  "maxWidthPt": 150,
+  "paragraphBoundsPt": {
+    "x": 0,
+    "y": 0,
+    "width": 149.83,
+    "height": 174.302,
+    "right": 149.83,
+    "bottom": 174.302
+  },
+  "rows": [
+    {
+      "lineIndex": 0,
+      "baselineYPt": 30.218,
+      "boundsPt": {
+        "x": 0,
+        "y": 0,
+        "width": 124.062,
+        "height": 57.337,
+        "right": 124.062,
+        "bottom": 57.337
+      },
+      "hasOverflow": false,
+      "endsWithSoftLineBreak": false,
+      "glyphRunCount": 3,
+      "fragments": [
+        {
+          "kind": "TextRun",
+          "inlineId": "inl_w2_t_before",
+          "originXPt": 0,
+          "originYPt": 30.218,
+          "advanceWidthPt": 85.229,
+          "boundsPt": {
+            "x": 0.387,
+            "y": 22.58,
+            "width": 81.184,
+            "height": 9.99,
+            "right": 81.571,
+            "bottom": 32.57
+          },
+          "coreBoundsPt": {
+            "x": 0.387,
+            "y": 22.58,
+            "width": 81.184,
+            "height": 9.99,
+            "right": 81.571,
+            "bottom": 32.57
+          },
+          "graphemeStartOffset": 0,
+          "graphemeLength": 20,
+          "lyricsText": null
+        },
+        {
+          "kind": "NeumeCluster",
+          "inlineId": "inl_w2_c1",
+          "originXPt": 90.729,
+          "originYPt": 49.5,
+          "advanceWidthPt": 33.333,
+          "boundsPt": {
+            "x": 92.114,
+            "y": 26.447,
+            "width": 29.423,
+            "height": 30.889,
+            "right": 121.537,
+            "bottom": 57.337
+          },
+          "coreBoundsPt": {
+            "x": 92.114,
+            "y": 26.447,
+            "width": 29.423,
+            "height": 3.771,
+            "right": 121.537,
+            "bottom": 30.218
+          },
+          "graphemeStartOffset": 0,
+          "graphemeLength": 0,
+          "lyricsText": "Doam"
+        }
+      ]
+    },
+    {
+      "lineIndex": 1,
+      "baselineYPt": 91.554,
+      "boundsPt": {
+        "x": 0,
+        "y": 61.337,
+        "width": 149.83,
+        "height": 59.466,
+        "right": 149.83,
+        "bottom": 120.802
+      },
+      "hasOverflow": false,
+      "endsWithSoftLineBreak": false,
+      "glyphRunCount": 7,
+      "fragments": [
+        {
+          "kind": "NeumeCluster",
+          "inlineId": "inl_w2_c2",
+          "originXPt": 10.749,
+          "originYPt": 110.837,
+          "advanceWidthPt": 27.35,
+          "boundsPt": {
+            "x": 0,
+            "y": 67.879,
+            "width": 49.063,
+            "height": 52.924,
+            "right": 49.063,
+            "bottom": 120.802
+          },
+          "coreBoundsPt": {
+            "x": 12.403,
+            "y": 80.479,
+            "width": 24.256,
+            "height": 13.02,
+            "right": 36.659,
+            "bottom": 93.499
+          },
+          "graphemeStartOffset": 0,
+          "graphemeLength": 0,
+          "lyricsText": "miluie\u0219te-ne"
+        },
+        {
+          "kind": "NeumeCluster",
+          "inlineId": "inl_w2_c3",
+          "originXPt": 54.563,
+          "originYPt": 110.837,
+          "advanceWidthPt": 33.548,
+          "boundsPt": {
+            "x": 56.099,
+            "y": 82.907,
+            "width": 29.853,
+            "height": 37.768,
+            "right": 85.951,
+            "bottom": 120.675
+          },
+          "coreBoundsPt": {
+            "x": 56.099,
+            "y": 82.907,
+            "width": 29.853,
+            "height": 8.701,
+            "right": 85.951,
+            "bottom": 91.608
+          },
+          "graphemeStartOffset": 0,
+          "graphemeLength": 0,
+          "lyricsText": "pe"
+        },
+        {
+          "kind": "TextRun",
+          "inlineId": "inl_w2_t_after",
+          "originXPt": 93.61,
+          "originYPt": 91.554,
+          "advanceWidthPt": 56.219,
+          "boundsPt": {
+            "x": 96.258,
+            "y": 83.917,
+            "width": 50.553,
+            "height": 10.13,
+            "right": 146.811,
+            "bottom": 94.047
+          },
+          "coreBoundsPt": {
+            "x": 96.258,
+            "y": 83.917,
+            "width": 50.553,
+            "height": 10.13,
+            "right": 146.811,
+            "bottom": 94.047
+          },
+          "graphemeStartOffset": 0,
+          "graphemeLength": 14,
+          "lyricsText": null
+        }
+      ]
+    },
+    {
+      "lineIndex": 2,
+      "baselineYPt": 155.02,
+      "boundsPt": {
+        "x": 0,
+        "y": 124.802,
+        "width": 90.111,
+        "height": 49.5,
+        "right": 90.111,
+        "bottom": 174.302
+      },
+      "hasOverflow": false,
+      "endsWithSoftLineBreak": false,
+      "glyphRunCount": 1,
+      "fragments": [
+        {
+          "kind": "TextRun",
+          "inlineId": "inl_w2_t_after",
+          "originXPt": 0,
+          "originYPt": 155.02,
+          "advanceWidthPt": 90.111,
+          "boundsPt": {
+            "x": 0.537,
+            "y": 147.382,
+            "width": 88.795,
+            "height": 7.788,
+            "right": 89.332,
+            "bottom": 155.171
+          },
+          "coreBoundsPt": {
+            "x": 0.537,
+            "y": 147.382,
+            "width": 88.795,
+            "height": 7.788,
+            "right": 89.332,
+            "bottom": 155.171
+          },
+          "graphemeStartOffset": 14,
+          "graphemeLength": 19,
+          "lyricsText": null
+        }
+      ]
+    }
+  ]
+}

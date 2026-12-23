@@ -1,0 +1,238 @@
+{
+  "fixture": "wrapped_manual_break_and_permitted_boundaries",
+  "maxWidthPt": 160,
+  "paragraphBoundsPt": {
+    "x": 0,
+    "y": 0,
+    "width": 152.416,
+    "height": 217.7,
+    "right": 152.416,
+    "bottom": 217.7
+  },
+  "rows": [
+    {
+      "lineIndex": 0,
+      "baselineYPt": 30.218,
+      "boundsPt": {
+        "x": 0,
+        "y": 0,
+        "width": 152.416,
+        "height": 49.5,
+        "right": 152.416,
+        "bottom": 49.5
+      },
+      "hasOverflow": false,
+      "endsWithSoftLineBreak": false,
+      "glyphRunCount": 1,
+      "fragments": [
+        {
+          "kind": "TextRun",
+          "inlineId": "inl_w3_t1",
+          "originXPt": 0,
+          "originYPt": 30.218,
+          "advanceWidthPt": 152.416,
+          "boundsPt": {
+            "x": 0.688,
+            "y": 22.58,
+            "width": 148.709,
+            "height": 10.13,
+            "right": 149.397,
+            "bottom": 32.71
+          },
+          "coreBoundsPt": {
+            "x": 0.688,
+            "y": 22.58,
+            "width": 148.709,
+            "height": 10.13,
+            "right": 149.397,
+            "bottom": 32.71
+          },
+          "graphemeStartOffset": 0,
+          "graphemeLength": 37,
+          "lyricsText": null
+        }
+      ]
+    },
+    {
+      "lineIndex": 1,
+      "baselineYPt": 83.718,
+      "boundsPt": {
+        "x": 0,
+        "y": 53.5,
+        "width": 18.944,
+        "height": 49.5,
+        "right": 18.944,
+        "bottom": 103
+      },
+      "hasOverflow": false,
+      "endsWithSoftLineBreak": true,
+      "glyphRunCount": 1,
+      "fragments": [
+        {
+          "kind": "TextRun",
+          "inlineId": "inl_w3_t1",
+          "originXPt": 0,
+          "originYPt": 83.718,
+          "advanceWidthPt": 18.944,
+          "boundsPt": {
+            "x": 0.188,
+            "y": 76.08,
+            "width": 18.686,
+            "height": 7.788,
+            "right": 18.874,
+            "bottom": 83.868
+          },
+          "coreBoundsPt": {
+            "x": 0.188,
+            "y": 76.08,
+            "width": 18.686,
+            "height": 7.788,
+            "right": 18.874,
+            "bottom": 83.868
+          },
+          "graphemeStartOffset": 37,
+          "graphemeLength": 3,
+          "lyricsText": null
+        },
+        {
+          "kind": "SoftLineBreak",
+          "inlineId": "inl_w3_br",
+          "originXPt": 0,
+          "originYPt": 107,
+          "advanceWidthPt": 0,
+          "boundsPt": {
+            "x": 18.944,
+            "y": 53.5,
+            "width": 4,
+            "height": 49.5,
+            "right": 22.944,
+            "bottom": 103
+          },
+          "coreBoundsPt": {
+            "x": 18.944,
+            "y": 53.5,
+            "width": 4,
+            "height": 49.5,
+            "right": 22.944,
+            "bottom": 103
+          },
+          "graphemeStartOffset": 0,
+          "graphemeLength": 0,
+          "lyricsText": null
+        }
+      ]
+    },
+    {
+      "lineIndex": 2,
+      "baselineYPt": 137.218,
+      "boundsPt": {
+        "x": 0,
+        "y": 107,
+        "width": 146.035,
+        "height": 57.2,
+        "right": 146.035,
+        "bottom": 164.2
+      },
+      "hasOverflow": false,
+      "endsWithSoftLineBreak": false,
+      "glyphRunCount": 3,
+      "fragments": [
+        {
+          "kind": "NeumeCluster",
+          "inlineId": "inl_w3_c1",
+          "originXPt": 0,
+          "originYPt": 156.5,
+          "advanceWidthPt": 33.333,
+          "boundsPt": {
+            "x": 1.386,
+            "y": 133.447,
+            "width": 29.423,
+            "height": 30.753,
+            "right": 30.809,
+            "bottom": 164.2
+          },
+          "coreBoundsPt": {
+            "x": 1.386,
+            "y": 133.447,
+            "width": 29.423,
+            "height": 3.771,
+            "right": 30.809,
+            "bottom": 137.218
+          },
+          "graphemeStartOffset": 0,
+          "graphemeLength": 0,
+          "lyricsText": "A"
+        },
+        {
+          "kind": "TextRun",
+          "inlineId": "inl_w3_t2",
+          "originXPt": 38.833,
+          "originYPt": 137.218,
+          "advanceWidthPt": 107.202,
+          "boundsPt": {
+            "x": 39.225,
+            "y": 129.58,
+            "width": 103.791,
+            "height": 10.13,
+            "right": 143.016,
+            "bottom": 139.71
+          },
+          "coreBoundsPt": {
+            "x": 39.225,
+            "y": 129.58,
+            "width": 103.791,
+            "height": 10.13,
+            "right": 143.016,
+            "bottom": 139.71
+          },
+          "graphemeStartOffset": 0,
+          "graphemeLength": 24,
+          "lyricsText": null
+        }
+      ]
+    },
+    {
+      "lineIndex": 3,
+      "baselineYPt": 198.418,
+      "boundsPt": {
+        "x": 0,
+        "y": 168.2,
+        "width": 60.344,
+        "height": 49.5,
+        "right": 60.344,
+        "bottom": 217.7
+      },
+      "hasOverflow": false,
+      "endsWithSoftLineBreak": false,
+      "glyphRunCount": 1,
+      "fragments": [
+        {
+          "kind": "TextRun",
+          "inlineId": "inl_w3_t2",
+          "originXPt": 0,
+          "originYPt": 198.418,
+          "advanceWidthPt": 60.344,
+          "boundsPt": {
+            "x": 0.091,
+            "y": 190.78,
+            "width": 59.474,
+            "height": 9.469,
+            "right": 59.565,
+            "bottom": 200.249
+          },
+          "coreBoundsPt": {
+            "x": 0.091,
+            "y": 190.78,
+            "width": 59.474,
+            "height": 9.469,
+            "right": 59.565,
+            "bottom": 200.249
+          },
+          "graphemeStartOffset": 24,
+          "graphemeLength": 14,
+          "lyricsText": null
+        }
+      ]
+    }
+  ]
+}
