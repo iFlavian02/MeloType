@@ -1,0 +1,161 @@
+{
+  "pageCount": 2,
+  "diagnostics": [],
+  "pages": [
+    {
+      "pageIndex": 0,
+      "sizePt": {
+        "width": 595.28,
+        "height": 841.89
+      },
+      "contentBoundsPt": {
+        "x": 56.69,
+        "y": 56.69,
+        "width": 481.9,
+        "height": 728.51,
+        "right": 538.59,
+        "bottom": 785.2
+      },
+      "lineCount": 0,
+      "firstLineBoundsPt": null,
+      "lastLineBoundsPt": null,
+      "imageCount": 1,
+      "images": [
+        {
+          "kind": "DecorationBlock",
+          "blockId": "blk_spacer_top",
+          "inlineId": null,
+          "assetId": "ast_spacer",
+          "boundsPt": {
+            "x": 197.64,
+            "y": 56.69,
+            "width": 200,
+            "height": 650,
+            "right": 397.64,
+            "bottom": 706.69
+          }
+        }
+      ],
+      "anchorCount": 1,
+      "firstAnchors": [
+        {
+          "kind": "Decoration",
+          "pageIndex": 0,
+          "blockId": "blk_spacer_top",
+          "inlineId": null,
+          "musicSectionId": null,
+          "headingLevel": null,
+          "boundsPt": {
+            "x": 197.64,
+            "y": 56.69,
+            "width": 200,
+            "height": 650,
+            "right": 397.64,
+            "bottom": 706.69
+          }
+        }
+      ]
+    },
+    {
+      "pageIndex": 1,
+      "sizePt": {
+        "width": 595.28,
+        "height": 841.89
+      },
+      "contentBoundsPt": {
+        "x": 56.69,
+        "y": 56.69,
+        "width": 481.9,
+        "height": 728.51,
+        "right": 538.59,
+        "bottom": 785.2
+      },
+      "lineCount": 2,
+      "firstLineBoundsPt": {
+        "x": 56.69,
+        "y": 56.69,
+        "width": 84,
+        "height": 54,
+        "right": 140.69,
+        "bottom": 110.69
+      },
+      "lastLineBoundsPt": {
+        "x": 56.69,
+        "y": 114.69,
+        "width": 48,
+        "height": 62.4,
+        "right": 104.69,
+        "bottom": 177.09
+      },
+      "imageCount": 0,
+      "images": [],
+      "anchorCount": 4,
+      "firstAnchors": [
+        {
+          "kind": "Heading",
+          "pageIndex": 1,
+          "blockId": "blk_heading",
+          "inlineId": null,
+          "musicSectionId": null,
+          "headingLevel": 1,
+          "boundsPt": {
+            "x": 56.69,
+            "y": 56.69,
+            "width": 84,
+            "height": 54,
+            "right": 140.69,
+            "bottom": 110.69
+          }
+        },
+        {
+          "kind": "Block",
+          "pageIndex": 1,
+          "blockId": "blk_body_after_heading",
+          "inlineId": null,
+          "musicSectionId": null,
+          "headingLevel": null,
+          "boundsPt": {
+            "x": 56.69,
+            "y": 114.69,
+            "width": 48,
+            "height": 62.4,
+            "right": 104.69,
+            "bottom": 177.09
+          }
+        },
+        {
+          "kind": "MusicCluster",
+          "pageIndex": 1,
+          "blockId": "blk_body_after_heading",
+          "inlineId": "inl_c_h1",
+          "musicSectionId": "sec_1",
+          "headingLevel": null,
+          "boundsPt": {
+            "x": 56.69,
+            "y": 145.69,
+            "width": 28,
+            "height": 31.4,
+            "right": 84.69,
+            "bottom": 177.09
+          }
+        },
+        {
+          "kind": "MusicCluster",
+          "pageIndex": 1,
+          "blockId": "blk_body_after_heading",
+          "inlineId": "inl_c_h2",
+          "musicSectionId": "sec_1",
+          "headingLevel": null,
+          "boundsPt": {
+            "x": 90.69,
+            "y": 142.69,
+            "width": 14,
+            "height": 34.4,
+            "right": 104.69,
+            "bottom": 177.09
+          }
+        }
+      ]
+    }
+  ]
+}

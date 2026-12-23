@@ -39,7 +39,8 @@ public sealed record LineFragment
         ShapedTextResult? shapedText = null,
         int graphemeLength = 0,
         AssetId? assetId = null,
-        int graphemeStartOffset = 0)
+        int graphemeStartOffset = 0,
+        MusicSectionId? musicSectionId = null)
     {
         Kind = kind;
         BlockId = blockId;
@@ -58,6 +59,7 @@ public sealed record LineFragment
         GraphemeStartOffset = graphemeStartOffset;
         GraphemeLength = graphemeLength;
         AssetId = assetId;
+        MusicSectionId = musicSectionId;
     }
 
     public LineFragmentKind Kind { get; init; }
@@ -95,6 +97,8 @@ public sealed record LineFragment
     public int GraphemeEndOffset => GraphemeStartOffset + GraphemeLength;
 
     public AssetId? AssetId { get; init; }
+
+    public MusicSectionId? MusicSectionId { get; init; }
 }
 
 public sealed record WrappedRowLayout

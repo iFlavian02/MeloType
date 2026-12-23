@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using ByzWrite.Core.Documents;
 using ByzWrite.Layout.Contracts;
 using ByzWrite.Layout.Lines;
@@ -38,13 +39,53 @@ public static class LineHitTester
         bool snapToNearest = false)
     {
         ArgumentNullException.ThrowIfNull(layout);
+        return HitTestFragments(layout.Fragments, pointPt, snapToNearest);
+    }
 
-        if (layout.Fragments.IsEmpty)
+    public static LineHitTestResult? HitTest(
+        PageLayout page,
+        PointPt pagePointPt,
+        bool snapToNearest = false)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return HitTestFragments(page.Fragments, pagePointPt, snapToNearest);
+    }
+
+    /// <summary>
+    /// Resolves the visual caret rectangle in typographic points (<c>pt</c>) for a logical <see cref="CaretPosition"/>.
+    /// </summary>
+    public static RectPt ResolveCaretRectPt(SingleLineLayoutResult layout, CaretPosition caret)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(caret);
+        return ResolveCaretRectFromFragments(layout.Fragments, layout.Line.BoundsPt, caret);
+    }
+
+    /// <summary>
+    /// Resolves the visual caret rectangle in page-local typographic points (<c>pt</c>) for a logical <see cref="CaretPosition"/>.
+    /// </summary>
+    public static RectPt ResolveCaretRectPt(PageLayout page, CaretPosition caret)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(caret);
+
+        var fallback = page.ContentBoundsPt.Width > 0.0 || page.ContentBoundsPt.Height > 0.0
+            ? page.ContentBoundsPt
+            : new RectPt(0.0, 0.0, page.SizePt.Width, page.SizePt.Height);
+        return ResolveCaretRectFromFragments(page.Fragments, fallback, caret);
+    }
+
+    private static LineHitTestResult? HitTestFragments(
+        ImmutableArray<LineFragment> fragments,
+        PointPt pointPt,
+        bool snapToNearest)
+    {
+        if (fragments.IsEmpty)
         {
             return null;
         }
 
-        foreach (var fragment in layout.Fragments)
+        foreach (var fragment in fragments)
         {
             if (fragment.Kind is LineFragmentKind.NeumeCluster or LineFragmentKind.Martyria)
             {
@@ -69,7 +110,7 @@ public static class LineHitTester
             return null;
         }
 
-        var nearest = FindNearestFragment(layout.Fragments, pointPt);
+        var nearest = FindNearestFragment(fragments, pointPt);
         if (nearest.Kind == LineFragmentKind.TextRun)
         {
             return HitTestTextFragment(nearest, pointPt);
@@ -107,30 +148,27 @@ public static class LineHitTester
             SignId: nearest.BaseSignId);
     }
 
-    /// <summary>
-    /// Resolves the visual caret rectangle in typographic points (<c>pt</c>) for a logical <see cref="CaretPosition"/>.
-    /// </summary>
-    public static RectPt ResolveCaretRectPt(SingleLineLayoutResult layout, CaretPosition caret)
+    private static RectPt ResolveCaretRectFromFragments(
+        ImmutableArray<LineFragment> fragments,
+        RectPt fallbackBoundsPt,
+        CaretPosition caret)
     {
-        ArgumentNullException.ThrowIfNull(layout);
-        ArgumentNullException.ThrowIfNull(caret);
-
         const double caretWidthPt = 1.5;
 
-        if (layout.Fragments.IsEmpty)
+        if (fragments.IsEmpty)
         {
             return new RectPt(
-                layout.Line.BoundsPt.Left,
-                layout.Line.BoundsPt.Top,
+                fallbackBoundsPt.Left,
+                fallbackBoundsPt.Top,
                 caretWidthPt,
-                Math.Max(14.0, layout.Line.BoundsPt.Height));
+                Math.Max(14.0, fallbackBoundsPt.Height));
         }
 
         if (caret.InlineId is { } inlineId)
         {
             LineFragment? fallbackTextFragment = null;
 
-            foreach (var fragment in layout.Fragments)
+            foreach (var fragment in fragments)
             {
                 if (fragment.BlockId == caret.BlockId && fragment.InlineId == inlineId)
                 {
@@ -215,7 +253,7 @@ public static class LineHitTester
         LineFragment? blockMatch = null;
         if (caret.Boundary == InlineBoundary.Before)
         {
-            foreach (var fragment in layout.Fragments)
+            foreach (var fragment in fragments)
             {
                 if (fragment.BlockId == caret.BlockId)
                 {
@@ -224,22 +262,22 @@ public static class LineHitTester
                 }
             }
 
-            var target = blockMatch ?? layout.Fragments[0];
+            var target = blockMatch ?? fragments[0];
             var xPt = target.Kind == LineFragmentKind.TextRun ? target.BoundsPt.Left : target.CoreBoundsPt.Left;
             var rect = target.Kind == LineFragmentKind.TextRun ? target.BoundsPt : target.CoreBoundsPt;
             return new RectPt(xPt, rect.Top, caretWidthPt, Math.Max(14.0, rect.Height));
         }
 
-        for (var i = layout.Fragments.Length - 1; i >= 0; i--)
+        for (var i = fragments.Length - 1; i >= 0; i--)
         {
-            if (layout.Fragments[i].BlockId == caret.BlockId)
+            if (fragments[i].BlockId == caret.BlockId)
             {
-                blockMatch = layout.Fragments[i];
+                blockMatch = fragments[i];
                 break;
             }
         }
 
-        var endTarget = blockMatch ?? layout.Fragments[^1];
+        var endTarget = blockMatch ?? fragments[^1];
         if (endTarget.Kind == LineFragmentKind.SoftLineBreak)
         {
             return new RectPt(

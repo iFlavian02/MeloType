@@ -1,0 +1,172 @@
+{
+  "pageCount": 3,
+  "diagnostics": [
+    {
+      "code": "LAYOUT_PAGE_OVERFLOW",
+      "severity": "Warning",
+      "sourceId": "blk_tall_decoration"
+    }
+  ],
+  "pages": [
+    {
+      "pageIndex": 0,
+      "sizePt": {
+        "width": 595.28,
+        "height": 841.89
+      },
+      "contentBoundsPt": {
+        "x": 56.69,
+        "y": 56.69,
+        "width": 481.9,
+        "height": 728.51,
+        "right": 538.59,
+        "bottom": 785.2
+      },
+      "lineCount": 1,
+      "firstLineBoundsPt": {
+        "x": 56.69,
+        "y": 56.69,
+        "width": 35,
+        "height": 54,
+        "right": 91.69,
+        "bottom": 110.69
+      },
+      "lastLineBoundsPt": {
+        "x": 56.69,
+        "y": 56.69,
+        "width": 35,
+        "height": 54,
+        "right": 91.69,
+        "bottom": 110.69
+      },
+      "imageCount": 0,
+      "images": [],
+      "anchorCount": 1,
+      "firstAnchors": [
+        {
+          "kind": "Block",
+          "pageIndex": 0,
+          "blockId": "blk_before_tall",
+          "inlineId": null,
+          "musicSectionId": null,
+          "headingLevel": null,
+          "boundsPt": {
+            "x": 56.69,
+            "y": 56.69,
+            "width": 35,
+            "height": 54,
+            "right": 91.69,
+            "bottom": 110.69
+          }
+        }
+      ]
+    },
+    {
+      "pageIndex": 1,
+      "sizePt": {
+        "width": 595.28,
+        "height": 841.89
+      },
+      "contentBoundsPt": {
+        "x": 56.69,
+        "y": 56.69,
+        "width": 481.9,
+        "height": 728.51,
+        "right": 538.59,
+        "bottom": 785.2
+      },
+      "lineCount": 0,
+      "firstLineBoundsPt": null,
+      "lastLineBoundsPt": null,
+      "imageCount": 1,
+      "images": [
+        {
+          "kind": "DecorationBlock",
+          "blockId": "blk_tall_decoration",
+          "inlineId": null,
+          "assetId": "ast_tall",
+          "boundsPt": {
+            "x": 207.64,
+            "y": 56.69,
+            "width": 180,
+            "height": 800,
+            "right": 387.64,
+            "bottom": 856.69
+          }
+        }
+      ],
+      "anchorCount": 1,
+      "firstAnchors": [
+        {
+          "kind": "Decoration",
+          "pageIndex": 1,
+          "blockId": "blk_tall_decoration",
+          "inlineId": null,
+          "musicSectionId": null,
+          "headingLevel": null,
+          "boundsPt": {
+            "x": 207.64,
+            "y": 56.69,
+            "width": 180,
+            "height": 800,
+            "right": 387.64,
+            "bottom": 856.69
+          }
+        }
+      ]
+    },
+    {
+      "pageIndex": 2,
+      "sizePt": {
+        "width": 595.28,
+        "height": 841.89
+      },
+      "contentBoundsPt": {
+        "x": 56.69,
+        "y": 56.69,
+        "width": 481.9,
+        "height": 728.51,
+        "right": 538.59,
+        "bottom": 785.2
+      },
+      "lineCount": 1,
+      "firstLineBoundsPt": {
+        "x": 56.69,
+        "y": 56.69,
+        "width": 126,
+        "height": 54,
+        "right": 182.69,
+        "bottom": 110.69
+      },
+      "lastLineBoundsPt": {
+        "x": 56.69,
+        "y": 56.69,
+        "width": 126,
+        "height": 54,
+        "right": 182.69,
+        "bottom": 110.69
+      },
+      "imageCount": 0,
+      "images": [],
+      "anchorCount": 1,
+      "firstAnchors": [
+        {
+          "kind": "Block",
+          "pageIndex": 2,
+          "blockId": "blk_after_tall",
+          "inlineId": null,
+          "musicSectionId": null,
+          "headingLevel": null,
+          "boundsPt": {
+            "x": 56.69,
+            "y": 56.69,
+            "width": 126,
+            "height": 54,
+            "right": 182.69,
+            "bottom": 110.69
+          }
+        }
+      ]
+    }
+  ]
+}

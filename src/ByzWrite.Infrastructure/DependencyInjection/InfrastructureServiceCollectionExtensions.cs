@@ -12,6 +12,7 @@ using ByzWrite.Infrastructure.Storage;
 using ByzWrite.Layout.Composition;
 using ByzWrite.Layout.Contracts;
 using ByzWrite.Layout.Lines;
+using ByzWrite.Layout.Pagination;
 using ByzWrite.Layout.Preflight;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -46,6 +47,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<ClusterComposer>();
         services.AddSingleton<INotationMetrics>(static sp => sp.GetRequiredService<ClusterComposer>());
         services.AddSingleton<SingleLineLayoutEngine>();
+        services.AddSingleton<DocumentLayoutEngine>();
+        services.AddSingleton<ILayoutEngine>(static sp => sp.GetRequiredService<DocumentLayoutEngine>());
         services.AddSingleton<SkiaDisplayListRenderer>();
         services.AddSingleton<IPdfRuntimeService, SkiaPdfRuntimeService>();
         services.AddSingleton<IAudioBackendService, SoundFlowAudioBackendService>();

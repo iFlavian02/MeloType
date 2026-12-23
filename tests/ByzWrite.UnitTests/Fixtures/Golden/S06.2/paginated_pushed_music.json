@@ -1,0 +1,161 @@
+{
+  "pageCount": 2,
+  "diagnostics": [],
+  "pages": [
+    {
+      "pageIndex": 0,
+      "sizePt": {
+        "width": 595.28,
+        "height": 841.89
+      },
+      "contentBoundsPt": {
+        "x": 56.69,
+        "y": 56.69,
+        "width": 481.9,
+        "height": 728.51,
+        "right": 538.59,
+        "bottom": 785.2
+      },
+      "lineCount": 0,
+      "firstLineBoundsPt": null,
+      "lastLineBoundsPt": null,
+      "imageCount": 1,
+      "images": [
+        {
+          "kind": "DecorationBlock",
+          "blockId": "blk_fill",
+          "inlineId": null,
+          "assetId": "ast_fill",
+          "boundsPt": {
+            "x": 197.64,
+            "y": 56.69,
+            "width": 200,
+            "height": 690,
+            "right": 397.64,
+            "bottom": 746.69
+          }
+        }
+      ],
+      "anchorCount": 1,
+      "firstAnchors": [
+        {
+          "kind": "Decoration",
+          "pageIndex": 0,
+          "blockId": "blk_fill",
+          "inlineId": null,
+          "musicSectionId": null,
+          "headingLevel": null,
+          "boundsPt": {
+            "x": 197.64,
+            "y": 56.69,
+            "width": 200,
+            "height": 690,
+            "right": 397.64,
+            "bottom": 746.69
+          }
+        }
+      ]
+    },
+    {
+      "pageIndex": 1,
+      "sizePt": {
+        "width": 595.28,
+        "height": 841.89
+      },
+      "contentBoundsPt": {
+        "x": 56.69,
+        "y": 56.69,
+        "width": 481.9,
+        "height": 728.51,
+        "right": 538.59,
+        "bottom": 785.2
+      },
+      "lineCount": 1,
+      "firstLineBoundsPt": {
+        "x": 56.69,
+        "y": 56.69,
+        "width": 137,
+        "height": 62.4,
+        "right": 193.69,
+        "bottom": 119.09
+      },
+      "lastLineBoundsPt": {
+        "x": 56.69,
+        "y": 56.69,
+        "width": 137,
+        "height": 62.4,
+        "right": 193.69,
+        "bottom": 119.09
+      },
+      "imageCount": 0,
+      "images": [],
+      "anchorCount": 4,
+      "firstAnchors": [
+        {
+          "kind": "Block",
+          "pageIndex": 1,
+          "blockId": "blk_music",
+          "inlineId": null,
+          "musicSectionId": null,
+          "headingLevel": null,
+          "boundsPt": {
+            "x": 56.69,
+            "y": 56.69,
+            "width": 137,
+            "height": 62.4,
+            "right": 193.69,
+            "bottom": 119.09
+          }
+        },
+        {
+          "kind": "Martyria",
+          "pageIndex": 1,
+          "blockId": "blk_music",
+          "inlineId": "inl_mart_sec2",
+          "musicSectionId": "sec_2",
+          "headingLevel": null,
+          "boundsPt": {
+            "x": 56.69,
+            "y": 76.69,
+            "width": 20,
+            "height": 16,
+            "right": 76.69,
+            "bottom": 92.69
+          }
+        },
+        {
+          "kind": "MusicCluster",
+          "pageIndex": 1,
+          "blockId": "blk_music",
+          "inlineId": "inl_c_sec2_1",
+          "musicSectionId": "sec_2",
+          "headingLevel": null,
+          "boundsPt": {
+            "x": 82.69,
+            "y": 66.69,
+            "width": 42,
+            "height": 52.4,
+            "right": 124.69,
+            "bottom": 119.09
+          }
+        },
+        {
+          "kind": "MusicCluster",
+          "pageIndex": 1,
+          "blockId": "blk_music",
+          "inlineId": "inl_c_sec2_2",
+          "musicSectionId": "sec_2",
+          "headingLevel": null,
+          "boundsPt": {
+            "x": 130.69,
+            "y": 87.69,
+            "width": 63,
+            "height": 31.4,
+            "right": 193.69,
+            "bottom": 119.09
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -65,7 +65,7 @@ public sealed class SingleLineLayoutEngine
             ? 0.0
             : wrapped.Rows[0].Line.BaselineYPt;
 
-        var line = new LineLayout(lineIndex, wrapped.BoundsPt, firstRowBaselineYPt, allRuns.ToImmutable());
+        var line = new LineLayout(lineIndex, wrapped.BoundsPt, firstRowBaselineYPt, allRuns.ToImmutable(), paragraph.Id);
 
         return Result.Ok(new SingleLineLayoutResult(
             line,
@@ -85,7 +85,8 @@ public sealed class SingleLineLayoutEngine
         DocumentStyles styles,
         double maxWidthPt,
         double originXPt = 0.0,
-        int startingLineIndex = 0)
+        int startingLineIndex = 0,
+        double firstLineIndentPt = 0.0)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
         ArgumentNullException.ThrowIfNull(styles);
@@ -103,7 +104,8 @@ public sealed class SingleLineLayoutEngine
             styles,
             maxWidthPt,
             originXPt,
-            startingLineIndex);
+            startingLineIndex,
+            firstLineIndentPt);
     }
 
     private Result<ParagraphLayoutResult, Diagnostic> LayoutParagraphCore(
@@ -111,7 +113,8 @@ public sealed class SingleLineLayoutEngine
         DocumentStyles styles,
         double maxWidthPt,
         double originXPt,
-        int startingLineIndex)
+        int startingLineIndex,
+        double firstLineIndentPt = 0.0)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
         ArgumentNullException.ThrowIfNull(styles);
@@ -119,6 +122,9 @@ public sealed class SingleLineLayoutEngine
         const double widthEpsilon = 1e-6;
         const double rowSpacingPt = 4.0;
         var isWidthConstrained = !double.IsPositiveInfinity(maxWidthPt);
+        var effectiveFirstLineIndent = firstLineIndentPt > 0.0 && double.IsFinite(firstLineIndentPt)
+            ? (isWidthConstrained ? Math.Min(firstLineIndentPt, Math.Max(0.0, maxWidthPt - 1.0)) : firstLineIndentPt)
+            : 0.0;
 
         var paragraphStyle = styles.FindParagraphStyle(paragraph.ParagraphStyleId)
             ?? styles.FindParagraphStyle(styles.DefaultParagraphStyleId);
@@ -149,8 +155,9 @@ public sealed class SingleLineLayoutEngine
         var rowRuns = ImmutableArray.CreateBuilder<DisplayGlyphRun>();
         var rowFragments = ImmutableArray.CreateBuilder<LineFragment>();
 
-        var cursorX = originXPt;
-        var prevRightExtent = originXPt;
+        var rowStartX = originXPt + effectiveFirstLineIndent;
+        var cursorX = rowStartX;
+        var prevRightExtent = rowStartX;
         var prevMinGapAfter = 0.0;
         SignId? previousSignId = null;
         var previousWasCluster = false;
@@ -218,7 +225,8 @@ public sealed class SingleLineLayoutEngine
                 startingLineIndex + rows.Count,
                 rowBounds,
                 deltaY + textRunBaselineOffsetY,
-                normalizedRowRuns);
+                normalizedRowRuns,
+                paragraph.Id);
 
             rows.Add(new WrappedRowLayout(
                 rowLine,
@@ -242,8 +250,9 @@ public sealed class SingleLineLayoutEngine
             hasFlushedAnyRow = true;
             rowRuns.Clear();
             rowFragments.Clear();
-            cursorX = originXPt;
-            prevRightExtent = originXPt;
+            rowStartX = originXPt;
+            cursorX = rowStartX;
+            prevRightExtent = rowStartX;
             prevMinGapAfter = 0.0;
             previousWasCluster = false;
             hasItems = false;
@@ -271,7 +280,7 @@ public sealed class SingleLineLayoutEngine
         {
             if (!hasItems)
             {
-                return originXPt + leftOverhang;
+                return rowStartX + leftOverhang;
             }
 
             if (previousWasCluster)
@@ -364,7 +373,7 @@ public sealed class SingleLineLayoutEngine
                     {
                         if (!hasItems)
                         {
-                            return originXPt + composed.LeftOverhangPt + extraBefore;
+                            return rowStartX + composed.LeftOverhangPt + extraBefore;
                         }
 
                         var effectiveGap = previousWasCluster
@@ -407,7 +416,8 @@ public sealed class SingleLineLayoutEngine
                         LineFragmentKind.NeumeCluster,
                         cluster.BaseSignId,
                         composed,
-                        itemOriginX);
+                        itemOriginX,
+                        cluster.MusicSectionId);
                     rowFragments.Add(fragment);
 
                     cursorX = itemOriginX + composed.AdvanceWidthPt + extraAfter;
@@ -635,7 +645,7 @@ public sealed class SingleLineLayoutEngine
                     {
                         if (!hasItems)
                         {
-                            return originXPt + composed.LeftOverhangPt;
+                            return rowStartX + composed.LeftOverhangPt;
                         }
 
                         var gap = Math.Max(prevMinGapAfter, 0.25 * musicStyle.FontSizePt);
@@ -674,7 +684,8 @@ public sealed class SingleLineLayoutEngine
                         LineFragmentKind.Martyria,
                         martyria.NoteSignId,
                         composed,
-                        itemOriginX);
+                        itemOriginX,
+                        martyria.MusicSectionId);
                     rowFragments.Add(fragment);
 
                     cursorX = itemOriginX + composed.AdvanceWidthPt;
@@ -701,13 +712,13 @@ public sealed class SingleLineLayoutEngine
 
                     var itemOriginX = hasItems
                         ? Math.Max(cursorX + 4.0, prevRightExtent + 4.0)
-                        : originXPt;
+                        : rowStartX;
                     var actualRight = itemOriginX + widthPt;
 
                     if (isWidthConstrained && hasItems && (actualRight - originXPt) > maxWidthPt + widthEpsilon)
                     {
                         FlushRow(trailingBreak: null, advanceToNextRow: true);
-                        itemOriginX = originXPt;
+                        itemOriginX = rowStartX;
                         actualRight = itemOriginX + widthPt;
                     }
 
@@ -848,7 +859,8 @@ public sealed class SingleLineLayoutEngine
         LineFragmentKind kind,
         SignId baseSignId,
         ComposedCluster composed,
-        double itemOriginX)
+        double itemOriginX,
+        MusicSectionId musicSectionId)
     {
         var components = composed.NotationParts
             .Where(static p => p.Kind == ClusterPartKind.Component && p.ComponentId.HasValue)
@@ -874,7 +886,8 @@ public sealed class SingleLineLayoutEngine
             isonSignId: isonPart?.SignId,
             isonBoundsPt: composed.IsonBoundsPt is { } ib ? TranslateRect(ib, itemOriginX, 0.0) : null,
             lyricsText: composed.Lyrics?.Text,
-            lyricsBoundsPt: composed.LyricsBoundsPt is { } lb ? TranslateRect(lb, itemOriginX, 0.0) : null);
+            lyricsBoundsPt: composed.LyricsBoundsPt is { } lb ? TranslateRect(lb, itemOriginX, 0.0) : null,
+            musicSectionId: musicSectionId);
     }
 
     private static ImmutableArray<DisplayGlyphRun> ShiftRunsVertically(

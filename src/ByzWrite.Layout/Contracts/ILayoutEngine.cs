@@ -2,8 +2,44 @@ using System.Collections.Immutable;
 using ByzWrite.Core.Contracts;
 using ByzWrite.Core.Documents;
 using ByzWrite.Core.Results;
+using ByzWrite.Layout.Lines;
 
 namespace ByzWrite.Layout.Contracts;
+
+public enum DisplayImageKind
+{
+    DecorationBlock = 0,
+    InlineImage = 1,
+}
+
+public sealed record DisplayImageCommand(
+    DisplayImageKind Kind,
+    BlockId BlockId,
+    AssetId AssetId,
+    RectPt BoundsPt,
+    InlineId? InlineId = null,
+    string? AltText = null);
+
+public enum PageAnchorKind
+{
+    Block = 0,
+    Heading = 1,
+    MusicCluster = 2,
+    Martyria = 3,
+    Decoration = 4,
+    PageBreak = 5,
+    ChapterBreak = 6,
+    TableOfContents = 7,
+}
+
+public sealed record PageAnchor(
+    PageAnchorKind Kind,
+    int PageIndex,
+    BlockId BlockId,
+    RectPt BoundsPt,
+    InlineId? InlineId = null,
+    MusicSectionId? MusicSectionId = null,
+    int? HeadingLevel = null);
 
 public sealed record DisplayGlyph(
     uint GlyphId,
@@ -54,12 +90,14 @@ public sealed record LineLayout
         int lineIndex,
         RectPt boundsPt,
         double baselineYPt,
-        ImmutableArray<DisplayGlyphRun> glyphRuns)
+        ImmutableArray<DisplayGlyphRun> glyphRuns,
+        BlockId? blockId = null)
     {
         LineIndex = lineIndex;
         BoundsPt = boundsPt;
         BaselineYPt = baselineYPt;
         GlyphRuns = glyphRuns.IsDefault ? ImmutableArray<DisplayGlyphRun>.Empty : glyphRuns;
+        BlockId = blockId;
     }
 
     public int LineIndex { get; init; }
@@ -69,6 +107,8 @@ public sealed record LineLayout
     public double BaselineYPt { get; init; }
 
     public ImmutableArray<DisplayGlyphRun> GlyphRuns { get; init; }
+
+    public BlockId? BlockId { get; init; }
 }
 
 public sealed record PageLayout
@@ -76,11 +116,19 @@ public sealed record PageLayout
     public PageLayout(
         int pageIndex,
         SizePt sizePt,
-        ImmutableArray<LineLayout> lines)
+        ImmutableArray<LineLayout> lines,
+        RectPt contentBoundsPt = default,
+        ImmutableArray<DisplayImageCommand> images = default,
+        ImmutableArray<LineFragment> fragments = default,
+        ImmutableArray<PageAnchor> anchors = default)
     {
         PageIndex = pageIndex;
         SizePt = sizePt;
         Lines = lines.IsDefault ? ImmutableArray<LineLayout>.Empty : lines;
+        ContentBoundsPt = contentBoundsPt;
+        Images = images.IsDefault ? ImmutableArray<DisplayImageCommand>.Empty : images;
+        Fragments = fragments.IsDefault ? ImmutableArray<LineFragment>.Empty : fragments;
+        Anchors = anchors.IsDefault ? ImmutableArray<PageAnchor>.Empty : anchors;
     }
 
     public int PageIndex { get; init; }
@@ -88,6 +136,14 @@ public sealed record PageLayout
     public SizePt SizePt { get; init; }
 
     public ImmutableArray<LineLayout> Lines { get; init; }
+
+    public RectPt ContentBoundsPt { get; init; }
+
+    public ImmutableArray<DisplayImageCommand> Images { get; init; }
+
+    public ImmutableArray<LineFragment> Fragments { get; init; }
+
+    public ImmutableArray<PageAnchor> Anchors { get; init; }
 }
 
 public sealed record HitTestTarget(
