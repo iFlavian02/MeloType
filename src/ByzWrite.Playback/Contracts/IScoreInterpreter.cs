@@ -5,7 +5,9 @@ namespace ByzWrite.Playback.Contracts;
 
 public sealed record ScoreInterpretationOptions(
     bool UseMinimalProfile = true,
-    double ReferenceA4Hz = 440.0);
+    double ReferenceA4Hz = 440.0,
+    PitchDescriptor? InitialPitchOverride = null,
+    double? TempoBpmOverride = null);
 
 public interface IScoreInterpreter
 {

@@ -189,6 +189,7 @@ public sealed class ArchitectureTests
             typeof(PerformanceTimeline),
             typeof(PerformanceEvent),
             typeof(RationalBeat),
+            typeof(ScoreInterpretationOptions),
         ];
 
         AssertTypesAreStrictlyImmutable(derivedModelTypes);

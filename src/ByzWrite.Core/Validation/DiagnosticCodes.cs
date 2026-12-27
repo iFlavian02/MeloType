@@ -125,4 +125,12 @@ public static class DiagnosticCodes
     public const string ExportCanceled = "EXPORT_CANCELED";
     public const string ExportIoError = "EXPORT_IO_ERROR";
     public const string ExportInvalidLayout = "EXPORT_INVALID_LAYOUT";
+
+    // Playback interpretation
+    public const string PlaybackUnsupportedSign = "PLAYBACK_UNSUPPORTED_SIGN";
+    public const string PlaybackUnsupportedProfile = "PLAYBACK_UNSUPPORTED_PROFILE";
+    public const string PlaybackSimplifiedScaleFallback = "PLAYBACK_SIMPLIFIED_SCALE_FALLBACK";
+    public const string PlaybackInvalidPitch = "PLAYBACK_INVALID_PITCH";
+    public const string PlaybackInvalidOptions = "PLAYBACK_INVALID_OPTIONS";
+    public const string PlaybackInvalidDuration = "PLAYBACK_INVALID_DURATION";
 }
