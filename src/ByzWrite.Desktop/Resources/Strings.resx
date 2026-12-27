@@ -436,4 +436,64 @@
   <data name="SidePanelEmbeddedImagesFormat" xml:space="preserve">
     <value>Embedded images: {0}</value>
   </data>
+  <data name="MenuToolsInsertPageBreak" xml:space="preserve">
+    <value>Insert Page Break</value>
+  </data>
+  <data name="MenuToolsInsertChapterBreak" xml:space="preserve">
+    <value>Insert Chapter Break</value>
+  </data>
+  <data name="MenuToolsStartNewChant" xml:space="preserve">
+    <value>Start New Chant</value>
+  </data>
+  <data name="BookStylesSectionTitle" xml:space="preserve">
+    <value>Book Styles</value>
+  </data>
+  <data name="BookParagraphStyleLabel" xml:space="preserve">
+    <value>Paragraph Style</value>
+  </data>
+  <data name="BookParagraphAlignmentLabel" xml:space="preserve">
+    <value>Paragraph Alignment</value>
+  </data>
+  <data name="AlignLeftLabel" xml:space="preserve">
+    <value>L</value>
+  </data>
+  <data name="AlignCenterLabel" xml:space="preserve">
+    <value>C</value>
+  </data>
+  <data name="AlignRightLabel" xml:space="preserve">
+    <value>R</value>
+  </data>
+  <data name="AlignJustifyLabel" xml:space="preserve">
+    <value>J</value>
+  </data>
+  <data name="BookMusicStyleLabel" xml:space="preserve">
+    <value>Music Style</value>
+  </data>
+  <data name="BookStructureSectionTitle" xml:space="preserve">
+    <value>Structure &amp; Outline</value>
+  </data>
+  <data name="InsertPageBreakButton" xml:space="preserve">
+    <value>Page Break</value>
+  </data>
+  <data name="InsertChapterBreakButton" xml:space="preserve">
+    <value>Chapter Break</value>
+  </data>
+  <data name="StartNewChantButton" xml:space="preserve">
+    <value>Start New Chant</value>
+  </data>
+  <data name="NewChapterTitleWatermark" xml:space="preserve">
+    <value>Chapter title (optional)</value>
+  </data>
+  <data name="NewChantNameWatermark" xml:space="preserve">
+    <value>Chant name (optional)</value>
+  </data>
+  <data name="ActiveChantPrefix" xml:space="preserve">
+    <value>Active chant:</value>
+  </data>
+  <data name="ChapterOutlineTitle" xml:space="preserve">
+    <value>Outline</value>
+  </data>
+  <data name="ChapterOutlineEmptyText" xml:space="preserve">
+    <value>No chapters or headings yet.</value>
+  </data>
 </root>

@@ -68,7 +68,7 @@ public static class FreeTextStyleModel
         foreach (var preset in DefaultStylePresets)
         {
             seenIds.Add(preset.StyleId);
-            var existing = styles.FindTextStyle(preset.StyleId);
+            var existing = styles.ResolveTextStyle(preset.StyleId);
             builder.Add(existing is not null ? FromTextStyle(existing) : preset);
         }
 
@@ -82,7 +82,8 @@ public static class FreeTextStyleModel
             }
 
             seenIds.Add(style.Id);
-            builder.Add(FromTextStyle(style));
+            var resolved = styles.ResolveTextStyle(style.Id) ?? style;
+            builder.Add(FromTextStyle(resolved));
         }
 
         return builder.ToImmutable();
@@ -92,7 +93,7 @@ public static class FreeTextStyleModel
     {
         ArgumentNullException.ThrowIfNull(styles);
 
-        if (styles.FindTextStyle(styleId) is { } existing)
+        if (styles.ResolveTextStyle(styleId) is { } existing)
         {
             style = existing;
             return true;
@@ -102,7 +103,7 @@ public static class FreeTextStyleModel
         {
             if (preset.StyleId == styleId)
             {
-                var baseDefault = styles.FindTextStyle(styles.DefaultTextStyleId);
+                var baseDefault = styles.ResolveTextStyle(styles.DefaultTextStyleId);
                 var fontFamily = baseDefault?.FontFamily ?? preset.FontFamily;
                 style = preset.ToTextStyle() with { FontFamily = fontFamily };
                 return true;
@@ -117,9 +118,9 @@ public static class FreeTextStyleModel
     {
         ArgumentNullException.ThrowIfNull(styles);
 
-        return styles.FindTextStyle(styles.DefaultTextStyleId)
+        return styles.ResolveTextStyle(styles.DefaultTextStyleId)
             ?? (styles.TextStyles.Length > 0
-                ? styles.TextStyles[0]
+                ? styles.ResolveTextStyle(styles.TextStyles[0].Id) ?? styles.TextStyles[0]
                 : DefaultStylePresets[0].ToTextStyle());
     }
 

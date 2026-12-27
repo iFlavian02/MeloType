@@ -90,6 +90,7 @@ public static class DocumentReducer
             SplitParagraphOperation splitPara => ApplySplitParagraph(ctx, splitPara),
             MergeParagraphOperation mergePara => ApplyMergeParagraph(ctx, mergePara),
             StartNewChantOperation startChant => ApplyStartNewChant(ctx, startChant),
+            UpdateChapterBreakOperation updateChapter => ApplyUpdateChapterBreak(ctx, updateChapter),
             InsertBlockOperation insertBlock => ApplyInsertBlock(ctx, insertBlock),
             DeleteBlockOperation deleteBlock => ApplyDeleteBlock(ctx, deleteBlock),
             ImportAssetsOperation importAssets => ApplyImportAssets(ctx, importAssets),
@@ -526,6 +527,7 @@ public static class DocumentReducer
             ParagraphStyleId = op.ParagraphStyleId,
             HeadingLevel = op.UpdateHeadingLevel ? op.HeadingLevel : paragraph.HeadingLevel,
             KeepWithNext = op.KeepWithNext ?? paragraph.KeepWithNext,
+            Alignment = op.UpdateAlignment ? op.Alignment : paragraph.Alignment,
         };
 
         ctx.Document = ctx.Document with { Blocks = ctx.Document.Blocks.SetItem(blockIndex, updated) };
@@ -691,7 +693,8 @@ public static class DocumentReducer
             op.NewParagraphStyleId ?? paragraph.ParagraphStyleId,
             headingLevel: null,
             keepWithNext: false,
-            inlines: rightInlines.ToImmutable());
+            inlines: rightInlines.ToImmutable(),
+            alignment: paragraph.Alignment);
 
         var blocks = ctx.Document.Blocks.SetItem(blockIndex, leftPara).Insert(blockIndex + 1, rightPara);
         ctx.Document = ctx.Document with { Blocks = blocks };
@@ -761,7 +764,7 @@ public static class DocumentReducer
                 op.NewSection.InitialPitch,
                 op.NewSection.ScaleProfile,
                 op.NewSection.TempoBpm,
-                op.NewSection.IsonPolicy.InitialIsonPitch is { } p ? IsonChange.Set(p) : null);
+                op.NewSection.IsonPolicy.IsEnabled && op.NewSection.IsonPolicy.InitialIsonPitch is { } p ? IsonChange.Set(p) : null);
 
             var insertResult = ApplyInsertInlinesAtCaret(
                 ctx,
@@ -777,6 +780,28 @@ public static class DocumentReducer
             ctx.SelectionAfter = DocumentSelection.Collapsed(op.Caret);
         }
 
+        return Result.Ok();
+    }
+
+    private static Result<Unit, Diagnostic> ApplyUpdateChapterBreak(ReducerContext ctx, UpdateChapterBreakOperation op)
+    {
+        var idx = IndexOfBlock(ctx.Document, op.BlockId);
+        if (idx < 0 || ctx.Document.Blocks[idx] is not ChapterBreakBlock chapter)
+        {
+            return Result.Fail<Unit>(DiagnosticCodes.EditTargetNotFound, $"ChapterBreakBlock '{op.BlockId.Value}' not found.", op.BlockId.Value);
+        }
+
+        var updated = chapter with
+        {
+            Title = op.UpdateTitle
+                ? (string.IsNullOrWhiteSpace(op.Title) ? null : op.Title.Trim())
+                : chapter.Title,
+            PagePolicy = op.PagePolicy ?? chapter.PagePolicy,
+        };
+
+        ctx.Document = ctx.Document with { Blocks = ctx.Document.Blocks.SetItem(idx, updated) };
+        ctx.MarkBlock(updated.Id);
+        ctx.Flags |= ChangeFlags.Semantic | ChangeFlags.Layout;
         return Result.Ok();
     }
 

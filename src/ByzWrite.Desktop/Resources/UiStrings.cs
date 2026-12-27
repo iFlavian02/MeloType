@@ -152,6 +152,26 @@ public static class UiStrings
     public static string ValidateBookPassedNotice => Get(nameof(ValidateBookPassedNotice));
     public static string ValidateBookIssuesFormat => Get(nameof(ValidateBookIssuesFormat));
     public static string SidePanelEmbeddedImagesFormat => Get(nameof(SidePanelEmbeddedImagesFormat));
+    public static string MenuToolsInsertPageBreak => Get(nameof(MenuToolsInsertPageBreak));
+    public static string MenuToolsInsertChapterBreak => Get(nameof(MenuToolsInsertChapterBreak));
+    public static string MenuToolsStartNewChant => Get(nameof(MenuToolsStartNewChant));
+    public static string BookStylesSectionTitle => Get(nameof(BookStylesSectionTitle));
+    public static string BookParagraphStyleLabel => Get(nameof(BookParagraphStyleLabel));
+    public static string BookParagraphAlignmentLabel => Get(nameof(BookParagraphAlignmentLabel));
+    public static string AlignLeftLabel => Get(nameof(AlignLeftLabel));
+    public static string AlignCenterLabel => Get(nameof(AlignCenterLabel));
+    public static string AlignRightLabel => Get(nameof(AlignRightLabel));
+    public static string AlignJustifyLabel => Get(nameof(AlignJustifyLabel));
+    public static string BookMusicStyleLabel => Get(nameof(BookMusicStyleLabel));
+    public static string BookStructureSectionTitle => Get(nameof(BookStructureSectionTitle));
+    public static string InsertPageBreakButton => Get(nameof(InsertPageBreakButton));
+    public static string InsertChapterBreakButton => Get(nameof(InsertChapterBreakButton));
+    public static string StartNewChantButton => Get(nameof(StartNewChantButton));
+    public static string NewChapterTitleWatermark => Get(nameof(NewChapterTitleWatermark));
+    public static string NewChantNameWatermark => Get(nameof(NewChantNameWatermark));
+    public static string ActiveChantPrefix => Get(nameof(ActiveChantPrefix));
+    public static string ChapterOutlineTitle => Get(nameof(ChapterOutlineTitle));
+    public static string ChapterOutlineEmptyText => Get(nameof(ChapterOutlineEmptyText));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

@@ -3,6 +3,7 @@
         xmlns:vm="using:ByzWrite.Desktop.ViewModels"
         xmlns:res="using:ByzWrite.Desktop.Resources"
         xmlns:editing="using:ByzWrite.Application.Editing"
+        xmlns:docs="using:ByzWrite.Core.Documents"
         xmlns:controls="using:ByzWrite.Desktop.Controls"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -117,6 +118,20 @@
                   Header="{x:Static res:UiStrings.MenuToolsInsertImage}"
                   IsEnabled="{Binding HasOpenDocument}"
                   Command="{Binding InsertImageCommand}" />
+        <Separator />
+        <MenuItem Name="MenuToolsInsertPageBreakItem"
+                  Header="{x:Static res:UiStrings.MenuToolsInsertPageBreak}"
+                  IsEnabled="{Binding HasOpenDocument}"
+                  Command="{Binding InsertPageBreakCommand}" />
+        <MenuItem Name="MenuToolsInsertChapterBreakItem"
+                  Header="{x:Static res:UiStrings.MenuToolsInsertChapterBreak}"
+                  IsEnabled="{Binding HasOpenDocument}"
+                  Command="{Binding InsertChapterBreakCommand}" />
+        <MenuItem Name="MenuToolsStartNewChantItem"
+                  Header="{x:Static res:UiStrings.MenuToolsStartNewChant}"
+                  IsEnabled="{Binding HasOpenDocument}"
+                  Command="{Binding StartNewChantCommand}" />
+        <Separator />
         <MenuItem Header="{x:Static res:UiStrings.MenuToolsImportPdfImage}" IsEnabled="{Binding HasOpenDocument}" />
         <MenuItem Name="MenuToolsValidateBookItem"
                   Header="{x:Static res:UiStrings.MenuToolsValidateBook}"
@@ -897,6 +912,168 @@
                         IsVisible="{Binding HasActiveCluster}"
                         Content="{x:Static res:UiStrings.DeleteClusterButton}"
                         Command="{Binding DeleteActiveClusterCommand}" />
+              </StackPanel>
+
+              <!-- Book Styles & Structure (S07.1) -->
+              <StackPanel Name="BookStylesAndStructurePanel"
+                          Spacing="8"
+                          Margin="0,8,0,0">
+                <Separator />
+                <TextBlock Text="{x:Static res:UiStrings.BookStylesSectionTitle}"
+                           FontWeight="SemiBold"
+                           FontSize="13" />
+
+                <TextBlock Text="{x:Static res:UiStrings.BookParagraphStyleLabel}"
+                           FontWeight="SemiBold"
+                           FontSize="11"
+                           Opacity="0.75" />
+                <ItemsControl Name="BookParagraphStyleList" ItemsSource="{Binding BookParagraphStyles}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="editing:BookParagraphStyleOption">
+                      <Button Focusable="False"
+                              Margin="0,0,4,4"
+                              Padding="6,3"
+                              FontSize="11"
+                              Click="OnBookParagraphStyleClick"
+                              Tag="{Binding StyleId}"
+                              Content="{Binding Name}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="{x:Static res:UiStrings.BookParagraphAlignmentLabel}"
+                           FontWeight="SemiBold"
+                           FontSize="11"
+                           Opacity="0.75" />
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <ToggleButton Name="AlignLeftButton"
+                                Focusable="False"
+                                MinWidth="32"
+                                FontSize="11"
+                                Content="{x:Static res:UiStrings.AlignLeftLabel}"
+                                IsChecked="{Binding IsAlignLeft, Mode=OneWay}"
+                                Click="OnAlignLeftClick" />
+                  <ToggleButton Name="AlignCenterButton"
+                                Focusable="False"
+                                MinWidth="32"
+                                FontSize="11"
+                                Content="{x:Static res:UiStrings.AlignCenterLabel}"
+                                IsChecked="{Binding IsAlignCenter, Mode=OneWay}"
+                                Click="OnAlignCenterClick" />
+                  <ToggleButton Name="AlignRightButton"
+                                Focusable="False"
+                                MinWidth="32"
+                                FontSize="11"
+                                Content="{x:Static res:UiStrings.AlignRightLabel}"
+                                IsChecked="{Binding IsAlignRight, Mode=OneWay}"
+                                Click="OnAlignRightClick" />
+                  <ToggleButton Name="AlignJustifyButton"
+                                Focusable="False"
+                                MinWidth="32"
+                                FontSize="11"
+                                Content="{x:Static res:UiStrings.AlignJustifyLabel}"
+                                IsChecked="{Binding IsAlignJustify, Mode=OneWay}"
+                                Click="OnAlignJustifyClick" />
+                </StackPanel>
+
+                <TextBlock Text="{x:Static res:UiStrings.BookMusicStyleLabel}"
+                           FontWeight="SemiBold"
+                           FontSize="11"
+                           Opacity="0.75" />
+                <ItemsControl Name="BookMusicStyleList" ItemsSource="{Binding BookMusicStyles}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="editing:BookMusicStyleOption">
+                      <Button Focusable="False"
+                              Margin="0,0,4,4"
+                              Padding="6,3"
+                              FontSize="11"
+                              Click="OnBookMusicStyleClick"
+                              Tag="{Binding StyleId}"
+                              Content="{Binding Name}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Separator />
+                <TextBlock Text="{x:Static res:UiStrings.BookStructureSectionTitle}"
+                           FontWeight="SemiBold"
+                           FontSize="13" />
+
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Text="{x:Static res:UiStrings.ActiveChantPrefix}"
+                             FontSize="11"
+                             Opacity="0.75" />
+                  <TextBlock Name="ActiveChantText"
+                             Text="{Binding ActiveChantName}"
+                             FontSize="11"
+                             FontWeight="SemiBold" />
+                </StackPanel>
+
+                <Button Name="InsertPageBreakButton"
+                        Focusable="False"
+                        FontSize="11"
+                        HorizontalAlignment="Stretch"
+                        Content="{x:Static res:UiStrings.InsertPageBreakButton}"
+                        Command="{Binding InsertPageBreakCommand}" />
+
+                <TextBox Name="NewChapterTitleBox"
+                         FontSize="11"
+                         PlaceholderText="{x:Static res:UiStrings.NewChapterTitleWatermark}"
+                         Text="{Binding NewChapterTitle, Mode=TwoWay}" />
+                <Button Name="InsertChapterBreakButton"
+                        Focusable="False"
+                        FontSize="11"
+                        HorizontalAlignment="Stretch"
+                        Content="{x:Static res:UiStrings.InsertChapterBreakButton}"
+                        Command="{Binding InsertChapterBreakCommand}" />
+
+                <TextBox Name="NewChantNameBox"
+                         FontSize="11"
+                         PlaceholderText="{x:Static res:UiStrings.NewChantNameWatermark}"
+                         Text="{Binding NewChantName, Mode=TwoWay}" />
+                <Button Name="StartNewChantButton"
+                        Focusable="False"
+                        FontSize="11"
+                        HorizontalAlignment="Stretch"
+                        Content="{x:Static res:UiStrings.StartNewChantButton}"
+                        Command="{Binding StartNewChantCommand}" />
+
+                <TextBlock Text="{x:Static res:UiStrings.ChapterOutlineTitle}"
+                           FontWeight="SemiBold"
+                           FontSize="11"
+                           Opacity="0.75" />
+                <TextBlock Name="ChapterOutlineEmptyNotice"
+                           Text="{x:Static res:UiStrings.ChapterOutlineEmptyText}"
+                           FontSize="11"
+                           Opacity="0.65"
+                           IsVisible="{Binding !HasChapterOutline}" />
+                <ItemsControl Name="ChapterOutlineList"
+                              ItemsSource="{Binding ChapterOutline}"
+                              IsVisible="{Binding HasChapterOutline}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="docs:BookOutlineEntry">
+                      <Button Focusable="False"
+                              Margin="0,0,0,3"
+                              Padding="6,3"
+                              FontSize="11"
+                              HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Left"
+                              Click="OnOutlineEntryClick"
+                              Tag="{Binding BlockId}"
+                              Content="{Binding Title}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
               </StackPanel>
             </StackPanel>
           </StackPanel>

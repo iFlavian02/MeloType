@@ -131,22 +131,26 @@ public sealed class SingleLineLayoutEngine
             ? (isWidthConstrained ? Math.Min(firstLineIndentPt, Math.Max(0.0, maxWidthPt - 1.0)) : firstLineIndentPt)
             : 0.0;
 
-        var paragraphStyle = styles.FindParagraphStyle(paragraph.ParagraphStyleId)
-            ?? styles.FindParagraphStyle(styles.DefaultParagraphStyleId);
+        var paragraphStyle = styles.ResolveParagraphStyle(paragraph.ParagraphStyleId)
+            ?? styles.ResolveParagraphStyle(styles.DefaultParagraphStyleId);
+
+        var effectiveAlignment = paragraph.Alignment ?? paragraphStyle?.Alignment ?? ParagraphAlignment.Left;
 
         var defaultMusicStyleId = paragraphStyle?.DefaultMusicStyleId ?? styles.DefaultMusicStyleId;
-        var defaultMusicStyle = styles.FindMusicStyle(defaultMusicStyleId)
+        var defaultMusicStyle = styles.ResolveMusicStyle(defaultMusicStyleId)
             ?? styles.MusicStyles[0];
 
         var defaultTextStyleId = paragraphStyle?.DefaultTextStyleId ?? styles.DefaultTextStyleId;
-        var defaultTextStyle = styles.FindTextStyle(defaultTextStyleId)
+        var defaultTextStyle = styles.ResolveTextStyle(defaultTextStyleId)
             ?? styles.TextStyles[0];
 
         var lyricsTextStyle = defaultMusicStyle.LyricsTextStyleId is { } lsid
-            ? styles.FindTextStyle(lsid)
+            ? styles.ResolveTextStyle(lsid)
             : null;
 
         var rows = ImmutableArray.CreateBuilder<WrappedRowLayout>();
+        var rowFragmentMetas = new List<List<FragmentLayoutMeta>>();
+        var currentRowMetas = new List<FragmentLayoutMeta>();
         var allHitTargets = ImmutableArray.CreateBuilder<HitTestTarget>();
         var diagnostics = ImmutableArray.CreateBuilder<Diagnostic>();
 
@@ -218,6 +222,7 @@ public sealed class SingleLineLayoutEngine
                     0.0);
 
                 finalRowFragments = normalizedRowFragments.Add(breakFragment);
+                currentRowMetas.Add(new FragmentLayoutMeta(0, 0, null, 0));
                 maxLineBottom = Math.Max(maxLineBottom, nextTopY + minRowHeightPt);
             }
 
@@ -238,14 +243,8 @@ public sealed class SingleLineLayoutEngine
                 finalRowFragments,
                 hasOverflow: rowHasOverflow,
                 endsWithSoftLineBreak: trailingBreak is not null));
-
-            foreach (var fragment in finalRowFragments)
-            {
-                allHitTargets.Add(new HitTestTarget(
-                    PageIndex: 0,
-                    BoundsPt: fragment.BoundsPt,
-                    CaretPosition: CaretPosition.AfterInline(fragment.BlockId, fragment.InlineId)));
-            }
+            rowFragmentMetas.Add(currentRowMetas);
+            currentRowMetas = new List<FragmentLayoutMeta>();
 
             if (trailingBreak is not null || advanceToNextRow)
             {
@@ -305,8 +304,11 @@ public sealed class SingleLineLayoutEngine
             ResolvedFontRef effectiveFont,
             ShapedTextResult shaped,
             double itemOriginX,
-            int graphemeStartOffset)
+            int graphemeStartOffset,
+            string textSlice,
+            int trimmedGraphemeLength)
         {
+            var runStartIndex = rowRuns.Count;
             var displayGlyphs = ImmutableArray.CreateBuilder<DisplayGlyph>(shaped.Glyphs.Length);
             var penX = itemOriginX;
             foreach (var sg in shaped.Glyphs)
@@ -339,6 +341,7 @@ public sealed class SingleLineLayoutEngine
                 shapedText: shaped,
                 graphemeLength: shaped.GraphemeToFirstGlyphIndex.Length,
                 graphemeStartOffset: graphemeStartOffset));
+            currentRowMetas.Add(new FragmentLayoutMeta(runStartIndex, 1, textSlice, trimmedGraphemeLength));
 
             cursorX = itemOriginX + shaped.TotalAdvancePt;
             prevRightExtent = Math.Max(runBounds.Right, cursorX);
@@ -357,10 +360,10 @@ public sealed class SingleLineLayoutEngine
                     EnsureNonOverflowRow();
 
                     var musicStyle = cluster.MusicStyleId is { } msid
-                        ? styles.FindMusicStyle(msid) ?? defaultMusicStyle
+                        ? styles.ResolveMusicStyle(msid) ?? defaultMusicStyle
                         : defaultMusicStyle;
                     var clusterLyricsStyle = musicStyle.LyricsTextStyleId is { } clsid
-                        ? styles.FindTextStyle(clsid) ?? lyricsTextStyle
+                        ? styles.ResolveTextStyle(clsid) ?? lyricsTextStyle
                         : lyricsTextStyle;
 
                     var composedResult = _clusterComposer.Compose(cluster, musicStyle, clusterLyricsStyle, previousSignId);
@@ -408,6 +411,7 @@ public sealed class SingleLineLayoutEngine
                         actualRight = ComputeClusterActualRight(itemOriginX);
                     }
 
+                    var clusterRunStart = rowRuns.Count;
                     EmitComposedClusterRuns(
                         paragraph.Id,
                         cluster.Id,
@@ -425,6 +429,7 @@ public sealed class SingleLineLayoutEngine
                         itemOriginX,
                         cluster.MusicSectionId);
                     rowFragments.Add(fragment);
+                    currentRowMetas.Add(new FragmentLayoutMeta(clusterRunStart, rowRuns.Count - clusterRunStart, null, 0));
 
                     cursorX = itemOriginX + composed.AdvanceWidthPt + extraAfter;
                     prevRightExtent = Math.Max(itemOriginX + composed.AdvanceWidthPt + composed.RightOverhangPt, cursorX);
@@ -445,7 +450,7 @@ public sealed class SingleLineLayoutEngine
                 {
                     EnsureNonOverflowRow();
 
-                    var textStyle = styles.FindTextStyle(textRun.TextStyleId) ?? defaultTextStyle;
+                    var textStyle = styles.ResolveTextStyle(textRun.TextStyleId) ?? defaultTextStyle;
                     var resolvedTextResult = _fontResolver.ResolveTextFont(
                         textStyle.FontFamily,
                         textStyle.FontSizePt,
@@ -471,7 +476,7 @@ public sealed class SingleLineLayoutEngine
                         var shaped = shapedResult.Value;
                         var leftOverhang = Math.Max(0.0, -shaped.BoundingBoxPt.Left);
                         var itemOriginX = ComputeTextRunOriginX(leftOverhang, textStyle.FontSizePt);
-                        CommitTextSlice(textRun, textStyle, resolvedText.EffectiveFont, shaped, itemOriginX, graphemeStartOffset: 0);
+                        CommitTextSlice(textRun, textStyle, resolvedText.EffectiveFont, shaped, itemOriginX, graphemeStartOffset: 0, textRun.Text, shaped.GraphemeToFirstGlyphIndex.Length);
                         break;
                     }
 
@@ -487,11 +492,11 @@ public sealed class SingleLineLayoutEngine
                         var shaped = shapedResult.Value;
                         var leftOverhang = Math.Max(0.0, -shaped.BoundingBoxPt.Left);
                         var itemOriginX = ComputeTextRunOriginX(leftOverhang, textStyle.FontSizePt);
-                        CommitTextSlice(textRun, textStyle, resolvedText.EffectiveFont, shaped, itemOriginX, graphemeStartOffset: 0);
+                        CommitTextSlice(textRun, textStyle, resolvedText.EffectiveFont, shaped, itemOriginX, graphemeStartOffset: 0, textRun.Text, shaped.GraphemeToFirstGlyphIndex.Length);
                         break;
                     }
 
-                    Result<(ShapedTextResult Shaped, double ItemOriginX, double VisibleRightPt), Diagnostic> MeasureRange(
+                    Result<(ShapedTextResult Shaped, double ItemOriginX, double VisibleRightPt, string SliceText, int TrimmedGraphemes), Diagnostic> MeasureRange(
                         int startSegIndex,
                         int endSegIndex)
                     {
@@ -503,7 +508,7 @@ public sealed class SingleLineLayoutEngine
                         var shapedResult = _textShaper.Shape(sliceText, resolvedText.EffectiveFont, textStyle.Language);
                         if (shapedResult.IsFailure)
                         {
-                            return Result.Fail<(ShapedTextResult, double, double)>(shapedResult.Error);
+                            return Result.Fail<(ShapedTextResult, double, double, string, int)>(shapedResult.Error);
                         }
 
                         var shaped = shapedResult.Value;
@@ -519,7 +524,7 @@ public sealed class SingleLineLayoutEngine
                             trimmedGraphemes,
                             endSeg.IsWhitespaceOnly && startSegIndex == endSegIndex);
 
-                        return Result.Ok((shaped, candidateOriginX, visibleRight));
+                        return Result.Ok((shaped, candidateOriginX, visibleRight, sliceText, trimmedGraphemes));
                     }
 
                     var segIdx = 0;
@@ -544,7 +549,9 @@ public sealed class SingleLineLayoutEngine
                                 resolvedText.EffectiveFont,
                                 fullRemaining.Shaped,
                                 fullRemaining.ItemOriginX,
-                                segments[segIdx].GraphemeStart);
+                                segments[segIdx].GraphemeStart,
+                                fullRemaining.SliceText,
+                                fullRemaining.TrimmedGraphemes);
                             break;
                         }
 
@@ -557,6 +564,8 @@ public sealed class SingleLineLayoutEngine
                         var bestEndIdx = -1;
                         ShapedTextResult? bestShaped = null;
                         var bestOriginX = 0.0;
+                        var bestSliceText = string.Empty;
+                        var bestTrimmedGraphemes = 0;
 
                         for (var endIdx = minAtomicEndIdx; endIdx < lastIdx; endIdx++)
                         {
@@ -572,6 +581,8 @@ public sealed class SingleLineLayoutEngine
                                 bestEndIdx = endIdx;
                                 bestShaped = candidate.Shaped;
                                 bestOriginX = candidate.ItemOriginX;
+                                bestSliceText = candidate.SliceText;
+                                bestTrimmedGraphemes = candidate.TrimmedGraphemes;
                             }
                             else
                             {
@@ -587,7 +598,9 @@ public sealed class SingleLineLayoutEngine
                                 resolvedText.EffectiveFont,
                                 bestShaped,
                                 bestOriginX,
-                                segments[segIdx].GraphemeStart);
+                                segments[segIdx].GraphemeStart,
+                                bestSliceText,
+                                bestTrimmedGraphemes);
 
                             segIdx = bestEndIdx + 1;
                             if (segIdx < segments.Length)
@@ -617,7 +630,9 @@ public sealed class SingleLineLayoutEngine
                             resolvedText.EffectiveFont,
                             atomic.Shaped,
                             atomic.ItemOriginX,
-                            segments[segIdx].GraphemeStart);
+                            segments[segIdx].GraphemeStart,
+                            atomic.SliceText,
+                            atomic.TrimmedGraphemes);
 
                         if ((atomic.VisibleRightPt - originXPt) > maxWidthPt + widthEpsilon)
                         {
@@ -638,7 +653,7 @@ public sealed class SingleLineLayoutEngine
                 {
                     EnsureNonOverflowRow();
 
-                    var musicStyle = styles.FindMusicStyle(martyria.MusicStyleId) ?? defaultMusicStyle;
+                    var musicStyle = styles.ResolveMusicStyle(martyria.MusicStyleId) ?? defaultMusicStyle;
                     var composedResult = _clusterComposer.ComposeMartyria(martyria, musicStyle);
                     if (composedResult.IsFailure)
                     {
@@ -677,6 +692,7 @@ public sealed class SingleLineLayoutEngine
                         actualRight = ComputeMartyriaActualRight(itemOriginX);
                     }
 
+                    var martyriaRunStart = rowRuns.Count;
                     EmitComposedClusterRuns(
                         paragraph.Id,
                         martyria.Id,
@@ -694,6 +710,7 @@ public sealed class SingleLineLayoutEngine
                         itemOriginX,
                         martyria.MusicSectionId);
                     rowFragments.Add(fragment);
+                    currentRowMetas.Add(new FragmentLayoutMeta(martyriaRunStart, rowRuns.Count - martyriaRunStart, null, 0));
 
                     cursorX = itemOriginX + composed.AdvanceWidthPt;
                     prevRightExtent = Math.Max(itemOriginX + composed.CombinedBoundsPt.Right, cursorX);
@@ -740,6 +757,7 @@ public sealed class SingleLineLayoutEngine
                         imageBounds,
                         widthPt,
                         assetId: image.AssetId));
+                    currentRowMetas.Add(new FragmentLayoutMeta(0, 0, null, 0));
 
                     cursorX = itemOriginX + widthPt;
                     prevRightExtent = cursorX;
@@ -766,6 +784,44 @@ public sealed class SingleLineLayoutEngine
         if (!hasFlushedAnyRow || rowFragments.Count > 0)
         {
             FlushRow(trailingBreak: null, advanceToNextRow: false);
+        }
+
+        if (isWidthConstrained && effectiveAlignment != ParagraphAlignment.Left)
+        {
+            var maxExtraPerOpportunity = Math.Max(18.0, Math.Max(defaultTextStyle.FontSizePt * 1.5, defaultMusicStyle.FontSizePt * 0.75));
+            for (var r = 0; r < rows.Count; r++)
+            {
+                var isLastRow = r == rows.Count - 1;
+                rows[r] = ApplyRowAlignment(
+                    rows[r],
+                    rowFragmentMetas[r],
+                    effectiveAlignment,
+                    originXPt,
+                    maxWidthPt,
+                    isLastRow,
+                    maxExtraPerOpportunity,
+                    widthEpsilon);
+            }
+
+            maxLineRight = originXPt;
+            foreach (var row in rows)
+            {
+                if (row.Line.BoundsPt.Right > maxLineRight)
+                {
+                    maxLineRight = row.Line.BoundsPt.Right;
+                }
+            }
+        }
+
+        foreach (var row in rows)
+        {
+            foreach (var fragment in row.Fragments)
+            {
+                allHitTargets.Add(new HitTestTarget(
+                    PageIndex: 0,
+                    BoundsPt: fragment.BoundsPt,
+                    CaretPosition: CaretPosition.AfterInline(fragment.BlockId, fragment.InlineId)));
+            }
         }
 
         var paragraphBounds = new RectPt(originXPt, 0.0, Math.Max(0.0, maxLineRight - originXPt), maxLineBottom);
@@ -1027,4 +1083,523 @@ public sealed class SingleLineLayoutEngine
 
     private static RectPt TranslateRect(RectPt rect, double dx, double dy)
         => new(rect.X + dx, rect.Y + dy, rect.Width, rect.Height);
+
+    private static WrappedRowLayout ApplyRowAlignment(
+        WrappedRowLayout row,
+        List<FragmentLayoutMeta> metas,
+        ParagraphAlignment alignment,
+        double originXPt,
+        double maxWidthPt,
+        bool isLastRow,
+        double maxExtraPerOpportunity,
+        double widthEpsilon)
+    {
+        var contentCount = 0;
+        for (var i = 0; i < row.Fragments.Length; i++)
+        {
+            if (row.Fragments[i].Kind != LineFragmentKind.SoftLineBreak)
+            {
+                contentCount++;
+            }
+        }
+
+        if (contentCount == 0 || row.HasOverflow)
+        {
+            return row;
+        }
+
+        var visibleRight = ComputeRowVisibleRightPt(row, metas, originXPt);
+        var visibleWidth = Math.Max(0.0, visibleRight - originXPt);
+        var slackPt = maxWidthPt - visibleWidth;
+        if (slackPt <= widthEpsilon)
+        {
+            return row;
+        }
+
+        if (alignment == ParagraphAlignment.Center)
+        {
+            return ShiftRowHorizontally(row, slackPt * 0.5);
+        }
+
+        if (alignment == ParagraphAlignment.Right)
+        {
+            return ShiftRowHorizontally(row, slackPt);
+        }
+
+        if (alignment == ParagraphAlignment.Justify && !isLastRow && !row.EndsWithSoftLineBreak)
+        {
+            return JustifyRow(row, metas, slackPt, maxExtraPerOpportunity, widthEpsilon);
+        }
+
+        return row;
+    }
+
+    private static double ComputeRowVisibleRightPt(
+        WrappedRowLayout row,
+        List<FragmentLayoutMeta> metas,
+        double originXPt)
+    {
+        var maxRight = originXPt;
+        var lastContentIndex = -1;
+        for (var i = row.Fragments.Length - 1; i >= 0; i--)
+        {
+            if (row.Fragments[i].Kind != LineFragmentKind.SoftLineBreak)
+            {
+                lastContentIndex = i;
+                break;
+            }
+        }
+
+        for (var i = 0; i <= lastContentIndex; i++)
+        {
+            var frag = row.Fragments[i];
+            double fragRight;
+            if (i == lastContentIndex &&
+                frag.Kind == LineFragmentKind.TextRun &&
+                frag.ShapedText is not null &&
+                i < metas.Count)
+            {
+                fragRight = ComputeVisibleTextRightPt(
+                    frag.ShapedText,
+                    frag.OriginPt.X,
+                    frag.ShapedText.GraphemeToFirstGlyphIndex.Length,
+                    metas[i].TrimmedGraphemeLength,
+                    metas[i].TrimmedGraphemeLength == 0);
+            }
+            else
+            {
+                fragRight = Math.Max(frag.BoundsPt.Right, frag.OriginPt.X + frag.AdvanceWidthPt);
+            }
+
+            if (fragRight > maxRight)
+            {
+                maxRight = fragRight;
+            }
+        }
+
+        return maxRight;
+    }
+
+    private static WrappedRowLayout ShiftRowHorizontally(WrappedRowLayout row, double dx)
+    {
+        if (Math.Abs(dx) < 1e-9)
+        {
+            return row;
+        }
+
+        var shiftedRuns = ImmutableArray.CreateBuilder<DisplayGlyphRun>(row.Line.GlyphRuns.Length);
+        foreach (var run in row.Line.GlyphRuns)
+        {
+            shiftedRuns.Add(ShiftRunHorizontally(run, dx));
+        }
+
+        var shiftedFragments = ImmutableArray.CreateBuilder<LineFragment>(row.Fragments.Length);
+        foreach (var frag in row.Fragments)
+        {
+            shiftedFragments.Add(frag.Kind == LineFragmentKind.SoftLineBreak ? frag : ShiftFragmentHorizontally(frag, dx));
+        }
+
+        var newLine = row.Line with
+        {
+            BoundsPt = TranslateRect(row.Line.BoundsPt, dx, 0.0),
+            GlyphRuns = shiftedRuns.MoveToImmutable(),
+        };
+
+        return row with
+        {
+            Line = newLine,
+            Fragments = shiftedFragments.MoveToImmutable(),
+        };
+    }
+
+    private static WrappedRowLayout JustifyRow(
+        WrappedRowLayout row,
+        List<FragmentLayoutMeta> metas,
+        double slackPt,
+        double maxExtraPerOpportunity,
+        double widthEpsilon)
+    {
+        var contentIndices = new List<int>(row.Fragments.Length);
+        for (var i = 0; i < row.Fragments.Length; i++)
+        {
+            if (row.Fragments[i].Kind != LineFragmentKind.SoftLineBreak)
+            {
+                contentIndices.Add(i);
+            }
+        }
+
+        var internalSpaceTargets = new Dictionary<int, List<int>>();
+        var interFragmentOpps = new bool[contentIndices.Count];
+        var opportunityCount = 0;
+
+        for (var c = 0; c < contentIndices.Count; c++)
+        {
+            var fragIdx = contentIndices[c];
+            var frag = row.Fragments[fragIdx];
+
+            if (c > 0)
+            {
+                var prevIdx = contentIndices[c - 1];
+                var prevFrag = row.Fragments[prevIdx];
+                var isValidBoundary =
+                    prevFrag.Kind != LineFragmentKind.TextRun ||
+                    frag.Kind != LineFragmentKind.TextRun ||
+                    EndsWithBreakableWhitespace(metas[prevIdx].TextSlice) ||
+                    StartsWithBreakableWhitespace(metas[fragIdx].TextSlice);
+                if (isValidBoundary)
+                {
+                    interFragmentOpps[c] = true;
+                    opportunityCount++;
+                }
+            }
+
+            if (frag.Kind == LineFragmentKind.TextRun &&
+                frag.ShapedText is not null &&
+                fragIdx < metas.Count &&
+                !string.IsNullOrEmpty(metas[fragIdx].TextSlice))
+            {
+                var targets = FindInternalBreakableSpaceGraphemes(metas[fragIdx].TextSlice!, frag.ShapedText.GraphemeToFirstGlyphIndex.Length);
+                if (targets.Count > 0)
+                {
+                    internalSpaceTargets[fragIdx] = targets;
+                    opportunityCount += targets.Count;
+                }
+            }
+        }
+
+        if (opportunityCount == 0)
+        {
+            return row;
+        }
+
+        var delta = Math.Min(slackPt / opportunityCount, maxExtraPerOpportunity);
+        if (delta <= widthEpsilon)
+        {
+            return row;
+        }
+
+        var newRuns = row.Line.GlyphRuns.ToArray();
+        var newFragments = row.Fragments.ToArray();
+        var cumulativeShiftX = 0.0;
+
+        for (var c = 0; c < contentIndices.Count; c++)
+        {
+            if (interFragmentOpps[c])
+            {
+                cumulativeShiftX += delta;
+            }
+
+            var fragIdx = contentIndices[c];
+            var frag = newFragments[fragIdx];
+            var meta = metas[fragIdx];
+
+            if (internalSpaceTargets.TryGetValue(fragIdx, out var targetGraphemes) &&
+                frag.ShapedText is not null &&
+                meta.RunCount == 1 &&
+                meta.RunStartIndex < newRuns.Length)
+            {
+                var (expandedFrag, expandedRun, addedWidth) = ExpandTextRunSpaces(
+                    frag,
+                    newRuns[meta.RunStartIndex],
+                    targetGraphemes,
+                    cumulativeShiftX,
+                    delta);
+                newFragments[fragIdx] = expandedFrag;
+                newRuns[meta.RunStartIndex] = expandedRun;
+                cumulativeShiftX += addedWidth;
+            }
+            else
+            {
+                newFragments[fragIdx] = ShiftFragmentHorizontally(frag, cumulativeShiftX);
+                for (var r = 0; r < meta.RunCount; r++)
+                {
+                    var runIdx = meta.RunStartIndex + r;
+                    if (runIdx < newRuns.Length)
+                    {
+                        newRuns[runIdx] = ShiftRunHorizontally(newRuns[runIdx], cumulativeShiftX);
+                    }
+                }
+            }
+        }
+
+        var minLeft = double.PositiveInfinity;
+        var maxRight = double.NegativeInfinity;
+        var minTop = double.PositiveInfinity;
+        var maxBottom = double.NegativeInfinity;
+
+        foreach (var frag in newFragments)
+        {
+            if (frag.Kind == LineFragmentKind.SoftLineBreak)
+            {
+                continue;
+            }
+
+            if (frag.BoundsPt.Left < minLeft)
+            {
+                minLeft = frag.BoundsPt.Left;
+            }
+
+            var fragRight = Math.Max(frag.BoundsPt.Right, frag.OriginPt.X + frag.AdvanceWidthPt);
+            if (fragRight > maxRight)
+            {
+                maxRight = fragRight;
+            }
+
+            if (frag.BoundsPt.Top < minTop)
+            {
+                minTop = frag.BoundsPt.Top;
+            }
+
+            if (frag.BoundsPt.Bottom > maxBottom)
+            {
+                maxBottom = frag.BoundsPt.Bottom;
+            }
+        }
+
+        var updatedBounds = double.IsFinite(minLeft)
+            ? new RectPt(
+                row.Line.BoundsPt.Left,
+                row.Line.BoundsPt.Top,
+                Math.Max(0.0, maxRight - row.Line.BoundsPt.Left),
+                row.Line.BoundsPt.Height)
+            : row.Line.BoundsPt;
+
+        return row with
+        {
+            Line = row.Line with
+            {
+                BoundsPt = updatedBounds,
+                GlyphRuns = [.. newRuns],
+            },
+            Fragments = [.. newFragments],
+        };
+    }
+
+    private static (LineFragment Fragment, DisplayGlyphRun Run, double AddedWidth) ExpandTextRunSpaces(
+        LineFragment fragment,
+        DisplayGlyphRun run,
+        List<int> targetGraphemes,
+        double baseShiftX,
+        double deltaPerSpace)
+    {
+        var shaped = fragment.ShapedText!;
+        var targetSet = new HashSet<int>(targetGraphemes);
+        var updatedShapedGlyphs = ImmutableArray.CreateBuilder<ShapedGlyph>(shaped.Glyphs.Length);
+        var updatedDisplayGlyphs = ImmutableArray.CreateBuilder<DisplayGlyph>(run.Glyphs.Length);
+
+        var expandedCount = 0;
+        var extraAdvanceSoFar = 0.0;
+        var lastExpandedGrapheme = -1;
+
+        for (var g = 0; g < shaped.Glyphs.Length; g++)
+        {
+            var sg = shaped.Glyphs[g];
+            var extraForThisGlyph = 0.0;
+            if (targetSet.Contains(sg.GraphemeClusterIndex) && sg.GraphemeClusterIndex != lastExpandedGrapheme)
+            {
+                extraForThisGlyph = deltaPerSpace;
+                lastExpandedGrapheme = sg.GraphemeClusterIndex;
+                expandedCount++;
+            }
+
+            var newAdvance = sg.AdvanceXPt + extraForThisGlyph;
+            updatedShapedGlyphs.Add(sg with
+            {
+                AdvanceXPt = newAdvance,
+                BoundsPt = TranslateRect(sg.BoundsPt, extraAdvanceSoFar, 0.0),
+            });
+
+            if (g < run.Glyphs.Length)
+            {
+                var dg = run.Glyphs[g];
+                updatedDisplayGlyphs.Add(dg with
+                {
+                    PositionPt = new PointPt(dg.PositionPt.X + baseShiftX + extraAdvanceSoFar, dg.PositionPt.Y),
+                    AdvanceXPt = dg.AdvanceXPt + extraForThisGlyph,
+                });
+            }
+
+            extraAdvanceSoFar += extraForThisGlyph;
+        }
+
+        var addedWidth = expandedCount * deltaPerSpace;
+        var newShaped = shaped with
+        {
+            Glyphs = updatedShapedGlyphs.MoveToImmutable(),
+            TotalAdvancePt = shaped.TotalAdvancePt + addedWidth,
+            BoundingBoxPt = new RectPt(
+                shaped.BoundingBoxPt.X,
+                shaped.BoundingBoxPt.Y,
+                shaped.BoundingBoxPt.Width + addedWidth,
+                shaped.BoundingBoxPt.Height),
+        };
+
+        var newRunBounds = new RectPt(
+            run.BoundsPt.X + baseShiftX,
+            run.BoundsPt.Y,
+            run.BoundsPt.Width + addedWidth,
+            run.BoundsPt.Height);
+        var newRun = run with
+        {
+            OriginPt = new PointPt(run.OriginPt.X + baseShiftX, run.OriginPt.Y),
+            Glyphs = updatedDisplayGlyphs.MoveToImmutable(),
+            BoundsPt = newRunBounds,
+        };
+
+        var newFragBounds = new RectPt(
+            fragment.BoundsPt.X + baseShiftX,
+            fragment.BoundsPt.Y,
+            fragment.BoundsPt.Width + addedWidth,
+            fragment.BoundsPt.Height);
+        var newCoreBounds = new RectPt(
+            fragment.CoreBoundsPt.X + baseShiftX,
+            fragment.CoreBoundsPt.Y,
+            fragment.CoreBoundsPt.Width + addedWidth,
+            fragment.CoreBoundsPt.Height);
+        var newFragment = fragment with
+        {
+            OriginPt = new PointPt(fragment.OriginPt.X + baseShiftX, fragment.OriginPt.Y),
+            BoundsPt = newFragBounds,
+            CoreBoundsPt = newCoreBounds,
+            AdvanceWidthPt = fragment.AdvanceWidthPt + addedWidth,
+            ShapedText = newShaped,
+        };
+
+        return (newFragment, newRun, addedWidth);
+    }
+
+    private static DisplayGlyphRun ShiftRunHorizontally(DisplayGlyphRun run, double dx)
+    {
+        if (Math.Abs(dx) < 1e-9)
+        {
+            return run;
+        }
+
+        var glyphs = run.Glyphs
+            .Select(g => g with { PositionPt = new PointPt(g.PositionPt.X + dx, g.PositionPt.Y) })
+            .ToImmutableArray();
+
+        return run with
+        {
+            OriginPt = new PointPt(run.OriginPt.X + dx, run.OriginPt.Y),
+            Glyphs = glyphs,
+            BoundsPt = TranslateRect(run.BoundsPt, dx, 0.0),
+        };
+    }
+
+    private static LineFragment ShiftFragmentHorizontally(LineFragment frag, double dx)
+    {
+        if (Math.Abs(dx) < 1e-9)
+        {
+            return frag;
+        }
+
+        var shiftedComponents = frag.Components.IsEmpty
+            ? frag.Components
+            : frag.Components
+                .Select(c => c with { BoundsPt = TranslateRect(c.BoundsPt, dx, 0.0) })
+                .ToImmutableArray();
+
+        return frag with
+        {
+            OriginPt = new PointPt(frag.OriginPt.X + dx, frag.OriginPt.Y),
+            BoundsPt = TranslateRect(frag.BoundsPt, dx, 0.0),
+            CoreBoundsPt = TranslateRect(frag.CoreBoundsPt, dx, 0.0),
+            Components = shiftedComponents,
+            IsonBoundsPt = frag.IsonBoundsPt is { } ib ? TranslateRect(ib, dx, 0.0) : null,
+            LyricsBoundsPt = frag.LyricsBoundsPt is { } lb ? TranslateRect(lb, dx, 0.0) : null,
+        };
+    }
+
+    private static List<int> FindInternalBreakableSpaceGraphemes(string sliceText, int expectedGraphemeCount)
+    {
+        var targets = new List<int>();
+        var graphemes = new List<string>();
+        var enumerator = System.Globalization.StringInfo.GetTextElementEnumerator(sliceText);
+        while (enumerator.MoveNext())
+        {
+            graphemes.Add(enumerator.GetTextElement());
+        }
+
+        if (graphemes.Count == 0 || graphemes.Count != expectedGraphemeCount)
+        {
+            return targets;
+        }
+
+        var firstNonWs = -1;
+        var lastNonWs = -1;
+        for (var i = 0; i < graphemes.Count; i++)
+        {
+            if (!TextBreakScanner.IsBreakableWhitespace(graphemes[i]))
+            {
+                if (firstNonWs < 0)
+                {
+                    firstNonWs = i;
+                }
+
+                lastNonWs = i;
+            }
+        }
+
+        if (firstNonWs < 0 || lastNonWs <= firstNonWs)
+        {
+            return targets;
+        }
+
+        var idx = firstNonWs + 1;
+        while (idx < lastNonWs)
+        {
+            if (TextBreakScanner.IsBreakableWhitespace(graphemes[idx]))
+            {
+                var endWs = idx;
+                while (endWs + 1 < lastNonWs && TextBreakScanner.IsBreakableWhitespace(graphemes[endWs + 1]))
+                {
+                    endWs++;
+                }
+
+                targets.Add(endWs);
+                idx = endWs + 1;
+            }
+            else
+            {
+                idx++;
+            }
+        }
+
+        return targets;
+    }
+
+    private static bool StartsWithBreakableWhitespace(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return false;
+        }
+
+        var enumerator = System.Globalization.StringInfo.GetTextElementEnumerator(text);
+        return enumerator.MoveNext() && TextBreakScanner.IsBreakableWhitespace(enumerator.GetTextElement());
+    }
+
+    private static bool EndsWithBreakableWhitespace(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return false;
+        }
+
+        string? last = null;
+        var enumerator = System.Globalization.StringInfo.GetTextElementEnumerator(text);
+        while (enumerator.MoveNext())
+        {
+            last = enumerator.GetTextElement();
+        }
+
+        return last is not null && TextBreakScanner.IsBreakableWhitespace(last);
+    }
+
+    private readonly record struct FragmentLayoutMeta(
+        int RunStartIndex,
+        int RunCount,
+        string? TextSlice,
+        int TrimmedGraphemeLength);
 }

@@ -162,7 +162,84 @@ public static class DocumentValidator
                 styles.DefaultMusicStyleId.Value));
         }
 
+        ValidateStyleInheritance(
+            styles.ParagraphStyles,
+            static s => s.Id,
+            static s => s.BasedOnStyleId,
+            paragraphIds,
+            "ParagraphStyle",
+            diagnostics);
+
+        ValidateStyleInheritance(
+            styles.TextStyles,
+            static s => s.Id,
+            static s => s.BasedOnStyleId,
+            textIds,
+            "TextStyle",
+            diagnostics);
+
+        ValidateStyleInheritance(
+            styles.MusicStyles,
+            static s => s.Id,
+            static s => s.BasedOnStyleId,
+            musicIds,
+            "MusicStyle",
+            diagnostics);
+
         return (paragraphIds, textIds, musicIds);
+    }
+
+    private static void ValidateStyleInheritance<TStyle>(
+        ImmutableArray<TStyle> styles,
+        Func<TStyle, StyleId> getId,
+        Func<TStyle, StyleId?> getBasedOnId,
+        HashSet<StyleId> validIds,
+        string styleKind,
+        ImmutableArray<Diagnostic>.Builder diagnostics)
+    {
+        var parentById = new Dictionary<StyleId, StyleId?>(styles.Length);
+        foreach (var style in styles)
+        {
+            var id = getId(style);
+            var parentId = getBasedOnId(style);
+            parentById.TryAdd(id, parentId);
+
+            if (parentId is { } targetId && !validIds.Contains(targetId))
+            {
+                diagnostics.Add(Diagnostic.Error(
+                    DiagnosticCodes.RefMissingStyle,
+                    $"{styleKind} '{id.Value}' references missing BasedOnStyleId '{targetId.Value}'.",
+                    id.Value));
+            }
+        }
+
+        foreach (var style in styles)
+        {
+            var startId = getId(style);
+            var visited = new HashSet<StyleId> { startId };
+            var current = getBasedOnId(style);
+            while (current is { } nextId)
+            {
+                if (nextId == startId)
+                {
+                    diagnostics.Add(Diagnostic.Error(
+                        DiagnosticCodes.StyleInheritanceCycle,
+                        $"{styleKind} '{startId.Value}' participates in an inheritance cycle.",
+                        startId.Value));
+                    break;
+                }
+
+                if (!visited.Add(nextId))
+                {
+                    break;
+                }
+
+                if (!parentById.TryGetValue(nextId, out current))
+                {
+                    break;
+                }
+            }
+        }
     }
 
     private static HashSet<MusicSectionId> ValidateMusicSections(

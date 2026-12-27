@@ -17,6 +17,7 @@ public static class DiagnosticCodes
 
     // Cross-reference integrity
     public const string RefMissingStyle = "REF_MISSING_STYLE";
+    public const string StyleInheritanceCycle = "STYLE_INHERITANCE_CYCLE";
     public const string RefMissingMusicSection = "REF_MISSING_MUSIC_SECTION";
     public const string RefMissingAsset = "REF_MISSING_ASSET";
 

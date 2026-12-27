@@ -171,6 +171,12 @@ public static class BookDocumentJsonCodec
             w.WriteNumber("firstLineIndentPt", ps.FirstLineIndentPt);
             w.WriteString("defaultTextStyleId", ps.DefaultTextStyleId?.Value);
             w.WriteString("defaultMusicStyleId", ps.DefaultMusicStyleId?.Value);
+            if (ps.BasedOnStyleId is { } pBase)
+            {
+                w.WriteString("basedOnStyleId", pBase.Value);
+                WritePropertyFlags(w, "overriddenProperties", ps.OverriddenProperties);
+            }
+
             w.WriteEndObject();
         }
 
@@ -190,6 +196,12 @@ public static class BookDocumentJsonCodec
             w.WriteBoolean("isItalic", ts.IsItalic);
             w.WriteBoolean("isUnderline", ts.IsUnderline);
             w.WriteString("language", ts.Language);
+            if (ts.BasedOnStyleId is { } tBase)
+            {
+                w.WriteString("basedOnStyleId", tBase.Value);
+                WritePropertyFlags(w, "overriddenProperties", ts.OverriddenProperties);
+            }
+
             w.WriteEndObject();
         }
 
@@ -208,6 +220,12 @@ public static class BookDocumentJsonCodec
             w.WriteString("rubricColorHex", ms.RubricColorHex);
             w.WriteNumber("clusterGapEm", ms.ClusterGapEm);
             w.WriteString("lyricsTextStyleId", ms.LyricsTextStyleId?.Value);
+            if (ms.BasedOnStyleId is { } mBase)
+            {
+                w.WriteString("basedOnStyleId", mBase.Value);
+                WritePropertyFlags(w, "overriddenProperties", ms.OverriddenProperties);
+            }
+
             w.WriteEndObject();
         }
 
@@ -234,6 +252,11 @@ public static class BookDocumentJsonCodec
                 }
 
                 w.WriteBoolean("keepWithNext", p.KeepWithNext);
+                if (p.Alignment is { } paraAlign)
+                {
+                    w.WriteString("alignment", paraAlign.ToString());
+                }
+
                 w.WritePropertyName("inlines");
                 w.WriteStartArray();
                 foreach (var inline in p.Inlines)
@@ -615,6 +638,8 @@ public static class BookDocumentJsonCodec
                 continue;
             }
 
+            var pBasedOn = ReadOptionalId(el, "basedOnStyleId", static v => new StyleId(v));
+            var pOverrides = ReadOptionalPropertyFlags<ParagraphStyleProperty>(el, "overriddenProperties", pBasedOn.HasValue ? ParagraphStyleProperty.None : ParagraphStyleProperty.All);
             pStyles.Add(new ParagraphStyle(
                 new StyleId(id),
                 name,
@@ -624,7 +649,9 @@ public static class BookDocumentJsonCodec
                 ReadOptionalDouble(el, "spaceAfterPt", 6.0),
                 ReadOptionalDouble(el, "firstLineIndentPt", 0.0),
                 ReadOptionalId(el, "defaultTextStyleId", static v => new StyleId(v)),
-                ReadOptionalId(el, "defaultMusicStyleId", static v => new StyleId(v))));
+                ReadOptionalId(el, "defaultMusicStyleId", static v => new StyleId(v)),
+                pBasedOn,
+                pOverrides));
         }
 
         var tStyles = ImmutableArray.CreateBuilder<TextStyle>();
@@ -640,6 +667,8 @@ public static class BookDocumentJsonCodec
                 continue;
             }
 
+            var tBasedOn = ReadOptionalId(el, "basedOnStyleId", static v => new StyleId(v));
+            var tOverrides = ReadOptionalPropertyFlags<TextStyleProperty>(el, "overriddenProperties", tBasedOn.HasValue ? TextStyleProperty.None : TextStyleProperty.All);
             tStyles.Add(new TextStyle(
                 new StyleId(id),
                 name,
@@ -649,7 +678,9 @@ public static class BookDocumentJsonCodec
                 ReadOptionalBool(el, "isBold", false),
                 ReadOptionalBool(el, "isItalic", false),
                 ReadOptionalBool(el, "isUnderline", false),
-                ReadOptionalString(el, "language")));
+                ReadOptionalString(el, "language"),
+                tBasedOn,
+                tOverrides));
         }
 
         var mStyles = ImmutableArray.CreateBuilder<MusicStyle>();
@@ -664,6 +695,8 @@ public static class BookDocumentJsonCodec
                 continue;
             }
 
+            var mBasedOn = ReadOptionalId(el, "basedOnStyleId", static v => new StyleId(v));
+            var mOverrides = ReadOptionalPropertyFlags<MusicStyleProperty>(el, "overriddenProperties", mBasedOn.HasValue ? MusicStyleProperty.None : MusicStyleProperty.All);
             mStyles.Add(new MusicStyle(
                 new StyleId(id),
                 name,
@@ -672,7 +705,9 @@ public static class BookDocumentJsonCodec
                 ReadOptionalString(el, "primaryColorHex") ?? "#111111",
                 ReadOptionalString(el, "rubricColorHex") ?? "#B3261E",
                 ReadOptionalDouble(el, "clusterGapEm", 0.25),
-                ReadOptionalId(el, "lyricsTextStyleId", static v => new StyleId(v))));
+                ReadOptionalId(el, "lyricsTextStyleId", static v => new StyleId(v)),
+                mBasedOn,
+                mOverrides));
         }
 
         if (defPara is null || defText is null || defMusic is null)
@@ -784,12 +819,18 @@ public static class BookDocumentJsonCodec
                         continue;
                     }
 
+                    ParagraphAlignment? paraAlignment = el.TryGetProperty("alignment", out var paEl) && paEl.ValueKind == JsonValueKind.String
+                        && Enum.TryParse<ParagraphAlignment>(paEl.GetString(), ignoreCase: true, out var parsedParaAlign)
+                        ? parsedParaAlign
+                        : null;
+
                     builder.Add(new FlowParagraph(
                         new BlockId(id),
                         new StyleId(pStyle),
                         headingLevel,
                         ReadOptionalBool(el, "keepWithNext", false),
-                        inlines.Value));
+                        inlines.Value,
+                        paraAlignment));
                     break;
 
                 case "DecorationBlock":
@@ -1195,6 +1236,50 @@ public static class BookDocumentJsonCodec
         }
 
         return val;
+    }
+
+    private static void WritePropertyFlags<TEnum>(Utf8JsonWriter w, string propName, TEnum flags)
+        where TEnum : struct, Enum
+    {
+        w.WritePropertyName(propName);
+        w.WriteStartArray();
+        var numeric = Convert.ToInt32(flags, System.Globalization.CultureInfo.InvariantCulture);
+        foreach (var value in Enum.GetValues<TEnum>())
+        {
+            var bit = Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture);
+            if (bit == 0)
+            {
+                continue;
+            }
+
+            if ((numeric & bit) == bit && (bit & (bit - 1)) == 0)
+            {
+                w.WriteStringValue(value.ToString());
+            }
+        }
+
+        w.WriteEndArray();
+    }
+
+    private static TEnum ReadOptionalPropertyFlags<TEnum>(JsonElement obj, string propName, TEnum defaultValue)
+        where TEnum : struct, Enum
+    {
+        if (!obj.TryGetProperty(propName, out var arr) || arr.ValueKind != JsonValueKind.Array)
+        {
+            return defaultValue;
+        }
+
+        var combined = 0;
+        foreach (var item in arr.EnumerateArray())
+        {
+            if (item.ValueKind == JsonValueKind.String &&
+                Enum.TryParse<TEnum>(item.GetString(), ignoreCase: true, out var flag))
+            {
+                combined |= Convert.ToInt32(flag, System.Globalization.CultureInfo.InvariantCulture);
+            }
+        }
+
+        return (TEnum)Enum.ToObject(typeof(TEnum), combined);
     }
 
     private static string? ReadOptionalString(JsonElement obj, string propName)

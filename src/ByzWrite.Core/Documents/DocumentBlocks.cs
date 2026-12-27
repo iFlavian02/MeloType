@@ -19,13 +19,15 @@ public sealed record FlowParagraph : DocumentBlock
         StyleId paragraphStyleId,
         int? headingLevel = null,
         bool keepWithNext = false,
-        ImmutableArray<InlineNode> inlines = default)
+        ImmutableArray<InlineNode> inlines = default,
+        ParagraphAlignment? alignment = null)
         : base(id)
     {
         ParagraphStyleId = paragraphStyleId;
         HeadingLevel = headingLevel;
         KeepWithNext = keepWithNext;
         Inlines = ImmutableArrayEquality.Normalize(inlines);
+        Alignment = alignment;
     }
 
     public StyleId ParagraphStyleId { get; init; }
@@ -35,6 +37,8 @@ public sealed record FlowParagraph : DocumentBlock
     public bool KeepWithNext { get; init; }
 
     public ImmutableArray<InlineNode> Inlines { get; init; }
+
+    public ParagraphAlignment? Alignment { get; init; }
 
     public bool Equals(FlowParagraph? other)
     {
@@ -52,6 +56,7 @@ public sealed record FlowParagraph : DocumentBlock
             && ParagraphStyleId == other.ParagraphStyleId
             && HeadingLevel == other.HeadingLevel
             && KeepWithNext == other.KeepWithNext
+            && Alignment == other.Alignment
             && ImmutableArrayEquality.SequenceEqual(Inlines, other.Inlines);
     }
 
@@ -62,6 +67,7 @@ public sealed record FlowParagraph : DocumentBlock
         hash.Add(ParagraphStyleId);
         hash.Add(HeadingLevel);
         hash.Add(KeepWithNext);
+        hash.Add(Alignment);
         hash.Add(ImmutableArrayEquality.GetHashCode(Inlines));
         return hash.ToHashCode();
     }

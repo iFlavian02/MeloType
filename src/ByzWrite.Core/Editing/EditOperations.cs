@@ -121,7 +121,15 @@ public sealed record SetParagraphStyleOperation(
     StyleId ParagraphStyleId,
     int? HeadingLevel = null,
     bool UpdateHeadingLevel = false,
-    bool? KeepWithNext = null) : EditOperation;
+    bool? KeepWithNext = null,
+    ParagraphAlignment? Alignment = null,
+    bool UpdateAlignment = false) : EditOperation;
+
+public sealed record UpdateChapterBreakOperation(
+    BlockId BlockId,
+    string? Title = null,
+    bool UpdateTitle = false,
+    ChapterPagePolicy? PagePolicy = null) : EditOperation;
 
 public sealed record SetTextStyleOperation(
     BlockId BlockId,

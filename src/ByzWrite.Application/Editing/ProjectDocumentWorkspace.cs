@@ -105,7 +105,7 @@ public sealed class ProjectDocumentWorkspace : IDisposable
         Func<DateTimeOffset>? clock = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        var document = BookDocument.CreateEmpty(title);
+        var document = BookDocument.CreateBook(title);
         var session = new EditorSession(document, catalog, undoOptions, clock);
         return new ProjectDocumentWorkspace(
             session,

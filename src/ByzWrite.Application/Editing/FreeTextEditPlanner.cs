@@ -35,7 +35,7 @@ public static class FreeTextEditPlanner
                 if (idx >= 0)
                 {
                     if (paragraph.Inlines[idx] is TextRun directRun &&
-                        document.Styles.FindTextStyle(directRun.TextStyleId) is { } directStyle)
+                        document.Styles.ResolveTextStyle(directRun.TextStyleId) is { } directStyle)
                     {
                         return directStyle;
                     }
@@ -43,14 +43,14 @@ public static class FreeTextEditPlanner
                     var insertIdx = normalized.Boundary == InlineBoundary.Before ? idx : idx + 1;
                     if (insertIdx > 0 &&
                         paragraph.Inlines[insertIdx - 1] is TextRun prevRun &&
-                        document.Styles.FindTextStyle(prevRun.TextStyleId) is { } prevStyle)
+                        document.Styles.ResolveTextStyle(prevRun.TextStyleId) is { } prevStyle)
                     {
                         return prevStyle;
                     }
 
                     if (insertIdx < paragraph.Inlines.Length &&
                         paragraph.Inlines[insertIdx] is TextRun nextRun &&
-                        document.Styles.FindTextStyle(nextRun.TextStyleId) is { } nextStyle)
+                        document.Styles.ResolveTextStyle(nextRun.TextStyleId) is { } nextStyle)
                     {
                         return nextStyle;
                     }
@@ -62,10 +62,16 @@ public static class FreeTextEditPlanner
                     ? paragraph.Inlines[0] as TextRun
                     : paragraph.Inlines[^1] as TextRun;
                 if (boundaryRun is not null &&
-                    document.Styles.FindTextStyle(boundaryRun.TextStyleId) is { } boundaryStyle)
+                    document.Styles.ResolveTextStyle(boundaryRun.TextStyleId) is { } boundaryStyle)
                 {
                     return boundaryStyle;
                 }
+            }
+
+            if (document.Styles.ResolveParagraphStyle(paragraph.ParagraphStyleId) is { DefaultTextStyleId: { } paraTextStyleId } &&
+                document.Styles.ResolveTextStyle(paraTextStyleId) is { } paraTextStyle)
+            {
+                return paraTextStyle;
             }
         }
 

@@ -94,6 +94,72 @@ public sealed class EditorSession : IDisposable
 
     public StyleId ActiveTextStyleId => ActiveTextStyle.Id;
 
+    public FlowParagraph? ActiveParagraph
+    {
+        get
+        {
+            var doc = CurrentSnapshot.Document;
+            foreach (var block in doc.Blocks)
+            {
+                if (block.Id == Caret.BlockId && block is FlowParagraph fp)
+                {
+                    return fp;
+                }
+            }
+
+            return doc.Blocks.OfType<FlowParagraph>().FirstOrDefault();
+        }
+    }
+
+    public ParagraphStyle? ActiveParagraphStyle
+    {
+        get
+        {
+            var doc = CurrentSnapshot.Document;
+            var para = ActiveParagraph;
+            if (para is null)
+            {
+                return doc.Styles.ResolveParagraphStyle(doc.Styles.DefaultParagraphStyleId);
+            }
+
+            return doc.Styles.ResolveParagraphStyle(para.ParagraphStyleId)
+                ?? doc.Styles.ResolveParagraphStyle(doc.Styles.DefaultParagraphStyleId);
+        }
+    }
+
+    public ParagraphAlignment ActiveParagraphAlignment
+    {
+        get
+        {
+            var para = ActiveParagraph;
+            return para is not null
+                ? BookStructureQuery.ResolveEffectiveParagraphAlignment(CurrentSnapshot.Document, para)
+                : ActiveParagraphStyle?.Alignment ?? ParagraphAlignment.Left;
+        }
+    }
+
+    public MusicSection? ActiveMusicSection
+    {
+        get
+        {
+            var doc = CurrentSnapshot.Document;
+            var sectionId = ResolveActiveSectionId(doc, Caret);
+            if (sectionId is not { } id)
+            {
+                return doc.MusicSections.Length > 0 ? doc.MusicSections[0] : null;
+            }
+
+            return doc.MusicSections.FirstOrDefault(s => s.Id == id)
+                ?? (doc.MusicSections.Length > 0 ? doc.MusicSections[0] : null);
+        }
+    }
+
+    public System.Collections.Immutable.ImmutableArray<BookOutlineEntry> ChapterOutline
+        => BookStructureQuery.BuildOutline(CurrentSnapshot.Document);
+
+    public System.Collections.Immutable.ImmutableArray<ChantSectionSummary> ChantSections
+        => BookStructureQuery.BuildChantSections(CurrentSnapshot.Document);
+
     public string PreeditText { get; private set; } = string.Empty;
 
     public int? PreeditCursorOffset { get; private set; }
@@ -850,6 +916,546 @@ public sealed class EditorSession : IDisposable
     {
         ClearPreeditCore();
         return InsertInlineNodeAtSelection("Insert Soft Line Break", new SoftLineBreak(InlineId.New()));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> ApplyParagraphStyle(
+        StyleId paragraphStyleId,
+        bool resetAlignmentOverride = true,
+        int? headingLevelOverride = null,
+        bool? keepWithNextOverride = null,
+        bool syncDefaultTextRuns = true)
+    {
+        ClearPreeditCore();
+        _pendingTextStyleOverride = null;
+
+        var doc = CurrentSnapshot.Document;
+        if (ActiveParagraph is not { } paragraph)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "No FlowParagraph is active to apply paragraph style.");
+        }
+
+        var styles = BookStyleModel.EnsureBookStyles(doc.Styles, out var stylesChanged);
+        var resolvedParaStyle = styles.ResolveParagraphStyle(paragraphStyleId);
+        if (resolvedParaStyle is null)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.RefMissingStyle,
+                $"Paragraph style '{paragraphStyleId.Value}' was not found.",
+                paragraphStyleId.Value);
+        }
+
+        var (defaultHeadingLevel, defaultKeepWithNext) = BookStyleModel.GetDefaultHeadingAndKeep(paragraphStyleId);
+        var effectiveHeadingLevel = headingLevelOverride ?? defaultHeadingLevel;
+        var effectiveKeepWithNext = keepWithNextOverride ?? defaultKeepWithNext;
+
+        var ops = System.Collections.Immutable.ImmutableArray.CreateBuilder<EditOperation>();
+        if (stylesChanged)
+        {
+            ops.Add(new UpdateDocumentStylesOperation(styles));
+        }
+
+        ops.Add(new SetParagraphStyleOperation(
+            paragraph.Id,
+            paragraphStyleId,
+            HeadingLevel: effectiveHeadingLevel,
+            UpdateHeadingLevel: true,
+            KeepWithNext: effectiveKeepWithNext,
+            Alignment: null,
+            UpdateAlignment: resetAlignmentOverride));
+
+        if (syncDefaultTextRuns && resolvedParaStyle.DefaultTextStyleId is { } targetTextStyleId)
+        {
+            var prevParaStyle = doc.Styles.ResolveParagraphStyle(paragraph.ParagraphStyleId);
+            var prevDefaultTextId = prevParaStyle?.DefaultTextStyleId ?? doc.Styles.DefaultTextStyleId;
+
+            foreach (var inline in paragraph.Inlines)
+            {
+                if (inline is TextRun tr &&
+                    tr.TextStyleId != targetTextStyleId &&
+                    (tr.TextStyleId == prevDefaultTextId || tr.TextStyleId == doc.Styles.DefaultTextStyleId))
+                {
+                    ops.Add(new SetTextStyleOperation(paragraph.Id, tr.Id, targetTextStyleId));
+                }
+            }
+        }
+
+        return ApplyTransaction(new EditTransaction(
+            $"Apply Paragraph Style ({resolvedParaStyle.Name})",
+            ops.ToImmutable(),
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> SetParagraphAlignment(ParagraphAlignment alignment)
+    {
+        ClearPreeditCore();
+
+        if (ActiveParagraph is not { } paragraph)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "No FlowParagraph is active to align.");
+        }
+
+        return ApplyTransaction(new EditTransaction(
+            $"Align Paragraph {alignment}",
+            [
+                new SetParagraphStyleOperation(
+                    paragraph.Id,
+                    paragraph.ParagraphStyleId,
+                    Alignment: alignment,
+                    UpdateAlignment: true),
+            ],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> ClearParagraphAlignmentOverride()
+    {
+        ClearPreeditCore();
+
+        if (ActiveParagraph is not { } paragraph)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "No FlowParagraph is active.");
+        }
+
+        return ApplyTransaction(new EditTransaction(
+            "Reset Paragraph Alignment",
+            [
+                new SetParagraphStyleOperation(
+                    paragraph.Id,
+                    paragraph.ParagraphStyleId,
+                    Alignment: null,
+                    UpdateAlignment: true),
+            ],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> ApplyMusicStyleToActiveCluster(StyleId musicStyleId)
+    {
+        ClearPreeditCore();
+
+        if (!TryResolveActiveCluster(out var blockId, out var cluster))
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before applying a music style.");
+        }
+
+        var styles = BookStyleModel.EnsureBookStyles(CurrentSnapshot.Document.Styles, out var stylesChanged);
+        var resolvedMusicStyle = styles.ResolveMusicStyle(musicStyleId);
+        if (resolvedMusicStyle is null)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.RefMissingStyle,
+                $"Music style '{musicStyleId.Value}' was not found.",
+                musicStyleId.Value);
+        }
+
+        var ops = System.Collections.Immutable.ImmutableArray.CreateBuilder<EditOperation>();
+        if (stylesChanged)
+        {
+            ops.Add(new UpdateDocumentStylesOperation(styles));
+        }
+
+        ops.Add(new SetMusicStyleOperation(blockId, cluster.Id, musicStyleId, resolvedMusicStyle.FontProfileId));
+        return ApplyTransaction(new EditTransaction(
+            $"Apply Music Style ({resolvedMusicStyle.Name})",
+            ops.ToImmutable(),
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> UpdateParagraphStyleDefinition(
+        StyleId styleId,
+        ParagraphAlignment? alignment = null,
+        double? lineHeightMultiplier = null,
+        double? spaceBeforePt = null,
+        double? spaceAfterPt = null,
+        double? firstLineIndentPt = null,
+        StyleId? defaultTextStyleId = null,
+        StyleId? defaultMusicStyleId = null,
+        StyleId? basedOnStyleId = null,
+        bool updateBasedOn = false)
+    {
+        ClearPreeditCore();
+
+        var baseStyles = CurrentSnapshot.Document.Styles;
+        var updated = BookStyleModel.UpdateParagraphStyle(
+            baseStyles,
+            styleId,
+            alignment,
+            lineHeightMultiplier,
+            spaceBeforePt,
+            spaceAfterPt,
+            firstLineIndentPt,
+            defaultTextStyleId,
+            defaultMusicStyleId,
+            basedOnStyleId,
+            updateBasedOn);
+        if (updated is null)
+        {
+            baseStyles = BookStyleModel.EnsureBookStyles(baseStyles, out _);
+            updated = BookStyleModel.UpdateParagraphStyle(
+                baseStyles,
+                styleId,
+                alignment,
+                lineHeightMultiplier,
+                spaceBeforePt,
+                spaceAfterPt,
+                firstLineIndentPt,
+                defaultTextStyleId,
+                defaultMusicStyleId,
+                basedOnStyleId,
+                updateBasedOn);
+        }
+
+        if (updated is null)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.RefMissingStyle,
+                $"Paragraph style '{styleId.Value}' was not found.",
+                styleId.Value);
+        }
+
+        return ApplyTransaction(new EditTransaction(
+            $"Update Paragraph Style ({styleId.Value})",
+            [new UpdateDocumentStylesOperation(updated)],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> UpdateTextStyleDefinition(
+        StyleId styleId,
+        string? fontFamily = null,
+        double? fontSizePt = null,
+        string? colorHex = null,
+        bool? isBold = null,
+        bool? isItalic = null,
+        bool? isUnderline = null,
+        StyleId? basedOnStyleId = null,
+        bool updateBasedOn = false)
+    {
+        ClearPreeditCore();
+
+        var baseStyles = CurrentSnapshot.Document.Styles;
+        var updated = BookStyleModel.UpdateTextStyle(
+            baseStyles,
+            styleId,
+            fontFamily,
+            fontSizePt,
+            colorHex,
+            isBold,
+            isItalic,
+            isUnderline,
+            basedOnStyleId,
+            updateBasedOn);
+        if (updated is null)
+        {
+            baseStyles = BookStyleModel.EnsureBookStyles(baseStyles, out _);
+            updated = BookStyleModel.UpdateTextStyle(
+                baseStyles,
+                styleId,
+                fontFamily,
+                fontSizePt,
+                colorHex,
+                isBold,
+                isItalic,
+                isUnderline,
+                basedOnStyleId,
+                updateBasedOn);
+        }
+
+        if (updated is null)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.RefMissingStyle,
+                $"Text style '{styleId.Value}' was not found.",
+                styleId.Value);
+        }
+
+        return ApplyTransaction(new EditTransaction(
+            $"Update Text Style ({styleId.Value})",
+            [new UpdateDocumentStylesOperation(updated)],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> UpdateMusicStyleDefinition(
+        StyleId styleId,
+        FontProfileId? fontProfileId = null,
+        double? fontSizePt = null,
+        string? primaryColorHex = null,
+        string? rubricColorHex = null,
+        double? clusterGapEm = null,
+        StyleId? lyricsTextStyleId = null,
+        StyleId? basedOnStyleId = null,
+        bool updateBasedOn = false)
+    {
+        ClearPreeditCore();
+
+        var baseStyles = CurrentSnapshot.Document.Styles;
+        var updated = BookStyleModel.UpdateMusicStyle(
+            baseStyles,
+            styleId,
+            fontProfileId,
+            fontSizePt,
+            primaryColorHex,
+            rubricColorHex,
+            clusterGapEm,
+            lyricsTextStyleId,
+            basedOnStyleId,
+            updateBasedOn);
+        if (updated is null)
+        {
+            baseStyles = BookStyleModel.EnsureBookStyles(baseStyles, out _);
+            updated = BookStyleModel.UpdateMusicStyle(
+                baseStyles,
+                styleId,
+                fontProfileId,
+                fontSizePt,
+                primaryColorHex,
+                rubricColorHex,
+                clusterGapEm,
+                lyricsTextStyleId,
+                basedOnStyleId,
+                updateBasedOn);
+        }
+
+        if (updated is null)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.RefMissingStyle,
+                $"Music style '{styleId.Value}' was not found.",
+                styleId.Value);
+        }
+
+        return ApplyTransaction(new EditTransaction(
+            $"Update Music Style ({styleId.Value})",
+            [new UpdateDocumentStylesOperation(updated)],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> InsertPageBreak()
+        => InsertStructuralBreakBlock(new PageBreakBlock(BlockId.New()), "Insert Page Break");
+
+    public Result<DocumentEditResult, Diagnostic> InsertChapterBreak(
+        string? title = null,
+        ChapterPagePolicy pagePolicy = ChapterPagePolicy.NextPage)
+        => InsertStructuralBreakBlock(
+            new ChapterBreakBlock(BlockId.New(), title, pagePolicy, startsNewMusicSection: false),
+            "Insert Chapter Break");
+
+    public Result<DocumentEditResult, Diagnostic> UpdateChapterBreak(
+        BlockId blockId,
+        string? title = null,
+        bool updateTitle = false,
+        ChapterPagePolicy? pagePolicy = null)
+    {
+        ClearPreeditCore();
+        return ApplyTransaction(new EditTransaction(
+            "Update Chapter Break",
+            [new UpdateChapterBreakOperation(blockId, title, updateTitle, pagePolicy)],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> StartNewChant(
+        string? name = null,
+        PitchDescriptor? initialPitch = null,
+        ScaleProfileRef? scaleProfile = null,
+        double tempoBpm = 72.0,
+        IsonPolicy? isonPolicy = null,
+        StyleId? defaultMusicStyleId = null,
+        FontProfileId? defaultFontProfileId = null,
+        bool insertContextNode = true)
+    {
+        ClearPreeditCore();
+        _pendingTextStyleOverride = null;
+
+        var doc = CurrentSnapshot.Document;
+        var nextIndex = doc.MusicSections.Length + 1;
+        var sectionName = string.IsNullOrWhiteSpace(name) ? $"Chant {nextIndex}" : name.Trim();
+        var section = new MusicSection(
+            MusicSectionId.New(),
+            sectionName,
+            initialPitch ?? PitchDescriptor.Pa,
+            scaleProfile ?? ScaleProfileRef.DiatonicDefault,
+            tempoBpm,
+            isonPolicy ?? IsonPolicy.Default,
+            defaultMusicStyleId ?? doc.Styles.DefaultMusicStyleId,
+            defaultFontProfileId ?? FontProfileId.DefaultEzPsaltica);
+
+        var caret = CaretNavigator.Normalize(doc, Caret);
+        var blockIdx = -1;
+        for (var i = 0; i < doc.Blocks.Length; i++)
+        {
+            if (doc.Blocks[i].Id == caret.BlockId)
+            {
+                blockIdx = i;
+                break;
+            }
+        }
+
+        if (blockIdx >= 0 && doc.Blocks[blockIdx] is FlowParagraph targetPara)
+        {
+            return ApplyTransaction(new EditTransaction(
+                $"Start New Chant ({sectionName})",
+                [new StartNewChantOperation(targetPara.Id, caret, section, insertContextNode)],
+                Selection));
+        }
+
+        var ops = System.Collections.Immutable.ImmutableArray.CreateBuilder<EditOperation>();
+        BlockId targetBlockId;
+        CaretPosition targetCaret;
+
+        if (blockIdx >= 0 && blockIdx + 1 < doc.Blocks.Length && doc.Blocks[blockIdx + 1] is FlowParagraph nextPara)
+        {
+            targetBlockId = nextPara.Id;
+            targetCaret = CaretPosition.AtBlockStart(nextPara.Id);
+        }
+        else
+        {
+            var newParaId = BlockId.New();
+            var newPara = new FlowParagraph(newParaId, doc.Styles.DefaultParagraphStyleId);
+            var insertAt = blockIdx >= 0 ? blockIdx + 1 : doc.Blocks.Length;
+            ops.Add(new InsertBlockOperation(insertAt, newPara));
+            targetBlockId = newParaId;
+            targetCaret = CaretPosition.AtBlockStart(newParaId);
+        }
+
+        ops.Add(new StartNewChantOperation(targetBlockId, targetCaret, section, insertContextNode));
+        return ApplyTransaction(new EditTransaction(
+            $"Start New Chant ({sectionName})",
+            ops.ToImmutable(),
+            Selection));
+    }
+
+    public bool NavigateToBlock(BlockId blockId)
+    {
+        var doc = CurrentSnapshot.Document;
+        for (var i = 0; i < doc.Blocks.Length; i++)
+        {
+            if (doc.Blocks[i].Id != blockId)
+            {
+                continue;
+            }
+
+            if (doc.Blocks[i] is FlowParagraph para)
+            {
+                MoveCaret(para.Inlines.Length > 0
+                    ? CaretPosition.BeforeInline(para.Id, para.Inlines[0].Id)
+                    : CaretPosition.AtBlockStart(para.Id));
+                return true;
+            }
+
+            if (i + 1 < doc.Blocks.Length && doc.Blocks[i + 1] is FlowParagraph nextPara)
+            {
+                MoveCaret(nextPara.Inlines.Length > 0
+                    ? CaretPosition.BeforeInline(nextPara.Id, nextPara.Inlines[0].Id)
+                    : CaretPosition.AtBlockStart(nextPara.Id));
+                return true;
+            }
+
+            MoveCaret(CaretPosition.AtBlockStart(blockId));
+            return true;
+        }
+
+        return false;
+    }
+
+    private Result<DocumentEditResult, Diagnostic> InsertStructuralBreakBlock(
+        DocumentBlock breakBlock,
+        string description)
+    {
+        ClearPreeditCore();
+        _pendingTextStyleOverride = null;
+
+        var doc = CurrentSnapshot.Document;
+        var caret = CaretNavigator.Normalize(doc, Caret);
+        var blockIdx = -1;
+        for (var i = 0; i < doc.Blocks.Length; i++)
+        {
+            if (doc.Blocks[i].Id == caret.BlockId)
+            {
+                blockIdx = i;
+                break;
+            }
+        }
+
+        if (blockIdx < 0)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                $"Block '{caret.BlockId.Value}' not found.");
+        }
+
+        var ops = System.Collections.Immutable.ImmutableArray.CreateBuilder<EditOperation>();
+        BlockId? followingParaId = null;
+
+        if (doc.Blocks[blockIdx] is FlowParagraph currentPara)
+        {
+            var isAtStart = CaretNavigator.AreLogicallyEquivalent(doc, caret, CaretNavigator.MoveToParagraphStart(doc, caret));
+            var isAtEnd = CaretNavigator.AreLogicallyEquivalent(doc, caret, CaretNavigator.MoveToParagraphEnd(doc, caret));
+
+            if (currentPara.Inlines.IsEmpty)
+            {
+                ops.Add(new InsertBlockOperation(blockIdx, breakBlock));
+                followingParaId = currentPara.Id;
+            }
+            else if (isAtStart)
+            {
+                ops.Add(new InsertBlockOperation(blockIdx, breakBlock));
+                followingParaId = currentPara.Id;
+            }
+            else if (isAtEnd)
+            {
+                ops.Add(new InsertBlockOperation(blockIdx + 1, breakBlock));
+                if (blockIdx + 1 < doc.Blocks.Length && doc.Blocks[blockIdx + 1] is FlowParagraph existingNext)
+                {
+                    followingParaId = existingNext.Id;
+                }
+                else
+                {
+                    var newPara = new FlowParagraph(BlockId.New(), doc.Styles.DefaultParagraphStyleId);
+                    ops.Add(new InsertBlockOperation(blockIdx + 2, newPara));
+                    followingParaId = newPara.Id;
+                }
+            }
+            else
+            {
+                var rightParaId = BlockId.New();
+                ops.Add(new SplitParagraphOperation(currentPara.Id, caret, rightParaId));
+                ops.Add(new InsertBlockOperation(blockIdx + 1, breakBlock));
+                followingParaId = rightParaId;
+            }
+        }
+        else
+        {
+            ops.Add(new InsertBlockOperation(blockIdx + 1, breakBlock));
+            if (blockIdx + 1 < doc.Blocks.Length && doc.Blocks[blockIdx + 1] is FlowParagraph existingNext)
+            {
+                followingParaId = existingNext.Id;
+            }
+            else
+            {
+                var newPara = new FlowParagraph(BlockId.New(), doc.Styles.DefaultParagraphStyleId);
+                ops.Add(new InsertBlockOperation(blockIdx + 2, newPara));
+                followingParaId = newPara.Id;
+            }
+        }
+
+        var result = ApplyTransaction(new EditTransaction(
+            description,
+            ops.ToImmutable(),
+            Selection));
+
+        if (result.IsSuccess && followingParaId is { } targetId)
+        {
+            var nextCaret = CaretPosition.AtBlockStart(targetId);
+            Selection = DocumentSelection.Collapsed(CaretNavigator.Normalize(CurrentSnapshot.Document, nextCaret));
+            StateChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        return result;
     }
 
     public Result<DocumentEditResult?, Diagnostic> ApplyTextStyle(TextStyle targetStyle)
@@ -2896,6 +3502,12 @@ public sealed class EditorSession : IDisposable
                 MusicSectionId? lastSeenBefore = null;
                 foreach (var inline in targetPara.Inlines)
                 {
+                    if (inline.Id == inlineId && caret.Boundary == InlineBoundary.Before)
+                    {
+                        foundTarget = true;
+                        break;
+                    }
+
                     if (inline is NeumeCluster nc)
                     {
                         lastSeenBefore = nc.MusicSectionId;
@@ -2921,9 +3533,24 @@ public sealed class EditorSession : IDisposable
                     return lastSeenBefore;
                 }
             }
+            else if (caret.Boundary == InlineBoundary.After)
+            {
+                for (var i = targetPara.Inlines.Length - 1; i >= 0; i--)
+                {
+                    switch (targetPara.Inlines[i])
+                    {
+                        case NeumeCluster nc:
+                            return nc.MusicSectionId;
+                        case MartyriaNode m:
+                            return m.MusicSectionId;
+                        case MusicContextNode mc:
+                            return mc.MusicSectionId;
+                    }
+                }
+            }
         }
 
-        for (var b = Math.Min(targetBlockIdx, doc.Blocks.Length - 1); b >= 0; b--)
+        for (var b = Math.Min(targetBlockIdx - 1, doc.Blocks.Length - 1); b >= 0; b--)
         {
             if (doc.Blocks[b] is FlowParagraph fp)
             {

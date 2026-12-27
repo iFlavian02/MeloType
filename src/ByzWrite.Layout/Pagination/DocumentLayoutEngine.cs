@@ -530,8 +530,7 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
                             }
 
                             var targetY = cursorY + gapBefore;
-                            var alignDx = ComputeHorizontalAlignmentOffset(prepared.Alignment, contentWidthPt, row.Line.BoundsPt.Width);
-                            var dx = currentContentBounds.Left + alignDx;
+                            var dx = currentContentBounds.Left;
                             var dy = targetY - row.Line.BoundsPt.Top;
 
                             var (translatedLine, translatedFragments) = TranslateRowToPage(
@@ -860,9 +859,10 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
         {
             case FlowParagraph paragraph:
             {
-                var paraStyle = styles.FindParagraphStyle(paragraph.ParagraphStyleId)
-                    ?? styles.FindParagraphStyle(styles.DefaultParagraphStyleId);
+                var paraStyle = styles.ResolveParagraphStyle(paragraph.ParagraphStyleId)
+                    ?? styles.ResolveParagraphStyle(styles.DefaultParagraphStyleId);
 
+                var effectiveAlignment = paragraph.Alignment ?? paraStyle?.Alignment ?? ParagraphAlignment.Left;
                 var firstLineIndentPt = paraStyle?.FirstLineIndentPt ?? 0.0;
                 var wrappedResult = _lineEngine.LayoutParagraphWrapped(
                     paragraph,
@@ -884,7 +884,7 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
                     Block: paragraph,
                     Paragraph: paragraph,
                     Wrapped: wrapped,
-                    Alignment: paraStyle?.Alignment ?? ParagraphAlignment.Left,
+                    Alignment: effectiveAlignment,
                     SpaceBeforePt: Math.Max(0.0, paraStyle?.SpaceBeforePt ?? 0.0),
                     SpaceAfterPt: Math.Max(0.0, paraStyle?.SpaceAfterPt ?? 0.0),
                     KeepWithNext: paragraph.KeepWithNext,
@@ -1328,7 +1328,8 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
         var profileIds = new HashSet<FontProfileId>();
         foreach (var musicStyle in document.Styles.MusicStyles)
         {
-            profileIds.Add(musicStyle.FontProfileId);
+            var resolvedMusic = document.Styles.ResolveMusicStyle(musicStyle.Id) ?? musicStyle;
+            profileIds.Add(resolvedMusic.FontProfileId);
         }
 
         foreach (var prepared in preparedBlocks)
@@ -1358,12 +1359,13 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
         }
 
         var textKeys = new HashSet<TextFontRequestKey>();
-        foreach (var ts in styles.TextStyles)
+        foreach (var tsRaw in styles.TextStyles)
         {
+            var ts = styles.ResolveTextStyle(tsRaw.Id) ?? tsRaw;
             textKeys.Add(new TextFontRequestKey(ts.FontFamily, ts.FontSizePt, ts.IsBold, ts.IsItalic, ts.Language));
         }
 
-        if (styles.MusicStyles.Any(static ms => ms.LyricsTextStyleId is null))
+        if (styles.MusicStyles.Any(ms => (styles.ResolveMusicStyle(ms.Id) ?? ms).LyricsTextStyleId is null))
         {
             textKeys.Add(new TextFontRequestKey(
                 DefaultLyricsFallbackFontFamily,

@@ -132,6 +132,62 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnBookParagraphStyleClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is Control { Tag: StyleId styleId })
+        {
+            vm.ApplyParagraphStyleCommand.Execute(styleId);
+        }
+    }
+
+    private void OnBookMusicStyleClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is Control { Tag: StyleId styleId })
+        {
+            vm.ApplyMusicStyleCommand.Execute(styleId);
+        }
+    }
+
+    private void OnAlignLeftClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            vm.SetParagraphAlignmentCommand.Execute(ParagraphAlignment.Left);
+        }
+    }
+
+    private void OnAlignCenterClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            vm.SetParagraphAlignmentCommand.Execute(ParagraphAlignment.Center);
+        }
+    }
+
+    private void OnAlignRightClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            vm.SetParagraphAlignmentCommand.Execute(ParagraphAlignment.Right);
+        }
+    }
+
+    private void OnAlignJustifyClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            vm.SetParagraphAlignmentCommand.Execute(ParagraphAlignment.Justify);
+        }
+    }
+
+    private void OnOutlineEntryClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is Control { Tag: BlockId blockId })
+        {
+            vm.NavigateToOutlineEntryCommand.Execute(blockId);
+        }
+    }
+
     private void OnExitMenuClick(object? sender, RoutedEventArgs e)
     {
         Close();

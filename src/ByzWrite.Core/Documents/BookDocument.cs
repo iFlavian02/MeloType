@@ -68,6 +68,27 @@ public sealed record BookDocument
             ImmutableArray<AssetReference>.Empty);
     }
 
+    public static BookDocument CreateBook(
+        string title = "Untitled",
+        DocumentId? documentId = null,
+        FontProfileId? defaultFontProfileId = null)
+    {
+        var section = MusicSection.CreateDefault();
+        var paragraph = new FlowParagraph(
+            BlockId.New(),
+            DocumentStyles.BuiltinParagraphStyleId);
+
+        return new BookDocument(
+            CurrentSchemaVersion,
+            documentId ?? DocumentId.New(),
+            new DocumentMetadata(title: title),
+            PageSettings.DefaultA4,
+            DocumentStyles.CreateBookDefault(defaultFontProfileId),
+            [section],
+            [paragraph],
+            ImmutableArray<AssetReference>.Empty);
+    }
+
     public bool Equals(BookDocument? other)
     {
         if (other is null)

@@ -138,7 +138,7 @@ internal static class TextBreakScanner
     private static bool IsNonBreakingSpace(string grapheme)
         => grapheme.Length == 1 && grapheme[0] is '\u00A0' or '\u202F' or '\u2007' or '\u2060' or '\uFEFF';
 
-    private static bool IsBreakableWhitespace(string grapheme)
+    internal static bool IsBreakableWhitespace(string grapheme)
         => grapheme.Length == 1 && char.IsWhiteSpace(grapheme[0]) && !IsNonBreakingSpace(grapheme);
 
     private static bool IsBreakableAfterPunctuation(string grapheme)

@@ -7,6 +7,7 @@ using ByzWrite.Application.Services;
 using ByzWrite.Core.Catalog;
 using ByzWrite.Core.Contracts;
 using ByzWrite.Core.Documents;
+using ByzWrite.Core.Editing;
 using ByzWrite.Core.Results;
 using ByzWrite.Core.Validation;
 using ByzWrite.Desktop.Controls;
@@ -374,6 +375,60 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial string ActiveVisualOffsetSummary { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial ImmutableArray<BookParagraphStyleOption> BookParagraphStyles { get; private set; } = ImmutableArray<BookParagraphStyleOption>.Empty;
+
+    [ObservableProperty]
+    public partial ImmutableArray<BookMusicStyleOption> BookMusicStyles { get; private set; } = ImmutableArray<BookMusicStyleOption>.Empty;
+
+    [ObservableProperty]
+    public partial StyleId ActiveParagraphStyleId { get; private set; } = DocumentStyles.BuiltinParagraphStyleId;
+
+    [ObservableProperty]
+    public partial string ActiveParagraphStyleName { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial int? ActiveParagraphHeadingLevel { get; private set; }
+
+    [ObservableProperty]
+    public partial ParagraphAlignment ActiveParagraphAlignment { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsAlignLeft { get; private set; } = true;
+
+    [ObservableProperty]
+    public partial bool IsAlignCenter { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsAlignRight { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsAlignJustify { get; private set; }
+
+    [ObservableProperty]
+    public partial ImmutableArray<BookOutlineEntry> ChapterOutline { get; private set; } = ImmutableArray<BookOutlineEntry>.Empty;
+
+    [ObservableProperty]
+    public partial bool HasChapterOutline { get; private set; }
+
+    [ObservableProperty]
+    public partial ImmutableArray<ChantSectionSummary> ChantSections { get; private set; } = ImmutableArray<ChantSectionSummary>.Empty;
+
+    [ObservableProperty]
+    public partial string ActiveChantName { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial int ActiveChantCount { get; private set; }
+
+    [ObservableProperty]
+    public partial string NewChapterTitle { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial ChapterPagePolicy SelectedChapterPagePolicy { get; set; } = ChapterPagePolicy.NextPage;
+
+    [ObservableProperty]
+    public partial string NewChantName { get; set; } = string.Empty;
 
     [RelayCommand]
     private void SwitchMode(EditorMode mode)
@@ -1375,6 +1430,264 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         FocusEditorRequested?.Invoke(this, EventArgs.Empty);
     }
 
+    [RelayCommand]
+    private void ApplyParagraphStyle(StyleId styleId)
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.ApplyParagraphStyle(styleId);
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void SetParagraphAlignment(ParagraphAlignment alignment)
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.SetParagraphAlignment(alignment);
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void ApplyMusicStyle(StyleId musicStyleId)
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.ApplyMusicStyleToActiveCluster(musicStyleId);
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    public Result<DocumentEditResult, Diagnostic> UpdateParagraphStyleDefinition(
+        StyleId styleId,
+        ParagraphAlignment? alignment = null,
+        double? lineHeightMultiplier = null,
+        double? spaceBeforePt = null,
+        double? spaceAfterPt = null,
+        double? firstLineIndentPt = null,
+        StyleId? defaultTextStyleId = null,
+        StyleId? defaultMusicStyleId = null,
+        StyleId? basedOnStyleId = null,
+        bool updateBasedOn = false)
+    {
+        if (ActiveSession is null)
+        {
+            return Result.Fail<DocumentEditResult>(DiagnosticCodes.EditTargetNotFound, "No document is open.");
+        }
+
+        var result = ActiveSession.UpdateParagraphStyleDefinition(
+            styleId,
+            alignment,
+            lineHeightMultiplier,
+            spaceBeforePt,
+            spaceAfterPt,
+            firstLineIndentPt,
+            defaultTextStyleId,
+            defaultMusicStyleId,
+            basedOnStyleId,
+            updateBasedOn);
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        return result;
+    }
+
+    public Result<DocumentEditResult, Diagnostic> UpdateTextStyleDefinition(
+        StyleId styleId,
+        string? fontFamily = null,
+        double? fontSizePt = null,
+        string? colorHex = null,
+        bool? isBold = null,
+        bool? isItalic = null,
+        bool? isUnderline = null,
+        StyleId? basedOnStyleId = null,
+        bool updateBasedOn = false)
+    {
+        if (ActiveSession is null)
+        {
+            return Result.Fail<DocumentEditResult>(DiagnosticCodes.EditTargetNotFound, "No document is open.");
+        }
+
+        var result = ActiveSession.UpdateTextStyleDefinition(
+            styleId,
+            fontFamily,
+            fontSizePt,
+            colorHex,
+            isBold,
+            isItalic,
+            isUnderline,
+            basedOnStyleId,
+            updateBasedOn);
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        return result;
+    }
+
+    public Result<DocumentEditResult, Diagnostic> UpdateMusicStyleDefinition(
+        StyleId styleId,
+        FontProfileId? fontProfileId = null,
+        double? fontSizePt = null,
+        string? primaryColorHex = null,
+        string? rubricColorHex = null,
+        double? clusterGapEm = null,
+        StyleId? lyricsTextStyleId = null,
+        StyleId? basedOnStyleId = null,
+        bool updateBasedOn = false)
+    {
+        if (ActiveSession is null)
+        {
+            return Result.Fail<DocumentEditResult>(DiagnosticCodes.EditTargetNotFound, "No document is open.");
+        }
+
+        var result = ActiveSession.UpdateMusicStyleDefinition(
+            styleId,
+            fontProfileId,
+            fontSizePt,
+            primaryColorHex,
+            rubricColorHex,
+            clusterGapEm,
+            lyricsTextStyleId,
+            basedOnStyleId,
+            updateBasedOn);
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        return result;
+    }
+
+    [RelayCommand]
+    private void InsertPageBreak()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var result = ActiveSession.InsertPageBreak();
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void InsertChapterBreak()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var title = string.IsNullOrWhiteSpace(NewChapterTitle) ? null : NewChapterTitle.Trim();
+        var result = ActiveSession.InsertChapterBreak(title, SelectedChapterPagePolicy);
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            NewChapterTitle = string.Empty;
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void StartNewChant()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var name = string.IsNullOrWhiteSpace(NewChantName) ? null : NewChantName.Trim();
+        var result = ActiveSession.StartNewChant(name);
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            NewChantName = string.Empty;
+            ClearFeedback();
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void NavigateToOutlineEntry(BlockId blockId)
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        _ = ActiveSession.NavigateToBlock(blockId);
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
     private void OnShellStateChanged(object? sender, EditorShellState state)
     {
         ApplyShellState(state);
@@ -1479,6 +1792,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         RefreshActiveCluster();
         RefreshLyricsState();
         RefreshFreeTextState();
+        RefreshBookStylesAndOutline();
         RefreshLineLayout();
         RefreshResourceReport();
     }
@@ -1623,6 +1937,55 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         var (paraIndex, paraCount) = FreeTextEditPlanner.GetParagraphPosition(doc, ActiveSession.Caret.BlockId);
         ActiveParagraphStatusText = $"{UiStrings.FreeTextParagraphPrefix} {paraIndex.ToString(CultureInfo.InvariantCulture)} / {paraCount.ToString(CultureInfo.InvariantCulture)}";
+    }
+
+    private void RefreshBookStylesAndOutline()
+    {
+        if (ActiveSession is null)
+        {
+            BookParagraphStyles = ImmutableArray<BookParagraphStyleOption>.Empty;
+            BookMusicStyles = ImmutableArray<BookMusicStyleOption>.Empty;
+            ActiveParagraphStyleId = DocumentStyles.BuiltinParagraphStyleId;
+            ActiveParagraphStyleName = string.Empty;
+            ActiveParagraphHeadingLevel = null;
+            ActiveParagraphAlignment = ParagraphAlignment.Left;
+            IsAlignLeft = true;
+            IsAlignCenter = false;
+            IsAlignRight = false;
+            IsAlignJustify = false;
+            ChapterOutline = ImmutableArray<BookOutlineEntry>.Empty;
+            HasChapterOutline = false;
+            ChantSections = ImmutableArray<ChantSectionSummary>.Empty;
+            ActiveChantName = string.Empty;
+            ActiveChantCount = 0;
+            return;
+        }
+
+        var doc = ActiveSession.CurrentSnapshot.Document;
+        BookParagraphStyles = BookStyleModel.GetParagraphStyleOptions(doc.Styles);
+        BookMusicStyles = BookStyleModel.GetMusicStyleOptions(doc.Styles);
+
+        var activePara = ActiveSession.ActiveParagraph;
+        var activeParaStyle = ActiveSession.ActiveParagraphStyle;
+        ActiveParagraphStyleId = activePara?.ParagraphStyleId ?? doc.Styles.DefaultParagraphStyleId;
+        ActiveParagraphStyleName = activeParaStyle?.Name ?? ActiveParagraphStyleId.Value;
+        ActiveParagraphHeadingLevel = activePara?.HeadingLevel;
+
+        var alignment = ActiveSession.ActiveParagraphAlignment;
+        ActiveParagraphAlignment = alignment;
+        IsAlignLeft = alignment == ParagraphAlignment.Left;
+        IsAlignCenter = alignment == ParagraphAlignment.Center;
+        IsAlignRight = alignment == ParagraphAlignment.Right;
+        IsAlignJustify = alignment == ParagraphAlignment.Justify;
+
+        var outline = ActiveSession.ChapterOutline;
+        ChapterOutline = outline;
+        HasChapterOutline = !outline.IsEmpty;
+
+        var chants = ActiveSession.ChantSections;
+        ChantSections = chants;
+        ActiveChantCount = chants.Length;
+        ActiveChantName = ActiveSession.ActiveMusicSection?.Name ?? string.Empty;
     }
 
     private void RefreshActiveCluster()
@@ -1925,6 +2288,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         ResourceWarningSummary = string.Empty;
         EmbeddedImageCount = 0;
         EmbeddedImagesStatusText = string.Empty;
+        BookParagraphStyles = ImmutableArray<BookParagraphStyleOption>.Empty;
+        BookMusicStyles = ImmutableArray<BookMusicStyleOption>.Empty;
+        ActiveParagraphStyleName = string.Empty;
+        ActiveParagraphHeadingLevel = null;
+        ChapterOutline = ImmutableArray<BookOutlineEntry>.Empty;
+        HasChapterOutline = false;
+        ChantSections = ImmutableArray<ChantSectionSummary>.Empty;
+        ActiveChantName = string.Empty;
+        ActiveChantCount = 0;
     }
 
     public void Dispose()
