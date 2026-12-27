@@ -18,6 +18,12 @@ public sealed record BookOutlineEntry(
     ChapterPagePolicy? PagePolicy = null,
     StyleId? ParagraphStyleId = null);
 
+public sealed record TocSourceEntry(
+    BlockId TargetBlockId,
+    int HeadingLevel,
+    string Title,
+    int BlockIndex);
+
 public sealed record ChantSectionSummary(
     MusicSectionId SectionId,
     string Name,
@@ -69,6 +75,33 @@ public static class BookStructureQuery
                         i,
                         ParagraphStyleId: para.ParagraphStyleId));
                     break;
+            }
+        }
+
+        return entries.ToImmutable();
+    }
+
+    public static ImmutableArray<TocSourceEntry> BuildTocSourceEntries(
+        BookDocument document,
+        int maxHeadingLevel = 3)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        var effectiveMaxLevel = Math.Clamp(maxHeadingLevel, 1, 6);
+        var entries = ImmutableArray.CreateBuilder<TocSourceEntry>();
+
+        for (var i = 0; i < document.Blocks.Length; i++)
+        {
+            if (document.Blocks[i] is FlowParagraph para &&
+                para.HeadingLevel is >= 1 &&
+                para.HeadingLevel.Value <= effectiveMaxLevel)
+            {
+                var headingTitle = ExtractParagraphText(para);
+                entries.Add(new TocSourceEntry(
+                    para.Id,
+                    para.HeadingLevel.Value,
+                    string.IsNullOrWhiteSpace(headingTitle) ? "(Untitled Heading)" : headingTitle,
+                    i));
             }
         }
 

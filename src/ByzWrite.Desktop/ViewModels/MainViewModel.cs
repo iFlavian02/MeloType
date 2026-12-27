@@ -454,6 +454,35 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial double BottomMarginPt { get; set; } = PageSettings.DefaultA4.BottomMarginPt;
 
+    [ObservableProperty]
+    public partial bool NewProjectIncludeToc { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsTocEnabled { get; private set; }
+
+    [ObservableProperty]
+    public partial string TocTitle { get; set; } = "Table of Contents";
+
+    [ObservableProperty]
+    public partial int TocMaxHeadingLevel { get; set; } = 3;
+
+    [ObservableProperty]
+    public partial bool TocIncludePageNumbers { get; set; } = true;
+
+    [ObservableProperty]
+    public partial ImmutableArray<TocEntryLayout> TocEntries { get; private set; } = ImmutableArray<TocEntryLayout>.Empty;
+
+    [ObservableProperty]
+    public partial bool HasTocEntries { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasTocConvergenceWarning { get; private set; }
+
+    [ObservableProperty]
+    public partial string TocWarningMessage { get; private set; } = string.Empty;
+
+    public ImmutableArray<int> TocHeadingLevelChoices { get; } = [1, 2, 3, 4, 5, 6];
+
     [RelayCommand]
     private void SwitchMode(EditorMode mode)
     {
@@ -486,7 +515,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var workspace = ProjectDocumentWorkspace.CreateNew(UiStrings.UntitledDocumentTitle, catalogResult.Value);
+        var workspace = ProjectDocumentWorkspace.CreateNew(
+            UiStrings.UntitledDocumentTitle,
+            catalogResult.Value,
+            includeTableOfContents: NewProjectIncludeToc);
         AttachWorkspace(workspace);
     }
 
@@ -1761,6 +1793,75 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand]
+    private void ToggleNewProjectIncludeToc()
+    {
+        NewProjectIncludeToc = !NewProjectIncludeToc;
+    }
+
+    [RelayCommand]
+    private void ToggleToc()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        _ = SetTableOfContentsEnabled(!IsTocEnabled);
+    }
+
+    [RelayCommand]
+    private void ApplyTocSettings()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        _ = SetTableOfContentsEnabled(true, TocTitle, TocMaxHeadingLevel, TocIncludePageNumbers);
+    }
+
+    public Result<DocumentEditResult?, Diagnostic> SetTableOfContentsEnabled(
+        bool enabled,
+        string? title = null,
+        int? maxHeadingLevel = null,
+        bool? includePageNumbers = null)
+    {
+        if (ActiveSession is null)
+        {
+            return Result.Fail<DocumentEditResult?>(DiagnosticCodes.EditTargetNotFound, "No document is open.");
+        }
+
+        var result = ActiveSession.SetTableOfContentsEnabled(
+            enabled,
+            title ?? TocTitle,
+            maxHeadingLevel ?? TocMaxHeadingLevel,
+            includePageNumbers ?? TocIncludePageNumbers);
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+            FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        return result;
+    }
+
+    [RelayCommand]
+    private void NavigateToTocEntry(BlockId targetBlockId)
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        _ = ActiveSession.NavigateToBlock(targetBlockId);
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
     private void ApplyPageSettings()
     {
         if (ActiveSession is null)
@@ -2115,6 +2216,14 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         OuterMarginPt = ps.OuterMarginPt;
         TopMarginPt = ps.TopMarginPt;
         BottomMarginPt = ps.BottomMarginPt;
+
+        IsTocEnabled = ActiveSession.HasTableOfContents;
+        if (ActiveSession.ActiveTocBlock is { } toc)
+        {
+            TocTitle = toc.Title;
+            TocMaxHeadingLevel = toc.MaxHeadingLevel;
+            TocIncludePageNumbers = toc.IncludePageNumbers;
+        }
     }
 
     private void RefreshActiveCluster()
@@ -2236,6 +2345,14 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         ActivePagedLayout = publication.Layout;
         ActivePagedLayoutIdentity = publication.Identity;
+        TocEntries = publication.Layout.TocEntries;
+        HasTocEntries = !publication.Layout.TocEntries.IsEmpty;
+        var tocNonConv = publication.Layout.Diagnostics.FirstOrDefault(
+            static d => d.Code == DiagnosticCodes.LayoutTocNonConvergence);
+        HasTocConvergenceWarning = !publication.Layout.TocConverged || tocNonConv is not null;
+        TocWarningMessage = tocNonConv is not null
+            ? $"{tocNonConv.Code}: {tocNonConv.Message}"
+            : string.Empty;
         LastPagedLayoutError = null;
         IsPagedLayoutInProgress = false;
 
@@ -2427,6 +2544,11 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         ChantSections = ImmutableArray<ChantSectionSummary>.Empty;
         ActiveChantName = string.Empty;
         ActiveChantCount = 0;
+        IsTocEnabled = false;
+        TocEntries = ImmutableArray<TocEntryLayout>.Empty;
+        HasTocEntries = false;
+        HasTocConvergenceWarning = false;
+        TocWarningMessage = string.Empty;
     }
 
     public void Dispose()

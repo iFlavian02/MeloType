@@ -71,12 +71,28 @@ public sealed record BookDocument
     public static BookDocument CreateBook(
         string title = "Untitled",
         DocumentId? documentId = null,
-        FontProfileId? defaultFontProfileId = null)
+        FontProfileId? defaultFontProfileId = null,
+        bool includeTableOfContents = false,
+        string tocTitle = "Table of Contents",
+        int tocMaxHeadingLevel = 3,
+        bool tocIncludePageNumbers = true)
     {
         var section = MusicSection.CreateDefault();
         var paragraph = new FlowParagraph(
             BlockId.New(),
             DocumentStyles.BuiltinParagraphStyleId);
+
+        ImmutableArray<DocumentBlock> blocks = includeTableOfContents
+            ?
+            [
+                new TocBlock(
+                    BlockId.New(),
+                    tocTitle,
+                    Math.Clamp(tocMaxHeadingLevel, 1, 6),
+                    tocIncludePageNumbers),
+                paragraph,
+            ]
+            : [paragraph];
 
         return new BookDocument(
             CurrentSchemaVersion,
@@ -85,7 +101,7 @@ public sealed record BookDocument
             PageSettings.DefaultA4,
             DocumentStyles.CreateBookDefault(defaultFontProfileId),
             [section],
-            [paragraph],
+            blocks,
             ImmutableArray<AssetReference>.Empty);
     }
 

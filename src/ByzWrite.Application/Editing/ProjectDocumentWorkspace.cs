@@ -102,11 +102,29 @@ public sealed class ProjectDocumentWorkspace : IDisposable
         string title,
         NotationCatalog catalog,
         UndoHistoryOptions? undoOptions = null,
-        Func<DateTimeOffset>? clock = null)
+        Func<DateTimeOffset>? clock = null,
+        bool includeTableOfContents = false,
+        string tocTitle = "Table of Contents",
+        int tocMaxHeadingLevel = 3,
+        bool tocIncludePageNumbers = true)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        var document = BookDocument.CreateBook(title);
+        var document = BookDocument.CreateBook(
+            title,
+            includeTableOfContents: includeTableOfContents,
+            tocTitle: tocTitle,
+            tocMaxHeadingLevel: tocMaxHeadingLevel,
+            tocIncludePageNumbers: tocIncludePageNumbers);
         var session = new EditorSession(document, catalog, undoOptions, clock);
+        if (includeTableOfContents)
+        {
+            var firstPara = document.Blocks.OfType<FlowParagraph>().FirstOrDefault();
+            if (firstPara is not null)
+            {
+                session.MoveCaret(CaretPosition.AtBlockStart(firstPara.Id));
+            }
+        }
+
         return new ProjectDocumentWorkspace(
             session,
             currentFilePath: null,

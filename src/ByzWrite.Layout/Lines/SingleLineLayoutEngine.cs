@@ -115,8 +115,17 @@ public sealed class SingleLineLayoutEngine
         string fontFamily,
         double fontSizePt,
         string? language = null)
+        => ShapeStyledText(text, fontFamily, fontSizePt, isBold: false, isItalic: false, language);
+
+    internal Result<(ShapedTextResult Shaped, ResolvedFontRef Font), Diagnostic> ShapeStyledText(
+        string text,
+        string fontFamily,
+        double fontSizePt,
+        bool isBold = false,
+        bool isItalic = false,
+        string? language = null)
     {
-        var resolvedFont = _fontResolver.ResolveTextFont(fontFamily, fontSizePt, isBold: false, isItalic: false, language);
+        var resolvedFont = _fontResolver.ResolveTextFont(fontFamily, fontSizePt, isBold, isItalic, language);
         if (resolvedFont.IsFailure)
         {
             return Result.Fail<(ShapedTextResult, ResolvedFontRef)>(resolvedFont.Error);

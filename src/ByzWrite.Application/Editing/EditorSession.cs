@@ -111,6 +111,10 @@ public sealed class EditorSession : IDisposable
         }
     }
 
+    public TocBlock? ActiveTocBlock => CurrentSnapshot.Document.Blocks.OfType<TocBlock>().FirstOrDefault();
+
+    public bool HasTableOfContents => ActiveTocBlock is not null;
+
     public ParagraphStyle? ActiveParagraphStyle
     {
         get
@@ -1266,6 +1270,99 @@ public sealed class EditorSession : IDisposable
             "Update Page Settings",
             [new UpdatePageSettingsOperation(pageSettings)],
             Selection));
+    }
+
+    public Result<DocumentEditResult?, Diagnostic> SetTableOfContentsEnabled(
+        bool enabled,
+        string title = "Table of Contents",
+        int maxHeadingLevel = 3,
+        bool includePageNumbers = true)
+    {
+        ClearPreeditCore();
+
+        var effectiveTitle = string.IsNullOrWhiteSpace(title) ? "Table of Contents" : title.Trim();
+        var effectiveMaxLevel = Math.Clamp(maxHeadingLevel, 1, 6);
+
+        if (enabled)
+        {
+            if (ActiveTocBlock is { } existing)
+            {
+                if (string.Equals(existing.Title, effectiveTitle, StringComparison.Ordinal) &&
+                    existing.MaxHeadingLevel == effectiveMaxLevel &&
+                    existing.IncludePageNumbers == includePageNumbers)
+                {
+                    return Result.Ok<DocumentEditResult?>(null);
+                }
+
+                var updateResult = ApplyTransaction(new EditTransaction(
+                    "Update Table of Contents",
+                    [new UpdateTocBlockOperation(existing.Id, effectiveTitle, effectiveMaxLevel, includePageNumbers)],
+                    Selection));
+                return updateResult.IsSuccess
+                    ? Result.Ok<DocumentEditResult?>(updateResult.Value)
+                    : Result.Fail<DocumentEditResult?>(updateResult.Error);
+            }
+
+            var previousSelection = Selection;
+            var insertResult = ApplyTransaction(new EditTransaction(
+                "Enable Table of Contents",
+                [new InsertBlockOperation(0, new TocBlock(BlockId.New(), effectiveTitle, effectiveMaxLevel, includePageNumbers))],
+                Selection));
+            if (insertResult.IsFailure)
+            {
+                return Result.Fail<DocumentEditResult?>(insertResult.Error);
+            }
+
+            if (CurrentSnapshot.Document.Blocks.Any(b => b.Id == previousSelection.Active.BlockId))
+            {
+                MoveCaret(previousSelection.Active);
+            }
+
+            return Result.Ok<DocumentEditResult?>(insertResult.Value);
+        }
+
+        var tocBlocks = CurrentSnapshot.Document.Blocks.OfType<TocBlock>().ToArray();
+        if (tocBlocks.Length == 0)
+        {
+            return Result.Ok<DocumentEditResult?>(null);
+        }
+
+        var doc = CurrentSnapshot.Document;
+        var ops = System.Collections.Immutable.ImmutableArray.CreateBuilder<EditOperation>();
+        if (doc.Blocks.Length <= tocBlocks.Length)
+        {
+            ops.Add(new InsertBlockOperation(
+                doc.Blocks.Length,
+                new FlowParagraph(BlockId.New(), doc.Styles.DefaultParagraphStyleId)));
+        }
+
+        foreach (var toc in tocBlocks)
+        {
+            ops.Add(new DeleteBlockOperation(toc.Id));
+        }
+
+        var disableResult = ApplyTransaction(new EditTransaction(
+            "Disable Table of Contents",
+            ops.ToImmutable(),
+            Selection));
+        return disableResult.IsSuccess
+            ? Result.Ok<DocumentEditResult?>(disableResult.Value)
+            : Result.Fail<DocumentEditResult?>(disableResult.Error);
+    }
+
+    public Result<DocumentEditResult?, Diagnostic> UpdateTableOfContents(
+        string title,
+        int maxHeadingLevel,
+        bool includePageNumbers)
+    {
+        if (ActiveTocBlock is null)
+        {
+            return Result.Fail<DocumentEditResult?>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Document does not contain a Table of Contents block.");
+        }
+
+        return SetTableOfContentsEnabled(true, title, maxHeadingLevel, includePageNumbers);
     }
 
     public Result<DocumentEditResult, Diagnostic> UpdateDecorationBlock(

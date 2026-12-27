@@ -93,6 +93,7 @@ public static class DocumentReducer
             MergeParagraphOperation mergePara => ApplyMergeParagraph(ctx, mergePara),
             StartNewChantOperation startChant => ApplyStartNewChant(ctx, startChant),
             UpdateChapterBreakOperation updateChapter => ApplyUpdateChapterBreak(ctx, updateChapter),
+            UpdateTocBlockOperation updateToc => ApplyUpdateTocBlock(ctx, updateToc),
             InsertBlockOperation insertBlock => ApplyInsertBlock(ctx, insertBlock),
             DeleteBlockOperation deleteBlock => ApplyDeleteBlock(ctx, deleteBlock),
             ImportAssetsOperation importAssets => ApplyImportAssets(ctx, importAssets),
@@ -832,6 +833,42 @@ public static class DocumentReducer
                 ? (string.IsNullOrWhiteSpace(op.Title) ? null : op.Title.Trim())
                 : chapter.Title,
             PagePolicy = op.PagePolicy ?? chapter.PagePolicy,
+        };
+
+        ctx.Document = ctx.Document with { Blocks = ctx.Document.Blocks.SetItem(idx, updated) };
+        ctx.MarkBlock(updated.Id);
+        ctx.Flags |= ChangeFlags.Semantic | ChangeFlags.Layout;
+        return Result.Ok();
+    }
+
+    private static Result<Unit, Diagnostic> ApplyUpdateTocBlock(ReducerContext ctx, UpdateTocBlockOperation op)
+    {
+        var idx = IndexOfBlock(ctx.Document, op.BlockId);
+        if (idx < 0 || ctx.Document.Blocks[idx] is not TocBlock toc)
+        {
+            return Result.Fail<Unit>(DiagnosticCodes.EditTargetNotFound, $"TocBlock '{op.BlockId.Value}' not found.", op.BlockId.Value);
+        }
+
+        string nextTitle;
+        if (op.Title is not null)
+        {
+            if (string.IsNullOrWhiteSpace(op.Title))
+            {
+                return Result.Fail<Unit>(DiagnosticCodes.EditInvalidRange, "TocBlock title cannot be empty or whitespace.", op.BlockId.Value);
+            }
+
+            nextTitle = op.Title.Trim();
+        }
+        else
+        {
+            nextTitle = toc.Title;
+        }
+
+        var updated = toc with
+        {
+            Title = nextTitle,
+            MaxHeadingLevel = op.MaxHeadingLevel ?? toc.MaxHeadingLevel,
+            IncludePageNumbers = op.IncludePageNumbers ?? toc.IncludePageNumbers,
         };
 
         ctx.Document = ctx.Document with { Blocks = ctx.Document.Blocks.SetItem(idx, updated) };

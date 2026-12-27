@@ -520,4 +520,31 @@
   <data name="ApplyPageSettingsButton" xml:space="preserve">
     <value>Apply Page Settings</value>
   </data>
+  <data name="NewProjectIncludeTocLabel" xml:space="preserve">
+    <value>Include Table of Contents</value>
+  </data>
+  <data name="MenuFileNewIncludeToc" xml:space="preserve">
+    <value>Include Table of Contents in New Project</value>
+  </data>
+  <data name="TocSectionTitle" xml:space="preserve">
+    <value>Table of Contents</value>
+  </data>
+  <data name="DocumentIncludeTocLabel" xml:space="preserve">
+    <value>Include Table of Contents</value>
+  </data>
+  <data name="TocTitleWatermark" xml:space="preserve">
+    <value>TOC title (e.g. Table of Contents)</value>
+  </data>
+  <data name="TocMaxHeadingLevelLabel" xml:space="preserve">
+    <value>Max heading level</value>
+  </data>
+  <data name="TocIncludePageNumbersLabel" xml:space="preserve">
+    <value>Show TOC page numbers</value>
+  </data>
+  <data name="ApplyTocSettingsButton" xml:space="preserve">
+    <value>Apply TOC Settings</value>
+  </data>
+  <data name="TocEntriesEmptyText" xml:space="preserve">
+    <value>No headings included yet.</value>
+  </data>
 </root>

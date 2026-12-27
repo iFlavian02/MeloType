@@ -131,6 +131,12 @@ public sealed record UpdateChapterBreakOperation(
     bool UpdateTitle = false,
     ChapterPagePolicy? PagePolicy = null) : EditOperation;
 
+public sealed record UpdateTocBlockOperation(
+    BlockId BlockId,
+    string? Title = null,
+    int? MaxHeadingLevel = null,
+    bool? IncludePageNumbers = null) : EditOperation;
+
 public sealed record SetTextStyleOperation(
     BlockId BlockId,
     InlineId TextRunId,

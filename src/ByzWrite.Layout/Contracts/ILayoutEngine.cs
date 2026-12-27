@@ -179,6 +179,19 @@ public sealed record HitTestIndex
     public ImmutableArray<HitTestTarget> Targets { get; init; }
 }
 
+public sealed record TocEntryLayout(
+    BlockId TocBlockId,
+    BlockId TargetBlockId,
+    int HeadingLevel,
+    string Title,
+    int TargetPageIndex,
+    int TargetPageNumber,
+    int EntryPageIndex,
+    RectPt BoundsPt,
+    RectPt TitleBoundsPt,
+    RectPt? PageNumberBoundsPt,
+    double ReservedNumberColumnWidthPt);
+
 public sealed record LayoutSnapshot
 {
     public LayoutSnapshot(
@@ -186,7 +199,10 @@ public sealed record LayoutSnapshot
         ImmutableDictionary<FontProfileId, string> fontProfileVersions,
         ImmutableArray<PageLayout> pages,
         HitTestIndex hitTestIndex,
-        ImmutableArray<Diagnostic> diagnostics = default)
+        ImmutableArray<Diagnostic> diagnostics = default,
+        ImmutableArray<TocEntryLayout> tocEntries = default,
+        int tocIterations = 0,
+        bool tocConverged = true)
     {
         ArgumentNullException.ThrowIfNull(fontProfileVersions);
         ArgumentNullException.ThrowIfNull(hitTestIndex);
@@ -196,6 +212,9 @@ public sealed record LayoutSnapshot
         Pages = pages.IsDefault ? ImmutableArray<PageLayout>.Empty : pages;
         HitTestIndex = hitTestIndex;
         Diagnostics = diagnostics.IsDefault ? ImmutableArray<Diagnostic>.Empty : diagnostics;
+        TocEntries = tocEntries.IsDefault ? ImmutableArray<TocEntryLayout>.Empty : tocEntries;
+        TocIterations = tocIterations;
+        TocConverged = tocConverged;
     }
 
     public DocumentRevision Revision { get; init; }
@@ -207,6 +226,12 @@ public sealed record LayoutSnapshot
     public HitTestIndex HitTestIndex { get; init; }
 
     public ImmutableArray<Diagnostic> Diagnostics { get; init; }
+
+    public ImmutableArray<TocEntryLayout> TocEntries { get; init; }
+
+    public int TocIterations { get; init; }
+
+    public bool TocConverged { get; init; }
 }
 
 public enum LayoutExecutionMode
@@ -228,6 +253,7 @@ public enum LayoutFullFallbackReason
     GlobalOrUnclassifiedChange = 8,
     DocumentStylesChanged = 9,
     DocumentAssetsChanged = 10,
+    TableOfContentsPresent = 11,
 }
 
 public sealed record LayoutExecutionMetrics(

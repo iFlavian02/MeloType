@@ -180,6 +180,15 @@ public static class UiStrings
     public static string ShowPageNumbersLabel => Get(nameof(ShowPageNumbersLabel));
     public static string MirrorMarginsLabel => Get(nameof(MirrorMarginsLabel));
     public static string ApplyPageSettingsButton => Get(nameof(ApplyPageSettingsButton));
+    public static string NewProjectIncludeTocLabel => Get(nameof(NewProjectIncludeTocLabel));
+    public static string MenuFileNewIncludeToc => Get(nameof(MenuFileNewIncludeToc));
+    public static string TocSectionTitle => Get(nameof(TocSectionTitle));
+    public static string DocumentIncludeTocLabel => Get(nameof(DocumentIncludeTocLabel));
+    public static string TocTitleWatermark => Get(nameof(TocTitleWatermark));
+    public static string TocMaxHeadingLevelLabel => Get(nameof(TocMaxHeadingLevelLabel));
+    public static string TocIncludePageNumbersLabel => Get(nameof(TocIncludePageNumbersLabel));
+    public static string ApplyTocSettingsButton => Get(nameof(ApplyTocSettingsButton));
+    public static string TocEntriesEmptyText => Get(nameof(TocEntriesEmptyText));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

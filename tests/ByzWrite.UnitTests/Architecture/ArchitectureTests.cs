@@ -154,6 +154,7 @@ public sealed class ArchitectureTests
             typeof(LineLayout),
             typeof(DisplayImageCommand),
             typeof(PageFurnitureElement),
+            typeof(TocEntryLayout),
             typeof(PageAnchor),
             typeof(WrappedRowLayout),
             typeof(ParagraphLayoutResult),
