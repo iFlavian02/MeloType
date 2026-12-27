@@ -6,16 +6,6 @@ Chant authors write a mixed score, correct it by hand, audition melody with one 
 
 The thesis release targets summer 2028, Windows and macOS, with an English default and localizable UI. Keep the desktop editor offline-capable, support representative 200+ page books, and choose recognition only after measured evaluation. Tables, columns, footnotes, historical manuscripts, accounts, realtime collaboration and cloud sync are outside release scope. The stack is .NET 10, Avalonia, HarfBuzz and Skia.
 
-## Implement one task
-
-For “Implement S06.1 following PLAN.md”:
-
-1. Read [AGENTS.md](AGENTS.md) and derive the stage prefix from the task ID.
-2. Open only `plans/S06.md` and `tasks/S06.1.md`, substituting the requested ID. Load only their referenced sections and affected code.
-3. Check actual dependencies and evidence. Report a precise blocker if a prerequisite is unavailable. Historical baseline tasks are read-only evidence. Use the linked remediation task for a gap.
-4. Implement the requested outcome on the current stage branch. Use a fresh session per substantial task. Pass only task ID, constraints, code and checks if delegation is authorized.
-5. Run the task checks and relevant regression suites. Evaluate the stage gate when integrating the stage. Record completed IDs and verification evidence in the stage branch or PR. Report failures and pending manual checks.
-
 ## Roadmap
 
 | Stage | Outcome | Specification |
