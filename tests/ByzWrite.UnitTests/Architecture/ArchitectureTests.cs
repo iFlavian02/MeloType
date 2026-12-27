@@ -190,6 +190,9 @@ public sealed class ArchitectureTests
             typeof(PerformanceEvent),
             typeof(RationalBeat),
             typeof(ScoreInterpretationOptions),
+            typeof(AudioDeviceConfig),
+            typeof(VoiceMixSettings),
+            typeof(SynthesisOptions),
         ];
 
         AssertTypesAreStrictlyImmutable(derivedModelTypes);

@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Architecture/ArchitectureTests.cs": {
-    "mtime": 1798411517.021251,
-    "seen": 1798411686.7244637,
-    "ast_hash": "3bef221488c76692e700ea104f8df143",
+    "mtime": 1798412332.319689,
+    "seen": 1798412500.9762728,
+    "ast_hash": "63d99492e6c8dbfc3da6f6c30b13ddf6",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/ByzWrite.UnitTests.csproj": {
@@ -792,15 +792,15 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Audio/SoundFlowAudioBackendService.cs": {
-    "mtime": 1796251831.3757303,
-    "seen": 1796252722.112323,
-    "ast_hash": "47fda6f629d7588420f4cc246f380abc",
+    "mtime": 1798412291.700633,
+    "seen": 1798412500.9761338,
+    "ast_hash": "ad1f90f242e112e14b9b6c497b0f0bcf",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/DependencyInjection/InfrastructureServiceCollectionExtensions.cs": {
-    "mtime": 1798385338.6291683,
-    "seen": 1798386436.2987049,
-    "ast_hash": "1ab9a7996f5a907193f0ba0c5eb652d1",
+    "mtime": 1798412291.91913,
+    "seen": 1798412500.9761393,
+    "ast_hash": "afbf9076a6cf7c4a9bccc13534c4fe0b",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Fonts/HarfBuzzFontAssetDiscoveryService.cs": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Validation/DiagnosticCodes.cs": {
-    "mtime": 1798411487.9058895,
-    "seen": 1798411686.724302,
-    "ast_hash": "dc9467d5453995ce429b79d0e6db5006",
+    "mtime": 1798412252.1196313,
+    "seen": 1798412500.9761043,
+    "ast_hash": "526a7fb8241a4f7a0924c4a55518a55b",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Validation/DocumentValidator.cs": {
@@ -1182,9 +1182,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/IAudioOutput.cs": {
-    "mtime": 1796254847.4010592,
-    "seen": 1796254873.348106,
-    "ast_hash": "e52efc3615a6ab47f301066a48dfc9d9",
+    "mtime": 1798412252.2123387,
+    "seen": 1798412500.9761927,
+    "ast_hash": "39392a059578807c3c9dbc6332c4b73b",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/IScoreInterpreter.cs": {
@@ -3183,6 +3183,54 @@
     "mtime": 1798411547.8588555,
     "seen": 1798411686.7245238,
     "ast_hash": "dfd854dde88f68761d7ef12a4db099ad",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Infrastructure/Audio/SoundFlowAudioOutput.cs": {
+    "mtime": 1798412424.4333222,
+    "seen": 1798412500.9761357,
+    "ast_hash": "b998fd1acbf716f4dc0ee450ed45a772",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Playback/Contracts/ITimelineSynthesizer.cs": {
+    "mtime": 1798412252.4124973,
+    "seen": 1798412500.976195,
+    "ast_hash": "61f2e01c496076a13ed02e95d6e59701",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Playback/Synthesis/TimelinePcmStream.cs": {
+    "mtime": 1798412277.8159304,
+    "seen": 1798412500.9762008,
+    "ast_hash": "d1c236d19042195db318826c109b30e4",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Playback/Synthesis/TwoVoicePcmSynthesizer.cs": {
+    "mtime": 1798412277.6327338,
+    "seen": 1798412500.976202,
+    "ast_hash": "a39e202494115779b6e5888bf9f205da",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Playback/Synthesis/VoiceVolumeControl.cs": {
+    "mtime": 1798412277.5356631,
+    "seen": 1798412500.976203,
+    "ast_hash": "badee2c7b7a53cec8d5fca9cb0ce33fd",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.IntegrationTests/Audio/SoundFlowAudioOutputTests.cs": {
+    "mtime": 1798412464.1243582,
+    "seen": 1798412500.97623,
+    "ast_hash": "758198405723fa3068a7fe0e67850370",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Playback/FakeAudioOutput.cs": {
+    "mtime": 1798412332.3717964,
+    "seen": 1798412500.97633,
+    "ast_hash": "9cb80dd8118773dc51b451b65d9bca15",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Playback/TwoVoicePcmSynthesizerTests.cs": {
+    "mtime": 1798412464.073809,
+    "seen": 1798412500.9763334,
+    "ast_hash": "18967f2525e5e2aba2c004eb37c3dcd8",
     "semantic_hash": ""
   }
 }

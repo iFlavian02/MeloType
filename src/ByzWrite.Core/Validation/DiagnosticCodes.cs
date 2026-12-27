@@ -126,11 +126,19 @@ public static class DiagnosticCodes
     public const string ExportIoError = "EXPORT_IO_ERROR";
     public const string ExportInvalidLayout = "EXPORT_INVALID_LAYOUT";
 
-    // Playback interpretation
+    // Playback interpretation & synthesis
     public const string PlaybackUnsupportedSign = "PLAYBACK_UNSUPPORTED_SIGN";
     public const string PlaybackUnsupportedProfile = "PLAYBACK_UNSUPPORTED_PROFILE";
     public const string PlaybackSimplifiedScaleFallback = "PLAYBACK_SIMPLIFIED_SCALE_FALLBACK";
     public const string PlaybackInvalidPitch = "PLAYBACK_INVALID_PITCH";
     public const string PlaybackInvalidOptions = "PLAYBACK_INVALID_OPTIONS";
     public const string PlaybackInvalidDuration = "PLAYBACK_INVALID_DURATION";
+    public const string PlaybackInvalidVolume = "PLAYBACK_INVALID_VOLUME";
+    public const string PlaybackInvalidEnvelope = "PLAYBACK_INVALID_ENVELOPE";
+
+    // Audio output
+    public const string AudioInvalidConfig = "AUDIO_INVALID_CONFIG";
+    public const string AudioDeviceUnavailable = "AUDIO_DEVICE_UNAVAILABLE";
+    public const string AudioOutputDisposed = "AUDIO_OUTPUT_DISPOSED";
+    public const string AudioOutputFailed = "AUDIO_OUTPUT_FAILED";
 }

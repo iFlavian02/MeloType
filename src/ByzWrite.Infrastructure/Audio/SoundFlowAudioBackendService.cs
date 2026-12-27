@@ -16,6 +16,6 @@ public sealed class SoundFlowAudioBackendService : IAudioBackendService
             BackendName: "SoundFlow.MiniAudio",
             Version: version,
             IsAvailable: true,
-            StatusSummary: "SoundFlow MiniAudio assembly loaded");
+            StatusSummary: "SoundFlow MiniAudio PCM output ready");
     }
 }

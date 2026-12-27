@@ -14,6 +14,8 @@ using ByzWrite.Layout.Contracts;
 using ByzWrite.Layout.Lines;
 using ByzWrite.Layout.Pagination;
 using ByzWrite.Layout.Preflight;
+using ByzWrite.Playback.Contracts;
+using ByzWrite.Playback.Synthesis;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ByzWrite.Infrastructure.DependencyInjection;
@@ -55,6 +57,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IPdfExporter>(static sp => sp.GetRequiredService<SkiaPdfExporter>());
         services.AddSingleton<IPdfRuntimeService, SkiaPdfRuntimeService>();
         services.AddSingleton<IAudioBackendService, SoundFlowAudioBackendService>();
+        services.AddSingleton<ITimelineSynthesizer, TwoVoicePcmSynthesizer>();
+        services.AddSingleton<IAudioOutput, SoundFlowAudioOutput>();
         services.AddSingleton<IRecognitionBackendService, DefaultRecognitionBackendService>();
 
         return services;
