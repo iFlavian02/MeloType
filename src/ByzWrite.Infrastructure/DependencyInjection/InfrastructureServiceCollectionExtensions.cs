@@ -57,6 +57,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IPdfExporter>(static sp => sp.GetRequiredService<SkiaPdfExporter>());
         services.AddSingleton<IPdfRuntimeService, SkiaPdfRuntimeService>();
         services.AddSingleton<IAudioBackendService, SoundFlowAudioBackendService>();
+        services.AddSingleton<IScoreInterpreter, CatalogBackedScoreInterpreter>();
         services.AddSingleton<ITimelineSynthesizer, TwoVoicePcmSynthesizer>();
         services.AddSingleton<IAudioOutput, SoundFlowAudioOutput>();
         services.AddSingleton<IRecognitionBackendService, DefaultRecognitionBackendService>();

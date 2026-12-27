@@ -204,14 +204,21 @@
                 </MenuItem>
 
                 <MenuItem Name="MenuPlaybackItem" Header="{x:Static res:UiStrings.MenuPlayback}">
-                  <MenuItem Header="{x:Static res:UiStrings.MenuPlaybackPlay}"
-                            IsEnabled="{Binding HasOpenDocument}"
+                  <MenuItem Name="MenuPlaybackPlayItem"
+                            Header="{x:Static res:UiStrings.MenuPlaybackPlay}"
+                            IsEnabled="{Binding CanPlayOrResumePlayback}"
                             Command="{Binding PlayChantCommand}" />
-                  <MenuItem Header="{x:Static res:UiStrings.MenuPlaybackPlayFromNeume}"
-                            IsEnabled="{Binding HasOpenDocument}"
+                  <MenuItem Name="MenuPlaybackPlayFromNeumeItem"
+                            Header="{x:Static res:UiStrings.MenuPlaybackPlayFromNeume}"
+                            IsEnabled="{Binding CanPlayOrResumePlayback}"
                             Command="{Binding PlayChantCommand}" />
-                  <MenuItem Header="{x:Static res:UiStrings.MenuPlaybackStop}"
-                            IsEnabled="{Binding HasOpenDocument}"
+                  <MenuItem Name="MenuPlaybackPauseItem"
+                            Header="{x:Static res:UiStrings.MenuPlaybackPause}"
+                            IsEnabled="{Binding CanPausePlayback}"
+                            Command="{Binding PauseChantCommand}" />
+                  <MenuItem Name="MenuPlaybackStopItem"
+                            Header="{x:Static res:UiStrings.MenuPlaybackStop}"
+                            IsEnabled="{Binding CanStopPlayback}"
                             Command="{Binding StopChantCommand}" />
                 </MenuItem>
 
@@ -394,28 +401,42 @@
                       CornerRadius="4"
                       Padding="6,2">
                 <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                  <Button Focusable="False"
+                  <Button Name="TitleBarPlayButton"
+                          Focusable="False"
                           Background="Transparent"
                           BorderThickness="0"
                           Padding="2,1"
-                          IsEnabled="{Binding HasOpenDocument}"
+                          IsEnabled="{Binding CanPlayOrResumePlayback}"
                           Foreground="{StaticResource BrushPrimary}"
                           Cursor="Hand"
                           Command="{Binding PlayChantCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
                       <PathIcon Data="{StaticResource IconPlay}" Width="12" Height="12" Foreground="{StaticResource BrushPrimary}" />
-                      <TextBlock Text="{x:Static res:UiStrings.TitleBarPlayLabel}"
+                      <TextBlock Text="{Binding PlayButtonLabel}"
                                  FontSize="11"
                                  FontWeight="Medium"
                                  Foreground="{StaticResource BrushPrimary}" />
                     </StackPanel>
                   </Button>
                   <Rectangle Width="1" Height="12" Fill="{StaticResource BrushDivider}" VerticalAlignment="Center" />
-                  <Button Focusable="False"
+                  <Button Name="TitleBarPauseButton"
+                          Focusable="False"
                           Background="Transparent"
                           BorderThickness="0"
                           Padding="2,1"
-                          IsEnabled="{Binding HasOpenDocument}"
+                          IsEnabled="{Binding CanPausePlayback}"
+                          ToolTip.Tip="{x:Static res:UiStrings.TitleBarPauseTooltip}"
+                          Cursor="Hand"
+                          Command="{Binding PauseChantCommand}">
+                    <PathIcon Data="{StaticResource IconPause}" Width="11" Height="11" Foreground="{StaticResource BrushOnSurfaceVariant}" />
+                  </Button>
+                  <Rectangle Width="1" Height="12" Fill="{StaticResource BrushDivider}" VerticalAlignment="Center" />
+                  <Button Name="TitleBarStopButton"
+                          Focusable="False"
+                          Background="Transparent"
+                          BorderThickness="0"
+                          Padding="2,1"
+                          IsEnabled="{Binding CanStopPlayback}"
                           ToolTip.Tip="{x:Static res:UiStrings.TitleBarStopTooltip}"
                           Cursor="Hand"
                           Command="{Binding StopChantCommand}">
@@ -990,30 +1011,114 @@
                           Orientation="Horizontal"
                           Spacing="16"
                           IsVisible="{Binding IsPlaybackTab}">
+                <Border BorderBrush="{StaticResource BrushDivider}" BorderThickness="0,0,1,0" Padding="0,0,16,0">
+                  <Grid RowDefinitions="*,Auto">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <Button Name="PlaybackPlayButton"
+                              Classes="ribbon-primary-btn"
+                              Height="26"
+                              Focusable="False"
+                              IsEnabled="{Binding CanPlayOrResumePlayback}"
+                              Command="{Binding PlayChantCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <PathIcon Data="{StaticResource IconPlay}" Width="12" Height="12" Foreground="#FFFFFF" />
+                          <TextBlock Text="{Binding PlayButtonLabel}" />
+                        </StackPanel>
+                      </Button>
+                      <Button Name="PlaybackPauseButton"
+                              Classes="ribbon-btn"
+                              Height="26"
+                              Focusable="False"
+                              IsEnabled="{Binding CanPausePlayback}"
+                              Command="{Binding PauseChantCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <PathIcon Data="{StaticResource IconPause}" Width="11" Height="11" />
+                          <TextBlock Text="Pause" />
+                        </StackPanel>
+                      </Button>
+                      <Button Name="PlaybackStopButton"
+                              Classes="ribbon-btn"
+                              Height="26"
+                              Focusable="False"
+                              IsEnabled="{Binding CanStopPlayback}"
+                              Content="Stop"
+                              Command="{Binding StopChantCommand}" />
+                      <TextBlock Name="PlaybackPositionText"
+                                 Text="{Binding PlaybackPositionText}"
+                                 FontFamily="{StaticResource FontMono}"
+                                 FontSize="10.5"
+                                 FontWeight="SemiBold"
+                                 Foreground="{StaticResource BrushOnSurfaceVariant}"
+                                 VerticalAlignment="Center"
+                                 Margin="4,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupChantSynthesis}" />
+                  </Grid>
+                </Border>
+
+                <Border BorderBrush="{StaticResource BrushDivider}" BorderThickness="0,0,1,0" Padding="0,0,16,0">
+                  <Grid RowDefinitions="*,Auto">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelTempo}" VerticalAlignment="Center" />
+                      <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                        <Button Classes="stepper-btn" Focusable="False" Content="−" Command="{Binding DecreaseTempoCommand}" />
+                        <TextBlock Text="{Binding PlaybackTempoLabel}" FontFamily="{StaticResource FontMono}" FontSize="10.5" FontWeight="SemiBold" Width="48" TextAlignment="Center" VerticalAlignment="Center" />
+                        <Button Classes="stepper-btn" Focusable="False" Content="+" Command="{Binding IncreaseTempoCommand}" />
+                      </StackPanel>
+                      <Rectangle Width="1" Height="22" Fill="{StaticResource BrushDivider}" />
+                      <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelInitialPitch}" VerticalAlignment="Center" />
+                      <ComboBox Name="PlaybackInitialPitchComboBox"
+                                Classes="ribbon-combo"
+                                Width="64"
+                                Focusable="False"
+                                ItemsSource="{Binding PlaybackInitialPitchChoices}"
+                                SelectedItem="{Binding SelectedPlaybackInitialPitch, Mode=TwoWay}" />
+                      <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelScale}" VerticalAlignment="Center" />
+                      <ComboBox Classes="ribbon-combo"
+                                Width="148"
+                                Focusable="False"
+                                ItemsSource="{Binding ByzantineScaleChoices}"
+                                SelectedItem="{Binding SelectedByzantineScale, Mode=TwoWay}" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="Tempo &amp; Pitch" />
+                  </Grid>
+                </Border>
+
                 <Grid RowDefinitions="*,Auto">
                   <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <Button Classes="ribbon-primary-btn" Height="26" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Command="{Binding PlayChantCommand}">
-                      <StackPanel Orientation="Horizontal" Spacing="4">
-                        <PathIcon Data="{StaticResource IconPlay}" Width="12" Height="12" Foreground="#FFFFFF" />
-                        <TextBlock Text="{x:Static res:UiStrings.TitleBarPlayLabel}" />
-                      </StackPanel>
-                    </Button>
-                    <Button Classes="ribbon-btn" Height="26" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Content="Stop" Command="{Binding StopChantCommand}" />
-                    <Rectangle Width="1" Height="22" Fill="{StaticResource BrushDivider}" />
-                    <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelTempo}" VerticalAlignment="Center" />
-                    <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
-                      <Button Classes="stepper-btn" Focusable="False" Content="−" Command="{Binding DecreaseTempoCommand}" />
-                      <TextBlock Text="{Binding PlaybackTempoLabel}" FontFamily="{StaticResource FontMono}" FontSize="10.5" FontWeight="SemiBold" Width="48" TextAlignment="Center" VerticalAlignment="Center" />
-                      <Button Classes="stepper-btn" Focusable="False" Content="+" Command="{Binding IncreaseTempoCommand}" />
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                      <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelMelodyVolume}" VerticalAlignment="Center" />
+                      <Slider Name="PlaybackMelodyVolumeSlider"
+                              Classes="zoom-slider"
+                              Width="72"
+                              Minimum="0"
+                              Maximum="1"
+                              Value="{Binding PlaybackMelodyVolume, Mode=TwoWay}" />
+                      <TextBlock Text="{Binding PlaybackMelodyVolumeLabel}"
+                                 FontFamily="{StaticResource FontMono}"
+                                 FontSize="10"
+                                 Width="30"
+                                 TextAlignment="Right"
+                                 VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelScale}" VerticalAlignment="Center" />
-                    <ComboBox Classes="ribbon-combo"
-                              Width="156"
-                              Focusable="False"
-                              ItemsSource="{Binding ByzantineScaleChoices}"
-                              SelectedItem="{Binding SelectedByzantineScale, Mode=TwoWay}" />
+                    <Rectangle Width="1" Height="22" Fill="{StaticResource BrushDivider}" />
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                      <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelIsonVolume}" VerticalAlignment="Center" />
+                      <Slider Name="PlaybackIsonVolumeSlider"
+                              Classes="zoom-slider"
+                              Width="72"
+                              Minimum="0"
+                              Maximum="1"
+                              Value="{Binding PlaybackIsonVolume, Mode=TwoWay}" />
+                      <TextBlock Text="{Binding PlaybackIsonVolumeLabel}"
+                                 FontFamily="{StaticResource FontMono}"
+                                 FontSize="10"
+                                 Width="30"
+                                 TextAlignment="Right"
+                                 VerticalAlignment="Center" />
+                    </StackPanel>
                   </StackPanel>
-                  <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupChantSynthesis}" />
+                  <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupVoiceMix}" />
                 </Grid>
               </StackPanel>
 
@@ -1412,6 +1517,7 @@
                                                PagedPainter="{Binding PagedSurfacePainter}"
                                                LayoutResult="{Binding ActiveLineLayout}"
                                                Painter="{Binding LinePreviewPainter}"
+                                               PlaybackHighlightNodeId="{Binding PlaybackHighlightNodeId}"
                                                ZoomFactor="{Binding ZoomFactor, Mode=TwoWay}"
                                                PageGapPt="20"
                                                ViewportPaddingPt="28"

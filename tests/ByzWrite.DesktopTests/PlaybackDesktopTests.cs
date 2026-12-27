@@ -1,0 +1,459 @@
+using System.Buffers.Binary;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using ByzWrite.Core.Documents;
+using ByzWrite.Core.Results;
+using ByzWrite.Core.Validation;
+using ByzWrite.Desktop.Composition;
+using ByzWrite.Desktop.Controls;
+using ByzWrite.Desktop.Services;
+using ByzWrite.Desktop.ViewModels;
+using ByzWrite.Desktop.Views;
+using ByzWrite.DesktopTests.Stubs;
+using ByzWrite.Playback.Contracts;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+
+namespace ByzWrite.DesktopTests;
+
+public sealed class PlaybackDesktopTests
+{
+    [AvaloniaFact]
+    public async Task Playback_follows_sample_clock_across_delayed_ui_dispatch_pause_resume_and_stop()
+    {
+        var fakeOutput = new ControlledFakeAudioOutput();
+        var uiDispatcher = new DeferredUiThreadDispatcher();
+
+        using var provider = CompositionRoot.BuildServiceProvider(services =>
+        {
+            StubServiceOverrides.ApplyAll(services);
+            services.AddSingleton<IAudioOutput>(fakeOutput);
+            services.AddSingleton<IUiThreadDispatcher>(uiDispatcher);
+        });
+
+        var window = provider.GetRequiredService<MainWindow>();
+        var vm = Assert.IsType<MainViewModel>(window.DataContext);
+        var surface = window.FindControl<EditorSurfaceControl>("EditorSurface");
+        Assert.NotNull(surface);
+
+        window.Show();
+        try
+        {
+            vm.NewDocumentCommand.Execute(null);
+            var session = vm.ActiveSession!;
+            var c1 = InsertCluster(session, "neume.oligon");
+            var c2 = InsertCluster(session, "neume.petaste");
+            var c3 = InsertCluster(session, "neume.ison");
+
+            // Let background paged layout finish before testing delayed UI dispatch coalescing.
+            if (vm.ActivePagedLayoutCoordinator is not null)
+            {
+                await vm.ActivePagedLayoutCoordinator.WaitForIdleAsync();
+            }
+
+            // At 60 BPM, 1 beat = 1.0 s = 48,000 frames.
+            vm.PlaybackTempoBpm = 60;
+            vm.SelectedPlaybackInitialPitch = vm.PlaybackInitialPitchChoices.Single(p => p.Label == "Pa");
+
+            await vm.PlayChantAsync();
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+            Assert.True(vm.IsPlaybackPlaying);
+            Assert.True(vm.CanPausePlayback);
+            Assert.True(vm.CanStopPlayback);
+            Assert.False(vm.CanPlayOrResumePlayback);
+            Assert.Equal(c1, vm.PlaybackHighlightNodeId);
+            Assert.Equal(c1, surface.PlaybackHighlightNodeId);
+            Assert.NotNull(surface.PlaybackHighlightRectDip);
+            Assert.Equal(0, vm.PlaybackSamplePosition);
+
+            // Delay UI dispatch while the sample clock advances past c1 into c2.
+            uiDispatcher.IsDelayed = true;
+            var coordinator = vm.ActivePlaybackCoordinator!;
+
+            fakeOutput.PumpFrames(24000);
+            coordinator.RequestClockSync();
+            fakeOutput.PumpFrames(30000); // Total = 54,000 frames -> inside c2 (beat 1..2)
+            coordinator.RequestClockSync();
+            coordinator.RequestClockSync();
+
+            // Coalesced to a single pending UI dispatch while delayed.
+            Assert.Equal(1, uiDispatcher.PendingCount);
+            Assert.Equal(c1, vm.PlaybackHighlightNodeId);
+
+            // Flushing reads the LIVE sample clock position (54,000), not stale timer ticks.
+            uiDispatcher.Flush();
+            Assert.Equal(54000, vm.PlaybackSamplePosition);
+            Assert.Equal(c2, vm.PlaybackHighlightNodeId);
+            Assert.Equal(c2, surface.PlaybackHighlightNodeId);
+            var rectOnC2 = surface.PlaybackHighlightRectDip;
+            Assert.NotNull(rectOnC2);
+
+            // Advance further into c3 while delayed, then flush.
+            fakeOutput.PumpFrames(48000); // Total = 102,000 frames -> inside c3 (beat 2..3)
+            coordinator.RequestClockSync();
+            uiDispatcher.Flush();
+            Assert.Equal(102000, vm.PlaybackSamplePosition);
+            Assert.Equal(c3, vm.PlaybackHighlightNodeId);
+            Assert.Equal(c3, surface.PlaybackHighlightNodeId);
+            Assert.NotEqual(rectOnC2, surface.PlaybackHighlightRectDip);
+
+            // Pause retains sample position and highlight context.
+            uiDispatcher.IsDelayed = false;
+            await vm.PauseChantAsync();
+            Assert.Equal(PlaybackState.Paused, vm.PlaybackState);
+            Assert.True(vm.IsPlaybackPaused);
+            Assert.Equal(102000, vm.PlaybackSamplePosition);
+            Assert.Equal(c3, vm.PlaybackHighlightNodeId);
+            Assert.True(vm.CanPlayOrResumePlayback);
+            Assert.False(vm.CanPausePlayback);
+            Assert.True(vm.CanStopPlayback);
+
+            // Resume continues seamlessly from 102,000 frames and emits non-silent audio.
+            await vm.PlayChantAsync();
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+            Assert.Equal(102000, vm.PlaybackSamplePosition);
+            Assert.Equal(c3, vm.PlaybackHighlightNodeId);
+
+            fakeOutput.PumpFrames(12000); // Absolute = 114,000 frames
+            Assert.Contains(fakeOutput.CapturedSamples, static s => Math.Abs(s) > 1e-4f);
+            coordinator.RequestClockSync();
+            uiDispatcher.Flush();
+            Assert.Equal(114000, vm.PlaybackSamplePosition);
+            Assert.Equal(c3, vm.PlaybackHighlightNodeId);
+
+            // Stop clears highlight and resets position to 0.
+            await vm.StopChantAsync();
+            Assert.Equal(PlaybackState.Stopped, vm.PlaybackState);
+            Assert.Equal(0, vm.PlaybackSamplePosition);
+            Assert.Null(vm.PlaybackHighlightNodeId);
+            Assert.Null(surface.PlaybackHighlightNodeId);
+            Assert.Null(surface.PlaybackHighlightRectDip);
+            Assert.True(vm.CanPlayOrResumePlayback);
+            Assert.False(vm.CanPausePlayback);
+            Assert.False(vm.CanStopPlayback);
+
+            // Replay from start.
+            await vm.PlayChantAsync();
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+            Assert.Equal(0, vm.PlaybackSamplePosition);
+            Assert.Equal(c1, vm.PlaybackHighlightNodeId);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Independent_volumes_tempo_and_initial_pitch_overrides_drive_synthesis()
+    {
+        var fakeOutput = new ControlledFakeAudioOutput();
+        var uiDispatcher = new DeferredUiThreadDispatcher();
+
+        using var provider = CompositionRoot.BuildServiceProvider(services =>
+        {
+            StubServiceOverrides.ApplyAll(services);
+            services.AddSingleton<IAudioOutput>(fakeOutput);
+            services.AddSingleton<IUiThreadDispatcher>(uiDispatcher);
+        });
+
+        var window = provider.GetRequiredService<MainWindow>();
+        var vm = Assert.IsType<MainViewModel>(window.DataContext);
+        window.Show();
+
+        try
+        {
+            vm.NewDocumentCommand.Execute(null);
+            var session = vm.ActiveSession!;
+            InsertCluster(session, "neume.ison");
+            InsertCluster(session, "neume.oligon");
+
+            // Tempo 120 BPM => 2 beats = 1.0 s = 48,000 frames.
+            vm.PlaybackTempoBpm = 120;
+            vm.SelectedPlaybackInitialPitch = vm.PlaybackInitialPitchChoices.Single(p => p.Label == "Pa");
+            vm.PlaybackMelodyVolume = 0.0;
+            vm.PlaybackIsonVolume = 0.0;
+
+            await vm.PlayChantAsync();
+            var paFreq = vm.ActivePlaybackCoordinator!.CurrentPosition.ActiveMelodyFrequencyHz;
+            Assert.NotNull(paFreq);
+            await vm.StopChantAsync();
+
+            vm.SelectedPlaybackInitialPitch = vm.PlaybackInitialPitchChoices.Single(p => p.Label == "Ga");
+            await vm.PlayChantAsync();
+            var gaFreq = vm.ActivePlaybackCoordinator!.CurrentPosition.ActiveMelodyFrequencyHz;
+            Assert.NotNull(gaFreq);
+            Assert.True(gaFreq > paFreq);
+            Assert.Equal(48000, vm.PlaybackTotalSamples);
+            Assert.Equal(1.0, vm.PlaybackTotalDurationSeconds, 3);
+
+            // Both voices muted => silent PCM.
+            fakeOutput.PumpFrames(2048);
+            Assert.All(fakeOutput.CapturedSamples, static s => Assert.Equal(0f, s));
+
+            // Raise only melody volume live => non-silent PCM.
+            fakeOutput.ClearCaptured();
+            vm.PlaybackMelodyVolume = 0.8;
+            fakeOutput.PumpFrames(2048);
+            Assert.Contains(fakeOutput.CapturedSamples, static s => Math.Abs(s) > 1e-4f);
+
+            // Mute melody, raise only ison volume live => still non-silent (ison active).
+            fakeOutput.ClearCaptured();
+            vm.PlaybackMelodyVolume = 0.0;
+            vm.PlaybackIsonVolume = 0.8;
+            fakeOutput.PumpFrames(2048);
+            Assert.Contains(fakeOutput.CapturedSamples, static s => Math.Abs(s) > 1e-4f);
+
+            await vm.StopChantAsync();
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Natural_end_of_stream_stops_playback_and_preserves_editor_caret()
+    {
+        var fakeOutput = new ControlledFakeAudioOutput();
+        var uiDispatcher = new DeferredUiThreadDispatcher();
+
+        using var provider = CompositionRoot.BuildServiceProvider(services =>
+        {
+            StubServiceOverrides.ApplyAll(services);
+            services.AddSingleton<IAudioOutput>(fakeOutput);
+            services.AddSingleton<IUiThreadDispatcher>(uiDispatcher);
+        });
+
+        var window = provider.GetRequiredService<MainWindow>();
+        var vm = Assert.IsType<MainViewModel>(window.DataContext);
+        window.Show();
+
+        try
+        {
+            vm.NewDocumentCommand.Execute(null);
+            var session = vm.ActiveSession!;
+            InsertCluster(session, "neume.ison");
+            var caretBefore = session.Caret;
+
+            vm.PlaybackTempoBpm = 120; // 1 beat = 24,000 frames
+            await vm.PlayChantAsync();
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+
+            // Exhaust stream past end-of-stream.
+            fakeOutput.PumpAllFrames(1024);
+            Assert.False(fakeOutput.IsPlaying);
+
+            vm.ActivePlaybackCoordinator!.RequestClockSync();
+            uiDispatcher.Flush();
+            await Task.Delay(30);
+            uiDispatcher.Flush();
+
+            Assert.Equal(PlaybackState.Stopped, vm.PlaybackState);
+            Assert.Null(vm.PlaybackHighlightNodeId);
+            Assert.Equal(caretBefore, session.Caret);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Empty_document_reports_notice_and_unsupported_signs_surface_diagnostics()
+    {
+        var fakeOutput = new ControlledFakeAudioOutput();
+        var uiDispatcher = new DeferredUiThreadDispatcher();
+
+        using var provider = CompositionRoot.BuildServiceProvider(services =>
+        {
+            StubServiceOverrides.ApplyAll(services);
+            services.AddSingleton<IAudioOutput>(fakeOutput);
+            services.AddSingleton<IUiThreadDispatcher>(uiDispatcher);
+        });
+
+        var window = provider.GetRequiredService<MainWindow>();
+        var vm = Assert.IsType<MainViewModel>(window.DataContext);
+        window.Show();
+
+        try
+        {
+            vm.NewDocumentCommand.Execute(null);
+            await vm.PlayChantAsync();
+            Assert.Equal(PlaybackState.Stopped, vm.PlaybackState);
+            Assert.True(vm.HasFeedback);
+            Assert.NotEmpty(vm.FeedbackMessage);
+
+            // Insert a minimal-profile base neume with a PlannedS09 quality sign.
+            InsertCluster(vm.ActiveSession!, "neume.oligon");
+            vm.ApplyNeumeSignCommand.Execute(new SignId("quality.psifiston"));
+            await vm.PlayChantAsync();
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+            Assert.Contains(vm.LastPlaybackDiagnostics, static d => d.Code == DiagnosticCodes.PlaybackUnsupportedSign);
+            Assert.Contains(DiagnosticCodes.PlaybackUnsupportedSign, vm.FeedbackMessage, StringComparison.Ordinal);
+
+            await vm.StopChantAsync();
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private static InlineId InsertCluster(ByzWrite.Application.Editing.EditorSession session, string signId)
+    {
+        var result = session.InsertNeumeCluster(new SignId(signId));
+        Assert.True(result.IsSuccess);
+        Assert.NotNull(session.ActiveCluster);
+        return session.ActiveCluster!.Id;
+    }
+
+    private sealed class ControlledFakeAudioOutput : IAudioOutput
+    {
+        private readonly List<float> _capturedSamples = [];
+        private Stream? _activeStream;
+        private AudioDeviceConfig? _activeConfig;
+        private long _currentSamplePosition;
+        private bool _isPlaying;
+
+        public long CurrentSamplePosition => Interlocked.Read(ref _currentSamplePosition);
+
+        public bool IsPlaying => _isPlaying;
+
+        public IReadOnlyList<float> CapturedSamples => _capturedSamples;
+
+        public void ClearCaptured() => _capturedSamples.Clear();
+
+        public Task<Result<Unit, Diagnostic>> StartAsync(
+            Stream pcmStream,
+            AudioDeviceConfig config,
+            CancellationToken cancellationToken = default)
+        {
+            _activeStream = pcmStream;
+            _activeConfig = config;
+            Interlocked.Exchange(ref _currentSamplePosition, 0);
+            _isPlaying = true;
+            return Task.FromResult(Result.Ok(Unit.Value));
+        }
+
+        public Task<Result<Unit, Diagnostic>> StopAsync(CancellationToken cancellationToken = default)
+        {
+            _isPlaying = false;
+            _activeStream = null;
+            return Task.FromResult(Result.Ok(Unit.Value));
+        }
+
+        public int PumpFrames(int frameCount)
+        {
+            if (!_isPlaying || _activeStream is null || _activeConfig is null)
+            {
+                return 0;
+            }
+
+            var channels = _activeConfig.Channels;
+            var bytesPerFrame = AudioPcmFormat.GetBytesPerFrame(channels);
+            var bytesNeeded = checked(frameCount * bytesPerFrame);
+            var buffer = new byte[bytesNeeded];
+            var totalRead = 0;
+
+            while (totalRead < bytesNeeded)
+            {
+                var read = _activeStream.Read(buffer, totalRead, bytesNeeded - totalRead);
+                if (read <= 0)
+                {
+                    _isPlaying = false;
+                    _activeStream = null;
+                    break;
+                }
+
+                totalRead += read;
+            }
+
+            var framesRead = totalRead / bytesPerFrame;
+            if (framesRead > 0)
+            {
+                Interlocked.Add(ref _currentSamplePosition, framesRead);
+                var sampleCount = framesRead * channels;
+                for (var i = 0; i < sampleCount; i++)
+                {
+                    _capturedSamples.Add(BinaryPrimitives.ReadSingleLittleEndian(buffer.AsSpan(i * sizeof(float), sizeof(float))));
+                }
+            }
+
+            return framesRead;
+        }
+
+        public void PumpAllFrames(int chunkFrames = 512)
+        {
+            while (_isPlaying)
+            {
+                if (PumpFrames(chunkFrames) == 0)
+                {
+                    break;
+                }
+            }
+        }
+
+        public void Dispose()
+        {
+            _isPlaying = false;
+            _activeStream = null;
+        }
+    }
+
+    private sealed class DeferredUiThreadDispatcher : IUiThreadDispatcher
+    {
+        private readonly Queue<Action> _queue = [];
+        private readonly Lock _sync = new();
+
+        public bool IsDelayed { get; set; }
+
+        public int PendingCount
+        {
+            get
+            {
+                lock (_sync)
+                {
+                    return _queue.Count;
+                }
+            }
+        }
+
+        public bool CheckAccess() => !IsDelayed;
+
+        public void Post(Action action)
+        {
+            ArgumentNullException.ThrowIfNull(action);
+
+            if (!IsDelayed)
+            {
+                action();
+                return;
+            }
+
+            lock (_sync)
+            {
+                _queue.Enqueue(action);
+            }
+        }
+
+        public void Flush()
+        {
+            while (true)
+            {
+                Action next;
+                lock (_sync)
+                {
+                    if (_queue.Count == 0)
+                    {
+                        return;
+                    }
+
+                    next = _queue.Dequeue();
+                }
+
+                next();
+            }
+        }
+    }
+}

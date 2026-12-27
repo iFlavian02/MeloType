@@ -193,6 +193,9 @@ public sealed class ArchitectureTests
             typeof(AudioDeviceConfig),
             typeof(VoiceMixSettings),
             typeof(SynthesisOptions),
+            typeof(TimelineSampleSpan),
+            typeof(PlaybackPositionSnapshot),
+            typeof(TimelineSampleMap),
         ];
 
         AssertTypesAreStrictlyImmutable(derivedModelTypes);

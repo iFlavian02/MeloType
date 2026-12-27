@@ -93,6 +93,12 @@ public sealed class EditorSurfaceControl : Control
             o => o.ExplicitViewportDip,
             (o, v) => o.ExplicitViewportDip = v);
 
+    public static readonly DirectProperty<EditorSurfaceControl, InlineId?> PlaybackHighlightNodeIdProperty =
+        AvaloniaProperty.RegisterDirect<EditorSurfaceControl, InlineId?>(
+            nameof(PlaybackHighlightNodeId),
+            o => o.PlaybackHighlightNodeId,
+            (o, v) => o.PlaybackHighlightNodeId = v);
+
     private static readonly Typeface PreeditTypeface = new("Times New Roman", FontStyle.Normal, FontWeight.Normal);
     private static readonly Typeface IsonBadgeTypeface = new("Segoe UI", FontStyle.Normal, FontWeight.SemiBold);
     private static readonly IBrush ActiveClusterFill = new SolidColorBrush(Color.FromArgb(26, 166, 38, 38));
@@ -113,6 +119,8 @@ public sealed class EditorSurfaceControl : Control
     private static readonly IBrush SelectionFill = new SolidColorBrush(Color.FromArgb(64, 37, 99, 235));
     private static readonly IPen VisualTargetSelectedPen = new Pen(new SolidColorBrush(Color.FromArgb(200, 13, 148, 136)), 1.5);
     private static readonly IPen VisualTargetDraggingPen = new Pen(new SolidColorBrush(Color.FromArgb(220, 217, 119, 6)), 1.8, DashStyle.Dash);
+    private static readonly IBrush PlaybackHighlightFill = new SolidColorBrush(Color.FromArgb(64, 217, 155, 16));
+    private static readonly IPen PlaybackHighlightPen = new Pen(new SolidColorBrush(Color.FromArgb(220, 180, 120, 0)), 2.0);
 
     private const double DragThresholdDip = 1.0;
     private const int MaxOverscanPages = 4;
@@ -140,6 +148,7 @@ public sealed class EditorSurfaceControl : Control
     private double _viewportPaddingPt = 20.0;
     private int _overscanPages = 1;
     private Rect? _explicitViewportDip;
+    private InlineId? _playbackHighlightNodeId;
     private double? _desiredVerticalXPt;
     private bool _scrollToCaretPending;
     private bool _deferredScrollPosted;
@@ -991,6 +1000,11 @@ public sealed class EditorSurfaceControl : Control
             }
         }
 
+        if (_layoutResult is not null && _playbackHighlightNodeId is { } playbackNodeId)
+        {
+            DrawSingleLinePlaybackHighlight(context, _layoutResult, playbackNodeId);
+        }
+
         if (_inputController.Session.Mode == EditorMode.Lyrics)
         {
             LyricsOverlayRenderer.Render(context, _layoutResult, _inputController.Session, _zoomFactor, _paddingPt);
@@ -1447,6 +1461,11 @@ public sealed class EditorSurfaceControl : Control
             }
         }
 
+        if (_playbackHighlightNodeId is { } pagedPlaybackNodeId && !range.IsEmpty)
+        {
+            DrawPagedPlaybackHighlight(context, layout, pagedPlaybackNodeId, range, surfaceWidthDip);
+        }
+
         if (session.Mode == EditorMode.Lyrics)
         {
             LyricsOverlayRenderer.RenderPaged(context, layout, _viewportIndex, surfaceWidthDip, session, _zoomFactor, _paddingPt);
@@ -1612,6 +1631,135 @@ public sealed class EditorSurfaceControl : Control
             new Rect(mapped.X, mapped.Y, Math.Max(4.0, mapped.Width), Math.Max(4.0, mapped.Height)),
             2,
             2);
+    }
+
+    public InlineId? PlaybackHighlightNodeId
+    {
+        get => _playbackHighlightNodeId;
+        set
+        {
+            if (_playbackHighlightNodeId == value)
+            {
+                return;
+            }
+
+            _playbackHighlightNodeId = value;
+            InvalidateVisual();
+        }
+    }
+
+    public Rect? PlaybackHighlightRectDip => ComputePlaybackHighlightRectDip();
+
+    private Rect? ComputePlaybackHighlightRectDip()
+    {
+        if (_playbackHighlightNodeId is not { } nodeId)
+        {
+            return null;
+        }
+
+        if (IsUsingPagedLayout && _pagedLayout is not null)
+        {
+            var match = PagedCaretNavigator.FindClusterFragment(_pagedLayout, nodeId);
+            if (match is not { } found)
+            {
+                return null;
+            }
+
+            var frag = found.Fragment;
+            var highlightPt = new RectPt(
+                frag.CoreBoundsPt.Left - 3.0,
+                frag.CoreBoundsPt.Top - 3.0,
+                Math.Max(6.0, frag.CoreBoundsPt.Width + 6.0),
+                Math.Max(6.0, frag.CoreBoundsPt.Height + 6.0));
+            var mapped = _viewportIndex.PageRectPtToDip(found.PageIndex, highlightPt, _zoomFactor, ResolveSurfaceWidthDip());
+            return new Rect(mapped.X, mapped.Y, Math.Max(6.0, mapped.Width), Math.Max(6.0, mapped.Height));
+        }
+
+        if (_layoutResult is not null)
+        {
+            foreach (var fragment in _layoutResult.Fragments)
+            {
+                if (fragment.InlineId == nodeId)
+                {
+                    var originOffset = new PointPt(
+                        _paddingPt - _layoutResult.Line.BoundsPt.Left,
+                        _paddingPt - _layoutResult.Line.BoundsPt.Top);
+                    var topLeftDip = ViewportCoordinateTransform.PointPtToDip(
+                        new PointPt(fragment.CoreBoundsPt.Left - 3.0, fragment.CoreBoundsPt.Top - 3.0),
+                        _zoomFactor,
+                        originOffset);
+                    var bottomRightDip = ViewportCoordinateTransform.PointPtToDip(
+                        new PointPt(fragment.CoreBoundsPt.Right + 3.0, fragment.CoreBoundsPt.Bottom + 3.0),
+                        _zoomFactor,
+                        originOffset);
+                    return new Rect(
+                        topLeftDip.X,
+                        topLeftDip.Y,
+                        Math.Max(6.0, bottomRightDip.X - topLeftDip.X),
+                        Math.Max(6.0, bottomRightDip.Y - topLeftDip.Y));
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private void DrawSingleLinePlaybackHighlight(
+        DrawingContext context,
+        SingleLineLayoutResult layout,
+        InlineId nodeId)
+    {
+        foreach (var fragment in layout.Fragments)
+        {
+            if (fragment.InlineId != nodeId)
+            {
+                continue;
+            }
+
+            var originOffset = new PointPt(
+                _paddingPt - layout.Line.BoundsPt.Left,
+                _paddingPt - layout.Line.BoundsPt.Top);
+            var topLeftDip = ViewportCoordinateTransform.PointPtToDip(
+                new PointPt(fragment.CoreBoundsPt.Left - 3.0, fragment.CoreBoundsPt.Top - 3.0),
+                _zoomFactor,
+                originOffset);
+            var bottomRightDip = ViewportCoordinateTransform.PointPtToDip(
+                new PointPt(fragment.CoreBoundsPt.Right + 3.0, fragment.CoreBoundsPt.Bottom + 3.0),
+                _zoomFactor,
+                originOffset);
+            var rect = new Rect(
+                topLeftDip.X,
+                topLeftDip.Y,
+                Math.Max(6.0, bottomRightDip.X - topLeftDip.X),
+                Math.Max(6.0, bottomRightDip.Y - topLeftDip.Y));
+            context.DrawRectangle(PlaybackHighlightFill, PlaybackHighlightPen, rect, 4, 4);
+            break;
+        }
+    }
+
+    private void DrawPagedPlaybackHighlight(
+        DrawingContext context,
+        LayoutSnapshot layout,
+        InlineId nodeId,
+        VisiblePageRange range,
+        double surfaceWidthDip)
+    {
+        if (PagedCaretNavigator.FindClusterFragment(layout, nodeId) is not { } match ||
+            match.PageIndex < range.FirstRenderPageIndex ||
+            match.PageIndex > range.LastRenderPageIndex)
+        {
+            return;
+        }
+
+        var frag = match.Fragment;
+        var highlightPt = new RectPt(
+            frag.CoreBoundsPt.Left - 3.0,
+            frag.CoreBoundsPt.Top - 3.0,
+            Math.Max(6.0, frag.CoreBoundsPt.Width + 6.0),
+            Math.Max(6.0, frag.CoreBoundsPt.Height + 6.0));
+        var mapped = _viewportIndex.PageRectPtToDip(match.PageIndex, highlightPt, _zoomFactor, surfaceWidthDip);
+        var rect = new Rect(mapped.X, mapped.Y, Math.Max(6.0, mapped.Width), Math.Max(6.0, mapped.Height));
+        context.DrawRectangle(PlaybackHighlightFill, PlaybackHighlightPen, rect, 4, 4);
     }
 
     private static void DrawIsonHighlight(DrawingContext context, EditorSession session, Rect highlightRect)

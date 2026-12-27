@@ -263,6 +263,16 @@ public static class UiStrings
     public static string ZoomInTooltip => Get(nameof(ZoomInTooltip));
     public static string ZoomResetTooltip => Get(nameof(ZoomResetTooltip));
     public static string PlaybackStageNotice => Get(nameof(PlaybackStageNotice));
+    public static string MenuPlaybackPause => Get(nameof(MenuPlaybackPause));
+    public static string TitleBarPauseTooltip => Get(nameof(TitleBarPauseTooltip));
+    public static string TitleBarResumeLabel => Get(nameof(TitleBarResumeLabel));
+    public static string RibbonLabelInitialPitch => Get(nameof(RibbonLabelInitialPitch));
+    public static string RibbonLabelMelodyVolume => Get(nameof(RibbonLabelMelodyVolume));
+    public static string RibbonLabelIsonVolume => Get(nameof(RibbonLabelIsonVolume));
+    public static string RibbonGroupVoiceMix => Get(nameof(RibbonGroupVoiceMix));
+    public static string PlaybackUnavailableMessage => Get(nameof(PlaybackUnavailableMessage));
+    public static string PlaybackEmptySectionMessage => Get(nameof(PlaybackEmptySectionMessage));
+    public static string PlaybackDiagnosticsFormat => Get(nameof(PlaybackDiagnosticsFormat));
     public static string AiTranscribeStageNotice => Get(nameof(AiTranscribeStageNotice));
 
     public static string GetModeLabel(EditorMode mode) => mode switch

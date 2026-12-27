@@ -31,6 +31,11 @@ public sealed record MarginPreset(string Label, double MarginPt)
     public override string ToString() => Label;
 }
 
+public sealed record PlaybackPitchOption(string Label, PitchDescriptor Pitch)
+{
+    public override string ToString() => Label;
+}
+
 public sealed record CommandSearchItem(
     string Id,
     string Title,

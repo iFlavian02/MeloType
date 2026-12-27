@@ -16,6 +16,7 @@ using ByzWrite.Desktop.Services;
 using ByzWrite.Layout.Contracts;
 using ByzWrite.Layout.HitTesting;
 using ByzWrite.Layout.Lines;
+using ByzWrite.Playback.Contracts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -45,6 +46,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private readonly IPdfExporter? _pdfExporter;
     private readonly IFontResolver? _fontResolver;
     private readonly PagedLayoutCoordinator? _pagedLayoutCoordinator;
+    private readonly PlaybackCoordinator? _playbackCoordinator;
     private readonly SynchronizationContext? _uiSyncContext;
     private ProjectDocumentWorkspace? _workspace;
     private CancellationTokenSource? _pdfExportCts;
@@ -73,7 +75,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         IPagedSurfacePainter? pagedSurfacePainter = null,
         IUiThreadDispatcher? uiDispatcher = null,
         IPdfExporter? pdfExporter = null,
-        IFontResolver? fontResolver = null)
+        IFontResolver? fontResolver = null,
+        IScoreInterpreter? scoreInterpreter = null,
+        ITimelineSynthesizer? timelineSynthesizer = null,
+        IAudioOutput? audioOutput = null)
     {
         ArgumentNullException.ThrowIfNull(shellController);
         ArgumentNullException.ThrowIfNull(backendRegistry);
@@ -98,16 +103,31 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _fontResolver = fontResolver;
         _uiSyncContext = SynchronizationContext.Current;
 
+        var resolvedUiDispatcher = uiDispatcher ?? new SynchronizationContextUiDispatcher(_uiSyncContext);
+
         if (pagedLayoutEngine is not null)
         {
             _pagedLayoutCoordinator = new PagedLayoutCoordinator(
                 pagedLayoutEngine,
                 _logger,
-                uiDispatcher ?? new SynchronizationContextUiDispatcher(_uiSyncContext));
+                resolvedUiDispatcher);
             _pagedLayoutCoordinator.LayoutPublished += OnPagedLayoutPublished;
             _pagedLayoutCoordinator.LayoutFailed += OnPagedLayoutFailed;
             _pagedLayoutCoordinator.StateChanged += OnPagedLayoutStateChanged;
         }
+
+        if (scoreInterpreter is not null && timelineSynthesizer is not null && audioOutput is not null)
+        {
+            _playbackCoordinator = new PlaybackCoordinator(
+                scoreInterpreter,
+                timelineSynthesizer,
+                audioOutput,
+                _logger,
+                resolvedUiDispatcher);
+            _playbackCoordinator.PositionChanged += OnPlaybackPositionChanged;
+        }
+
+        SelectedPlaybackInitialPitch = PlaybackInitialPitchChoices[1]; // Pa default
 
         _shellController.StateChanged += OnShellStateChanged;
         ApplyShellState(_shellController.CurrentState);
@@ -122,6 +142,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public IPagedSurfacePainter? PagedSurfacePainter { get; }
 
     public PagedLayoutCoordinator? ActivePagedLayoutCoordinator => _pagedLayoutCoordinator;
+
+    public PlaybackCoordinator? ActivePlaybackCoordinator => _playbackCoordinator;
 
     public EditorSession? ActiveSession { get; private set; }
 
@@ -494,6 +516,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             case "cmd.tab.ai":
                 SelectRibbonTab(RibbonTab.AiTranscribe);
                 break;
+            case "cmd.playback.play":
+                _ = PlayChantAsync();
+                break;
+            case "cmd.playback.pause":
+                _ = PauseChantAsync();
+                break;
+            case "cmd.playback.stop":
+                _ = StopChantAsync();
+                break;
         }
     }
 
@@ -534,6 +565,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             new("cmd.tab.layout", "Page Layout Tab", "Ribbon"),
             new("cmd.tab.playback", "Playback Tab", "Ribbon"),
             new("cmd.tab.ai", "AI Transcribe Tab", "Ribbon"),
+            new("cmd.playback.play", "Play Chant", "Playback"),
+            new("cmd.playback.pause", "Pause Playback", "Playback"),
+            new("cmd.playback.stop", "Stop Playback", "Playback"),
         };
 
         if (HasOpenDocument)
@@ -902,7 +936,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         });
     }
 
-    // --- Playback & AI Transcribe Controls (Honest Stage Notices) ---
+    // --- Playback & AI Transcribe Controls ---
 
     [ObservableProperty]
     public partial int PlaybackTempoBpm { get; set; } = 72;
@@ -912,7 +946,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     partial void OnPlaybackTempoBpmChanged(int value)
     {
-        var clamped = Math.Clamp(value, 40, 160);
+        var clamped = Math.Clamp(value, 30, 240);
         if (clamped != value)
         {
             PlaybackTempoBpm = clamped;
@@ -923,10 +957,109 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand]
-    private void IncreaseTempo() => PlaybackTempoBpm = Math.Clamp(PlaybackTempoBpm + 4, 40, 160);
+    private void IncreaseTempo() => PlaybackTempoBpm = Math.Clamp(PlaybackTempoBpm + 4, 30, 240);
 
     [RelayCommand]
-    private void DecreaseTempo() => PlaybackTempoBpm = Math.Clamp(PlaybackTempoBpm - 4, 40, 160);
+    private void DecreaseTempo() => PlaybackTempoBpm = Math.Clamp(PlaybackTempoBpm - 4, 30, 240);
+
+    public ImmutableArray<PlaybackPitchOption> PlaybackInitialPitchChoices { get; } =
+    [
+        new("Ni", PitchDescriptor.Ni),
+        new("Pa", PitchDescriptor.Pa),
+        new("Vu", PitchDescriptor.Vu),
+        new("Ga", PitchDescriptor.Ga),
+        new("Di", PitchDescriptor.Di),
+        new("Ke", PitchDescriptor.Ke),
+        new("Zo", PitchDescriptor.Zo),
+    ];
+
+    [ObservableProperty]
+    public partial PlaybackPitchOption? SelectedPlaybackInitialPitch { get; set; }
+
+    [ObservableProperty]
+    public partial double PlaybackMelodyVolume { get; set; } = 0.85;
+
+    [ObservableProperty]
+    public partial string PlaybackMelodyVolumeLabel { get; private set; } = "85%";
+
+    partial void OnPlaybackMelodyVolumeChanged(double value)
+    {
+        var clamped = double.IsFinite(value) ? Math.Clamp(value, 0.0, 1.0) : 0.0;
+        if (Math.Abs(clamped - value) > 1e-9 || !double.IsFinite(value))
+        {
+            PlaybackMelodyVolume = clamped;
+            return;
+        }
+
+        PlaybackMelodyVolumeLabel = $"{Math.Round(clamped * 100.0).ToString(CultureInfo.InvariantCulture)}%";
+        _playbackCoordinator?.SetMelodyVolume(clamped);
+    }
+
+    [ObservableProperty]
+    public partial double PlaybackIsonVolume { get; set; } = 0.55;
+
+    [ObservableProperty]
+    public partial string PlaybackIsonVolumeLabel { get; private set; } = "55%";
+
+    partial void OnPlaybackIsonVolumeChanged(double value)
+    {
+        var clamped = double.IsFinite(value) ? Math.Clamp(value, 0.0, 1.0) : 0.0;
+        if (Math.Abs(clamped - value) > 1e-9 || !double.IsFinite(value))
+        {
+            PlaybackIsonVolume = clamped;
+            return;
+        }
+
+        PlaybackIsonVolumeLabel = $"{Math.Round(clamped * 100.0).ToString(CultureInfo.InvariantCulture)}%";
+        _playbackCoordinator?.SetIsonVolume(clamped);
+    }
+
+    [ObservableProperty]
+    public partial PlaybackState PlaybackState { get; private set; } = PlaybackState.Stopped;
+
+    [ObservableProperty]
+    public partial bool IsPlaybackPlaying { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsPlaybackPaused { get; private set; }
+
+    [ObservableProperty]
+    public partial bool CanPlayOrResumePlayback { get; private set; }
+
+    [ObservableProperty]
+    public partial bool CanPausePlayback { get; private set; }
+
+    [ObservableProperty]
+    public partial bool CanStopPlayback { get; private set; }
+
+    [ObservableProperty]
+    public partial string PlayButtonLabel { get; private set; } = UiStrings.TitleBarPlayLabel;
+
+    [ObservableProperty]
+    public partial InlineId? PlaybackHighlightNodeId { get; private set; }
+
+    [ObservableProperty]
+    public partial long PlaybackSamplePosition { get; private set; }
+
+    [ObservableProperty]
+    public partial long PlaybackTotalSamples { get; private set; }
+
+    [ObservableProperty]
+    public partial double PlaybackElapsedSeconds { get; private set; }
+
+    [ObservableProperty]
+    public partial double PlaybackTotalDurationSeconds { get; private set; }
+
+    [ObservableProperty]
+    public partial string PlaybackPositionText { get; private set; } = "00:00 / 00:00";
+
+    [ObservableProperty]
+    public partial ImmutableArray<Diagnostic> LastPlaybackDiagnostics { get; private set; } = ImmutableArray<Diagnostic>.Empty;
+
+    [ObservableProperty]
+    public partial Diagnostic? LastPlaybackError { get; private set; }
+
+    partial void OnHasOpenDocumentChanged(bool value) => UpdatePlaybackActionFlags();
 
     public ImmutableArray<string> ByzantineScaleChoices { get; } =
     [
@@ -940,10 +1073,133 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public partial string? SelectedByzantineScale { get; set; } = "Diatonic (Mode I)";
 
     [RelayCommand]
-    private void PlayChant() => SetInfoFeedback(UiStrings.PlaybackStageNotice);
+    public async Task PlayChantAsync()
+    {
+        if (_playbackCoordinator is null)
+        {
+            SetInfoFeedback(UiStrings.PlaybackUnavailableMessage);
+            return;
+        }
+
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var snapshot = ActiveSession.CurrentSnapshot;
+        var sectionId = ActiveSession.ActiveMusicSection?.Id
+            ?? (snapshot.Document.MusicSections.IsEmpty ? (MusicSectionId?)null : snapshot.Document.MusicSections[0].Id);
+        if (sectionId is not { } resolvedSectionId)
+        {
+            SetInfoFeedback(UiStrings.PlaybackEmptySectionMessage);
+            return;
+        }
+
+        var initialPitch = SelectedPlaybackInitialPitch?.Pitch ?? PitchDescriptor.Pa;
+        var mix = new VoiceMixSettings(PlaybackMelodyVolume, PlaybackIsonVolume, MasterGain: 1.0);
+        LastPlaybackError = null;
+
+        var result = await _playbackCoordinator.PlayOrResumeAsync(
+            snapshot,
+            resolvedSectionId,
+            PlaybackTempoBpm,
+            initialPitch,
+            mix);
+        if (result.IsFailure)
+        {
+            LastPlaybackError = result.Error;
+            SetFeedback(result.Error);
+            return;
+        }
+
+        var outcome = result.Value;
+        LastPlaybackDiagnostics = outcome.Diagnostics;
+        if (outcome.WasEmptyTimeline)
+        {
+            SetInfoFeedback(UiStrings.PlaybackEmptySectionMessage);
+            return;
+        }
+
+        if (!outcome.Diagnostics.IsEmpty)
+        {
+            SetInfoFeedback(UiStrings.PlaybackDiagnosticsFormat
+                .Replace("{0}", outcome.Diagnostics.Length.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+                .Replace("{1}", outcome.Diagnostics[0].Code, StringComparison.Ordinal));
+        }
+    }
 
     [RelayCommand]
-    private void StopChant() => SetInfoFeedback(UiStrings.PlaybackStageNotice);
+    public async Task PauseChantAsync()
+    {
+        if (_playbackCoordinator is null)
+        {
+            return;
+        }
+
+        var result = await _playbackCoordinator.PauseAsync();
+        if (result.IsFailure)
+        {
+            LastPlaybackError = result.Error;
+            SetFeedback(result.Error);
+        }
+    }
+
+    [RelayCommand]
+    public async Task StopChantAsync()
+    {
+        if (_playbackCoordinator is null)
+        {
+            return;
+        }
+
+        var result = await _playbackCoordinator.StopAsync();
+        if (result.IsFailure)
+        {
+            LastPlaybackError = result.Error;
+            SetFeedback(result.Error);
+        }
+    }
+
+    private void OnPlaybackPositionChanged(object? sender, PlaybackPositionSnapshot snapshot)
+    {
+        ApplyPlaybackPositionSnapshot(snapshot);
+    }
+
+    private void ApplyPlaybackPositionSnapshot(PlaybackPositionSnapshot snapshot)
+    {
+        PlaybackState = snapshot.State;
+        IsPlaybackPlaying = snapshot.State == PlaybackState.Playing;
+        IsPlaybackPaused = snapshot.State == PlaybackState.Paused;
+        PlayButtonLabel = IsPlaybackPaused ? UiStrings.TitleBarResumeLabel : UiStrings.TitleBarPlayLabel;
+        PlaybackHighlightNodeId = snapshot.ActiveSourceNodeId;
+        PlaybackSamplePosition = snapshot.SamplePosition;
+        PlaybackTotalSamples = snapshot.TotalSamples;
+        PlaybackElapsedSeconds = snapshot.ElapsedSeconds;
+        PlaybackTotalDurationSeconds = snapshot.TotalDurationSeconds;
+        PlaybackPositionText = $"{FormatPlaybackTime(snapshot.ElapsedSeconds)} / {FormatPlaybackTime(snapshot.TotalDurationSeconds)}";
+        UpdatePlaybackActionFlags();
+    }
+
+    private void UpdatePlaybackActionFlags()
+    {
+        var hasSession = HasOpenDocument && _playbackCoordinator is not null;
+        CanPlayOrResumePlayback = hasSession && PlaybackState != PlaybackState.Playing;
+        CanPausePlayback = hasSession && PlaybackState == PlaybackState.Playing;
+        CanStopPlayback = hasSession && PlaybackState != PlaybackState.Stopped;
+    }
+
+    private static string FormatPlaybackTime(double seconds)
+    {
+        if (!double.IsFinite(seconds) || seconds <= 0.0)
+        {
+            return "00:00";
+        }
+
+        var totalSeconds = (int)Math.Floor(seconds);
+        var minutes = totalSeconds / 60;
+        var secs = totalSeconds % 60;
+        return $"{minutes:D2}:{secs:D2}";
+    }
 
     [RelayCommand]
     private void ImportAudioRecording() => SetInfoFeedback(UiStrings.AiTranscribeStageNotice);
@@ -1659,7 +1915,18 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         PopulatePalette(controller.NeumeKeys);
         IsonPaletteItems = controller.IsonKeys.PaletteItems;
 
+        var initialSection = session.ActiveMusicSection
+            ?? (session.CurrentSnapshot.Document.MusicSections.IsEmpty ? null : session.CurrentSnapshot.Document.MusicSections[0]);
+        if (initialSection is not null)
+        {
+            PlaybackTempoBpm = (int)Math.Clamp(Math.Round(initialSection.TempoBpm), 30, 240);
+            var matchedPitch = PlaybackInitialPitchChoices.FirstOrDefault(p =>
+                string.Equals(p.Pitch.StepName, initialSection.InitialPitch.StepName, StringComparison.OrdinalIgnoreCase));
+            SelectedPlaybackInitialPitch = matchedPitch ?? PlaybackInitialPitchChoices[1];
+        }
+
         HasOpenDocument = true;
+        UpdatePlaybackActionFlags();
         AutosaveStatusText = string.Empty;
         ClearFeedback();
         PagedSurfacePainter?.SetPackageAssets(_workspace.PackageAssets);
@@ -3483,6 +3750,14 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private void DetachActiveSession()
     {
         CancelAndDisposePdfExport();
+        if (_playbackCoordinator is not null)
+        {
+            _ = _playbackCoordinator.StopAsync();
+        }
+
+        ApplyPlaybackPositionSnapshot(PlaybackPositionSnapshot.Stopped);
+        LastPlaybackDiagnostics = ImmutableArray<Diagnostic>.Empty;
+        LastPlaybackError = null;
         _pagedLayoutCoordinator?.DetachSession();
         PagedSurfacePainter?.SetPackageAssets(ImmutableArray<ProjectAssetPayload>.Empty);
         ActivePagedLayout = null;
@@ -3563,6 +3838,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         CancelAndDisposePdfExport();
         _shellController.StateChanged -= OnShellStateChanged;
         DetachActiveSession();
+
+        if (_playbackCoordinator is not null)
+        {
+            _playbackCoordinator.PositionChanged -= OnPlaybackPositionChanged;
+            _playbackCoordinator.Dispose();
+        }
 
         if (_pagedLayoutCoordinator is not null)
         {

@@ -39,48 +39,28 @@ public sealed class TwoVoicePcmSynthesizer : ITimelineSynthesizer
             return Result.Fail<PcmAudioStream>(validationFailure);
         }
 
-        var eventValidationFailure = ValidateEvents(timeline.Events, opts.TempoBpmOverride);
-        if (eventValidationFailure is not null)
+        var sampleMapResult = TimelineSampleMap.Create(timeline, opts.SampleRateHz, opts.TempoBpmOverride);
+        if (sampleMapResult.IsFailure)
         {
-            return Result.Fail<PcmAudioStream>(eventValidationFailure);
+            return Result.Fail<PcmAudioStream>(sampleMapResult.Error);
         }
 
-        if (timeline.Events.IsEmpty)
-        {
-            return Result.Ok<PcmAudioStream>(new TimelinePcmStream(
-                opts.SampleRateHz,
-                opts.Channels,
-                totalFrames: 0,
-                melodySegments: ImmutableArray<SynthesizedNoteSegment>.Empty,
-                isonSegments: ImmutableArray<SynthesizedNoteSegment>.Empty,
-                headroomPeakLimit: opts.HeadroomPeakLimit,
-                initialMix: mix));
-        }
-
-        var tempoMap = BuildTempoMap(timeline.Events, opts.TempoBpmOverride);
-        var melodySegments = ScheduleMonophonicVoice(
-            timeline.Events,
-            PerformanceVoice.Melody,
-            tempoMap,
+        var sampleMap = sampleMapResult.Value;
+        var melodySegments = ToSynthesizedSegments(
+            sampleMap.MelodySpans,
             opts.SampleRateHz,
             opts.MelodyAttackMs,
             opts.MelodyReleaseMs);
-        var isonSegments = ScheduleMonophonicVoice(
-            timeline.Events,
-            PerformanceVoice.Ison,
-            tempoMap,
+        var isonSegments = ToSynthesizedSegments(
+            sampleMap.IsonSpans,
             opts.SampleRateHz,
             opts.IsonAttackMs,
             opts.IsonReleaseMs);
 
-        var totalFrames = Math.Max(
-            GetLastEndFrame(melodySegments),
-            GetLastEndFrame(isonSegments));
-
         return Result.Ok<PcmAudioStream>(new TimelinePcmStream(
             opts.SampleRateHz,
             opts.Channels,
-            totalFrames,
+            sampleMap.TotalFrames,
             melodySegments,
             isonSegments,
             opts.HeadroomPeakLimit,
@@ -151,178 +131,31 @@ public sealed class TwoVoicePcmSynthesizer : ITimelineSynthesizer
         return null;
     }
 
-    private static Diagnostic? ValidateEvents(
-        ImmutableArray<PerformanceEvent> events,
-        double? tempoBpmOverride)
-    {
-        for (var i = 0; i < events.Length; i++)
-        {
-            var ev = events[i];
-            var sourceId = ev.SourceNodeId.Value;
-
-            if (ev.StartBeat.Numerator < 0 || ev.DurationBeats.Numerator <= 0)
-            {
-                return Diagnostic.Error(
-                    DiagnosticCodes.PlaybackInvalidDuration,
-                    "PerformanceEvent must have a non-negative StartBeat and positive DurationBeats.",
-                    sourceId);
-            }
-
-            if (!double.IsFinite(ev.FrequencyHz) || ev.FrequencyHz <= 0.0)
-            {
-                return Diagnostic.Error(
-                    DiagnosticCodes.PlaybackInvalidPitch,
-                    "PerformanceEvent FrequencyHz must be a finite positive number.",
-                    sourceId);
-            }
-
-            if (!IsValidUnitVolume(ev.Intensity))
-            {
-                return Diagnostic.Error(
-                    DiagnosticCodes.PlaybackInvalidVolume,
-                    "PerformanceEvent Intensity must be a finite value in [0.0, 1.0].",
-                    sourceId);
-            }
-
-            var effectiveTempo = tempoBpmOverride ?? ev.TempoBpm;
-            if (!double.IsFinite(effectiveTempo) || effectiveTempo <= 0.0)
-            {
-                return Diagnostic.Error(
-                    DiagnosticCodes.DocInvalidTempo,
-                    "PerformanceEvent TempoBpm must be a finite positive number.",
-                    sourceId);
-            }
-        }
-
-        return null;
-    }
-
-    private static ImmutableArray<TempoSegment> BuildTempoMap(
-        ImmutableArray<PerformanceEvent> events,
-        double? tempoBpmOverride)
-    {
-        if (tempoBpmOverride is { } fixedTempo)
-        {
-            return [new TempoSegment(RationalBeat.Zero, 0.0, fixedTempo)];
-        }
-
-        var ordered = new List<PerformanceEvent>(events.Length);
-        for (var i = 0; i < events.Length; i++)
-        {
-            ordered.Add(events[i]);
-        }
-
-        ordered.Sort(static (left, right) =>
-        {
-            var cmp = left.StartBeat.CompareTo(right.StartBeat);
-            return cmp != 0 ? cmp : left.EventIndex.CompareTo(right.EventIndex);
-        });
-
-        var builder = ImmutableArray.CreateBuilder<TempoSegment>();
-        var currentBeat = RationalBeat.Zero;
-        var currentSeconds = 0.0;
-        var currentTempo = ordered[0].TempoBpm;
-        builder.Add(new TempoSegment(currentBeat, currentSeconds, currentTempo));
-
-        for (var i = 0; i < ordered.Count; i++)
-        {
-            var ev = ordered[i];
-            if (Math.Abs(ev.TempoBpm - currentTempo) <= 1e-9)
-            {
-                continue;
-            }
-
-            if (ev.StartBeat <= currentBeat)
-            {
-                currentTempo = ev.TempoBpm;
-                builder[^1] = new TempoSegment(currentBeat, currentSeconds, currentTempo);
-                continue;
-            }
-
-            var deltaBeats = (ev.StartBeat - currentBeat).ToDouble();
-            currentSeconds += deltaBeats * (60.0 / currentTempo);
-            currentBeat = ev.StartBeat;
-            currentTempo = ev.TempoBpm;
-            builder.Add(new TempoSegment(currentBeat, currentSeconds, currentTempo));
-        }
-
-        return builder.ToImmutable();
-    }
-
-    private static ImmutableArray<SynthesizedNoteSegment> ScheduleMonophonicVoice(
-        ImmutableArray<PerformanceEvent> events,
-        PerformanceVoice voice,
-        ImmutableArray<TempoSegment> tempoMap,
+    private static ImmutableArray<SynthesizedNoteSegment> ToSynthesizedSegments(
+        ImmutableArray<TimelineSampleSpan> spans,
         int sampleRateHz,
         double attackMs,
         double releaseMs)
     {
-        var voiceEvents = new List<PerformanceEvent>();
-        for (var i = 0; i < events.Length; i++)
-        {
-            if (events[i].Voice == voice)
-            {
-                voiceEvents.Add(events[i]);
-            }
-        }
-
-        if (voiceEvents.Count == 0)
+        if (spans.IsEmpty)
         {
             return ImmutableArray<SynthesizedNoteSegment>.Empty;
         }
 
-        voiceEvents.Sort(static (left, right) =>
-        {
-            var cmp = left.StartBeat.CompareTo(right.StartBeat);
-            return cmp != 0 ? cmp : left.EventIndex.CompareTo(right.EventIndex);
-        });
-
         var rawAttackFrames = MsToFrames(attackMs, sampleRateHz);
         var rawReleaseFrames = MsToFrames(releaseMs, sampleRateHz);
 
-        var scheduled = new List<(long StartFrame, long EndFrame, double FrequencyHz, double Intensity)>(voiceEvents.Count);
-        for (var i = 0; i < voiceEvents.Count; i++)
+        var result = ImmutableArray.CreateBuilder<SynthesizedNoteSegment>(spans.Length);
+        for (var i = 0; i < spans.Length; i++)
         {
-            var ev = voiceEvents[i];
-            var startFrame = BeatToFrame(ev.StartBeat, tempoMap, sampleRateHz);
-            var endFrame = BeatToFrame(ev.EndBeat, tempoMap, sampleRateHz);
-
-            if (endFrame <= startFrame)
-            {
-                continue;
-            }
-
-            if (scheduled.Count > 0)
-            {
-                var previous = scheduled[^1];
-                if (previous.EndFrame > startFrame)
-                {
-                    if (startFrame == previous.StartFrame)
-                    {
-                        scheduled.RemoveAt(scheduled.Count - 1);
-                    }
-                    else
-                    {
-                        scheduled[^1] = (previous.StartFrame, startFrame, previous.FrequencyHz, previous.Intensity);
-                    }
-                }
-            }
-
-            scheduled.Add((startFrame, endFrame, ev.FrequencyHz, ev.Intensity));
-        }
-
-        var result = ImmutableArray.CreateBuilder<SynthesizedNoteSegment>(scheduled.Count);
-        for (var i = 0; i < scheduled.Count; i++)
-        {
-            var item = scheduled[i];
-            var segmentFrames = item.EndFrame - item.StartFrame;
-            var (attackFrames, releaseFrames) = FitEnvelopeFrames(segmentFrames, rawAttackFrames, rawReleaseFrames);
+            var span = spans[i];
+            var (attackFrames, releaseFrames) = FitEnvelopeFrames(span.LengthFrames, rawAttackFrames, rawReleaseFrames);
 
             result.Add(new SynthesizedNoteSegment(
-                item.StartFrame,
-                item.EndFrame,
-                item.FrequencyHz,
-                item.Intensity,
+                span.StartFrame,
+                span.EndFrame,
+                span.FrequencyHz,
+                span.Intensity,
                 attackFrames,
                 releaseFrames));
         }
@@ -360,39 +193,12 @@ public sealed class TwoVoicePcmSynthesizer : ITimelineSynthesizer
         return (scaledAttack, scaledRelease);
     }
 
-    private static long BeatToFrame(RationalBeat beat, ImmutableArray<TempoSegment> tempoMap, int sampleRateHz)
-    {
-        var active = tempoMap[0];
-        for (var i = 1; i < tempoMap.Length; i++)
-        {
-            if (tempoMap[i].StartBeat <= beat)
-            {
-                active = tempoMap[i];
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        var seconds = active.StartSeconds + ((beat - active.StartBeat).ToDouble() * (60.0 / active.TempoBpm));
-        return (long)Math.Round(seconds * sampleRateHz, MidpointRounding.AwayFromZero);
-    }
-
     private static long MsToFrames(double milliseconds, int sampleRateHz)
         => (long)Math.Round((milliseconds / 1000.0) * sampleRateHz, MidpointRounding.AwayFromZero);
-
-    private static long GetLastEndFrame(ImmutableArray<SynthesizedNoteSegment> segments)
-        => segments.IsEmpty ? 0 : segments[^1].EndFrame;
 
     private static bool IsValidNonNegativeFinite(double value)
         => double.IsFinite(value) && value >= 0.0;
 
     private static bool IsValidUnitVolume(double value)
         => double.IsFinite(value) && value >= 0.0 && value <= 1.0;
-
-    private readonly record struct TempoSegment(
-        RationalBeat StartBeat,
-        double StartSeconds,
-        double TempoBpm);
 }

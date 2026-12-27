@@ -742,6 +742,36 @@
   <data name="PlaybackStageNotice" xml:space="preserve">
     <value>Chant synthesis playback is scheduled for Stage 08.</value>
   </data>
+  <data name="MenuPlaybackPause" xml:space="preserve">
+    <value>P_ause</value>
+  </data>
+  <data name="TitleBarPauseTooltip" xml:space="preserve">
+    <value>Pause playback</value>
+  </data>
+  <data name="TitleBarResumeLabel" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="RibbonLabelInitialPitch" xml:space="preserve">
+    <value>Pitch:</value>
+  </data>
+  <data name="RibbonLabelMelodyVolume" xml:space="preserve">
+    <value>Melody:</value>
+  </data>
+  <data name="RibbonLabelIsonVolume" xml:space="preserve">
+    <value>Ison:</value>
+  </data>
+  <data name="RibbonGroupVoiceMix" xml:space="preserve">
+    <value>Voice Mix</value>
+  </data>
+  <data name="PlaybackUnavailableMessage" xml:space="preserve">
+    <value>Audio playback services are unavailable.</value>
+  </data>
+  <data name="PlaybackEmptySectionMessage" xml:space="preserve">
+    <value>The active chant section contains no playable events.</value>
+  </data>
+  <data name="PlaybackDiagnosticsFormat" xml:space="preserve">
+    <value>Playback started with {0} diagnostic(s). First: {1}</value>
+  </data>
   <data name="AiTranscribeStageNotice" xml:space="preserve">
     <value>AI transcription and manuscript scanning are scheduled for Stages 10–12.</value>
   </data>
