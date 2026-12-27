@@ -109,9 +109,12 @@ public sealed class AutosaveAndRecoveryTests
         var controller = new EditorInputController(workspace.Session, isMacOs: false);
 
         // Rapid edits should coalesce into a single background write at the latest revision
-        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
-        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D2, EditorPhysicalKey.Digit2, EditorKeyModifiers.None)).Handled);
-        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D3, EditorPhysicalKey.Digit3, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.A, EditorPhysicalKey.KeyA, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.A, EditorPhysicalKey.KeyA, EditorKeyModifiers.None)).Handled);
 
         await coordinator.WaitForIdleAsync(TestContext.Current.CancellationToken);
 
@@ -171,7 +174,8 @@ public sealed class AutosaveAndRecoveryTests
                 new AutosaveOptions(TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(50)));
 
             // Edit triggers background autosave which pauses inside SaveSnapshotAsync
-            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
             await saveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 
             // Manual save completes while old autosave is still in flight

@@ -39,10 +39,13 @@ public sealed class NeumeModeDesktopTests
             Assert.NotNull(editorSurface);
             Assert.True(editorSurface.IsFocused);
 
-            // Insert Oligon (Digit1) + Klasma (Digit4) + Gorgon (Digit5)
-            window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
-            window.KeyPressQwerty(PhysicalKey.Digit4, RawInputModifiers.None);
-            window.KeyPressQwerty(PhysicalKey.Digit5, RawInputModifiers.None);
+            // Insert Oligon (O -> O) + Klasma (T -> T) + Gorgon (G -> G)
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.T, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.T, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.G, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.G, RawInputModifiers.None);
 
             Assert.Equal(3, vm.DocumentRevision);
             Assert.False(vm.HasFeedback);
@@ -54,14 +57,16 @@ public sealed class NeumeModeDesktopTests
             Assert.Equal(new SignId("neume.oligon"), cluster.BaseSignId);
             Assert.Equal(2, cluster.Components.Length);
 
-            // Invalid Hapli (Z) -> shows diagnostic feedback without bumping revision
-            window.KeyPressQwerty(PhysicalKey.Z, RawInputModifiers.None);
+            // Invalid Hapli (. -> .) -> shows diagnostic feedback without bumping revision
+            window.KeyPressQwerty(PhysicalKey.Period, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.Period, RawInputModifiers.None);
             Assert.True(vm.HasFeedback);
             Assert.Contains(DiagnosticCodes.CatMutuallyExclusiveComponents, vm.FeedbackMessage, StringComparison.Ordinal);
             Assert.Equal(3, vm.DocumentRevision);
 
-            // Shift+Z replaces Klasma with Hapli cleanly
-            window.KeyPressQwerty(PhysicalKey.Z, RawInputModifiers.Shift);
+            // . -> Shift+. replaces Klasma with Hapli cleanly
+            window.KeyPressQwerty(PhysicalKey.Period, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.Period, RawInputModifiers.Shift);
             Assert.False(vm.HasFeedback);
             Assert.Equal(4, vm.DocumentRevision);
 

@@ -66,7 +66,9 @@ public sealed class FileDialogsAndPersistenceDesktopTests
                 Assert.NotEqual(docIdA.Value.Value, initialSessionId.Value.Value);
 
                 Assert.True(viewModel.ActiveInputController!.HandleKeyDown(
-                    new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+                    new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+                Assert.True(viewModel.ActiveInputController!.HandleKeyDown(
+                    new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
                 Assert.True(viewModel.IsDirty);
 
                 // 2. First Save prompts Save dialog once
@@ -80,7 +82,9 @@ public sealed class FileDialogsAndPersistenceDesktopTests
 
                 // 3. Edit again -> dirty indicator '*', Save overwrites directly without prompting dialog
                 Assert.True(viewModel.ActiveInputController!.HandleKeyDown(
-                    new EditorKeyEvent(EditorKey.D2, EditorPhysicalKey.Digit2, EditorKeyModifiers.None)).Handled);
+                    new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None)).Handled);
+                Assert.True(viewModel.ActiveInputController!.HandleKeyDown(
+                    new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None)).Handled);
                 Assert.True(viewModel.IsDirty);
                 Assert.Contains("*", viewModel.WindowTitle, StringComparison.Ordinal);
 

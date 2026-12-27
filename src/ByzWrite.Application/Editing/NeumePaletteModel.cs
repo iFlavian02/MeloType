@@ -67,7 +67,7 @@ public sealed class NeumeKeyMap
 
             EditorPhysicalKey? physicalKey = null;
             var modifiers = EditorKeyModifiers.None;
-            var shortcutLabel = string.Empty;
+            var shortcutLabel = GetMelodosShortcutLabel(entry.SignId);
 
             if (entry.DefaultShortcut is { } shortcut &&
                 string.Equals(shortcut.Mode, "Neume", StringComparison.OrdinalIgnoreCase) &&
@@ -75,7 +75,11 @@ public sealed class NeumeKeyMap
             {
                 physicalKey = parsedKey;
                 modifiers = ParseModifiers(shortcut.Modifiers);
-                shortcutLabel = label;
+                if (string.IsNullOrEmpty(shortcutLabel))
+                {
+                    shortcutLabel = label;
+                }
+
                 keyMap.TryAdd((parsedKey, modifiers), entry);
             }
 
@@ -165,6 +169,7 @@ public sealed class NeumeKeyMap
             case "OemCloseBrackets": key = EditorPhysicalKey.OemCloseBrackets; label = "]"; return true;
             case "OemQuotes": key = EditorPhysicalKey.OemQuotes; label = "'"; return true;
             case "OemComma": key = EditorPhysicalKey.OemComma; label = ","; return true;
+            case "Period": key = EditorPhysicalKey.Period; label = "."; return true;
             case "Backslash": key = EditorPhysicalKey.Backslash; label = "\\"; return true;
             case "Equal": key = EditorPhysicalKey.Equal; label = "="; return true;
             default:
@@ -181,4 +186,45 @@ public sealed class NeumeKeyMap
                 return false;
         }
     }
+
+    private static string GetMelodosShortcutLabel(SignId signId)
+        => signId.Value switch
+        {
+            "neume.ison" => "I I",
+            "neume.oligon" => "O O",
+            "neume.petaste" => "P P",
+            "neume.kentemata" => "K K",
+            "neume.kentima" => "O ↓ → 6",
+            "neume.apostrophos" => "A A",
+            "neume.hyporrhoe" => "U U",
+            "neume.elafron" => "E E",
+            "neume.chamilis" => "X X",
+            "neume.oxeia" => "J J",
+            "neume.oligon_kentemata_below" => "O ↓ → 1",
+            "neume.oligon_kentima_below" => "O ↓ → 2",
+            "neume.oligon_kentima_above" => "O ↓ → 3",
+            "neume.oligon_hypsili" => "O ↓ → 4",
+            "neume.oligon_kentemata_above" => "O ↓ → 5",
+            "neume.elafron_apostrophos" => "E ↓↓ → 3",
+            "time.gorgon" => "G G",
+            "time.digorgon" => "G 3",
+            "time.klasma" => "T T",
+            "time.hapli" => ". .",
+            "time.dipli" => ". 2",
+            "time.argon" => "R R",
+            "quality.psifiston" => "W 1",
+            "quality.omalon" => "W 2",
+            "quality.heteron" => "W 3",
+            "quality.vareia" => "W 4",
+            "quality.antikenoma" => "W 5",
+            "time.korona" => "W 6",
+            "fthora.diatonic_ni" => "F 1",
+            "fthora.diatonic_pa" => "F 2",
+            "fthora.chromatic_soft_di" => "F 3",
+            "fthora.chromatic_hard_di" => "F 4",
+            "martyria.ni_note" or "martyria.pa_note" or "martyria.di_note" => "M",
+            "measure.single_bar" => "\\",
+            "measure.stavros" => "=",
+            _ => string.Empty,
+        };
 }

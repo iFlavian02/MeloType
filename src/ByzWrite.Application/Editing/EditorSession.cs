@@ -2048,6 +2048,12 @@ public sealed class EditorSession : IDisposable
     }
 
     public Result<DocumentEditResult, Diagnostic> ApplyNeumeSign(SignId signId, bool replaceConflicting = false)
+        => ApplyNeumeSign(signId, replaceConflicting, anchorRole: null);
+
+    public Result<DocumentEditResult, Diagnostic> ApplyNeumeSign(
+        SignId signId,
+        bool replaceConflicting,
+        AnchorRole? anchorRole)
     {
         if (!_catalog.TryGetSign(signId, out var entry) || entry is null)
         {
@@ -2069,13 +2075,168 @@ public sealed class EditorSession : IDisposable
 
         if (entry.Compatibility.CanBeComponent && entry.Category != SignCategory.IsonIndicator)
         {
-            return ApplyComponentToActiveCluster(signId, replaceConflicting: replaceConflicting);
+            return ApplyComponentToActiveCluster(signId, anchorRole: anchorRole, replaceConflicting: replaceConflicting);
         }
 
         return Result.Fail<DocumentEditResult>(
             DiagnosticCodes.CatInvalidComponentSign,
             $"Sign '{signId.Value}' cannot be applied in Neume mode.",
             signId.Value);
+    }
+
+    /// <summary>
+    /// Computes the current diatonic pitch at the caret by walking the active music section's
+    /// initial pitch, martyriai, and neume interval steps up to the caret position.
+    /// </summary>
+    public PitchDescriptor ComputeCurrentPitchAtCaret()
+    {
+        var doc = CurrentSnapshot.Document;
+        var sectionId = ResolveActiveSectionId(doc, Caret)
+            ?? (doc.MusicSections.Length > 0 ? doc.MusicSections[0].Id : (MusicSectionId?)null);
+
+        var section = sectionId is { } sid
+            ? doc.MusicSections.FirstOrDefault(s => s.Id == sid)
+            : null;
+
+        var initialPitch = section?.InitialPitch ?? PitchDescriptor.Pa;
+        var absoluteStep = PitchToAbsoluteStep(initialPitch);
+
+        foreach (var block in doc.Blocks)
+        {
+            var isCaretBlock = block.Id == Caret.BlockId;
+            if (block is FlowParagraph para)
+            {
+                if (isCaretBlock && Caret.InlineId is null && Caret.Boundary == InlineBoundary.Before)
+                {
+                    break;
+                }
+
+                foreach (var inline in para.Inlines)
+                {
+                    if (isCaretBlock &&
+                        Caret.InlineId is { } targetId &&
+                        inline.Id == targetId &&
+                        Caret.Boundary == InlineBoundary.Before)
+                    {
+                        break;
+                    }
+
+                    if (inline is MartyriaNode martyria &&
+                        (sectionId is null || martyria.MusicSectionId == sectionId))
+                    {
+                        absoluteStep = PitchToAbsoluteStep(martyria.TargetPitch);
+                    }
+                    else if (inline is NeumeCluster cluster &&
+                        (sectionId is null || cluster.MusicSectionId == sectionId))
+                    {
+                        absoluteStep += GetSignStepDelta(cluster.BaseSignId);
+                    }
+
+                    if (isCaretBlock &&
+                        Caret.InlineId is { } afterTargetId &&
+                        inline.Id == afterTargetId)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            if (isCaretBlock)
+            {
+                break;
+            }
+        }
+
+        return AbsoluteStepToPitch(absoluteStep);
+    }
+
+    /// <summary>
+    /// Inserts the martyria matching the computed pitch at the caret position.
+    /// </summary>
+    public Result<DocumentEditResult, Diagnostic> InsertComputedMartyria()
+    {
+        var computedPitch = ComputeCurrentPitchAtCaret();
+        var noteSignId = computedPitch.StepName switch
+        {
+            "Ni" => (SignId?)new SignId("martyria.ni_note"),
+            "Pa" => (SignId?)new SignId("martyria.pa_note"),
+            "Di" => (SignId?)new SignId("martyria.di_note"),
+            _ => null,
+        };
+
+        if (noteSignId is null ||
+            !_catalog.TryGetSign(noteSignId.Value, out var entry) ||
+            entry is null ||
+            entry.Status.Editing != EditingSupportStatus.Supported)
+        {
+            return Result.Fail<DocumentEditResult>(Diagnostic.Warning(
+                DiagnosticCodes.CatInvalidMartyriaSign,
+                $"Computed pitch at caret is {computedPitch.StepName}, but only Ni, Pa, and Di martyria signs are currently enabled."));
+        }
+
+        return InsertMartyria(noteSignId.Value);
+    }
+
+    private int GetSignStepDelta(SignId signId)
+    {
+        if (!_catalog.TryGetSign(signId, out var entry) || entry?.MinimalPlaybackHint is not { } hint)
+        {
+            return 0;
+        }
+
+        if (hint.StepDelta is { } delta)
+        {
+            return delta;
+        }
+
+        if (!hint.StepSequence.IsEmpty)
+        {
+            var sum = 0;
+            foreach (var step in hint.StepSequence)
+            {
+                sum += step;
+            }
+
+            return sum;
+        }
+
+        return 0;
+    }
+
+    private static int PitchToAbsoluteStep(PitchDescriptor pitch)
+    {
+        var stepInOctave = pitch.StepName.ToUpperInvariant() switch
+        {
+            "NI" => 0,
+            "PA" => 1,
+            "VU" => 2,
+            "GA" => 3,
+            "DI" => 4,
+            "KE" => 5,
+            "ZO" => 6,
+            _ => 1,
+        };
+
+        return (pitch.OctaveOffset * 7) + stepInOctave;
+    }
+
+    private static PitchDescriptor AbsoluteStepToPitch(int absoluteStep)
+    {
+        var stepInOctave = ((absoluteStep % 7) + 7) % 7;
+        var octave = (absoluteStep - stepInOctave) / 7;
+        var name = stepInOctave switch
+        {
+            0 => "Ni",
+            1 => "Pa",
+            2 => "Vu",
+            3 => "Ga",
+            4 => "Di",
+            5 => "Ke",
+            6 => "Zo",
+            _ => "Pa",
+        };
+
+        return new PitchDescriptor(name, octave);
     }
 
     public Result<DocumentEditResult, Diagnostic> SetIsonOnActiveCluster(

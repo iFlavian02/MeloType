@@ -448,9 +448,12 @@ public sealed class SelectionClipboardAdjustmentsTests
         var controller = new EditorInputController(session, clipboard: new InMemoryClipboard(), isMacOs: false);
 
         // 1. Neume Mode: insert 2 neume clusters + temporal component
-        controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)); // Oligon
-        controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D4, EditorPhysicalKey.Digit4, EditorKeyModifiers.None)); // Klasma
-        controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D2, EditorPhysicalKey.Digit2, EditorKeyModifiers.None)); // Petaste
+        controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None));
+        controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)); // Oligon
+        controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None));
+        controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None)); // Klasma
+        controller.HandleKeyDown(new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None));
+        controller.HandleKeyDown(new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None)); // Petaste
 
         // 2. Ison Mode: set Pa on first cluster, Stop on second
         controller.HandleKeyDown(new EditorKeyEvent(EditorKey.F10, EditorPhysicalKey.F10, EditorKeyModifiers.None));

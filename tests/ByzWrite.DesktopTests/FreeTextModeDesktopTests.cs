@@ -39,8 +39,9 @@ public sealed class FreeTextModeDesktopTests
             Assert.NotNull(freeTextPanel);
             Assert.True(editorSurface.IsFocused);
 
-            // 1. Insert Oligon in Neume Mode
-            window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
+            // 1. Insert Oligon in Neume Mode (O -> O)
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
             Assert.Equal(1, vm.DocumentRevision);
             Assert.Equal(1, vm.ActiveSession!.History.UndoCount);
 
@@ -59,7 +60,8 @@ public sealed class FreeTextModeDesktopTests
             window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
             window.KeyTextInput(" (Glas 1) ");
             window.KeyPressQwerty(PhysicalKey.F9, RawInputModifiers.None);
-            window.KeyPressQwerty(PhysicalKey.Digit2, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.P, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.P, RawInputModifiers.None);
 
             var blocks = vm.ActiveSession.CurrentSnapshot.Document.Blocks;
             var para = Assert.IsType<FlowParagraph>(Assert.Single(blocks));

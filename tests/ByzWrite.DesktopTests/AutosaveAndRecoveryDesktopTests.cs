@@ -55,9 +55,13 @@ public sealed class AutosaveAndRecoveryDesktopTests
                     savedBytesBeforeCrash = await File.ReadAllBytesAsync(projectPath, TestContext.Current.CancellationToken);
 
                     Assert.True(vm1.ActiveInputController!.HandleKeyDown(
-                        new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+                        new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
                     Assert.True(vm1.ActiveInputController!.HandleKeyDown(
-                        new EditorKeyEvent(EditorKey.D2, EditorPhysicalKey.Digit2, EditorKeyModifiers.None)).Handled);
+                        new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+                    Assert.True(vm1.ActiveInputController!.HandleKeyDown(
+                        new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None)).Handled);
+                    Assert.True(vm1.ActiveInputController!.HandleKeyDown(
+                        new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None)).Handled);
 
                     await vm1.ActiveAutosaveCoordinator!.WaitForIdleAsync(TestContext.Current.CancellationToken);
                     crashedRevision = vm1.ActiveSession!.DocumentRevision;

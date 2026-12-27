@@ -41,10 +41,13 @@ public sealed class LyricsModeDesktopTests
             Assert.NotNull(endBanner);
             Assert.True(editorSurface.IsFocused);
 
-            // Insert 3 neume clusters via Neume Mode
-            window.KeyPressQwerty(PhysicalKey.Digit0, RawInputModifiers.None);
-            window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
-            window.KeyPressQwerty(PhysicalKey.Digit2, RawInputModifiers.None);
+            // Insert 3 neume clusters via Neume Mode (I->I, O->O, P->P)
+            window.KeyPressQwerty(PhysicalKey.I, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.I, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.P, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.P, RawInputModifiers.None);
 
             var para = (FlowParagraph)vm.ActiveSession!.CurrentSnapshot.Document.Blocks[0];
             Assert.Equal(3, para.Inlines.Length);
@@ -151,9 +154,11 @@ public sealed class LyricsModeDesktopTests
             var editorSurface = window.FindControl<EditorSurfaceControl>("EditorSurface");
             Assert.NotNull(editorSurface);
 
-            // Insert 2 clusters
-            window.KeyPressQwerty(PhysicalKey.Digit0, RawInputModifiers.None);
-            window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
+            // Insert 2 clusters (I->I, O->O)
+            window.KeyPressQwerty(PhysicalKey.I, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.I, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
 
             var para = (FlowParagraph)vm.ActiveSession!.CurrentSnapshot.Document.Blocks[0];
             var c1 = (NeumeCluster)para.Inlines[0];

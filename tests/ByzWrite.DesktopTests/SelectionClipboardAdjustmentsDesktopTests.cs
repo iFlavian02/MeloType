@@ -37,8 +37,9 @@ public sealed class SelectionClipboardAdjustmentsDesktopTests
             var editorSurface = window.FindControl<EditorSurfaceControl>("EditorSurface");
             Assert.NotNull(editorSurface);
 
-            // Build mixed content: Oligon + " Kyrie"
-            window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
+            // Build mixed content: Oligon (O -> O) + " Kyrie"
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
             window.KeyTextInput(" Kyrie");
             await WaitForPagedLayoutAsync(vm.ActivePagedLayoutCoordinator);
@@ -104,9 +105,11 @@ public sealed class SelectionClipboardAdjustmentsDesktopTests
             var editorSurface = window.FindControl<EditorSurfaceControl>("EditorSurface");
             Assert.NotNull(editorSurface);
 
-            // Insert Oligon (Digit1) + Klasma (Digit4) + Ison Pa (F10 -> Digit2)
-            window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
-            window.KeyPressQwerty(PhysicalKey.Digit4, RawInputModifiers.None);
+            // Insert Oligon (O -> O) + Klasma (T -> T) + Ison Pa (F10 -> Digit2)
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.T, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.T, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.F10, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.Digit2, RawInputModifiers.None);
             await WaitForPagedLayoutAsync(vm.ActivePagedLayoutCoordinator);
@@ -188,10 +191,13 @@ public sealed class SelectionClipboardAdjustmentsDesktopTests
             vm.NewDocumentCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
 
-            // Neume Mode: Oligon + Klasma, Petaste
-            window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
-            window.KeyPressQwerty(PhysicalKey.Digit4, RawInputModifiers.None);
-            window.KeyPressQwerty(PhysicalKey.Digit2, RawInputModifiers.None);
+            // Neume Mode: Oligon (O -> O) + Klasma (T -> T), Petaste (P -> P)
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.T, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.T, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.P, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.P, RawInputModifiers.None);
 
             // Ison Mode: move to first cluster, Set Pa, advance, Stop
             window.KeyPressQwerty(PhysicalKey.F10, RawInputModifiers.None);

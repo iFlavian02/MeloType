@@ -155,8 +155,10 @@ public sealed class ProjectManifestAndArchiveTests
         var controller = new EditorInputController(session, isMacOs: false);
 
         // Build real edits across modes + committed visual adjustment + Undo/Redo history
-        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
-        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D4, EditorPhysicalKey.Digit4, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None)).Handled);
 
         var cluster = session.ActiveCluster!;
         var blockId = session.CurrentSnapshot.Document.Blocks[0].Id;

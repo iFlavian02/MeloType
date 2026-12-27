@@ -45,10 +45,13 @@ public sealed class IsonModeDesktopTests
             Assert.NotNull(endOfSectionText);
             Assert.True(editorSurface.IsFocused);
 
-            // Insert 3 neume clusters in Neume Mode: Oligon, Ison, Apostrophos
-            window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
-            window.KeyPressQwerty(PhysicalKey.Digit0, RawInputModifiers.None);
-            window.KeyPressQwerty(PhysicalKey.Digit3, RawInputModifiers.None);
+            // Insert 3 neume clusters in Neume Mode: Oligon (O->O), Ison (I->I), Apostrophos (A->A)
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.I, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.I, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.A, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.A, RawInputModifiers.None);
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(3, vm.DocumentRevision);
 

@@ -28,18 +28,20 @@ public sealed class FreeTextModeTests
         using var session = new EditorSession(doc, Catalog);
         var controller = new EditorInputController(session, isMacOs: false);
 
-        // 1. Neume Mode: insert Oligon
-        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+        // 1. Neume Mode: insert Oligon (O -> O)
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
 
         // 2. F11 -> Free Text Mode: type inline text
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.F11, EditorPhysicalKey.F11, EditorKeyModifiers.None)).Handled);
         Assert.Equal(EditorMode.FreeText, session.Mode);
         Assert.True(controller.HandleTextInput(new EditorTextInputEvent(" (Glas 1) ")).Handled);
 
-        // 3. F9 -> Neume Mode: insert Petaste
+        // 3. F9 -> Neume Mode: insert Petaste (P -> P)
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.F9, EditorPhysicalKey.F9, EditorKeyModifiers.None)).Handled);
         Assert.Equal(EditorMode.Neume, session.Mode);
-        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D2, EditorPhysicalKey.Digit2, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None)).Handled);
 
         // Verify everything is on the SAME FlowParagraph and SAME MusicSection
         var blocks = session.CurrentSnapshot.Document.Blocks;
@@ -64,7 +66,8 @@ public sealed class FreeTextModeTests
         using var session = new EditorSession(doc, Catalog);
         var controller = new EditorInputController(session, isMacOs: false);
 
-        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
         var revAfterNeume = session.DocumentRevision;
         var undoBefore = session.History.UndoCount;
         var caretAfterNeume = session.Caret;
@@ -198,8 +201,9 @@ public sealed class FreeTextModeTests
         using var session = new EditorSession(doc, Catalog);
         var controller = new EditorInputController(session, isMacOs: false);
 
-        // Insert Oligon in sec1, switch to Free Text, type "AlphaBeta"
-        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+        // Insert Oligon (O -> O) in sec1, switch to Free Text, type "AlphaBeta"
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
         var originalSectionId = ((NeumeCluster)((FlowParagraph)session.CurrentSnapshot.Document.Blocks[0]).Inlines[0]).MusicSectionId;
 
         controller.HandleKeyDown(new EditorKeyEvent(EditorKey.F11, EditorPhysicalKey.F11, EditorKeyModifiers.None));
@@ -234,9 +238,10 @@ public sealed class FreeTextModeTests
         Assert.Equal("Beta", Assert.IsType<TextRun>(Assert.Single(p2.Inlines)).Text);
         Assert.Equal(p2.Id, session.Caret.BlockId);
 
-        // Switch to Neume Mode in paragraph 2 and insert Ison -> keeps SAME MusicSectionId
+        // Switch to Neume Mode in paragraph 2 and insert Ison (I -> I) -> keeps SAME MusicSectionId
         controller.HandleKeyDown(new EditorKeyEvent(EditorKey.F9, EditorPhysicalKey.F9, EditorKeyModifiers.None));
-        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D0, EditorPhysicalKey.Digit0, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.I, EditorPhysicalKey.KeyI, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.I, EditorPhysicalKey.KeyI, EditorKeyModifiers.None)).Handled);
         var p2Cluster = Assert.IsType<NeumeCluster>(((FlowParagraph)session.CurrentSnapshot.Document.Blocks[1]).Inlines[0]);
         Assert.Equal(originalSectionId, p2Cluster.MusicSectionId);
 

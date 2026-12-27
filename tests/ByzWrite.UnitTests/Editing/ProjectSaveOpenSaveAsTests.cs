@@ -71,7 +71,8 @@ public sealed class ProjectSaveOpenSaveAsTests
 
             // Make an edit so Undo history exists and workspace becomes dirty
             var controller = new EditorInputController(workspace.Session, isMacOs: false);
-            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
             Assert.True(workspace.IsDirty);
             Assert.True(workspace.Session.CanUndo);
 
@@ -120,7 +121,8 @@ public sealed class ProjectSaveOpenSaveAsTests
     {
         using var workspace = ProjectDocumentWorkspace.CreateNew("Failure Test", Catalog);
         var controller = new EditorInputController(workspace.Session, isMacOs: false);
-        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
 
         var initialDocId = workspace.DocumentId;
         var initialSessionId = workspace.SessionId;

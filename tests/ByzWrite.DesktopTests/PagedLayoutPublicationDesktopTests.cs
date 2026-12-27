@@ -31,8 +31,10 @@ public sealed class PagedLayoutPublicationDesktopTests
         try
         {
             vm.NewDocumentCommand.Execute(null);
-            window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
-            window.KeyPressQwerty(PhysicalKey.Digit2, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.P, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.P, RawInputModifiers.None);
 
             // Synchronous line layout stays immediately available before async paged layout completes.
             Assert.NotNull(vm.ActiveLineLayout);
@@ -70,8 +72,9 @@ public sealed class PagedLayoutPublicationDesktopTests
             vm.NewDocumentCommand.Execute(null);
             var reqRev0 = await engine.WaitForRequestAsync(0);
 
-            // Insert neume (rev 1) -> cancels rev 0
-            window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
+            // Insert neume (O -> O, rev 1) -> cancels rev 0
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
             var reqRev1 = await engine.WaitForRequestAsync(1);
             Assert.True(reqRev0.Token.IsCancellationRequested);
 

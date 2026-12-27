@@ -49,8 +49,9 @@ public sealed class PackageResourcesAndMissingFontsTests
             using var workspace = ProjectDocumentWorkspace.CreateNew("Portable Image Chant", catalog);
             var controller = new EditorInputController(workspace.Session, isMacOs: false);
 
-            // Insert a neume, switch to Free Text, type text, then attach inline image + decoration block.
-            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+            // Insert a neume (O -> O), switch to Free Text, type text, then attach inline image + decoration block.
+            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
             workspace.Session.SwitchMode(EditorMode.FreeText);
             Assert.True(controller.HandleTextInput(new EditorTextInputEvent("Slavă ")).Handled);
 

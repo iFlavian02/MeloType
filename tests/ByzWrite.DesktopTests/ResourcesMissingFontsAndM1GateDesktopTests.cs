@@ -67,9 +67,12 @@ public sealed class ResourcesMissingFontsAndM1GateDesktopTests
 
                     // 2. Neume Mode (F9): insert 3 neumes + component
                     vm1.SwitchModeCommand.Execute(EditorMode.Neume);
-                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
-                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D2, EditorPhysicalKey.Digit2, EditorKeyModifiers.None)).Handled);
-                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D3, EditorPhysicalKey.Digit3, EditorKeyModifiers.None)).Handled);
+                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None)).Handled);
+                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None)).Handled);
+                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.A, EditorPhysicalKey.KeyA, EditorKeyModifiers.None)).Handled);
+                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.A, EditorPhysicalKey.KeyA, EditorKeyModifiers.None)).Handled);
 
                     // 3. Ison Mode (F10): set ison on first cluster, advance, stop on third
                     vm1.SwitchModeCommand.Execute(EditorMode.Ison);
@@ -95,7 +98,8 @@ public sealed class ResourcesMissingFontsAndM1GateDesktopTests
                     vm1.SwitchModeCommand.Execute(EditorMode.FreeText);
                     Assert.True(controller.HandleTextInput(new EditorTextInputEvent(" amin ")).Handled);
                     vm1.SwitchModeCommand.Execute(EditorMode.Neume);
-                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
 
                     // 6. Visual adjustment commit on active cluster
                     var activeCluster = vm1.ActiveSession.ActiveCluster!;
@@ -114,7 +118,8 @@ public sealed class ResourcesMissingFontsAndM1GateDesktopTests
 
                     // 8. Undo / Redo verification
                     var countBeforeExtra = Assert.IsType<FlowParagraph>(vm1.ActiveSession.CurrentSnapshot.Document.Blocks[1]).Inlines.Length;
-                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+                    Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
                     var countBeforeUndo = Assert.IsType<FlowParagraph>(vm1.ActiveSession.CurrentSnapshot.Document.Blocks[1]).Inlines.Length;
                     Assert.Equal(countBeforeExtra + 1, countBeforeUndo);
                     vm1.UndoCommand.Execute(null);

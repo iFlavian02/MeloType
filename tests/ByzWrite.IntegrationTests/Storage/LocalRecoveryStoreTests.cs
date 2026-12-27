@@ -68,7 +68,8 @@ public sealed class LocalRecoveryStoreTests
                     new AutosaveOptions(TimeSpan.FromMilliseconds(20), TimeSpan.FromMilliseconds(100)));
 
                 var input = new EditorInputController(ws1.Session, isMacOs: false);
-                Assert.True(input.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+                Assert.True(input.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+                Assert.True(input.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
                 ws1.Session.SwitchMode(EditorMode.Lyrics);
                 Assert.True(input.HandleTextInput(new EditorTextInputEvent("A")).Handled);
                 Assert.True(ws1.Session.CommitLyrics().IsSuccess);

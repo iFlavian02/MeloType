@@ -170,6 +170,7 @@ public sealed class EditorSurfaceControl : Control
             if (_inputController is not null)
             {
                 _inputController.Session.StateChanged -= OnSessionStateChanged;
+                _inputController.NeumeMenuChanged -= OnNeumeMenuChanged;
             }
 
             _inputController = value;
@@ -179,6 +180,7 @@ public sealed class EditorSurfaceControl : Control
             if (_inputController is not null)
             {
                 _inputController.Session.StateChanged += OnSessionStateChanged;
+                _inputController.NeumeMenuChanged += OnNeumeMenuChanged;
                 _imeClient = new EditorTextInputMethodClient(this, _inputController, () => CaretRectDip);
             }
 
@@ -619,9 +621,24 @@ public sealed class EditorSurfaceControl : Control
             (IsUsingPagedLayout || _layoutResult is not null) &&
             e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
+            var dip = e.GetPosition(this);
+            if (_inputController.ActiveNeumeMenu is { } openMenu)
+            {
+                var clickedItem = NeumeMenuOverlayRenderer.HitTest(openMenu, CaretRectDip, Bounds.Size, dip);
+                if (clickedItem is not null)
+                {
+                    LastDispatchResult = _inputController.SelectNeumeMenuItem(
+                        clickedItem,
+                        replaceConflicting: (e.KeyModifiers & KeyModifiers.Shift) == KeyModifiers.Shift);
+                    e.Handled = true;
+                    return;
+                }
+
+                _inputController.DismissNeumeMenu();
+            }
+
             _desiredVerticalXPt = null;
             var session = _inputController.Session;
-            var dip = e.GetPosition(this);
             var exactHit = HitTestSurfaceDip(dip, snapToNearest: false);
             var hasShift = (e.KeyModifiers & KeyModifiers.Shift) == KeyModifiers.Shift;
             var hasAlt = (e.KeyModifiers & KeyModifiers.Alt) == KeyModifiers.Alt;
@@ -804,7 +821,9 @@ public sealed class EditorSurfaceControl : Control
         }
 
         var mapped = AvaloniaInputMapper.FromKeyEvent(e);
-        if (IsUsingPagedLayout && TryHandlePagedNavigationKeyDown(mapped))
+        if (IsUsingPagedLayout &&
+            !_inputController.IsNeumeMenuOpen &&
+            TryHandlePagedNavigationKeyDown(mapped))
         {
             LastDispatchResult = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
             e.Handled = true;
@@ -1009,6 +1028,11 @@ public sealed class EditorSurfaceControl : Control
             context.DrawRectangle(Brushes.Lavender, new Pen(Brushes.Purple, 1), badgeRect, 2, 2);
             context.DrawText(preeditText, new Point(badgeRect.X + 3, badgeRect.Y + 1));
         }
+
+        if (_inputController.ActiveNeumeMenu is { } activeNeumeMenu)
+        {
+            NeumeMenuOverlayRenderer.Render(context, activeNeumeMenu, caretRect, Bounds.Size);
+        }
     }
 
     private void OnTextInputMethodClientRequested(object? sender, TextInputMethodClientRequestedEventArgs e)
@@ -1030,6 +1054,11 @@ public sealed class EditorSurfaceControl : Control
             InvalidateMeasure();
         }
 
+        InvalidateVisual();
+    }
+
+    private void OnNeumeMenuChanged(object? sender, EventArgs e)
+    {
         InvalidateVisual();
     }
 
@@ -1441,6 +1470,11 @@ public sealed class EditorSurfaceControl : Control
         if (session.IsComposing)
         {
             DrawPreeditBadge(context, session.PreeditText, caretRect);
+        }
+
+        if (_inputController.ActiveNeumeMenu is { } activePagedNeumeMenu)
+        {
+            NeumeMenuOverlayRenderer.Render(context, activePagedNeumeMenu, caretRect, Bounds.Size);
         }
     }
 
