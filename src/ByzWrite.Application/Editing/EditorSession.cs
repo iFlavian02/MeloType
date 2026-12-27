@@ -1258,6 +1258,64 @@ public sealed class EditorSession : IDisposable
             Selection));
     }
 
+    public Result<DocumentEditResult, Diagnostic> UpdatePageSettings(PageSettings pageSettings)
+    {
+        ArgumentNullException.ThrowIfNull(pageSettings);
+        ClearPreeditCore();
+        return ApplyTransaction(new EditTransaction(
+            "Update Page Settings",
+            [new UpdatePageSettingsOperation(pageSettings)],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> UpdateDecorationBlock(
+        BlockId blockId,
+        double? widthPt = null,
+        double? heightPt = null,
+        ParagraphAlignment? alignment = null,
+        string? altText = null,
+        bool updateAltText = false,
+        bool preserveAspectRatio = true)
+    {
+        ClearPreeditCore();
+
+        DecorationBlock? existing = null;
+        foreach (var block in CurrentSnapshot.Document.Blocks)
+        {
+            if (block.Id == blockId && block is DecorationBlock dec)
+            {
+                existing = dec;
+                break;
+            }
+        }
+
+        if (existing is null)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                $"DecorationBlock '{blockId.Value}' not found.",
+                blockId.Value);
+        }
+
+        var nextWidth = widthPt;
+        var nextHeight = heightPt;
+        if (preserveAspectRatio && (widthPt.HasValue || heightPt.HasValue) && !(widthPt.HasValue && heightPt.HasValue))
+        {
+            var (scaledW, scaledH) = ImageAssetImportData.ScaleRetainingAspectRatio(
+                existing.WidthPt,
+                existing.HeightPt,
+                widthPt,
+                heightPt);
+            nextWidth = scaledW;
+            nextHeight = scaledH;
+        }
+
+        return ApplyTransaction(new EditTransaction(
+            "Update Decoration",
+            [new UpdateDecorationBlockOperation(blockId, nextWidth, nextHeight, alignment, altText, updateAltText)],
+            Selection));
+    }
+
     public Result<DocumentEditResult, Diagnostic> StartNewChant(
         string? name = null,
         PitchDescriptor? initialPitch = null,

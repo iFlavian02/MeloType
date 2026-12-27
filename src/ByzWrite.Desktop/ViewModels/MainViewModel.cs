@@ -430,6 +430,30 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string NewChantName { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial string PageHeaderTemplate { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string PageFooterTemplate { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool ShowPageNumbers { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool MirrorMargins { get; set; }
+
+    [ObservableProperty]
+    public partial double InnerMarginPt { get; set; } = PageSettings.DefaultA4.InnerMarginPt;
+
+    [ObservableProperty]
+    public partial double OuterMarginPt { get; set; } = PageSettings.DefaultA4.OuterMarginPt;
+
+    [ObservableProperty]
+    public partial double TopMarginPt { get; set; } = PageSettings.DefaultA4.TopMarginPt;
+
+    [ObservableProperty]
+    public partial double BottomMarginPt { get; set; } = PageSettings.DefaultA4.BottomMarginPt;
+
     [RelayCommand]
     private void SwitchMode(EditorMode mode)
     {
@@ -807,6 +831,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _workspace = workspace;
         ActiveSession = session;
         ActiveInputController = controller;
+        PagedSurfacePainter?.SetPackageAssets(workspace.PackageAssets);
         _pagedLayoutCoordinator?.AttachSession(session, scheduleInitialLayout: false);
 
         if (_recoveryStore is not null)
@@ -822,6 +847,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         HasOpenDocument = true;
         AutosaveStatusText = string.Empty;
         ClearFeedback();
+        PagedSurfacePainter?.SetPackageAssets(_workspace.PackageAssets);
         RefreshSessionState();
         FocusEditorRequested?.Invoke(this, EventArgs.Empty);
     }
@@ -866,6 +892,52 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
 
         ClearFeedback();
+        PagedSurfacePainter?.SetPackageAssets(_workspace.PackageAssets);
+        RefreshSessionState();
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private async Task InsertDecorationAsync()
+    {
+        if (_workspace is null)
+        {
+            return;
+        }
+
+        if (_imageAssetLoader is null)
+        {
+            SetFeedback(Diagnostic.Error("APP_NO_IMAGE_LOADER", UiStrings.ImageLoaderUnavailableMessage));
+            return;
+        }
+
+        if (_fileDialogService is null)
+        {
+            SetFeedback(Diagnostic.Error("APP_NO_FILE_DIALOG", UiStrings.ProjectDialogUnavailableMessage));
+            return;
+        }
+
+        var initialDirectory = string.IsNullOrWhiteSpace(CurrentFilePath)
+            ? null
+            : Path.GetDirectoryName(CurrentFilePath);
+
+        var selectedPath = await _fileDialogService.PickOpenImageFileAsync(
+            new ProjectFileDialogRequest(UiStrings.DialogInsertImageTitle, InitialDirectory: initialDirectory));
+
+        if (string.IsNullOrWhiteSpace(selectedPath))
+        {
+            return;
+        }
+
+        var attachResult = _workspace.ImportImageFromFile(selectedPath, _imageAssetLoader, insertAsDecorationBlock: true);
+        if (attachResult.IsFailure)
+        {
+            SetFeedback(attachResult.Error);
+            return;
+        }
+
+        ClearFeedback();
+        PagedSurfacePainter?.SetPackageAssets(_workspace.PackageAssets);
         RefreshSessionState();
         FocusEditorRequested?.Invoke(this, EventArgs.Empty);
     }
@@ -1688,6 +1760,52 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         FocusEditorRequested?.Invoke(this, EventArgs.Empty);
     }
 
+    [RelayCommand]
+    private void ApplyPageSettings()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var current = ActiveSession.CurrentSnapshot.Document.PageSettings;
+        var next = current with
+        {
+            TopMarginPt = TopMarginPt,
+            BottomMarginPt = BottomMarginPt,
+            InnerMarginPt = InnerMarginPt,
+            OuterMarginPt = OuterMarginPt,
+            MirrorMargins = MirrorMargins,
+            HeaderTemplate = string.IsNullOrWhiteSpace(PageHeaderTemplate) ? null : PageHeaderTemplate.Trim(),
+            FooterTemplate = string.IsNullOrWhiteSpace(PageFooterTemplate) ? null : PageFooterTemplate.Trim(),
+            ShowPageNumbers = ShowPageNumbers,
+        };
+
+        _ = UpdatePageSettings(next);
+    }
+
+    public Result<DocumentEditResult, Diagnostic> UpdatePageSettings(PageSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        if (ActiveSession is null)
+        {
+            return Result.Fail<DocumentEditResult>(DiagnosticCodes.EditTargetNotFound, "No document is open.");
+        }
+
+        var result = ActiveSession.UpdatePageSettings(settings);
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+        }
+        else
+        {
+            ClearFeedback();
+        }
+
+        return result;
+    }
+
     private void OnShellStateChanged(object? sender, EditorShellState state)
     {
         ApplyShellState(state);
@@ -1812,6 +1930,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         var doc = _workspace.Session.CurrentSnapshot.Document;
         var payloads = _workspace.PackageAssets;
+        PagedSurfacePainter?.SetPackageAssets(payloads);
         var payloadIds = new HashSet<AssetId>(payloads.Select(static p => p.AssetId));
         var embeddedCount = doc.Assets.Count(a => a.Kind == AssetKind.Image && payloadIds.Contains(a.Id));
         EmbeddedImageCount = embeddedCount;
@@ -1986,6 +2105,16 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         ChantSections = chants;
         ActiveChantCount = chants.Length;
         ActiveChantName = ActiveSession.ActiveMusicSection?.Name ?? string.Empty;
+
+        var ps = doc.PageSettings;
+        PageHeaderTemplate = ps.HeaderTemplate ?? string.Empty;
+        PageFooterTemplate = ps.FooterTemplate ?? string.Empty;
+        ShowPageNumbers = ps.ShowPageNumbers;
+        MirrorMargins = ps.MirrorMargins;
+        InnerMarginPt = ps.InnerMarginPt;
+        OuterMarginPt = ps.OuterMarginPt;
+        TopMarginPt = ps.TopMarginPt;
+        BottomMarginPt = ps.BottomMarginPt;
     }
 
     private void RefreshActiveCluster()
@@ -2238,6 +2367,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private void DetachActiveSession()
     {
         _pagedLayoutCoordinator?.DetachSession();
+        PagedSurfacePainter?.SetPackageAssets(ImmutableArray<ProjectAssetPayload>.Empty);
         ActivePagedLayout = null;
         ActivePagedLayoutIdentity = null;
         IsPagedLayoutInProgress = false;

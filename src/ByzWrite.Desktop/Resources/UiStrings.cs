@@ -172,6 +172,14 @@ public static class UiStrings
     public static string ActiveChantPrefix => Get(nameof(ActiveChantPrefix));
     public static string ChapterOutlineTitle => Get(nameof(ChapterOutlineTitle));
     public static string ChapterOutlineEmptyText => Get(nameof(ChapterOutlineEmptyText));
+    public static string MenuToolsInsertDecoration => Get(nameof(MenuToolsInsertDecoration));
+    public static string PageFurnitureSectionTitle => Get(nameof(PageFurnitureSectionTitle));
+    public static string InsertDecorationButton => Get(nameof(InsertDecorationButton));
+    public static string PageHeaderTemplateWatermark => Get(nameof(PageHeaderTemplateWatermark));
+    public static string PageFooterTemplateWatermark => Get(nameof(PageFooterTemplateWatermark));
+    public static string ShowPageNumbersLabel => Get(nameof(ShowPageNumbersLabel));
+    public static string MirrorMarginsLabel => Get(nameof(MirrorMarginsLabel));
+    public static string ApplyPageSettingsButton => Get(nameof(ApplyPageSettingsButton));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

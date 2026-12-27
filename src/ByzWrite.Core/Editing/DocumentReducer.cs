@@ -87,6 +87,8 @@ public static class DocumentReducer
             SetTextStyleOperation setTextStyle => ApplySetTextStyle(ctx, setTextStyle),
             SetMusicStyleOperation setMusicStyle => ApplySetMusicStyle(ctx, setMusicStyle),
             UpdateDocumentStylesOperation updateStyles => ApplyUpdateDocumentStyles(ctx, updateStyles),
+            UpdatePageSettingsOperation updatePageSettings => ApplyUpdatePageSettings(ctx, updatePageSettings),
+            UpdateDecorationBlockOperation updateDecoration => ApplyUpdateDecorationBlock(ctx, updateDecoration),
             SplitParagraphOperation splitPara => ApplySplitParagraph(ctx, splitPara),
             MergeParagraphOperation mergePara => ApplyMergeParagraph(ctx, mergePara),
             StartNewChantOperation startChant => ApplyStartNewChant(ctx, startChant),
@@ -608,6 +610,39 @@ public static class DocumentReducer
         ctx.Document = ctx.Document with { Styles = op.Styles };
         ctx.ForceFullReflow = true;
         ctx.Flags |= ChangeFlags.Styles | ChangeFlags.Layout;
+        return Result.Ok();
+    }
+
+    private static Result<Unit, Diagnostic> ApplyUpdatePageSettings(ReducerContext ctx, UpdatePageSettingsOperation op)
+    {
+        ArgumentNullException.ThrowIfNull(op.PageSettings);
+        ctx.Document = ctx.Document with { PageSettings = op.PageSettings };
+        ctx.ForceFullReflow = true;
+        ctx.Flags |= ChangeFlags.Layout;
+        return Result.Ok();
+    }
+
+    private static Result<Unit, Diagnostic> ApplyUpdateDecorationBlock(ReducerContext ctx, UpdateDecorationBlockOperation op)
+    {
+        var idx = IndexOfBlock(ctx.Document, op.BlockId);
+        if (idx < 0 || ctx.Document.Blocks[idx] is not DecorationBlock decoration)
+        {
+            return Result.Fail<Unit>(DiagnosticCodes.EditTargetNotFound, $"DecorationBlock '{op.BlockId.Value}' not found.", op.BlockId.Value);
+        }
+
+        var updated = decoration with
+        {
+            WidthPt = op.WidthPt ?? decoration.WidthPt,
+            HeightPt = op.HeightPt ?? decoration.HeightPt,
+            Alignment = op.Alignment ?? decoration.Alignment,
+            AltText = op.UpdateAltText
+                ? (string.IsNullOrWhiteSpace(op.AltText) ? null : op.AltText.Trim())
+                : decoration.AltText,
+        };
+
+        ctx.Document = ctx.Document with { Blocks = ctx.Document.Blocks.SetItem(idx, updated) };
+        ctx.MarkBlock(updated.Id);
+        ctx.Flags |= ChangeFlags.Semantic | ChangeFlags.Layout;
         return Result.Ok();
     }
 

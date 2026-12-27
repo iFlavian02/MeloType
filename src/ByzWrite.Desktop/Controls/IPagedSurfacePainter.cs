@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+using ByzWrite.Core.Contracts;
 using ByzWrite.Core.Results;
 using ByzWrite.Layout.Contracts;
 using ByzWrite.Layout.HitTesting;
@@ -21,6 +23,8 @@ public sealed record PagedSurfaceCacheMetrics(
 public interface IPagedSurfacePainter
 {
     PagedSurfaceCacheMetrics GetCacheMetrics();
+
+    void SetPackageAssets(ImmutableArray<ProjectAssetPayload> assets);
 
     void PaintPage(SKCanvas canvas, LayoutSnapshot snapshot, PageLayout page);
 

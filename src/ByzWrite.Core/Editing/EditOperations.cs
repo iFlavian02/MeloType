@@ -145,6 +145,17 @@ public sealed record SetMusicStyleOperation(
 public sealed record UpdateDocumentStylesOperation(
     DocumentStyles Styles) : EditOperation;
 
+public sealed record UpdatePageSettingsOperation(
+    PageSettings PageSettings) : EditOperation;
+
+public sealed record UpdateDecorationBlockOperation(
+    BlockId BlockId,
+    double? WidthPt = null,
+    double? HeightPt = null,
+    ParagraphAlignment? Alignment = null,
+    string? AltText = null,
+    bool UpdateAltText = false) : EditOperation;
+
 public sealed record SplitParagraphOperation(
     BlockId BlockId,
     CaretPosition SplitCaret,

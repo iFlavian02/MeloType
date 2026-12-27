@@ -106,6 +106,20 @@ public sealed record PageRenderCacheKey(
                 .Append(img.BoundsPt.Height.ToString("R", CultureInfo.InvariantCulture));
         }
 
+        sb.Append("|FN:").Append(page.Furniture.Length.ToString(CultureInfo.InvariantCulture));
+        for (var i = 0; i < page.Furniture.Length; i++)
+        {
+            var fn = page.Furniture[i];
+            sb.Append('|')
+                .Append(fn.Kind.ToString())
+                .Append(':')
+                .Append(fn.Text)
+                .Append(':')
+                .Append(fn.BoundsPt.X.ToString("R", CultureInfo.InvariantCulture))
+                .Append(',')
+                .Append(fn.BoundsPt.Y.ToString("R", CultureInfo.InvariantCulture));
+        }
+
         var bytes = Encoding.UTF8.GetBytes(sb.ToString());
         return Convert.ToHexString(SHA256.HashData(bytes));
     }

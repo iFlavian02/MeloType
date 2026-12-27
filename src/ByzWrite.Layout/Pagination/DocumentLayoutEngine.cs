@@ -21,6 +21,9 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
     private const double DefaultDecorationSpaceAfterPt = 6.0;
     private const string DefaultLyricsFallbackFontFamily = "Times New Roman";
     private const double DefaultLyricsFallbackFontSizePt = 10.0;
+    private const double FurnitureMinEdgeInsetPt = 4.0;
+    private const double FurnitureMinContentGapPt = 4.0;
+    private const string FurnitureColorHex = "#475569";
 
     private readonly IFontResolver _fontResolver;
     private readonly SingleLineLayoutEngine _lineEngine;
@@ -105,13 +108,31 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
 
         var plan = TryPlanIncremental(cachedSnapshot, snapshot, pageSettings, changeSet, out var fallbackReason);
 
-        var contentWidthPt = pageSettings.WidthPt - pageSettings.InnerMarginPt - pageSettings.OuterMarginPt;
-        var contentHeightPt = pageSettings.HeightPt - pageSettings.TopMarginPt - pageSettings.BottomMarginPt;
-        var pageSizePt = new SizePt(pageSettings.WidthPt, pageSettings.HeightPt);
-        var pageBottomY = pageSettings.TopMarginPt + contentHeightPt;
-
         var document = snapshot.Document;
         var styles = document.Styles;
+
+        var defaultTextStyle = styles.ResolveTextStyle(styles.DefaultTextStyleId) ?? styles.TextStyles[0];
+        var furnitureFontFamily = defaultTextStyle.FontFamily;
+        var furnitureFontSizePt = Math.Clamp(defaultTextStyle.FontSizePt * 0.85, 8.0, 10.0);
+        var furnitureBandHeightPt = Math.Ceiling(furnitureFontSizePt * 1.15);
+        var requiredReservePt = furnitureBandHeightPt + FurnitureMinEdgeInsetPt + FurnitureMinContentGapPt;
+
+        var hasHeader = !string.IsNullOrWhiteSpace(pageSettings.HeaderTemplate);
+        var hasFooter = !string.IsNullOrWhiteSpace(pageSettings.FooterTemplate) || pageSettings.ShowPageNumbers;
+        var effectiveTopMarginPt = hasHeader ? Math.Max(pageSettings.TopMarginPt, requiredReservePt) : pageSettings.TopMarginPt;
+        var effectiveBottomMarginPt = hasFooter ? Math.Max(pageSettings.BottomMarginPt, requiredReservePt) : pageSettings.BottomMarginPt;
+
+        var contentWidthPt = pageSettings.WidthPt - pageSettings.InnerMarginPt - pageSettings.OuterMarginPt;
+        var contentHeightPt = pageSettings.HeightPt - effectiveTopMarginPt - effectiveBottomMarginPt;
+        if (!double.IsFinite(contentHeightPt) || contentHeightPt <= 0.0)
+        {
+            return Result.Fail<LayoutSnapshot>(
+                DiagnosticCodes.DocInvalidPageSettings,
+                $"Page content height '{contentHeightPt:F2}pt' must be positive after reserving space for running header/footer.");
+        }
+
+        var pageSizePt = new SizePt(pageSettings.WidthPt, pageSettings.HeightPt);
+        var pageBottomY = effectiveTopMarginPt + contentHeightPt;
 
         PreparedBlock[] preparedBlocks;
         var reusedPreparedBlockCount = 0;
@@ -173,8 +194,15 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
         }
 
         var referencedMusicProfiles = CollectReferencedMusicProfiles(document, preparedBlocks);
-        var resourceFingerprint = CaptureResourceFingerprint(styles, referencedMusicProfiles, cancellationToken);
+        var resourceFingerprint = CaptureResourceFingerprint(
+            styles,
+            referencedMusicProfiles,
+            furnitureFontFamily,
+            furnitureFontSizePt,
+            defaultTextStyle.Language,
+            cancellationToken);
 
+        var carriedFurnitureCache = ImmutableDictionary<FurnitureCacheKey, ImmutableArray<PageFurnitureElement>>.Empty;
         if (plan is not null && cachedSnapshot is not null &&
             !Equals(resourceFingerprint, cachedSnapshot.ResourceFingerprint))
         {
@@ -198,7 +226,18 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
             }
 
             referencedMusicProfiles = CollectReferencedMusicProfiles(document, preparedBlocks);
-            resourceFingerprint = CaptureResourceFingerprint(styles, referencedMusicProfiles, cancellationToken);
+            resourceFingerprint = CaptureResourceFingerprint(
+                styles,
+                referencedMusicProfiles,
+                furnitureFontFamily,
+                furnitureFontSizePt,
+                defaultTextStyle.Language,
+                cancellationToken);
+        }
+        else if (cachedSnapshot is not null &&
+                 Equals(resourceFingerprint, cachedSnapshot.ResourceFingerprint))
+        {
+            carriedFurnitureCache = cachedSnapshot.FurnitureCache;
         }
 
         var fontProfileVersions = CollectFontProfileVersions(resourceFingerprint);
@@ -286,7 +325,7 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
                     : 0;
             }
 
-            var currentContentBounds = ComputePageContentBounds(pageSettings, currentPageIndex);
+            var currentContentBounds = ComputePageContentBounds(pageSettings, currentPageIndex, effectiveTopMarginPt, effectiveBottomMarginPt);
             var currentPage = new PageBuilder(
                 currentPageIndex,
                 pageSizePt,
@@ -298,7 +337,7 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
                     isIncremental &&
                     reusedPrefixPageCount > 0 &&
                     cachedSnapshot!.Pages[reusedPrefixPageCount].StartedByHardPageBreak);
-            var cursorY = pageSettings.TopMarginPt;
+            var cursorY = effectiveTopMarginPt;
             var pageHasContent = false;
             var pendingSpaceAfterPt = 0.0;
             var brokenKeepChainEndIndex = -1;
@@ -349,7 +388,7 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
             {
                 EmitCurrentPage();
                 currentPageIndex++;
-                currentContentBounds = ComputePageContentBounds(pageSettings, currentPageIndex);
+                currentContentBounds = ComputePageContentBounds(pageSettings, currentPageIndex, effectiveTopMarginPt, effectiveBottomMarginPt);
                 currentPage = new PageBuilder(
                     currentPageIndex,
                     pageSizePt,
@@ -357,7 +396,7 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
                     nextStartBlockIndex,
                     startsAtCleanBlockBoundary,
                     startedByHardPageBreak);
-                cursorY = pageSettings.TopMarginPt;
+                cursorY = effectiveTopMarginPt;
                 pageHasContent = false;
                 pendingSpaceAfterPt = 0.0;
             }
@@ -775,14 +814,97 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
         }
 
         var finalPageRecords = cachedPageRecords.ToImmutable();
+        var nextFurnitureCache = ImmutableDictionary.CreateBuilder<FurnitureCacheKey, ImmutableArray<PageFurnitureElement>>();
         var pages = ImmutableArray.CreateBuilder<PageLayout>(finalPageRecords.Length);
         var cleanPageByStartBlock = ImmutableDictionary.CreateBuilder<int, int>();
+
+        var chapterTitlesByBlock = BuildChapterTitleMap(document.Blocks);
+        var currentChapterTitle = string.Empty;
+        var lastScannedBlock = -1;
+        var totalPages = finalPageRecords.Length;
+        var headerUsesPageToken = pageSettings.HeaderTemplate?.Contains("{page}", StringComparison.OrdinalIgnoreCase) == true;
+        var footerUsesPageToken = pageSettings.FooterTemplate?.Contains("{page}", StringComparison.OrdinalIgnoreCase) == true;
+        var emitStandalonePageNumber = pageSettings.ShowPageNumbers && !headerUsesPageToken && !footerUsesPageToken;
+
         foreach (var rec in finalPageRecords)
         {
-            pages.Add(rec.Page);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            for (var b = lastScannedBlock + 1; b <= rec.MaxReferencedBlockIndex && b < document.Blocks.Length; b++)
+            {
+                if (chapterTitlesByBlock.TryGetValue(b, out var chTitle))
+                {
+                    currentChapterTitle = chTitle;
+                }
+
+                lastScannedBlock = b;
+            }
+
+            var page = rec.Page;
+            var pageNumberOneBased = page.PageIndex + 1;
+            var isVerso = pageSettings.MirrorMargins && (page.PageIndex % 2 == 1);
+
+            var headerText = hasHeader
+                ? ResolveFurnitureTemplate(pageSettings.HeaderTemplate!, document.Metadata, pageNumberOneBased, totalPages, currentChapterTitle)
+                : string.Empty;
+            var footerText = !string.IsNullOrWhiteSpace(pageSettings.FooterTemplate)
+                ? ResolveFurnitureTemplate(pageSettings.FooterTemplate!, document.Metadata, pageNumberOneBased, totalPages, currentChapterTitle)
+                : string.Empty;
+            var pageNumberText = emitStandalonePageNumber
+                ? pageNumberOneBased.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                : string.Empty;
+
+            ImmutableArray<PageFurnitureElement> furniture;
+            if (headerText.Length == 0 && footerText.Length == 0 && pageNumberText.Length == 0)
+            {
+                furniture = ImmutableArray<PageFurnitureElement>.Empty;
+            }
+            else
+            {
+                var fKey = new FurnitureCacheKey(
+                    headerText,
+                    footerText,
+                    pageNumberText,
+                    page.ContentBoundsPt,
+                    page.SizePt.Height,
+                    isVerso,
+                    pageSettings.MirrorMargins,
+                    furnitureFontFamily,
+                    furnitureFontSizePt,
+                    FurnitureColorHex);
+
+                if (carriedFurnitureCache.TryGetValue(fKey, out var cachedFurniture))
+                {
+                    furniture = cachedFurniture;
+                }
+                else
+                {
+                    var builtFurnitureResult = BuildPageFurniture(
+                        headerText,
+                        footerText,
+                        pageNumberText,
+                        page.ContentBoundsPt,
+                        page.SizePt.Height,
+                        isVerso,
+                        pageSettings.MirrorMargins,
+                        furnitureFontFamily,
+                        furnitureFontSizePt,
+                        defaultTextStyle.Language);
+                    if (builtFurnitureResult.IsFailure)
+                    {
+                        return Result.Fail<LayoutSnapshot>(builtFurnitureResult.Error);
+                    }
+
+                    furniture = builtFurnitureResult.Value;
+                }
+
+                nextFurnitureCache[fKey] = furniture;
+            }
+
+            pages.Add(page.Furniture.Equals(furniture) ? page : page with { Furniture = furniture });
             if (rec.StartsAtCleanBlockBoundary)
             {
-                cleanPageByStartBlock[rec.StartBlockIndex] = rec.Page.PageIndex;
+                cleanPageByStartBlock[rec.StartBlockIndex] = page.PageIndex;
             }
         }
 
@@ -815,7 +937,8 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
             document.Blocks,
             [.. preparedBlocks],
             finalPageRecords,
-            cleanPageByStartBlock.ToImmutable());
+            cleanPageByStartBlock.ToImmutable(),
+            nextFurnitureCache.ToImmutable());
 
         lock (_cacheLock)
         {
@@ -1348,6 +1471,9 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
     private ResolvedResourceFingerprint CaptureResourceFingerprint(
         DocumentStyles styles,
         ImmutableArray<FontProfileId> orderedMusicProfileIds,
+        string furnitureFontFamily,
+        double furnitureFontSizePt,
+        string? furnitureLanguage,
         CancellationToken cancellationToken)
     {
         var notationEntries = ImmutableArray.CreateBuilder<ResolvedNotationProfileEntry>(orderedMusicProfileIds.Length);
@@ -1364,6 +1490,8 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
             var ts = styles.ResolveTextStyle(tsRaw.Id) ?? tsRaw;
             textKeys.Add(new TextFontRequestKey(ts.FontFamily, ts.FontSizePt, ts.IsBold, ts.IsItalic, ts.Language));
         }
+
+        textKeys.Add(new TextFontRequestKey(furnitureFontFamily, furnitureFontSizePt, false, false, furnitureLanguage));
 
         if (styles.MusicStyles.Any(ms => (styles.ResolveMusicStyle(ms.Id) ?? ms).LyricsTextStyleId is null))
         {
@@ -1407,13 +1535,232 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
         return builder.ToImmutable();
     }
 
-    private static RectPt ComputePageContentBounds(PageSettings settings, int pageIndex)
+    private static RectPt ComputePageContentBounds(
+        PageSettings settings,
+        int pageIndex,
+        double effectiveTopMarginPt,
+        double effectiveBottomMarginPt)
     {
         var isVerso = settings.MirrorMargins && (pageIndex % 2 == 1);
         var leftMargin = isVerso ? settings.OuterMarginPt : settings.InnerMarginPt;
         var contentWidth = settings.WidthPt - settings.InnerMarginPt - settings.OuterMarginPt;
-        var contentHeight = settings.HeightPt - settings.TopMarginPt - settings.BottomMarginPt;
-        return new RectPt(leftMargin, settings.TopMarginPt, contentWidth, contentHeight);
+        var contentHeight = settings.HeightPt - effectiveTopMarginPt - effectiveBottomMarginPt;
+        return new RectPt(leftMargin, effectiveTopMarginPt, contentWidth, contentHeight);
+    }
+
+    private static Dictionary<int, string> BuildChapterTitleMap(ImmutableArray<DocumentBlock> blocks)
+    {
+        var map = new Dictionary<int, string>();
+        for (var i = 0; i < blocks.Length; i++)
+        {
+            if (blocks[i] is ChapterBreakBlock cb && !string.IsNullOrWhiteSpace(cb.Title))
+            {
+                map[i] = cb.Title;
+            }
+        }
+
+        return map;
+    }
+
+    private static string ResolveFurnitureTemplate(
+        string template,
+        DocumentMetadata metadata,
+        int pageNumber,
+        int totalPages,
+        string chapterTitle)
+    {
+        var text = template
+            .Replace("{page}", pageNumber.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.OrdinalIgnoreCase)
+            .Replace("{pages}", totalPages.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.OrdinalIgnoreCase)
+            .Replace("{title}", metadata.Title ?? string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("{subtitle}", metadata.Subtitle ?? string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("{author}", metadata.Author ?? string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("{composer}", metadata.Composer ?? string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("{chapter}", chapterTitle, StringComparison.OrdinalIgnoreCase);
+
+        return text.Trim();
+    }
+
+    private Result<ImmutableArray<PageFurnitureElement>, Diagnostic> BuildPageFurniture(
+        string headerText,
+        string footerText,
+        string pageNumberText,
+        RectPt contentBounds,
+        double pageHeightPt,
+        bool isVerso,
+        bool mirrorMargins,
+        string fontFamily,
+        double fontSizePt,
+        string? language)
+    {
+        var builder = ImmutableArray.CreateBuilder<PageFurnitureElement>(3);
+
+        if (headerText.Length > 0)
+        {
+            var headerAlign = mirrorMargins
+                ? (isVerso ? ParagraphAlignment.Left : ParagraphAlignment.Right)
+                : ParagraphAlignment.Center;
+            var bandTop = FurnitureMinEdgeInsetPt;
+            var bandBottom = Math.Max(bandTop + 1.0, contentBounds.Top - FurnitureMinContentGapPt);
+            var elemResult = BuildFurnitureElement(
+                PageFurnitureKind.Header,
+                headerText,
+                headerAlign,
+                contentBounds,
+                bandTop,
+                bandBottom,
+                fontFamily,
+                fontSizePt,
+                language);
+            if (elemResult.IsFailure)
+            {
+                return Result.Fail<ImmutableArray<PageFurnitureElement>>(elemResult.Error);
+            }
+
+            builder.Add(elemResult.Value);
+        }
+
+        var footerBandTop = contentBounds.Bottom + FurnitureMinContentGapPt;
+        var footerBandBottom = Math.Max(footerBandTop + 1.0, pageHeightPt - FurnitureMinEdgeInsetPt);
+
+        if (footerText.Length > 0 && pageNumberText.Length > 0)
+        {
+            var footerAlign = mirrorMargins && isVerso ? ParagraphAlignment.Right : ParagraphAlignment.Left;
+            var pageNumAlign = mirrorMargins && isVerso ? ParagraphAlignment.Left : ParagraphAlignment.Right;
+
+            var footerRes = BuildFurnitureElement(
+                PageFurnitureKind.Footer,
+                footerText,
+                footerAlign,
+                contentBounds,
+                footerBandTop,
+                footerBandBottom,
+                fontFamily,
+                fontSizePt,
+                language);
+            if (footerRes.IsFailure)
+            {
+                return Result.Fail<ImmutableArray<PageFurnitureElement>>(footerRes.Error);
+            }
+
+            var pageNumRes = BuildFurnitureElement(
+                PageFurnitureKind.PageNumber,
+                pageNumberText,
+                pageNumAlign,
+                contentBounds,
+                footerBandTop,
+                footerBandBottom,
+                fontFamily,
+                fontSizePt,
+                language);
+            if (pageNumRes.IsFailure)
+            {
+                return Result.Fail<ImmutableArray<PageFurnitureElement>>(pageNumRes.Error);
+            }
+
+            builder.Add(footerRes.Value);
+            builder.Add(pageNumRes.Value);
+        }
+        else if (footerText.Length > 0)
+        {
+            var footerAlign = mirrorMargins
+                ? (isVerso ? ParagraphAlignment.Left : ParagraphAlignment.Right)
+                : ParagraphAlignment.Center;
+            var footerRes = BuildFurnitureElement(
+                PageFurnitureKind.Footer,
+                footerText,
+                footerAlign,
+                contentBounds,
+                footerBandTop,
+                footerBandBottom,
+                fontFamily,
+                fontSizePt,
+                language);
+            if (footerRes.IsFailure)
+            {
+                return Result.Fail<ImmutableArray<PageFurnitureElement>>(footerRes.Error);
+            }
+
+            builder.Add(footerRes.Value);
+        }
+        else if (pageNumberText.Length > 0)
+        {
+            var pageNumAlign = mirrorMargins
+                ? (isVerso ? ParagraphAlignment.Left : ParagraphAlignment.Right)
+                : ParagraphAlignment.Center;
+            var pageNumRes = BuildFurnitureElement(
+                PageFurnitureKind.PageNumber,
+                pageNumberText,
+                pageNumAlign,
+                contentBounds,
+                footerBandTop,
+                footerBandBottom,
+                fontFamily,
+                fontSizePt,
+                language);
+            if (pageNumRes.IsFailure)
+            {
+                return Result.Fail<ImmutableArray<PageFurnitureElement>>(pageNumRes.Error);
+            }
+
+            builder.Add(pageNumRes.Value);
+        }
+
+        return Result.Ok(builder.ToImmutable());
+    }
+
+    private Result<PageFurnitureElement, Diagnostic> BuildFurnitureElement(
+        PageFurnitureKind kind,
+        string text,
+        ParagraphAlignment alignment,
+        RectPt contentBounds,
+        double bandTop,
+        double bandBottom,
+        string fontFamily,
+        double fontSizePt,
+        string? language)
+    {
+        var shapedResult = _lineEngine.ShapeFurnitureText(text, fontFamily, fontSizePt, language);
+        if (shapedResult.IsFailure)
+        {
+            return Result.Fail<PageFurnitureElement>(shapedResult.Error);
+        }
+
+        var (shaped, fontRef) = shapedResult.Value;
+        var textWidth = Math.Max(shaped.TotalAdvancePt, shaped.BoundingBoxPt.Width);
+        var alignDx = ComputeHorizontalAlignmentOffset(alignment, contentBounds.Width, textWidth);
+        var originX = contentBounds.Left + alignDx;
+
+        var rawHeight = Math.Max(1.0, shaped.BoundingBoxPt.Height);
+        var bandHeight = Math.Max(1.0, bandBottom - bandTop);
+        var targetTop = bandTop + Math.Max(0.0, (bandHeight - rawHeight) * 0.5);
+        var baselineY = targetTop - shaped.BoundingBoxPt.Top;
+
+        var glyphs = ImmutableArray.CreateBuilder<DisplayGlyph>(shaped.Glyphs.Length);
+        var penX = originX;
+        foreach (var sg in shaped.Glyphs)
+        {
+            glyphs.Add(new DisplayGlyph(
+                sg.GlyphId,
+                new PointPt(penX + sg.OffsetXPt, baselineY + sg.OffsetYPt),
+                sg.AdvanceXPt));
+            penX += sg.AdvanceXPt;
+        }
+
+        var bounds = TranslateRect(shaped.BoundingBoxPt, originX, baselineY);
+        var syntheticBlock = new BlockId($"__furniture_{kind}");
+        var syntheticInline = new InlineId($"__furniture_{kind}");
+        var run = new DisplayGlyphRun(
+            syntheticBlock,
+            syntheticInline,
+            fontRef,
+            FurnitureColorHex,
+            new PointPt(originX, baselineY),
+            glyphs.MoveToImmutable(),
+            bounds);
+        var line = new LineLayout(-1, bounds, baselineY, [run], syntheticBlock);
+
+        return Result.Ok(new PageFurnitureElement(kind, text, bounds, line, alignment));
     }
 
     private static double ComputeHorizontalAlignmentOffset(
@@ -1572,6 +1919,18 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
         bool StartedByHardPageBreak,
         int MaxReferencedBlockIndex);
 
+    private sealed record FurnitureCacheKey(
+        string HeaderText,
+        string FooterText,
+        string PageNumberText,
+        RectPt ContentBoundsPt,
+        double PageHeightPt,
+        bool IsVerso,
+        bool MirrorMargins,
+        string FontFamily,
+        double FontSizePt,
+        string ColorHex);
+
     private sealed record CachedLayoutState(
         DocumentId DocumentId,
         DocumentRevision Revision,
@@ -1583,7 +1942,8 @@ public sealed class DocumentLayoutEngine : ILayoutEngine
         ImmutableArray<DocumentBlock> Blocks,
         ImmutableArray<PreparedBlock> PreparedBlocks,
         ImmutableArray<CachedPageRecord> Pages,
-        ImmutableDictionary<int, int> CleanPageByStartBlockIndex);
+        ImmutableDictionary<int, int> CleanPageByStartBlockIndex,
+        ImmutableDictionary<FurnitureCacheKey, ImmutableArray<PageFurnitureElement>> FurnitureCache);
 
     private sealed record PreparedBlock(
         DocumentBlock Block,

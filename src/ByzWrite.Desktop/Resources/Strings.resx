@@ -496,4 +496,28 @@
   <data name="ChapterOutlineEmptyText" xml:space="preserve">
     <value>No chapters or headings yet.</value>
   </data>
+  <data name="MenuToolsInsertDecoration" xml:space="preserve">
+    <value>Insert Decoration...</value>
+  </data>
+  <data name="PageFurnitureSectionTitle" xml:space="preserve">
+    <value>Page Layout &amp; Furniture</value>
+  </data>
+  <data name="InsertDecorationButton" xml:space="preserve">
+    <value>Insert Decoration...</value>
+  </data>
+  <data name="PageHeaderTemplateWatermark" xml:space="preserve">
+    <value>Header (e.g. {title})</value>
+  </data>
+  <data name="PageFooterTemplateWatermark" xml:space="preserve">
+    <value>Footer (e.g. {page} / {pages})</value>
+  </data>
+  <data name="ShowPageNumbersLabel" xml:space="preserve">
+    <value>Show page numbers</value>
+  </data>
+  <data name="MirrorMarginsLabel" xml:space="preserve">
+    <value>Mirror odd/even margins</value>
+  </data>
+  <data name="ApplyPageSettingsButton" xml:space="preserve">
+    <value>Apply Page Settings</value>
+  </data>
 </root>

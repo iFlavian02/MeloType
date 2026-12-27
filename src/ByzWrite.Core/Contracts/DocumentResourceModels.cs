@@ -245,6 +245,55 @@ public sealed record ImageAssetImportData
         return (widthPt, heightPt);
     }
 
+    public static (double WidthPt, double HeightPt) ScaleRetainingAspectRatio(
+        double currentWidthPt,
+        double currentHeightPt,
+        double? targetWidthPt = null,
+        double? targetHeightPt = null)
+    {
+        if (!double.IsFinite(currentWidthPt) || currentWidthPt <= 0.0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(currentWidthPt));
+        }
+
+        if (!double.IsFinite(currentHeightPt) || currentHeightPt <= 0.0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(currentHeightPt));
+        }
+
+        if (targetWidthPt.HasValue && (!double.IsFinite(targetWidthPt.Value) || targetWidthPt.Value <= 0.0))
+        {
+            throw new ArgumentOutOfRangeException(nameof(targetWidthPt));
+        }
+
+        if (targetHeightPt.HasValue && (!double.IsFinite(targetHeightPt.Value) || targetHeightPt.Value <= 0.0))
+        {
+            throw new ArgumentOutOfRangeException(nameof(targetHeightPt));
+        }
+
+        double scale;
+        if (targetWidthPt.HasValue && targetHeightPt.HasValue)
+        {
+            scale = Math.Min(targetWidthPt.Value / currentWidthPt, targetHeightPt.Value / currentHeightPt);
+        }
+        else if (targetWidthPt.HasValue)
+        {
+            scale = targetWidthPt.Value / currentWidthPt;
+        }
+        else if (targetHeightPt.HasValue)
+        {
+            scale = targetHeightPt.Value / currentHeightPt;
+        }
+        else
+        {
+            scale = 1.0;
+        }
+
+        var widthPt = Math.Max(1.0, Math.Round(currentWidthPt * scale, 2));
+        var heightPt = Math.Max(1.0, Math.Round(currentHeightPt * scale, 2));
+        return (widthPt, heightPt);
+    }
+
     public bool Equals(ImageAssetImportData? other)
     {
         if (other is null)

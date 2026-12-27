@@ -110,6 +110,27 @@ public sealed class SingleLineLayoutEngine
             cancellationToken);
     }
 
+    internal Result<(ShapedTextResult Shaped, ResolvedFontRef Font), Diagnostic> ShapeFurnitureText(
+        string text,
+        string fontFamily,
+        double fontSizePt,
+        string? language = null)
+    {
+        var resolvedFont = _fontResolver.ResolveTextFont(fontFamily, fontSizePt, isBold: false, isItalic: false, language);
+        if (resolvedFont.IsFailure)
+        {
+            return Result.Fail<(ShapedTextResult, ResolvedFontRef)>(resolvedFont.Error);
+        }
+
+        var shaped = _textShaper.Shape(text, resolvedFont.Value.EffectiveFont, language);
+        if (shaped.IsFailure)
+        {
+            return Result.Fail<(ShapedTextResult, ResolvedFontRef)>(shaped.Error);
+        }
+
+        return Result.Ok((shaped.Value, resolvedFont.Value.EffectiveFont));
+    }
+
     private Result<ParagraphLayoutResult, Diagnostic> LayoutParagraphCore(
         FlowParagraph paragraph,
         DocumentStyles styles,
@@ -746,13 +767,21 @@ public sealed class SingleLineLayoutEngine
                         actualRight = itemOriginX + widthPt;
                     }
 
-                    var imageBounds = new RectPt(itemOriginX, -heightPt, widthPt, heightPt);
+                    var imageTopY = image.Alignment switch
+                    {
+                        InlineVerticalAlignment.Middle => (textRunBaselineOffsetY - (defaultTextStyle.FontSizePt * 0.35)) - (heightPt * 0.5),
+                        InlineVerticalAlignment.Top => Math.Min(-heightPt, textRunBaselineOffsetY - defaultTextStyle.FontSizePt),
+                        InlineVerticalAlignment.Bottom => (textRunBaselineOffsetY + (defaultTextStyle.FontSizePt * 0.2)) - heightPt,
+                        _ => textRunBaselineOffsetY - heightPt,
+                    };
+
+                    var imageBounds = new RectPt(itemOriginX, imageTopY, widthPt, heightPt);
 
                     rowFragments.Add(new LineFragment(
                         LineFragmentKind.InlineImage,
                         paragraph.Id,
                         image.Id,
-                        new PointPt(itemOriginX, 0.0),
+                        new PointPt(itemOriginX, imageTopY + heightPt),
                         imageBounds,
                         imageBounds,
                         widthPt,

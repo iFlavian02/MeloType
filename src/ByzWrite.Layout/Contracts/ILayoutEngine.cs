@@ -111,6 +111,20 @@ public sealed record LineLayout
     public BlockId? BlockId { get; init; }
 }
 
+public enum PageFurnitureKind
+{
+    Header = 0,
+    Footer = 1,
+    PageNumber = 2,
+}
+
+public sealed record PageFurnitureElement(
+    PageFurnitureKind Kind,
+    string Text,
+    RectPt BoundsPt,
+    LineLayout Line,
+    ParagraphAlignment Alignment);
+
 public sealed record PageLayout
 {
     public PageLayout(
@@ -120,7 +134,8 @@ public sealed record PageLayout
         RectPt contentBoundsPt = default,
         ImmutableArray<DisplayImageCommand> images = default,
         ImmutableArray<LineFragment> fragments = default,
-        ImmutableArray<PageAnchor> anchors = default)
+        ImmutableArray<PageAnchor> anchors = default,
+        ImmutableArray<PageFurnitureElement> furniture = default)
     {
         PageIndex = pageIndex;
         SizePt = sizePt;
@@ -129,6 +144,7 @@ public sealed record PageLayout
         Images = images.IsDefault ? ImmutableArray<DisplayImageCommand>.Empty : images;
         Fragments = fragments.IsDefault ? ImmutableArray<LineFragment>.Empty : fragments;
         Anchors = anchors.IsDefault ? ImmutableArray<PageAnchor>.Empty : anchors;
+        Furniture = furniture.IsDefault ? ImmutableArray<PageFurnitureElement>.Empty : furniture;
     }
 
     public int PageIndex { get; init; }
@@ -144,6 +160,8 @@ public sealed record PageLayout
     public ImmutableArray<LineFragment> Fragments { get; init; }
 
     public ImmutableArray<PageAnchor> Anchors { get; init; }
+
+    public ImmutableArray<PageFurnitureElement> Furniture { get; init; }
 }
 
 public sealed record HitTestTarget(

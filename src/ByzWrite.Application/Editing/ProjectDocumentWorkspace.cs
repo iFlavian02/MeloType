@@ -315,7 +315,8 @@ public sealed class ProjectDocumentWorkspace : IDisposable
         IImageAssetLoader imageLoader,
         bool insertAsDecorationBlock = false,
         double? maxWidthPt = null,
-        double? maxHeightPt = null)
+        double? maxHeightPt = null,
+        ParagraphAlignment decorationAlignment = ParagraphAlignment.Center)
     {
         ArgumentNullException.ThrowIfNull(imageLoader);
 
@@ -325,14 +326,15 @@ public sealed class ProjectDocumentWorkspace : IDisposable
             return Result.Fail<AssetReference>(loadResult.Error);
         }
 
-        return AttachImageAsset(loadResult.Value, insertAsDecorationBlock, maxWidthPt, maxHeightPt);
+        return AttachImageAsset(loadResult.Value, insertAsDecorationBlock, maxWidthPt, maxHeightPt, decorationAlignment);
     }
 
     public Result<AssetReference, Diagnostic> AttachImageAsset(
         ImageAssetImportData imageData,
         bool insertAsDecorationBlock = false,
         double? maxWidthPt = null,
-        double? maxHeightPt = null)
+        double? maxHeightPt = null,
+        ParagraphAlignment decorationAlignment = ParagraphAlignment.Center)
     {
         ArgumentNullException.ThrowIfNull(imageData);
 
@@ -374,8 +376,10 @@ public sealed class ProjectDocumentWorkspace : IDisposable
                 imageData.Sha256);
         }
 
-        var effectiveMaxWidth = maxWidthPt ?? (insertAsDecorationBlock ? 240.0 : 72.0);
-        var effectiveMaxHeight = maxHeightPt ?? (insertAsDecorationBlock ? 240.0 : 48.0);
+        var contentWidthPt = Math.Max(1.0, doc.PageSettings.WidthPt - doc.PageSettings.InnerMarginPt - doc.PageSettings.OuterMarginPt);
+        var contentHeightPt = Math.Max(1.0, doc.PageSettings.HeightPt - doc.PageSettings.TopMarginPt - doc.PageSettings.BottomMarginPt);
+        var effectiveMaxWidth = maxWidthPt ?? (insertAsDecorationBlock ? Math.Min(240.0, contentWidthPt) : 72.0);
+        var effectiveMaxHeight = maxHeightPt ?? (insertAsDecorationBlock ? Math.Min(240.0, contentHeightPt) : 48.0);
         var (widthPt, heightPt) = ImageAssetImportData.ComputeFittedDimensionsPt(
             imageData.PixelWidth,
             imageData.PixelHeight,
@@ -411,7 +415,7 @@ public sealed class ProjectDocumentWorkspace : IDisposable
                     assetRef.Id,
                     widthPt,
                     heightPt,
-                    ParagraphAlignment.Center,
+                    decorationAlignment,
                     imageData.FileName)));
         }
         else

@@ -118,6 +118,10 @@
                   Header="{x:Static res:UiStrings.MenuToolsInsertImage}"
                   IsEnabled="{Binding HasOpenDocument}"
                   Command="{Binding InsertImageCommand}" />
+        <MenuItem Name="MenuToolsInsertDecorationItem"
+                  Header="{x:Static res:UiStrings.MenuToolsInsertDecoration}"
+                  IsEnabled="{Binding HasOpenDocument}"
+                  Command="{Binding InsertDecorationCommand}" />
         <Separator />
         <MenuItem Name="MenuToolsInsertPageBreakItem"
                   Header="{x:Static res:UiStrings.MenuToolsInsertPageBreak}"
@@ -1074,6 +1078,43 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+
+                <Separator />
+                <StackPanel Name="PageFurniturePanel" Spacing="6">
+                  <TextBlock Text="{x:Static res:UiStrings.PageFurnitureSectionTitle}"
+                             FontWeight="SemiBold"
+                             FontSize="13" />
+                  <Button Name="InsertDecorationButton"
+                          Focusable="False"
+                          FontSize="11"
+                          HorizontalAlignment="Stretch"
+                          Content="{x:Static res:UiStrings.InsertDecorationButton}"
+                          Command="{Binding InsertDecorationCommand}" />
+                  <TextBox Name="PageHeaderTemplateBox"
+                           FontSize="11"
+                           PlaceholderText="{x:Static res:UiStrings.PageHeaderTemplateWatermark}"
+                           Text="{Binding PageHeaderTemplate, Mode=TwoWay}" />
+                  <TextBox Name="PageFooterTemplateBox"
+                           FontSize="11"
+                           PlaceholderText="{x:Static res:UiStrings.PageFooterTemplateWatermark}"
+                           Text="{Binding PageFooterTemplate, Mode=TwoWay}" />
+                  <CheckBox Name="ShowPageNumbersCheckBox"
+                            Focusable="False"
+                            FontSize="11"
+                            Content="{x:Static res:UiStrings.ShowPageNumbersLabel}"
+                            IsChecked="{Binding ShowPageNumbers, Mode=TwoWay}" />
+                  <CheckBox Name="MirrorMarginsCheckBox"
+                            Focusable="False"
+                            FontSize="11"
+                            Content="{x:Static res:UiStrings.MirrorMarginsLabel}"
+                            IsChecked="{Binding MirrorMargins, Mode=TwoWay}" />
+                  <Button Name="ApplyPageSettingsButton"
+                          Focusable="False"
+                          FontSize="11"
+                          HorizontalAlignment="Stretch"
+                          Content="{x:Static res:UiStrings.ApplyPageSettingsButton}"
+                          Command="{Binding ApplyPageSettingsCommand}" />
+                </StackPanel>
               </StackPanel>
             </StackPanel>
           </StackPanel>

@@ -273,6 +273,19 @@ public sealed class SkiaDisplayListRenderer
             }
         }
 
+        if (!page.Furniture.IsEmpty)
+        {
+            var furnitureOptions = new LineRenderOptions(ClearBackground: false, DrawBaselineGuide: false);
+            for (var i = 0; i < page.Furniture.Length; i++)
+            {
+                var drawResult = DrawLine(canvas, page.Furniture[i].Line, furnitureOptions);
+                if (drawResult.IsFailure)
+                {
+                    return Result.Fail<Unit>(drawResult.Error);
+                }
+            }
+        }
+
         if (opts.DrawPageBorder && opts.PageBorderThicknessPt > 0.0)
         {
             var strokeWidth = (float)opts.PageBorderThicknessPt;
