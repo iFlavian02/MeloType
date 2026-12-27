@@ -347,6 +347,31 @@
             </DockPanel>
           </Border>
 
+          <Border Name="PdfExportProgressBanner"
+                  DockPanel.Dock="Top"
+                  Margin="0,0,0,12"
+                  Padding="10,8"
+                  CornerRadius="4"
+                  Background="#EFF6FF"
+                  BorderBrush="#2563EB"
+                  BorderThickness="1"
+                  IsVisible="{Binding IsPdfExportInProgress}">
+            <DockPanel LastChildFill="True">
+              <Button Name="CancelPdfExportButton"
+                      DockPanel.Dock="Right"
+                      Focusable="False"
+                      Margin="12,0,0,0"
+                      Content="{x:Static res:UiStrings.ExportPdfCancelButton}"
+                      Command="{Binding CancelPdfExportCommand}" />
+              <TextBlock Name="PdfExportProgressText"
+                         VerticalAlignment="Center"
+                         Text="{x:Static res:UiStrings.ExportPdfInProgressMessage}"
+                         Foreground="#1E40AF"
+                         FontWeight="SemiBold"
+                         FontSize="12" />
+            </DockPanel>
+          </Border>
+
           <Border Name="ResourceWarningBanner"
                   DockPanel.Dock="Top"
                   Margin="0,0,0,12"

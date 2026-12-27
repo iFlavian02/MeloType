@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using ByzWrite.Core.Contracts;
 using ByzWrite.Core.Documents;
+using ByzWrite.Core.Fonts;
 using ByzWrite.Core.Results;
 using ByzWrite.Core.Validation;
 using ByzWrite.Layout.Contracts;
@@ -87,6 +88,382 @@ public sealed class DocumentResourcePreflightService : IDocumentResourcePrefligh
         }
 
         return Result.Ok(report);
+    }
+
+    public Result<PdfExportPreflightResult, Diagnostic> ValidateForPdfExport(
+        LayoutSnapshot layout,
+        PdfExportOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(options);
+
+        if (layout.Pages.IsEmpty)
+        {
+            return Result.Fail<PdfExportPreflightResult>(
+                DiagnosticCodes.ExportInvalidLayout,
+                "PDF export failed because the layout contains no pages.");
+        }
+
+        for (var i = 0; i < layout.Pages.Length; i++)
+        {
+            var page = layout.Pages[i];
+            if (!double.IsFinite(page.SizePt.Width) || page.SizePt.Width <= 0.0 ||
+                !double.IsFinite(page.SizePt.Height) || page.SizePt.Height <= 0.0)
+            {
+                return Result.Fail<PdfExportPreflightResult>(
+                    DiagnosticCodes.DocInvalidPageSettings,
+                    $"Page {page.PageIndex} dimensions ({page.SizePt.Width}x{page.SizePt.Height}pt) must be finite positive numbers.");
+            }
+        }
+
+        DocumentResourceReport? resourceReport = null;
+        if (options.Document is not null)
+        {
+            resourceReport = Inspect(options.Document, options.Assets, options.Manifest);
+
+            if (options.RequireIdenticalFonts &&
+                (resourceReport.HasMissingFonts || resourceReport.HasFontHashOrVersionMismatch))
+            {
+                var problematicFonts = resourceReport.Fonts
+                    .Where(static f => f.Status != ResourceAvailabilityStatus.Available)
+                    .Select(static f => f.IsMusicFont
+                        ? $"music profile '{f.Identifier}' ({f.Status})"
+                        : $"text font '{f.Identifier}' ({f.Status})")
+                    .ToArray();
+
+                return Result.Fail<PdfExportPreflightResult>(
+                    DiagnosticCodes.ExportBlockedMissingFont,
+                    $"PDF export blocked because required fonts are unavailable or mismatched: {string.Join(", ", problematicFonts)}.",
+                    resourceReport.Fonts.First(static f => f.Status != ResourceAvailabilityStatus.Available).Identifier);
+            }
+
+            if (resourceReport.HasMissingAssets)
+            {
+                var problematicAssets = resourceReport.Assets
+                    .Where(static a => a.Status != ResourceAvailabilityStatus.Available)
+                    .Select(static a => $"'{a.AssetId.Value}' ({a.Status})")
+                    .ToArray();
+
+                return Result.Fail<PdfExportPreflightResult>(
+                    DiagnosticCodes.ExportBlockedMissingAsset,
+                    $"PDF export blocked because required image assets are missing or corrupt: {string.Join(", ", problematicAssets)}.",
+                    resourceReport.Assets.First(static a => a.Status != ResourceAvailabilityStatus.Available).AssetId.Value);
+            }
+        }
+
+        var availableProfiles = new Dictionary<FontProfileId, ResolvedNotationProfile>();
+        foreach (var entry in _fontResolver.GetAvailableMusicFontProfiles())
+        {
+            availableProfiles[entry.ProfileId] = _fontResolver.ResolveNotationProfile(entry.ProfileId);
+        }
+
+        if (options.Document is not null)
+        {
+            foreach (var profileId in DocumentFontReferenceCollector.CollectReferencedFontProfileIds(options.Document))
+            {
+                if (!availableProfiles.ContainsKey(profileId))
+                {
+                    availableProfiles[profileId] = _fontResolver.ResolveNotationProfile(profileId);
+                }
+            }
+        }
+
+        var fontPlans = ImmutableArray.CreateBuilder<PdfFontRenderPlanEntry>();
+        var evaluatedMusicKeys = new HashSet<string>(StringComparer.Ordinal);
+        var evaluatedTextKeys = new HashSet<string>(StringComparer.Ordinal);
+        var missingFonts = new List<string>();
+        var forbiddenFonts = new List<(string Identifier, string Reason)>();
+
+        void EvaluateMusicSubFont(ResolvedFontRef fontRef)
+        {
+            var subId = fontRef.SubFontId!.Trim();
+            var key = PdfExportPreflightResult.BuildMusicFontKey(subId, fontRef.FontFamily);
+            if (!evaluatedMusicKeys.Add(key))
+            {
+                return;
+            }
+
+            ResolvedNotationProfile? ownerProfile = null;
+            ResolvedSubFont? resolvedSub = null;
+            foreach (var candidate in availableProfiles.Values)
+            {
+                if (candidate.Profile is null || candidate.IsFallback)
+                {
+                    continue;
+                }
+
+                if (candidate.TryGetSubFont(subId, out var sf) && sf is not null)
+                {
+                    if (string.Equals(sf.Descriptor.FamilyName, fontRef.FontFamily, StringComparison.OrdinalIgnoreCase))
+                    {
+                        ownerProfile = candidate;
+                        resolvedSub = sf;
+                        break;
+                    }
+
+                    ownerProfile ??= candidate;
+                    resolvedSub ??= sf;
+                }
+            }
+
+            if (ownerProfile?.Profile is null || resolvedSub is null || !resolvedSub.IsLoaded)
+            {
+                missingFonts.Add($"music sub-font '{subId}' ({fontRef.FontFamily})");
+                return;
+            }
+
+            if (options.RequireIdenticalFonts && resolvedSub.HashStatus == HashVerificationStatus.Mismatch)
+            {
+                missingFonts.Add($"music sub-font '{subId}' in profile '{ownerProfile.Profile.ProfileId.Value}' (HashMismatch)");
+                return;
+            }
+
+            var profile = ownerProfile.Profile;
+            var os2Restricted = resolvedSub.ActualIdentity?.IsPdfEmbeddingRestrictedByOs2 ?? false;
+            var canEmbed = options.EmbedPermittedFonts && profile.Licensing.AllowPdfEmbedding && !os2Restricted;
+            var canOutline = options.AllowAuthorizedOutlines && profile.Licensing.AllowPdfOutlines;
+
+            if (canEmbed)
+            {
+                fontPlans.Add(new PdfFontRenderPlanEntry(
+                    IsMusicSubFont: true,
+                    FontKey: key,
+                    DisplayIdentifier: $"{profile.ProfileId.Value}/{subId}",
+                    Policy: PdfFontExportPolicy.EmbedFont));
+                return;
+            }
+
+            if (canOutline)
+            {
+                fontPlans.Add(new PdfFontRenderPlanEntry(
+                    IsMusicSubFont: true,
+                    FontKey: key,
+                    DisplayIdentifier: $"{profile.ProfileId.Value}/{subId}",
+                    Policy: PdfFontExportPolicy.VectorOutlines));
+                return;
+            }
+
+            var reason = os2Restricted
+                ? $"OS/2 fsType=0x{resolvedSub.ActualIdentity!.Os2FsType!.Value:X4} restricts embedding and outlines are not authorized"
+                : !profile.Licensing.AllowPdfEmbedding
+                    ? "PDF embedding disallowed and outlines are not authorized"
+                    : "PDF embedding disabled by export options and outlines are not authorized";
+            forbiddenFonts.Add(($"{profile.ProfileId.Value}/{subId}", reason));
+            fontPlans.Add(new PdfFontRenderPlanEntry(
+                IsMusicSubFont: true,
+                FontKey: key,
+                DisplayIdentifier: $"{profile.ProfileId.Value}/{subId}",
+                Policy: PdfFontExportPolicy.Forbidden));
+        }
+
+        void EvaluateTextFont(ResolvedFontRef fontRef)
+        {
+            var key = PdfExportPreflightResult.BuildTextFontKey(fontRef.FontFamily, fontRef.IsBold, fontRef.IsItalic);
+            if (!evaluatedTextKeys.Add(key))
+            {
+                return;
+            }
+
+            var resolvedResult = _fontResolver.ResolveTextFont(
+                fontRef.FontFamily,
+                fontRef.FontSizePt > 0.0 ? fontRef.FontSizePt : 12.0,
+                fontRef.IsBold,
+                fontRef.IsItalic);
+
+            if (resolvedResult.IsFailure)
+            {
+                missingFonts.Add($"text font '{fontRef.FontFamily}' (Missing)");
+                return;
+            }
+
+            var resolved = resolvedResult.Value;
+            if (options.RequireIdenticalFonts && resolved.IsFallback)
+            {
+                missingFonts.Add($"text font '{fontRef.FontFamily}' (FallbackUsed: '{resolved.EffectiveFont.FontFamily}')");
+                return;
+            }
+
+            var os2Restricted = resolved.Identity.IsPdfEmbeddingRestrictedByOs2;
+            if (!options.EmbedPermittedFonts)
+            {
+                forbiddenFonts.Add((fontRef.FontFamily, "PDF embedding disabled by export options and outlines are not authorized for text fonts"));
+                fontPlans.Add(new PdfFontRenderPlanEntry(
+                    IsMusicSubFont: false,
+                    FontKey: key,
+                    DisplayIdentifier: fontRef.FontFamily,
+                    Policy: PdfFontExportPolicy.Forbidden));
+                return;
+            }
+
+            if (os2Restricted)
+            {
+                forbiddenFonts.Add((fontRef.FontFamily, $"OS/2 fsType=0x{resolved.Identity.Os2FsType!.Value:X4} restricts embedding and outlines are not authorized"));
+                fontPlans.Add(new PdfFontRenderPlanEntry(
+                    IsMusicSubFont: false,
+                    FontKey: key,
+                    DisplayIdentifier: fontRef.FontFamily,
+                    Policy: PdfFontExportPolicy.Forbidden));
+                return;
+            }
+
+            fontPlans.Add(new PdfFontRenderPlanEntry(
+                IsMusicSubFont: false,
+                FontKey: key,
+                DisplayIdentifier: fontRef.FontFamily,
+                Policy: PdfFontExportPolicy.EmbedFont));
+        }
+
+        void InspectLine(LineLayout line)
+        {
+            for (var r = 0; r < line.GlyphRuns.Length; r++)
+            {
+                var run = line.GlyphRuns[r];
+                if (run.Glyphs.IsEmpty)
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrWhiteSpace(run.Font.SubFontId))
+                {
+                    EvaluateMusicSubFont(run.Font);
+                }
+                else
+                {
+                    EvaluateTextFont(run.Font);
+                }
+            }
+        }
+
+        // Also validate referenced music profiles in Document even if no rendered glyphs are present yet (e.g. empty cluster).
+        if (options.Document is not null)
+        {
+            var blockProfileIds = new HashSet<FontProfileId>();
+            foreach (var block in options.Document.Blocks)
+            {
+                if (block is not FlowParagraph paragraph)
+                {
+                    continue;
+                }
+
+                foreach (var inline in paragraph.Inlines)
+                {
+                    switch (inline)
+                    {
+                        case NeumeCluster cluster:
+                            blockProfileIds.Add(cluster.MusicFontProfileId);
+                            break;
+                        case MartyriaNode martyria:
+                            blockProfileIds.Add(martyria.MusicFontProfileId);
+                            break;
+                    }
+                }
+            }
+
+            foreach (var profileId in blockProfileIds.OrderBy(static id => id.Value, StringComparer.Ordinal))
+            {
+                if (!availableProfiles.TryGetValue(profileId, out var resolved) || resolved.Profile is null || resolved.IsFallback)
+                {
+                    missingFonts.Add($"music profile '{profileId.Value}' (Missing)");
+                    continue;
+                }
+
+                var profile = resolved.Profile;
+                var canEmbedProfile = options.EmbedPermittedFonts && profile.Licensing.AllowPdfEmbedding;
+                var canOutlineProfile = options.AllowAuthorizedOutlines && profile.Licensing.AllowPdfOutlines;
+                if (!canEmbedProfile && !canOutlineProfile)
+                {
+                    var key = $"profile|{profileId.Value}";
+                    if (!forbiddenFonts.Any(f => string.Equals(f.Identifier, profileId.Value, StringComparison.Ordinal) ||
+                                                 f.Identifier.StartsWith(profileId.Value + "/", StringComparison.Ordinal)))
+                    {
+                        var reason = !profile.Licensing.AllowPdfEmbedding
+                            ? "PDF embedding disallowed and outlines are not authorized"
+                            : "PDF embedding disabled by export options and outlines are not authorized";
+                        forbiddenFonts.Add((profileId.Value, reason));
+                        fontPlans.Add(new PdfFontRenderPlanEntry(
+                            IsMusicSubFont: true,
+                            FontKey: key,
+                            DisplayIdentifier: profileId.Value,
+                            Policy: PdfFontExportPolicy.Forbidden));
+                    }
+                }
+            }
+        }
+
+        var payloadsById = new Dictionary<AssetId, ProjectAssetPayload>();
+        if (!options.Assets.IsDefaultOrEmpty)
+        {
+            foreach (var payload in options.Assets)
+            {
+                payloadsById[payload.AssetId] = payload;
+            }
+        }
+
+        var invalidAssets = new List<string>();
+        var checkedAssets = new HashSet<AssetId>();
+
+        for (var p = 0; p < layout.Pages.Length; p++)
+        {
+            var page = layout.Pages[p];
+
+            for (var i = 0; i < page.Lines.Length; i++)
+            {
+                InspectLine(page.Lines[i]);
+            }
+
+            for (var i = 0; i < page.Furniture.Length; i++)
+            {
+                InspectLine(page.Furniture[i].Line);
+            }
+
+            for (var i = 0; i < page.Images.Length; i++)
+            {
+                var assetId = page.Images[i].AssetId;
+                if (!checkedAssets.Add(assetId))
+                {
+                    continue;
+                }
+
+                if (!payloadsById.TryGetValue(assetId, out var payload) || payload.Content.IsDefaultOrEmpty)
+                {
+                    invalidAssets.Add($"'{assetId.Value}' (Missing)");
+                    continue;
+                }
+
+                var actualSha = ProjectAssetPayload.ComputeSha256Hex(payload.Content.AsSpan());
+                if (!string.Equals(actualSha, payload.Sha256, StringComparison.OrdinalIgnoreCase))
+                {
+                    invalidAssets.Add($"'{assetId.Value}' (HashMismatch)");
+                }
+            }
+        }
+
+        if (missingFonts.Count > 0)
+        {
+            return Result.Fail<PdfExportPreflightResult>(
+                DiagnosticCodes.ExportBlockedMissingFont,
+                $"PDF export blocked because required fonts are unavailable or mismatched: {string.Join(", ", missingFonts)}.",
+                missingFonts[0]);
+        }
+
+        if (forbiddenFonts.Count > 0)
+        {
+            var details = forbiddenFonts.Select(static f => $"{f.Identifier} ({f.Reason})");
+            return Result.Fail<PdfExportPreflightResult>(
+                DiagnosticCodes.ExportBlockedForbiddenFont,
+                $"PDF export blocked under ADR-003 because font embedding/outlines are not permitted for: {string.Join(", ", details)}.",
+                forbiddenFonts[0].Identifier);
+        }
+
+        if (invalidAssets.Count > 0)
+        {
+            return Result.Fail<PdfExportPreflightResult>(
+                DiagnosticCodes.ExportBlockedMissingAsset,
+                $"PDF export blocked because required image assets are missing or corrupt: {string.Join(", ", invalidAssets)}.",
+                invalidAssets[0]);
+        }
+
+        return Result.Ok(new PdfExportPreflightResult(resourceReport, fontPlans.ToImmutable()));
     }
 
     private void InspectMusicProfiles(
@@ -230,6 +607,7 @@ public sealed class DocumentResourcePreflightService : IDocumentResourcePrefligh
                 }
             }
 
+            var pdfPolicy = ComputeMusicProfilePdfPolicy(resolved.Profile);
             fonts.Add(new FontAvailabilityItem(
                 IsMusicFont: true,
                 Identifier: profileId.Value,
@@ -238,8 +616,24 @@ public sealed class DocumentResourcePreflightService : IDocumentResourcePrefligh
                 ResolvedFamilyOrProfile: resolved.Profile.ProfileId.Value,
                 ResolvedVersion: resolved.Profile.ProfileVersion,
                 ResolvedSha256: resolved.SubFonts.FirstOrDefault()?.ActualIdentity?.Sha256Hex,
-                Status: ResourceAvailabilityStatus.Available));
+                Status: ResourceAvailabilityStatus.Available,
+                PdfExportPolicy: pdfPolicy));
         }
+    }
+
+    private static PdfFontExportPolicy ComputeMusicProfilePdfPolicy(NotationFontProfile profile)
+    {
+        if (profile.Licensing.AllowPdfEmbedding)
+        {
+            return PdfFontExportPolicy.EmbedFont;
+        }
+
+        if (profile.Licensing.AllowPdfOutlines)
+        {
+            return PdfFontExportPolicy.VectorOutlines;
+        }
+
+        return PdfFontExportPolicy.Forbidden;
     }
 
     private void InspectTextFonts(
@@ -326,6 +720,9 @@ public sealed class DocumentResourcePreflightService : IDocumentResourcePrefligh
                 continue;
             }
 
+            var textPdfPolicy = resolved.Identity.IsPdfEmbeddingRestrictedByOs2
+                ? PdfFontExportPolicy.Forbidden
+                : PdfFontExportPolicy.EmbedFont;
             fonts.Add(new FontAvailabilityItem(
                 IsMusicFont: false,
                 Identifier: spec.FontFamily,
@@ -336,7 +733,8 @@ public sealed class DocumentResourcePreflightService : IDocumentResourcePrefligh
                 ResolvedSha256: resolved.Identity.Sha256Hex,
                 Status: ResourceAvailabilityStatus.Available,
                 IsBold: spec.IsBold,
-                IsItalic: spec.IsItalic));
+                IsItalic: spec.IsItalic,
+                PdfExportPolicy: textPdfPolicy));
         }
     }
 

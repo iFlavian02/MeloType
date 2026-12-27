@@ -20,6 +20,7 @@ public sealed class DefaultFontResolver : IFontResolver, ILoadedFontProvider, ID
     private readonly FontResolverOptions _options;
     private readonly Dictionary<FontProfileId, LoadedProfileEntry> _profiles = [];
     private readonly Dictionary<(FontProfileId ProfileId, string SubFontId), LoadedFontHandle> _subFontHandles = [];
+    private readonly Dictionary<TextFontCacheKey, LoadedFontHandle> _explicitTextFonts = [];
     private readonly ConcurrentDictionary<TextFontCacheKey, CachedTextFontEntry> _textFontCache = new();
     private readonly List<LoadedFontHandle> _ownedHandles = [];
     private readonly System.Threading.Lock _textCacheLock = new();
@@ -28,6 +29,7 @@ public sealed class DefaultFontResolver : IFontResolver, ILoadedFontProvider, ID
     public DefaultFontResolver(FontResolverOptions? options = null)
     {
         _options = options ?? FontResolverOptions.CreateDefault();
+        InitializeExplicitTextFonts();
         LoadDiagnostics = InitializeProfiles();
     }
 
@@ -181,12 +183,26 @@ public sealed class DefaultFontResolver : IFontResolver, ILoadedFontProvider, ID
 
         if (!string.IsNullOrWhiteSpace(fontRef.SubFontId))
         {
+            var trimmedSubId = fontRef.SubFontId.Trim();
+            LoadedFontHandle? subIdFallback = null;
             foreach (var ((_, subId), handle) in _subFontHandles)
             {
-                if (string.Equals(subId, fontRef.SubFontId, StringComparison.Ordinal))
+                if (!string.Equals(subId, trimmedSubId, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (string.Equals(handle.Identity.FamilyName, fontRef.FontFamily, StringComparison.OrdinalIgnoreCase))
                 {
                     return Result.Ok(handle);
                 }
+
+                subIdFallback ??= handle;
+            }
+
+            if (subIdFallback is not null)
+            {
+                return Result.Ok(subIdFallback);
             }
 
             return Result.Fail<LoadedFontHandle>(
@@ -230,6 +246,36 @@ public sealed class DefaultFontResolver : IFontResolver, ILoadedFontProvider, ID
             DiagnosticCodes.FontSubFontFileMissing,
             $"Sub-font '{subFontId}' in profile '{profileId.Value}' is not loaded.",
             subFontId);
+    }
+
+    private void InitializeExplicitTextFonts()
+    {
+        if (_options.ExplicitTextFontFiles.IsDefaultOrEmpty)
+        {
+            return;
+        }
+
+        foreach (var path in _options.ExplicitTextFontFiles)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+            {
+                continue;
+            }
+
+            var handle = TryLoadFromFile(path);
+            if (handle is null)
+            {
+                continue;
+            }
+
+            var style = handle.SkTypeface.FontStyle;
+            var isBold = style.Weight >= (int)SKFontStyleWeight.SemiBold;
+            var isItalic = style.Slant != SKFontStyleSlant.Upright;
+            var key = new TextFontCacheKey(handle.Identity.FamilyName.Trim(), isBold, isItalic);
+
+            _ownedHandles.Add(handle);
+            _explicitTextFonts[key] = handle;
+        }
     }
 
     private ImmutableArray<Diagnostic> InitializeProfiles()
@@ -441,6 +487,13 @@ public sealed class DefaultFontResolver : IFontResolver, ILoadedFontProvider, ID
                 return Result.Ok(existing);
             }
 
+            if (_explicitTextFonts.TryGetValue(key, out var explicitHandle))
+            {
+                var entry = new CachedTextFontEntry(explicitHandle, IsFallback: false, ImmutableArray<Diagnostic>.Empty);
+                _textFontCache[key] = entry;
+                return Result.Ok(entry);
+            }
+
             var skStyle = BuildFontStyle(isBold, isItalic);
             var exactHandle = TryLoadExactFamily(requestedFamily, skStyle);
             if (exactHandle is not null)
@@ -648,6 +701,7 @@ public sealed class DefaultFontResolver : IFontResolver, ILoadedFontProvider, ID
             handlesToDispose = [.. _ownedHandles];
             _ownedHandles.Clear();
             _subFontHandles.Clear();
+            _explicitTextFonts.Clear();
             _textFontCache.Clear();
             _profiles.Clear();
         }

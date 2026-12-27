@@ -19,4 +19,9 @@ public interface IProjectFileDialogService
         ProjectFileDialogRequest request,
         CancellationToken cancellationToken = default)
         => Task.FromResult<string?>(null);
+
+    Task<string?> PickExportPdfFileAsync(
+        ProjectFileDialogRequest request,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult<string?>(null);
 }

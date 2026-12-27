@@ -105,6 +105,10 @@
           "type": "boolean",
           "description": "True if the font may be subset-embedded in exported vector PDFs."
         },
+        "allowPdfOutlines": {
+          "type": "boolean",
+          "description": "True if separate authorization exists to convert glyphs to vector outlines in exported PDFs when embedding is disallowed."
+        },
         "attributionNotice": {
           "type": "string"
         },

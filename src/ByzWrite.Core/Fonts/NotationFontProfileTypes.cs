@@ -73,7 +73,8 @@ public sealed record LicensingMetadata
         bool allowPdfEmbedding,
         string? licenseUrl = null,
         string? attributionNotice = null,
-        string? notes = null)
+        string? notes = null,
+        bool allowPdfOutlines = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(licenseName);
 
@@ -81,6 +82,7 @@ public sealed record LicensingMetadata
         AllowRedistribution = allowRedistribution;
         AllowDocumentEmbedding = allowDocumentEmbedding;
         AllowPdfEmbedding = allowPdfEmbedding;
+        AllowPdfOutlines = allowPdfOutlines;
         LicenseUrl = string.IsNullOrWhiteSpace(licenseUrl) ? null : licenseUrl.Trim();
         AttributionNotice = string.IsNullOrWhiteSpace(attributionNotice) ? null : attributionNotice;
         Notes = string.IsNullOrWhiteSpace(notes) ? null : notes;
@@ -93,6 +95,8 @@ public sealed record LicensingMetadata
     public bool AllowDocumentEmbedding { get; init; }
 
     public bool AllowPdfEmbedding { get; init; }
+
+    public bool AllowPdfOutlines { get; init; }
 
     public string? LicenseUrl { get; init; }
 

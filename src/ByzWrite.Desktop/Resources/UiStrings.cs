@@ -189,6 +189,12 @@ public static class UiStrings
     public static string TocIncludePageNumbersLabel => Get(nameof(TocIncludePageNumbersLabel));
     public static string ApplyTocSettingsButton => Get(nameof(ApplyTocSettingsButton));
     public static string TocEntriesEmptyText => Get(nameof(TocEntriesEmptyText));
+    public static string DialogExportPdfTitle => Get(nameof(DialogExportPdfTitle));
+    public static string PdfExporterUnavailableMessage => Get(nameof(PdfExporterUnavailableMessage));
+    public static string ExportPdfInProgressMessage => Get(nameof(ExportPdfInProgressMessage));
+    public static string ExportPdfCancelButton => Get(nameof(ExportPdfCancelButton));
+    public static string ExportPdfCanceledMessage => Get(nameof(ExportPdfCanceledMessage));
+    public static string ExportPdfSuccessFormat => Get(nameof(ExportPdfSuccessFormat));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

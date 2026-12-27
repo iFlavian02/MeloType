@@ -121,4 +121,8 @@ public static class DiagnosticCodes
     public const string FontVersionOrHashMismatch = "FONT_VERSION_OR_HASH_MISMATCH";
     public const string ExportBlockedMissingFont = "EXPORT_BLOCKED_MISSING_FONT";
     public const string ExportBlockedMissingAsset = "EXPORT_BLOCKED_MISSING_ASSET";
+    public const string ExportBlockedForbiddenFont = "EXPORT_BLOCKED_FORBIDDEN_FONT";
+    public const string ExportCanceled = "EXPORT_CANCELED";
+    public const string ExportIoError = "EXPORT_IO_ERROR";
+    public const string ExportInvalidLayout = "EXPORT_INVALID_LAYOUT";
 }

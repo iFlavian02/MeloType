@@ -29,7 +29,12 @@ public sealed record FontIdentity(
     int AscenderUnits,
     int DescenderUnits,
     bool HasGpos,
-    bool HasGsub);
+    bool HasGsub,
+    ushort? Os2FsType = null)
+{
+    public bool IsPdfEmbeddingRestrictedByOs2
+        => Os2FsType is { } fs && (((fs & 0x000F) == 0x0002) || ((fs & 0x0200) != 0));
+}
 
 public sealed record ResolvedSubFont
 {

@@ -15,6 +15,7 @@ public static class FontBinaryInspector
     private const uint TagGsub = 0x47535542; // 'GSUB'
     private const uint TagName = 0x6E616D65; // 'name'
     private const uint TagHhea = 0x68686561; // 'hhea'
+    private const uint TagOs2 = 0x4F532F32; // 'OS/2'
 
     public static string ComputeSha256Hex(ReadOnlySpan<byte> fontBytes)
         => Convert.ToHexStringLower(SHA256.HashData(fontBytes));
@@ -45,6 +46,7 @@ public static class FontBinaryInspector
         var unitsPerEm = typeface.UnitsPerEm > 0 ? typeface.UnitsPerEm : 1000;
         var versionString = ReadNameId5Version(typeface);
         var (ascender, descender) = ReadHheaAscenderDescender(typeface, unitsPerEm);
+        var os2FsType = ReadOs2FsType(typeface);
 
         return new FontIdentity(
             FamilyName: typeface.FamilyName,
@@ -55,7 +57,19 @@ public static class FontBinaryInspector
             AscenderUnits: ascender,
             DescenderUnits: descender,
             HasGpos: hasGpos,
-            HasGsub: hasGsub);
+            HasGsub: hasGsub,
+            Os2FsType: os2FsType);
+    }
+
+    private static ushort? ReadOs2FsType(SKTypeface typeface)
+    {
+        var os2Data = typeface.GetTableData(TagOs2);
+        if (os2Data is not { Length: >= 10 })
+        {
+            return null;
+        }
+
+        return BinaryPrimitives.ReadUInt16BigEndian(os2Data.AsSpan(8, 2));
     }
 
     private static (int AscenderUnits, int DescenderUnits) ReadHheaAscenderDescender(

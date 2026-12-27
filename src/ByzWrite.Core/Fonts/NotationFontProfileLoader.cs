@@ -29,6 +29,7 @@ public static partial class NotationFontProfileLoader
         "allowRedistribution",
         "allowDocumentEmbedding",
         "allowPdfEmbedding",
+        "allowPdfOutlines",
         "attributionNotice",
         "notes",
     };
@@ -239,6 +240,7 @@ public static partial class NotationFontProfileLoader
         var allowRedistribution = ReadRequiredBool(elem, "allowRedistribution", diagnostics, sourceId);
         var allowDocumentEmbedding = ReadRequiredBool(elem, "allowDocumentEmbedding", diagnostics, sourceId);
         var allowPdfEmbedding = ReadRequiredBool(elem, "allowPdfEmbedding", diagnostics, sourceId);
+        var allowPdfOutlines = ReadOptionalBool(elem, "allowPdfOutlines", diagnostics, sourceId) ?? false;
         var licenseUrl = ReadOptionalString(elem, "licenseUrl", diagnostics, sourceId);
         var attributionNotice = ReadOptionalString(elem, "attributionNotice", diagnostics, sourceId);
         var notes = ReadOptionalString(elem, "notes", diagnostics, sourceId);
@@ -263,7 +265,8 @@ public static partial class NotationFontProfileLoader
             allowPdfEmbedding.Value,
             licenseUrl,
             attributionNotice,
-            notes);
+            notes,
+            allowPdfOutlines);
     }
 
     private static ImmutableArray<SubFontDescriptor>? ParseSubFonts(
@@ -1023,6 +1026,29 @@ public static partial class NotationFontProfileLoader
             diagnostics.Add(Diagnostic.Error(
                 DiagnosticCodes.FontProfileMissingRequiredField,
                 $"Missing or non-boolean required field '{propertyName}'.",
+                sourceId));
+            return null;
+        }
+
+        return prop.GetBoolean();
+    }
+
+    private static bool? ReadOptionalBool(
+        JsonElement obj,
+        string propertyName,
+        ImmutableArray<Diagnostic>.Builder diagnostics,
+        string? sourceId = null)
+    {
+        if (!obj.TryGetProperty(propertyName, out var prop) || prop.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        if (prop.ValueKind != JsonValueKind.True && prop.ValueKind != JsonValueKind.False)
+        {
+            diagnostics.Add(Diagnostic.Error(
+                DiagnosticCodes.FontProfileInvalidFieldValue,
+                $"Field '{propertyName}' must be a boolean.",
                 sourceId));
             return null;
         }

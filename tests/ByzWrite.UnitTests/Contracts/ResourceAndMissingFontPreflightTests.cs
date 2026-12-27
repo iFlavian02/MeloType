@@ -282,6 +282,186 @@ public sealed class ResourceAndMissingFontPreflightTests
         Assert.True(workspace.PackageAssets[0].Content.AsSpan().SequenceEqual(pngHeader.AsSpan()));
     }
 
+    [Fact]
+    public void LicensingMetadata_allowPdfOutlines_defaults_false_and_parses_explicit_true_independently()
+    {
+        const string omittedJson = """
+        {
+          "schemaVersion": "1.0.0",
+          "profileId": "test-outline-default",
+          "profileVersion": "1.0.0",
+          "displayName": "Test Outline Default",
+          "compositionStrategy": "GeometricAnchors",
+          "licensing": {
+            "licenseName": "Test License",
+            "allowRedistribution": true,
+            "allowDocumentEmbedding": true,
+            "allowPdfEmbedding": false
+          },
+          "subFonts": [
+            {
+              "subFontId": "main",
+              "fileName": "main.ttf",
+              "familyName": "Main",
+              "role": "PrimaryNotation",
+              "unitsPerEm": 1000,
+              "cmapMode": "Unicode"
+            }
+          ],
+          "metrics": {
+            "defaultFontSizePt": 18,
+            "defaultClusterGapEm": 0.2,
+            "lyricsBaselineOffsetEm": -0.3,
+            "isonBaselineOffsetEm": 0
+          },
+          "signs": {
+            "neume.ison": {
+              "defaultGlyph": { "subFontId": "main", "charCode": 65 },
+              "placementMode": "Advance"
+            }
+          }
+        }
+        """;
+
+        var omitted = NotationFontProfileLoader.LoadFromJson(omittedJson);
+        Assert.True(omitted.IsSuccess);
+        Assert.True(omitted.Value.Licensing.AllowRedistribution);
+        Assert.True(omitted.Value.Licensing.AllowDocumentEmbedding);
+        Assert.False(omitted.Value.Licensing.AllowPdfEmbedding);
+        Assert.False(omitted.Value.Licensing.AllowPdfOutlines);
+
+        var explicitTrueJson = omittedJson.Replace(
+            "\"allowPdfEmbedding\": false",
+            "\"allowPdfEmbedding\": false,\n    \"allowPdfOutlines\": true",
+            StringComparison.Ordinal);
+        var explicitTrue = NotationFontProfileLoader.LoadFromJson(explicitTrueJson);
+        Assert.True(explicitTrue.IsSuccess);
+        Assert.False(explicitTrue.Value.Licensing.AllowPdfEmbedding);
+        Assert.True(explicitTrue.Value.Licensing.AllowPdfOutlines);
+    }
+
+    [Fact]
+    public void ValidateForPdfExport_enforces_embed_outline_forbidden_os2_and_asset_rules()
+    {
+        var musicFontRef = new ResolvedFontRef("TestMusic", 18.0, SubFontId: "sub_main", FontVersion: "1.0.0");
+        var textFontRef = new ResolvedFontRef("TestText", 11.0, FontVersion: "1.0.0");
+        var layout = BuildMinimalLayout(musicFontRef, textFontRef);
+
+        // 1. Permitted embedding -> EmbedFont for both
+        var embedResolver = new PolicyFakeFontResolver(
+            allowPdfEmbedding: true,
+            allowPdfOutlines: false,
+            musicOs2FsType: 0x0000,
+            textOs2FsType: 0x0000);
+        var embedPreflight = new DocumentResourcePreflightService(embedResolver);
+        var embedResult = embedPreflight.ValidateForPdfExport(layout, new PdfExportOptions("out.pdf"));
+        Assert.True(embedResult.IsSuccess);
+        Assert.Equal(PdfFontExportPolicy.EmbedFont, embedResult.Value.GetPolicyForFont(musicFontRef));
+        Assert.Equal(PdfFontExportPolicy.EmbedFont, embedResult.Value.GetPolicyForFont(textFontRef));
+
+        // 2. Embedding disallowed, outlines separately authorized -> VectorOutlines for music, EmbedFont for text
+        var outlineResolver = new PolicyFakeFontResolver(
+            allowPdfEmbedding: false,
+            allowPdfOutlines: true,
+            musicOs2FsType: 0x0002,
+            textOs2FsType: 0x0000);
+        var outlinePreflight = new DocumentResourcePreflightService(outlineResolver);
+        var outlineResult = outlinePreflight.ValidateForPdfExport(layout, new PdfExportOptions("out.pdf"));
+        Assert.True(outlineResult.IsSuccess);
+        Assert.Equal(PdfFontExportPolicy.VectorOutlines, outlineResult.Value.GetPolicyForFont(musicFontRef));
+        Assert.Equal(PdfFontExportPolicy.EmbedFont, outlineResult.Value.GetPolicyForFont(textFontRef));
+
+        // 3. Embedding disallowed, no outline authorization -> EXPORT_BLOCKED_FORBIDDEN_FONT naming profile
+        var forbiddenResolver = new PolicyFakeFontResolver(
+            allowPdfEmbedding: false,
+            allowPdfOutlines: false,
+            musicOs2FsType: 0x0000,
+            textOs2FsType: 0x0000);
+        var forbiddenResult = new DocumentResourcePreflightService(forbiddenResolver)
+            .ValidateForPdfExport(layout, new PdfExportOptions("out.pdf"));
+        Assert.True(forbiddenResult.IsFailure);
+        Assert.Equal(DiagnosticCodes.ExportBlockedForbiddenFont, forbiddenResult.Error.Code);
+        Assert.Contains("policy-music", forbiddenResult.Error.Message, StringComparison.Ordinal);
+
+        // 4. OS/2 fsType 0x0002 (Restricted License) and 0x0200 (Bitmap embedding only) block without outlines
+        foreach (ushort restrictedFs in new ushort[] { 0x0002, 0x0200 })
+        {
+            var os2Music = new PolicyFakeFontResolver(true, false, musicOs2FsType: restrictedFs, textOs2FsType: 0x0000);
+            var os2MusicRes = new DocumentResourcePreflightService(os2Music)
+                .ValidateForPdfExport(layout, new PdfExportOptions("out.pdf"));
+            Assert.True(os2MusicRes.IsFailure);
+            Assert.Equal(DiagnosticCodes.ExportBlockedForbiddenFont, os2MusicRes.Error.Code);
+            Assert.Contains("policy-music", os2MusicRes.Error.Message, StringComparison.Ordinal);
+
+            var os2Text = new PolicyFakeFontResolver(true, false, musicOs2FsType: 0x0000, textOs2FsType: restrictedFs);
+            var os2TextRes = new DocumentResourcePreflightService(os2Text)
+                .ValidateForPdfExport(layout, new PdfExportOptions("out.pdf"));
+            Assert.True(os2TextRes.IsFailure);
+            Assert.Equal(DiagnosticCodes.ExportBlockedForbiddenFont, os2TextRes.Error.Code);
+            Assert.Contains("TestText", os2TextRes.Error.Message, StringComparison.Ordinal);
+        }
+
+        // 5. EmbedPermittedFonts = false without outlines -> forbidden
+        var disabledEmbedRes = embedPreflight.ValidateForPdfExport(
+            layout,
+            new PdfExportOptions("out.pdf", embedPermittedFonts: false, allowAuthorizedOutlines: false));
+        Assert.True(disabledEmbedRes.IsFailure);
+        Assert.Equal(DiagnosticCodes.ExportBlockedForbiddenFont, disabledEmbedRes.Error.Code);
+
+        // 6. Missing layout image asset -> EXPORT_BLOCKED_MISSING_ASSET
+        var assetId = new AssetId("ast_missing_01");
+        var layoutWithImage = new LayoutSnapshot(
+            layout.Revision,
+            layout.FontProfileVersions,
+            [
+                layout.Pages[0] with
+                {
+                    Images = [new DisplayImageCommand(DisplayImageKind.DecorationBlock, BlockId.New(), assetId, new RectPt(10, 10, 40, 20))],
+                },
+            ],
+            layout.HitTestIndex);
+        var missingAssetRes = embedPreflight.ValidateForPdfExport(layoutWithImage, new PdfExportOptions("out.pdf"));
+        Assert.True(missingAssetRes.IsFailure);
+        Assert.Equal(DiagnosticCodes.ExportBlockedMissingAsset, missingAssetRes.Error.Code);
+
+        // 7. Corrupt payload hash mismatch -> EXPORT_BLOCKED_MISSING_ASSET
+        var payload = ProjectAssetPayload.Create(assetId, "assets/ast_missing_01.png", "image/png", [1, 2, 3, 4]);
+        var tamperedPayload = payload with { Content = ImmutableArray.Create<byte>(9, 9, 9, 9) };
+        var tamperedAssetRes = embedPreflight.ValidateForPdfExport(
+            layoutWithImage,
+            new PdfExportOptions("out.pdf", assets: [tamperedPayload]));
+        Assert.True(tamperedAssetRes.IsFailure);
+        Assert.Equal(DiagnosticCodes.ExportBlockedMissingAsset, tamperedAssetRes.Error.Code);
+    }
+
+    private static LayoutSnapshot BuildMinimalLayout(ResolvedFontRef musicFont, ResolvedFontRef textFont)
+    {
+        var blockId = BlockId.New();
+        var runMusic = new DisplayGlyphRun(
+            blockId,
+            InlineId.New(),
+            musicFont,
+            "#1A1A1A",
+            new PointPt(40, 80),
+            [new DisplayGlyph(1, new PointPt(40, 80), 10.0)],
+            new RectPt(40, 60, 10, 20));
+        var runText = new DisplayGlyphRun(
+            blockId,
+            InlineId.New(),
+            textFont,
+            "#1A1A1A",
+            new PointPt(60, 80),
+            [new DisplayGlyph(2, new PointPt(60, 80), 8.0)],
+            new RectPt(60, 65, 8, 15));
+        var line = new LineLayout(0, new RectPt(40, 60, 28, 20), 80.0, [runMusic, runText], blockId);
+        var page = new PageLayout(0, new SizePt(595.28, 841.89), [line], new RectPt(40, 40, 515.28, 761.89));
+        return new LayoutSnapshot(
+            new DocumentRevision(1),
+            ImmutableDictionary<FontProfileId, string>.Empty,
+            [page],
+            new HitTestIndex(ImmutableArray<HitTestTarget>.Empty));
+    }
+
     private static BookDocument CreateDocumentWithTextAndImage(
         out ProjectAssetPayload payload,
         out AssetReference assetRef)
@@ -383,5 +563,75 @@ public sealed class ResourceAndMissingFontPreflightTests
                 new FontIdentity(effectiveFamily, "1.0", textSha, null, 2048, 1800, -400, true, true),
                 isFallback: textFallback));
         }
+    }
+
+    private sealed class PolicyFakeFontResolver(
+        bool allowPdfEmbedding,
+        bool allowPdfOutlines,
+        ushort musicOs2FsType,
+        ushort textOs2FsType) : IFontResolver
+    {
+        private static readonly FontProfileId ProfileId = new("policy-music");
+        private static readonly string FakeSha = new('a', 64);
+
+        public ImmutableArray<Diagnostic> LoadDiagnostics => ImmutableArray<Diagnostic>.Empty;
+
+        public ImmutableArray<NotationFontPickerEntry> GetAvailableMusicFontProfiles()
+            => [new NotationFontPickerEntry(ProfileId, "Policy Music", "1.0.0", CompositionStrategy.GeometricAnchors, isComplete: true)];
+
+        public Result<NotationFontPickerEntry, Diagnostic> ValidateMusicFontCandidate(string candidateIdOrFamilyName)
+            => Result.Fail<NotationFontPickerEntry>(DiagnosticCodes.FontMusicFontIncompatible, "Not used");
+
+        public ResolvedNotationProfile ResolveNotationProfile(FontProfileId profileId)
+        {
+            if (profileId != ProfileId)
+            {
+                return new ResolvedNotationProfile(profileId, null, true, NotationFallbackMode.DiagnosticPlaceholder, null);
+            }
+
+            var sub = new SubFontDescriptor(
+                "sub_main",
+                "TestMusic.ttf",
+                "TestMusic",
+                SubFontRole.PrimaryNotation,
+                1000,
+                CmapMode.Unicode,
+                sha256: FakeSha);
+            var profile = new NotationFontProfile(
+                ContractVersions.NotationFontProfileSchemaVersion,
+                ProfileId,
+                "1.0.0",
+                "Policy Music",
+                CompositionStrategy.GeometricAnchors,
+                new LicensingMetadata(
+                    "Fixture",
+                    allowRedistribution: true,
+                    allowDocumentEmbedding: true,
+                    allowPdfEmbedding: allowPdfEmbedding,
+                    allowPdfOutlines: allowPdfOutlines),
+                [sub],
+                new ProfileMetrics(18.0, 0.2, -0.3, 0.0),
+                [new SignMapping(new SignId("neume.ison"), new GlyphRef("sub_main", charCode: 65), PlacementMode.Advance)]);
+            var identity = new FontIdentity("TestMusic", "1.0.0", FakeSha, null, 1000, 800, -200, false, false, musicOs2FsType);
+            return new ResolvedNotationProfile(
+                ProfileId,
+                profile,
+                isFallback: false,
+                fallbackMode: NotationFallbackMode.None,
+                effectiveCompositionStrategy: CompositionStrategy.GeometricAnchors,
+                subFonts: [new ResolvedSubFont(sub, isLoaded: true, HashVerificationStatus.Verified, identity)]);
+        }
+
+        public Result<ResolvedTextFont, Diagnostic> ResolveTextFont(
+            string fontFamily,
+            double fontSizePt,
+            bool isBold = false,
+            bool isItalic = false,
+            string? language = null)
+            => Result.Ok(new ResolvedTextFont(
+                fontFamily,
+                new ResolvedFontRef(fontFamily, fontSizePt, isBold, isItalic, FontVersion: "1.0.0"),
+                new FontIdentity(fontFamily, "1.0.0", FakeSha, null, 1000, 800, -200, true, true, textOs2FsType),
+                isFallback: false));
     }
 }

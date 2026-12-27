@@ -23,6 +23,12 @@ public sealed class AvaloniaProjectFileDialogService : IProjectFileDialogService
         MimeTypes = ["image/png", "image/jpeg", "image/webp", "image/bmp", "image/gif"],
     };
 
+    private static readonly FilePickerFileType PdfFileType = new("PDF Document")
+    {
+        Patterns = ["*.pdf"],
+        MimeTypes = ["application/pdf"],
+    };
+
     private TopLevel? _attachedTopLevel;
 
     public void AttachTopLevel(TopLevel topLevel)
@@ -135,6 +141,44 @@ public sealed class AvaloniaProjectFileDialogService : IProjectFileDialogService
         }
 
         return files[0].TryGetLocalPath();
+    }
+
+    public async Task<string?> PickExportPdfFileAsync(
+        ProjectFileDialogRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var storageProvider = ResolveStorageProvider();
+        if (storageProvider is null || !storageProvider.CanSave)
+        {
+            return null;
+        }
+
+        var startLocation = await TryResolveFolderAsync(storageProvider, request.InitialDirectory).ConfigureAwait(true);
+        var file = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = request.Title,
+            DefaultExtension = "pdf",
+            ShowOverwritePrompt = true,
+            FileTypeChoices = [PdfFileType],
+            SuggestedFileName = request.SuggestedFileName,
+            SuggestedStartLocation = startLocation,
+        }).ConfigureAwait(true);
+
+        var path = file?.TryGetLocalPath();
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return null;
+        }
+
+        if (!path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            path += ".pdf";
+        }
+
+        return path;
     }
 
     private IStorageProvider? ResolveStorageProvider()

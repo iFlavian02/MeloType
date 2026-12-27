@@ -29,6 +29,8 @@ public sealed record FontResolverOptions
 
     public ImmutableArray<string> AdditionalFontSearchDirectories { get; init; } = ImmutableArray<string>.Empty;
 
+    public ImmutableArray<string> ExplicitTextFontFiles { get; init; } = ImmutableArray<string>.Empty;
+
     public static FontResolverOptions CreateDefault()
     {
         var baseDir = AppContext.BaseDirectory;

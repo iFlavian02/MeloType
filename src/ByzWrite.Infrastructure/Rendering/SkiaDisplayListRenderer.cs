@@ -1,3 +1,4 @@
+using ByzWrite.Core.Contracts;
 using ByzWrite.Core.Documents;
 using ByzWrite.Core.Results;
 using ByzWrite.Core.Validation;
@@ -19,7 +20,8 @@ public sealed record PageRenderOptions(
     string PageBorderColorHex = "#CBD5E1",
     double PageBorderThicknessPt = 0.75,
     bool DrawContentMarginGuide = false,
-    bool DrawBaselineGuides = false);
+    bool DrawBaselineGuides = false,
+    bool FailOnMissingImage = false);
 
 /// <summary>
 /// Unified Skia renderer that draws pre-shaped <see cref="LineLayout"/> display lists
@@ -39,10 +41,14 @@ public sealed class SkiaDisplayListRenderer
     public Result<Unit, Diagnostic> DrawLine(
         SKCanvas canvas,
         LineLayout line,
-        LineRenderOptions? options = null)
+        LineRenderOptions? options = null,
+        Func<ResolvedFontRef, PdfFontExportPolicy>? fontPolicyResolver = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(line);
+
+        cancellationToken.ThrowIfCancellationRequested();
 
         var opts = options ?? new LineRenderOptions();
 
@@ -76,9 +82,23 @@ public sealed class SkiaDisplayListRenderer
 
         foreach (var run in line.GlyphRuns)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             if (run.Glyphs.IsEmpty)
             {
                 continue;
+            }
+
+            var policy = fontPolicyResolver?.Invoke(run.Font) ?? PdfFontExportPolicy.EmbedFont;
+            if (policy == PdfFontExportPolicy.Forbidden)
+            {
+                var identifier = string.IsNullOrWhiteSpace(run.Font.SubFontId)
+                    ? run.Font.FontFamily
+                    : $"{run.Font.SubFontId} ({run.Font.FontFamily})";
+                return Result.Fail<Unit>(
+                    DiagnosticCodes.ExportBlockedForbiddenFont,
+                    $"Font '{identifier}' is forbidden from PDF embedding and outlines are not authorized.",
+                    identifier);
             }
 
             var handleResult = _fontProvider.ResolveLoadedFont(run.Font);
@@ -95,6 +115,22 @@ public sealed class SkiaDisplayListRenderer
                 Subpixel = true,
                 Edging = SKFontEdging.Antialias,
             };
+
+            if (policy == PdfFontExportPolicy.VectorOutlines)
+            {
+                for (var i = 0; i < run.Glyphs.Length; i++)
+                {
+                    var g = run.Glyphs[i];
+                    using var glyphPath = skFont.GetGlyphPath((ushort)g.GlyphId);
+                    if (glyphPath is not null && !glyphPath.IsEmpty)
+                    {
+                        glyphPath.Offset((float)g.PositionPt.X, (float)g.PositionPt.Y);
+                        canvas.DrawPath(glyphPath, textPaint);
+                    }
+                }
+
+                continue;
+            }
 
             var glyphIds = new ushort[run.Glyphs.Length];
             var positions = new SKPoint[run.Glyphs.Length];
@@ -179,10 +215,14 @@ public sealed class SkiaDisplayListRenderer
         SKCanvas canvas,
         PageLayout page,
         PageRenderOptions? options = null,
-        Func<AssetId, SKImage?>? imageResolver = null)
+        Func<AssetId, SKImage?>? imageResolver = null,
+        Func<ResolvedFontRef, PdfFontExportPolicy>? fontPolicyResolver = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(page);
+
+        cancellationToken.ThrowIfCancellationRequested();
 
         var opts = options ?? new PageRenderOptions();
         var pageRect = SKRect.Create(
@@ -240,6 +280,8 @@ public sealed class SkiaDisplayListRenderer
 
             for (var i = 0; i < page.Images.Length; i++)
             {
+                cancellationToken.ThrowIfCancellationRequested();
+
                 var img = page.Images[i];
                 var destRect = SKRect.Create(
                     (float)img.BoundsPt.X,
@@ -251,6 +293,13 @@ public sealed class SkiaDisplayListRenderer
                 if (skImage is not null)
                 {
                     canvas.DrawImage(skImage, destRect, sampling);
+                }
+                else if (opts.FailOnMissingImage)
+                {
+                    return Result.Fail<Unit>(
+                        DiagnosticCodes.ExportBlockedMissingAsset,
+                        $"Required image asset '{img.AssetId.Value}' could not be resolved for rendering.",
+                        img.AssetId.Value);
                 }
                 else
                 {
@@ -266,7 +315,9 @@ public sealed class SkiaDisplayListRenderer
 
         for (var i = 0; i < page.Lines.Length; i++)
         {
-            var drawResult = DrawLine(canvas, page.Lines[i], lineOptions);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var drawResult = DrawLine(canvas, page.Lines[i], lineOptions, fontPolicyResolver, cancellationToken);
             if (drawResult.IsFailure)
             {
                 return Result.Fail<Unit>(drawResult.Error);
@@ -278,7 +329,9 @@ public sealed class SkiaDisplayListRenderer
             var furnitureOptions = new LineRenderOptions(ClearBackground: false, DrawBaselineGuide: false);
             for (var i = 0; i < page.Furniture.Length; i++)
             {
-                var drawResult = DrawLine(canvas, page.Furniture[i].Line, furnitureOptions);
+                cancellationToken.ThrowIfCancellationRequested();
+
+                var drawResult = DrawLine(canvas, page.Furniture[i].Line, furnitureOptions, fontPolicyResolver, cancellationToken);
                 if (drawResult.IsFailure)
                 {
                     return Result.Fail<Unit>(drawResult.Error);

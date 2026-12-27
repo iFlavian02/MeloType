@@ -40,9 +40,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private readonly AutosaveOptions _autosaveOptions;
     private readonly IDocumentResourcePreflightService? _resourcePreflightService;
     private readonly IImageAssetLoader? _imageAssetLoader;
+    private readonly ILayoutEngine? _pagedLayoutEngine;
+    private readonly IPdfExporter? _pdfExporter;
     private readonly PagedLayoutCoordinator? _pagedLayoutCoordinator;
     private readonly SynchronizationContext? _uiSyncContext;
     private ProjectDocumentWorkspace? _workspace;
+    private CancellationTokenSource? _pdfExportCts;
     private string? _pendingLegacyMigrationPath;
     private bool _feedbackOwnedByPagedLayout;
     private bool _syncingMode;
@@ -64,7 +67,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         IImageAssetLoader? imageAssetLoader = null,
         ILayoutEngine? pagedLayoutEngine = null,
         IPagedSurfacePainter? pagedSurfacePainter = null,
-        IUiThreadDispatcher? uiDispatcher = null)
+        IUiThreadDispatcher? uiDispatcher = null,
+        IPdfExporter? pdfExporter = null)
     {
         ArgumentNullException.ThrowIfNull(shellController);
         ArgumentNullException.ThrowIfNull(backendRegistry);
@@ -84,6 +88,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _autosaveOptions = autosaveOptions ?? new AutosaveOptions();
         _resourcePreflightService = resourcePreflightService;
         _imageAssetLoader = imageAssetLoader;
+        _pagedLayoutEngine = pagedLayoutEngine;
+        _pdfExporter = pdfExporter;
         _uiSyncContext = SynchronizationContext.Current;
 
         if (pagedLayoutEngine is not null)
@@ -184,6 +190,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial bool IsPagedLayoutInProgress { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsPdfExportInProgress { get; private set; }
 
     [ObservableProperty]
     public partial Diagnostic? LastPagedLayoutError { get; private set; }
@@ -975,9 +984,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand]
-    private void ExportPdf()
+    private void CancelPdfExport()
     {
-        if (_workspace is null)
+        _pdfExportCts?.Cancel();
+    }
+
+    [RelayCommand]
+    private async Task ExportPdfAsync()
+    {
+        if (_workspace is null || IsPdfExportInProgress)
         {
             return;
         }
@@ -988,21 +1003,131 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        // Run resource preflight synchronously before any await so missing/fallback/mismatched
+        // fonts and assets block immediately without prompting or touching the filesystem.
         RefreshResourceReport();
 
-        var doc = _workspace.Session.CurrentSnapshot.Document;
-        var preflightResult = _resourcePreflightService.ValidateForIdenticalExport(
-            doc,
-            _workspace.PackageAssets,
-            _workspace.LastManifest);
+        var workspace = _workspace;
+        var snapshot = workspace.Session.CurrentSnapshot;
+        var doc = snapshot.Document;
+        var assets = workspace.PackageAssets;
+        var manifest = workspace.LastManifest;
 
+        var preflightResult = _resourcePreflightService.ValidateForIdenticalExport(doc, assets, manifest);
         if (preflightResult.IsFailure)
         {
             SetFeedback(preflightResult.Error);
             return;
         }
 
-        SetInfoFeedback(UiStrings.ExportPdfPreflightPassedNotice);
+        if (_pdfExporter is null)
+        {
+            SetFeedback(Diagnostic.Error("APP_NO_PDF_EXPORTER", UiStrings.PdfExporterUnavailableMessage));
+            return;
+        }
+
+        if (_fileDialogService is null)
+        {
+            SetFeedback(Diagnostic.Error("APP_NO_FILE_DIALOG", UiStrings.ProjectDialogUnavailableMessage));
+            return;
+        }
+
+        var initialDirectory = string.IsNullOrWhiteSpace(workspace.CurrentFilePath)
+            ? null
+            : Path.GetDirectoryName(workspace.CurrentFilePath);
+        var baseName = !string.IsNullOrWhiteSpace(workspace.CurrentFilePath)
+            ? Path.GetFileNameWithoutExtension(workspace.CurrentFilePath)
+            : Path.GetFileNameWithoutExtension(BuildSuggestedFileName(doc.Metadata.Title));
+        var suggestedName = $"{(string.IsNullOrWhiteSpace(baseName) ? "document" : baseName)}.pdf";
+
+        var selectedPath = await _fileDialogService.PickExportPdfFileAsync(
+            new ProjectFileDialogRequest(
+                UiStrings.DialogExportPdfTitle,
+                SuggestedFileName: suggestedName,
+                InitialDirectory: initialDirectory));
+
+        if (string.IsNullOrWhiteSpace(selectedPath) || _disposed || !ReferenceEquals(_workspace, workspace))
+        {
+            return;
+        }
+
+        var cts = new CancellationTokenSource();
+        _pdfExportCts = cts;
+        IsPdfExportInProgress = true;
+
+        try
+        {
+            var canReuseActiveLayout = ActivePagedLayout is { } activeLayout &&
+                activeLayout.Revision == snapshot.Revision &&
+                !IsPagedLayoutInProgress &&
+                ActiveSession?.ActiveVisualDrag is null;
+
+            LayoutSnapshot finalLayout;
+            if (canReuseActiveLayout)
+            {
+                finalLayout = ActivePagedLayout!;
+            }
+            else if (_pagedLayoutEngine is not null)
+            {
+                var layoutResult = await _pagedLayoutEngine.LayoutAsync(
+                    snapshot,
+                    doc.PageSettings,
+                    changeSet: null,
+                    cts.Token);
+
+                if (layoutResult.IsFailure)
+                {
+                    SetFeedback(layoutResult.Error);
+                    return;
+                }
+
+                finalLayout = layoutResult.Value;
+            }
+            else
+            {
+                SetFeedback(Diagnostic.Error(
+                    DiagnosticCodes.ExportInvalidLayout,
+                    "No layout engine is configured to prepare pages for PDF export."));
+                return;
+            }
+
+            var exportOptions = new PdfExportOptions(
+                outputPath: selectedPath,
+                embedPermittedFonts: true,
+                title: doc.Metadata.Title,
+                author: doc.Metadata.Author,
+                requireIdenticalFonts: true,
+                allowAuthorizedOutlines: true,
+                document: doc,
+                assets: assets,
+                manifest: manifest);
+
+            var exportResult = await _pdfExporter.ExportAsync(finalLayout, exportOptions, cts.Token);
+            if (exportResult.IsFailure)
+            {
+                SetFeedback(exportResult.Error);
+                return;
+            }
+
+            var successMessage = UiStrings.ExportPdfSuccessFormat
+                .Replace("{0}", Path.GetFileName(selectedPath), StringComparison.Ordinal)
+                .Replace("{1}", finalLayout.Pages.Length.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+            SetInfoFeedback(successMessage);
+        }
+        catch (OperationCanceledException)
+        {
+            SetFeedback(Diagnostic.Warning(DiagnosticCodes.ExportCanceled, UiStrings.ExportPdfCanceledMessage));
+        }
+        finally
+        {
+            if (ReferenceEquals(_pdfExportCts, cts))
+            {
+                _pdfExportCts = null;
+            }
+
+            cts.Dispose();
+            IsPdfExportInProgress = false;
+        }
     }
 
     [RelayCommand]
@@ -2483,6 +2608,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     private void DetachActiveSession()
     {
+        CancelAndDisposePdfExport();
         _pagedLayoutCoordinator?.DetachSession();
         PagedSurfacePainter?.SetPackageAssets(ImmutableArray<ProjectAssetPayload>.Empty);
         ActivePagedLayout = null;
@@ -2554,6 +2680,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         _disposed = true;
+        CancelAndDisposePdfExport();
         _shellController.StateChanged -= OnShellStateChanged;
         DetachActiveSession();
 
@@ -2566,5 +2693,18 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
 
         _ = _logger;
+    }
+
+    private void CancelAndDisposePdfExport()
+    {
+        var cts = _pdfExportCts;
+        if (cts is null)
+        {
+            return;
+        }
+
+        _pdfExportCts = null;
+        cts.Cancel();
+        IsPdfExportInProgress = false;
     }
 }

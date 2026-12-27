@@ -51,6 +51,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<ILayoutEngine>(static sp => sp.GetRequiredService<DocumentLayoutEngine>());
         services.AddSingleton<SkiaDisplayListRenderer>();
         services.AddSingleton<SkiaPagePictureCache>(static sp => new SkiaPagePictureCache(sp.GetRequiredService<SkiaDisplayListRenderer>()));
+        services.AddSingleton<SkiaPdfExporter>();
+        services.AddSingleton<IPdfExporter>(static sp => sp.GetRequiredService<SkiaPdfExporter>());
         services.AddSingleton<IPdfRuntimeService, SkiaPdfRuntimeService>();
         services.AddSingleton<IAudioBackendService, SoundFlowAudioBackendService>();
         services.AddSingleton<IRecognitionBackendService, DefaultRecognitionBackendService>();

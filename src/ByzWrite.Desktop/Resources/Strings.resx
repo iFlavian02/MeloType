@@ -547,4 +547,22 @@
   <data name="TocEntriesEmptyText" xml:space="preserve">
     <value>No headings included yet.</value>
   </data>
+  <data name="DialogExportPdfTitle" xml:space="preserve">
+    <value>Export PDF</value>
+  </data>
+  <data name="PdfExporterUnavailableMessage" xml:space="preserve">
+    <value>PDF exporter service is not configured.</value>
+  </data>
+  <data name="ExportPdfInProgressMessage" xml:space="preserve">
+    <value>Exporting vector PDF...</value>
+  </data>
+  <data name="ExportPdfCancelButton" xml:space="preserve">
+    <value>Cancel Export</value>
+  </data>
+  <data name="ExportPdfCanceledMessage" xml:space="preserve">
+    <value>PDF export was canceled. Existing files were left untouched.</value>
+  </data>
+  <data name="ExportPdfSuccessFormat" xml:space="preserve">
+    <value>Exported {1} page(s) to {0}.</value>
+  </data>
 </root>

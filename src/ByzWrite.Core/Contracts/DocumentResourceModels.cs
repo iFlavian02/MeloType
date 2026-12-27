@@ -108,7 +108,7 @@ public static class DocumentFontReferenceCollector
                 {
                     case TextRun textRun:
                     {
-                        var style = styles.FindTextStyle(textRun.TextStyleId) ?? defaultTextStyle;
+                        var style = styles.ResolveTextStyle(textRun.TextStyleId) ?? defaultTextStyle;
                         AddStyle(style);
                         break;
                     }
@@ -118,13 +118,13 @@ public static class DocumentFontReferenceCollector
                             ? styles.FindMusicStyle(msid) ?? defaultMusicStyle
                             : defaultMusicStyle;
                         var lyricsStyle = cluster.Lyrics.TextStyleId is { } lsid
-                            ? styles.FindTextStyle(lsid)
+                            ? styles.ResolveTextStyle(lsid)
                             : null;
                         lyricsStyle ??= musicStyle?.LyricsTextStyleId is { } mlsid
-                            ? styles.FindTextStyle(mlsid)
+                            ? styles.ResolveTextStyle(mlsid)
                             : null;
                         lyricsStyle ??= defaultMusicStyle?.LyricsTextStyleId is { } dmlsid
-                            ? styles.FindTextStyle(dmlsid)
+                            ? styles.ResolveTextStyle(dmlsid)
                             : null;
                         lyricsStyle ??= defaultTextStyle;
 
@@ -339,6 +339,14 @@ public enum ResourceAvailabilityStatus
     HashMismatch = 3,
 }
 
+public enum PdfFontExportPolicy
+{
+    Unknown = 0,
+    EmbedFont = 1,
+    VectorOutlines = 2,
+    Forbidden = 3,
+}
+
 public sealed record FontAvailabilityItem(
     bool IsMusicFont,
     string Identifier,
@@ -350,7 +358,8 @@ public sealed record FontAvailabilityItem(
     ResourceAvailabilityStatus Status,
     Diagnostic? Diagnostic = null,
     bool IsBold = false,
-    bool IsItalic = false);
+    bool IsItalic = false,
+    PdfFontExportPolicy PdfExportPolicy = PdfFontExportPolicy.Unknown);
 
 public sealed record ImageAssetAvailabilityItem(
     AssetId AssetId,
@@ -386,6 +395,9 @@ public sealed record DocumentResourceReport
 
     public bool HasMissingAssets
         => Assets.Any(static a => a.Status != ResourceAvailabilityStatus.Available);
+
+    public bool HasForbiddenPdfFonts
+        => Fonts.Any(static f => f.PdfExportPolicy == PdfFontExportPolicy.Forbidden);
 
     public bool HasWarnings
         => HasMissingFonts || HasFontHashOrVersionMismatch || HasMissingAssets || !Diagnostics.IsEmpty;

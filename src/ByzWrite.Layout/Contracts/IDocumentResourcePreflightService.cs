@@ -20,4 +20,8 @@ public interface IDocumentResourcePreflightService
         BookDocument document,
         ImmutableArray<ProjectAssetPayload> assets = default,
         ProjectManifest? manifest = null);
+
+    Result<PdfExportPreflightResult, Diagnostic> ValidateForPdfExport(
+        LayoutSnapshot layout,
+        PdfExportOptions options);
 }
