@@ -14,6 +14,7 @@ using ByzWrite.Desktop.Controls;
 using ByzWrite.Desktop.Resources;
 using ByzWrite.Desktop.Services;
 using ByzWrite.Layout.Contracts;
+using ByzWrite.Layout.HitTesting;
 using ByzWrite.Layout.Lines;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -50,6 +51,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private string? _pendingLegacyMigrationPath;
     private bool _feedbackOwnedByPagedLayout;
     private bool _syncingMode;
+    private bool _syncingZoom;
+    private bool _refreshingStyleSelections;
     private bool _disposed;
 
     public MainViewModel(
@@ -109,6 +112,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _shellController.StateChanged += OnShellStateChanged;
         ApplyShellState(_shellController.CurrentState);
         RegisteredBackends = _backendRegistry.GetAllBackends();
+        InitializeMusicFontOptions();
     }
 
     public ImmutableArray<BackendRuntimeInfo> RegisteredBackends { get; }
@@ -203,6 +207,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial double ZoomFactor { get; set; } = 1.0;
 
+    [ObservableProperty]
+    public partial double ZoomPercent { get; set; } = 100.0;
+
+    [ObservableProperty]
+    public partial string ZoomPercentLabel { get; private set; } = "100%";
+
     partial void OnZoomFactorChanged(double value)
     {
         if (!double.IsFinite(value) || value <= 0.0)
@@ -215,6 +225,52 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         if (Math.Abs(clamped - value) > 1e-9)
         {
             ZoomFactor = clamped;
+            return;
+        }
+
+        if (!_syncingZoom)
+        {
+            _syncingZoom = true;
+            try
+            {
+                var pct = Math.Round(clamped * 100.0);
+                ZoomPercent = Math.Clamp(pct, 70.0, 140.0);
+                ZoomPercentLabel = $"{pct.ToString(CultureInfo.InvariantCulture)}%";
+            }
+            finally
+            {
+                _syncingZoom = false;
+            }
+        }
+    }
+
+    partial void OnZoomPercentChanged(double value)
+    {
+        if (!double.IsFinite(value))
+        {
+            ZoomPercent = 100.0;
+            return;
+        }
+
+        var clamped = Math.Clamp(Math.Round(value), 70.0, 140.0);
+        if (Math.Abs(clamped - value) > 1e-9)
+        {
+            ZoomPercent = clamped;
+            return;
+        }
+
+        if (!_syncingZoom)
+        {
+            _syncingZoom = true;
+            try
+            {
+                ZoomFactor = Math.Round(clamped / 100.0, 2);
+                ZoomPercentLabel = $"{clamped.ToString(CultureInfo.InvariantCulture)}%";
+            }
+            finally
+            {
+                _syncingZoom = false;
+            }
         }
     }
 
@@ -225,7 +281,706 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private void ZoomOut() => ZoomFactor = Math.Clamp(Math.Round(ZoomFactor - 0.25, 2), 0.25, 4.0);
 
     [RelayCommand]
+    private void ZoomStepIn() => ZoomFactor = Math.Clamp(Math.Round(ZoomFactor + 0.10, 2), 0.70, 1.40);
+
+    [RelayCommand]
+    private void ZoomStepOut() => ZoomFactor = Math.Clamp(Math.Round(ZoomFactor - 0.10, 2), 0.70, 1.40);
+
+    [RelayCommand]
     private void ResetZoom() => ZoomFactor = 1.0;
+
+    // --- Ribbon, View Mode, Status Bar & Command Search ---
+
+    [ObservableProperty]
+    public partial RibbonTab ActiveRibbonTab { get; set; } = RibbonTab.NeumeEditing;
+
+    [ObservableProperty]
+    public partial bool IsNeumeEditingTab { get; private set; } = true;
+
+    [ObservableProperty]
+    public partial bool IsTextFormattingTab { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsPageLayoutTab { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsPlaybackTab { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsAiTranscribeTab { get; private set; }
+
+    partial void OnActiveRibbonTabChanged(RibbonTab value)
+    {
+        IsNeumeEditingTab = value == RibbonTab.NeumeEditing;
+        IsTextFormattingTab = value == RibbonTab.TextFormatting;
+        IsPageLayoutTab = value == RibbonTab.PageLayout;
+        IsPlaybackTab = value == RibbonTab.Playback;
+        IsAiTranscribeTab = value == RibbonTab.AiTranscribe;
+    }
+
+    [RelayCommand]
+    private void SelectRibbonTab(RibbonTab tab) => ActiveRibbonTab = tab;
+
+    [ObservableProperty]
+    public partial bool IsReadView { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsSinglePageView { get; private set; } = true;
+
+    [ObservableProperty]
+    public partial bool IsRibbonVisible { get; private set; } = true;
+
+    [ObservableProperty]
+    public partial bool IsRulerVisible { get; private set; } = true;
+
+    [ObservableProperty]
+    public partial bool IsSidePanelDisplayed { get; private set; } = true;
+
+    [RelayCommand]
+    private void SetSinglePageView()
+    {
+        IsReadView = false;
+        UpdateChromeVisibility();
+    }
+
+    [RelayCommand]
+    private void SetReadView()
+    {
+        IsReadView = true;
+        UpdateChromeVisibility();
+    }
+
+    private void UpdateChromeVisibility()
+    {
+        IsSinglePageView = !IsReadView;
+        IsRibbonVisible = !IsReadView;
+        IsRulerVisible = !IsReadView;
+        IsSidePanelDisplayed = IsSidePanelOpen && !IsReadView;
+    }
+
+    [ObservableProperty]
+    public partial string PageStatusText { get; private set; } = "Page 1 of 1";
+
+    [ObservableProperty]
+    public partial string SectionStatusText { get; private set; } = UiStrings.StatusDefaultSection;
+
+    [ObservableProperty]
+    public partial string CommandSearchQuery { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial ImmutableArray<CommandSearchItem> CommandSearchResults { get; private set; } = ImmutableArray<CommandSearchItem>.Empty;
+
+    [ObservableProperty]
+    public partial bool IsCommandSearchOpen { get; private set; }
+
+    partial void OnCommandSearchQueryChanged(string value)
+    {
+        RefreshCommandSearchResults(value);
+    }
+
+    [RelayCommand]
+    private void ClearCommandSearch()
+    {
+        CommandSearchQuery = string.Empty;
+        CommandSearchResults = ImmutableArray<CommandSearchItem>.Empty;
+        IsCommandSearchOpen = false;
+    }
+
+    [RelayCommand]
+    private void ExecuteTopCommandSearchResult()
+    {
+        if (!CommandSearchResults.IsEmpty)
+        {
+            ExecuteCommandSearchItem(CommandSearchResults[0]);
+        }
+    }
+
+    [RelayCommand]
+    private void ExecuteCommandSearchItem(CommandSearchItem? item)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        ClearCommandSearch();
+
+        if (item.NeumeSignId is { } neumeSignId)
+        {
+            ApplyNeumeSign(neumeSignId);
+            return;
+        }
+
+        if (item.IsonSignId is { } isonSignId)
+        {
+            ApplyIsonSign(isonSignId);
+            return;
+        }
+
+        switch (item.Id)
+        {
+            case "cmd.new":
+                NewDocument();
+                break;
+            case "cmd.open":
+                _ = OpenDocumentAsync();
+                break;
+            case "cmd.save":
+                _ = SaveDocumentAsync();
+                break;
+            case "cmd.saveas":
+                _ = SaveDocumentAsAsync();
+                break;
+            case "cmd.exportpdf":
+                _ = ExportPdfAsync();
+                break;
+            case "cmd.undo":
+                Undo();
+                break;
+            case "cmd.redo":
+                Redo();
+                break;
+            case "cmd.validate":
+                ValidateDocumentResources();
+                break;
+            case "cmd.pagebreak":
+                InsertPageBreak();
+                break;
+            case "cmd.chapterbreak":
+                InsertChapterBreak();
+                break;
+            case "cmd.newchant":
+                StartNewChant();
+                break;
+            case "cmd.insertimage":
+                _ = InsertImageAsync();
+                break;
+            case "cmd.insertdecoration":
+                _ = InsertDecorationAsync();
+                break;
+            case "cmd.inspector":
+                ToggleSidePanel();
+                break;
+            case "cmd.readview":
+                SetReadView();
+                break;
+            case "cmd.singlepage":
+                SetSinglePageView();
+                break;
+            case "cmd.mode.neume":
+                SwitchMode(EditorMode.Neume);
+                break;
+            case "cmd.mode.ison":
+                SwitchMode(EditorMode.Ison);
+                break;
+            case "cmd.mode.freetext":
+                SwitchMode(EditorMode.FreeText);
+                break;
+            case "cmd.mode.lyrics":
+                SwitchMode(EditorMode.Lyrics);
+                break;
+            case "cmd.tab.neume":
+                SelectRibbonTab(RibbonTab.NeumeEditing);
+                break;
+            case "cmd.tab.text":
+                SelectRibbonTab(RibbonTab.TextFormatting);
+                break;
+            case "cmd.tab.layout":
+                SelectRibbonTab(RibbonTab.PageLayout);
+                break;
+            case "cmd.tab.playback":
+                SelectRibbonTab(RibbonTab.Playback);
+                break;
+            case "cmd.tab.ai":
+                SelectRibbonTab(RibbonTab.AiTranscribe);
+                break;
+        }
+    }
+
+    private void RefreshCommandSearchResults(string? rawQuery)
+    {
+        if (string.IsNullOrWhiteSpace(rawQuery))
+        {
+            CommandSearchResults = ImmutableArray<CommandSearchItem>.Empty;
+            IsCommandSearchOpen = false;
+            return;
+        }
+
+        var query = rawQuery.Trim();
+        var candidates = new List<CommandSearchItem>(32)
+        {
+            new("cmd.new", "New Document", "File", "Ctrl+N"),
+            new("cmd.open", "Open Project...", "File", "Ctrl+O"),
+            new("cmd.save", "Save", "File", "Ctrl+S"),
+            new("cmd.saveas", "Save As...", "File", "Ctrl+Shift+S"),
+            new("cmd.exportpdf", "Export PDF...", "File"),
+            new("cmd.undo", "Undo", "Edit", "Ctrl+Z"),
+            new("cmd.redo", "Redo", "Edit", "Ctrl+Y"),
+            new("cmd.validate", "Validate Document", "Tools"),
+            new("cmd.pagebreak", "Insert Page Break", "Layout"),
+            new("cmd.chapterbreak", "Insert Chapter Break", "Layout"),
+            new("cmd.newchant", "Start New Chant", "Structure"),
+            new("cmd.insertimage", "Insert Image...", "Insert"),
+            new("cmd.insertdecoration", "Insert Decoration...", "Insert"),
+            new("cmd.inspector", "Toggle Inspector Panel", "View"),
+            new("cmd.readview", "Read View", "View"),
+            new("cmd.singlepage", "Single Page View", "View"),
+            new("cmd.mode.neume", "Neume Mode", "Mode", "F9"),
+            new("cmd.mode.ison", "Ison Mode", "Mode", "F10"),
+            new("cmd.mode.freetext", "Free Text Mode", "Mode", "F11"),
+            new("cmd.mode.lyrics", "Lyrics Mode", "Mode", "F12"),
+            new("cmd.tab.neume", "Neume Editing Tab", "Ribbon"),
+            new("cmd.tab.text", "Text Formatting Tab", "Ribbon"),
+            new("cmd.tab.layout", "Page Layout Tab", "Ribbon"),
+            new("cmd.tab.playback", "Playback Tab", "Ribbon"),
+            new("cmd.tab.ai", "AI Transcribe Tab", "Ribbon"),
+        };
+
+        if (HasOpenDocument)
+        {
+            foreach (var item in BaseNeumeItems)
+            {
+                candidates.Add(new CommandSearchItem(item.SignId.Value, item.NameEn, "Neume", item.ShortcutLabel, NeumeSignId: item.SignId));
+            }
+
+            foreach (var item in CompoundNeumeItems)
+            {
+                candidates.Add(new CommandSearchItem(item.SignId.Value, item.NameEn, "Compound", item.ShortcutLabel, NeumeSignId: item.SignId));
+            }
+
+            foreach (var item in ComponentNeumeItems)
+            {
+                candidates.Add(new CommandSearchItem(item.SignId.Value, item.NameEn, "Quality/Time", item.ShortcutLabel, NeumeSignId: item.SignId));
+            }
+
+            foreach (var item in FthoraAndMarkItems)
+            {
+                candidates.Add(new CommandSearchItem(item.SignId.Value, item.NameEn, "Mark", item.ShortcutLabel, NeumeSignId: item.SignId));
+            }
+
+            foreach (var item in IsonPaletteItems)
+            {
+                candidates.Add(new CommandSearchItem(item.SignId.Value, $"Ison {item.ShortLabel} ({item.NameEn})", "Ison", item.ShortcutLabel, IsonSignId: item.SignId));
+            }
+        }
+
+        var matches = ImmutableArray.CreateBuilder<CommandSearchItem>();
+        foreach (var candidate in candidates)
+        {
+            if (candidate.Title.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                candidate.Category.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                candidate.Id.Contains(query, StringComparison.OrdinalIgnoreCase))
+            {
+                matches.Add(candidate);
+                if (matches.Count >= 10)
+                {
+                    break;
+                }
+            }
+        }
+
+        CommandSearchResults = matches.ToImmutable();
+        IsCommandSearchOpen = matches.Count > 0;
+    }
+
+    // --- Neume Editing Ribbon Controls ---
+
+    [ObservableProperty]
+    public partial ImmutableArray<MusicFontOption> AvailableMusicFonts { get; private set; } =
+        [new MusicFontOption(FontProfileId.DefaultEzPsaltica, "EZ Psaltica")];
+
+    [ObservableProperty]
+    public partial MusicFontOption? SelectedMusicFontOption { get; set; }
+
+    partial void OnSelectedMusicFontOptionChanged(MusicFontOption? value)
+    {
+        if (_refreshingStyleSelections || value is null || ActiveSession is null)
+        {
+            return;
+        }
+
+        var styleId = ActiveSession.CurrentSnapshot.Document.Styles.DefaultMusicStyleId;
+        _ = UpdateMusicStyleDefinition(styleId, fontProfileId: value.ProfileId);
+    }
+
+    public ImmutableArray<double> MusicFontSizeChoices { get; } = [18.0, 20.0, 22.0, 24.0, 26.0, 30.0];
+
+    [ObservableProperty]
+    public partial double SelectedMusicFontSizePt { get; set; } = 24.0;
+
+    partial void OnSelectedMusicFontSizePtChanged(double value)
+    {
+        if (_refreshingStyleSelections || ActiveSession is null || value <= 0.0)
+        {
+            return;
+        }
+
+        var styleId = ActiveSession.CurrentSnapshot.Document.Styles.DefaultMusicStyleId;
+        _ = UpdateMusicStyleDefinition(styleId, fontSizePt: value);
+    }
+
+    [ObservableProperty]
+    public partial bool IsNeumeInkBlack { get; private set; } = true;
+
+    [ObservableProperty]
+    public partial bool IsNeumeInkRed { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsRubricMusicStyleActive { get; private set; }
+
+    [RelayCommand]
+    private void SetNeumeInkColor(string? colorHex)
+    {
+        if (ActiveSession is null || string.IsNullOrWhiteSpace(colorHex))
+        {
+            return;
+        }
+
+        var styleId = ActiveSession.CurrentSnapshot.Document.Styles.DefaultMusicStyleId;
+        _ = UpdateMusicStyleDefinition(styleId, primaryColorHex: colorHex.Trim());
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void ToggleRubricMusicStyle()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var doc = ActiveSession.CurrentSnapshot.Document;
+        var targetStyleId = IsRubricMusicStyleActive
+            ? doc.Styles.DefaultMusicStyleId
+            : DocumentStyles.BuiltinRubricMusicStyleId;
+
+        if (ActiveSession.ActiveCluster is not null)
+        {
+            ApplyMusicStyle(targetStyleId);
+            return;
+        }
+
+        var defaultId = doc.Styles.DefaultMusicStyleId;
+        var targetHex = IsRubricMusicStyleActive ? "#1F1F1F" : "#A62626";
+        _ = UpdateMusicStyleDefinition(defaultId, primaryColorHex: targetHex);
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [ObservableProperty]
+    public partial string RowSpacingLabel { get; private set; } = "1.35×";
+
+    [ObservableProperty]
+    public partial string ParagraphGapLabel { get; private set; } = "6 pt";
+
+    [RelayCommand]
+    private void IncreaseRowSpacing()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var current = ActiveSession.ActiveParagraphStyle?.LineHeightMultiplier ?? 1.35;
+        var next = Math.Clamp(Math.Round(current + 0.05, 2), 1.00, 2.20);
+        _ = UpdateParagraphStyleDefinition(ActiveParagraphStyleId, lineHeightMultiplier: next);
+    }
+
+    [RelayCommand]
+    private void DecreaseRowSpacing()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var current = ActiveSession.ActiveParagraphStyle?.LineHeightMultiplier ?? 1.35;
+        var next = Math.Clamp(Math.Round(current - 0.05, 2), 1.00, 2.20);
+        _ = UpdateParagraphStyleDefinition(ActiveParagraphStyleId, lineHeightMultiplier: next);
+    }
+
+    [RelayCommand]
+    private void IncreaseParagraphGap()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var current = ActiveSession.ActiveParagraphStyle?.SpaceAfterPt ?? 6.0;
+        var next = Math.Clamp(Math.Round(current + 2.0, 1), 0.0, 36.0);
+        _ = UpdateParagraphStyleDefinition(ActiveParagraphStyleId, spaceAfterPt: next);
+    }
+
+    [RelayCommand]
+    private void DecreaseParagraphGap()
+    {
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var current = ActiveSession.ActiveParagraphStyle?.SpaceAfterPt ?? 6.0;
+        var next = Math.Clamp(Math.Round(current - 2.0, 1), 0.0, 36.0);
+        _ = UpdateParagraphStyleDefinition(ActiveParagraphStyleId, spaceAfterPt: next);
+    }
+
+    public ImmutableArray<NeumeTrackingOption> NeumeTrackingChoices { get; } =
+    [
+        new NeumeTrackingOption("Compact (0.15 em)", 0.15),
+        new NeumeTrackingOption("Normal (0.25 em)", 0.25),
+        new NeumeTrackingOption("Wide (0.40 em)", 0.40),
+    ];
+
+    [ObservableProperty]
+    public partial NeumeTrackingOption? SelectedNeumeTracking { get; set; }
+
+    partial void OnSelectedNeumeTrackingChanged(NeumeTrackingOption? value)
+    {
+        if (_refreshingStyleSelections || value is null || ActiveSession is null)
+        {
+            return;
+        }
+
+        var styleId = ActiveSession.CurrentSnapshot.Document.Styles.DefaultMusicStyleId;
+        _ = UpdateMusicStyleDefinition(styleId, clusterGapEm: value.ClusterGapEm);
+    }
+
+    [ObservableProperty]
+    public partial string VisualOffsetXLabel { get; private set; } = "0";
+
+    [ObservableProperty]
+    public partial string VisualOffsetYLabel { get; private set; } = "0";
+
+    [RelayCommand]
+    private void NudgeVisualX(double deltaEm) => NudgeActiveVisualOffset(deltaEm, 0.0);
+
+    [RelayCommand]
+    private void NudgeVisualY(double deltaEm) => NudgeActiveVisualOffset(0.0, deltaEm);
+
+    private void NudgeActiveVisualOffset(double deltaXEm, double deltaYEm)
+    {
+        if (ActiveSession?.ActiveCluster is not { } cluster)
+        {
+            return;
+        }
+
+        var blockId = ActiveSession.ActiveParagraph?.Id ?? ActiveSession.Caret.BlockId;
+        var target = ActiveSession.SelectedVisualTarget is { } vt && vt.ClusterId == cluster.Id
+            ? vt
+            : new VisualAdjustmentTarget(blockId, cluster.Id, VisualAdjustmentTargetKind.ClusterBase);
+
+        var doc = ActiveSession.CurrentSnapshot.Document;
+        var musicStyle = doc.Styles.ResolveMusicStyle(cluster.MusicStyleId ?? doc.Styles.DefaultMusicStyleId);
+        var fontSizePt = musicStyle is { FontSizePt: > 0 } ? musicStyle.FontSizePt : 24.0;
+
+        var beginResult = ActiveSession.BeginVisualDrag(target, fontSizePt);
+        if (beginResult.IsFailure)
+        {
+            SetFeedback(beginResult.Error);
+            return;
+        }
+
+        var updateResult = ActiveSession.UpdateVisualDragDeltaEm(deltaXEm, deltaYEm);
+        if (updateResult.IsFailure)
+        {
+            ActiveSession.CancelVisualDrag();
+            SetFeedback(updateResult.Error);
+            return;
+        }
+
+        var commitResult = ActiveSession.CommitVisualDrag();
+        if (commitResult.IsFailure)
+        {
+            SetFeedback(commitResult.Error);
+            return;
+        }
+
+        ClearFeedback();
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    // --- Text Formatting Ribbon Controls ---
+
+    public ImmutableArray<string> TextFontFamilyChoices { get; } = ["Noto Serif", "Georgia", "Palatino Linotype", "Inter"];
+
+    [ObservableProperty]
+    public partial string? SelectedTextFontFamily { get; set; } = "Noto Serif";
+
+    partial void OnSelectedTextFontFamilyChanged(string? value)
+    {
+        if (_refreshingStyleSelections || string.IsNullOrWhiteSpace(value) || ActiveSession is null)
+        {
+            return;
+        }
+
+        _ = UpdateTextStyleDefinition(ActiveSession.ActiveTextStyle.Id, fontFamily: value);
+    }
+
+    public ImmutableArray<double> TextFontSizeChoices { get; } = [10.0, 11.0, 12.0, 14.0, 16.0, 18.0, 24.0];
+
+    [ObservableProperty]
+    public partial double SelectedTextFontSizePt { get; set; } = 11.0;
+
+    partial void OnSelectedTextFontSizePtChanged(double value)
+    {
+        if (_refreshingStyleSelections || ActiveSession is null || value <= 0.0)
+        {
+            return;
+        }
+
+        _ = UpdateTextStyleDefinition(ActiveSession.ActiveTextStyle.Id, fontSizePt: value);
+    }
+
+    public ImmutableArray<double> LineHeightChoices { get; } = [1.15, 1.25, 1.35, 1.40, 1.60];
+
+    [ObservableProperty]
+    public partial double SelectedLineHeightMultiplier { get; set; } = 1.35;
+
+    partial void OnSelectedLineHeightMultiplierChanged(double value)
+    {
+        if (_refreshingStyleSelections || ActiveSession is null || value <= 0.0)
+        {
+            return;
+        }
+
+        _ = UpdateParagraphStyleDefinition(ActiveParagraphStyleId, lineHeightMultiplier: value);
+    }
+
+    [ObservableProperty]
+    public partial bool IsTextInkBlack { get; private set; } = true;
+
+    [ObservableProperty]
+    public partial bool IsTextInkRed { get; private set; }
+
+    // --- Page Layout Ribbon Controls ---
+
+    public ImmutableArray<PageSizePreset> PageSizePresets { get; } =
+    [
+        new PageSizePreset("A4 (210 × 297 mm)", PageSettings.DefaultA4WidthPt, PageSettings.DefaultA4HeightPt),
+        new PageSizePreset("Letter (8.5 × 11 in)", 612.0, 792.0),
+        new PageSizePreset("Liturgical Quarto", 481.89, 680.31),
+    ];
+
+    [ObservableProperty]
+    public partial PageSizePreset? SelectedPageSizePreset { get; set; }
+
+    partial void OnSelectedPageSizePresetChanged(PageSizePreset? value)
+    {
+        if (_refreshingStyleSelections || value is null || ActiveSession is null)
+        {
+            return;
+        }
+
+        var current = ActiveSession.CurrentSnapshot.Document.PageSettings;
+        _ = UpdatePageSettings(current with { WidthPt = value.WidthPt, HeightPt = value.HeightPt });
+    }
+
+    public ImmutableArray<MarginPreset> MarginPresets { get; } =
+    [
+        new MarginPreset("Normal (20 mm)", 56.69),
+        new MarginPreset("Narrow (12 mm)", 34.02),
+        new MarginPreset("Wide (28 mm)", 79.37),
+    ];
+
+    [ObservableProperty]
+    public partial MarginPreset? SelectedMarginPreset { get; set; }
+
+    partial void OnSelectedMarginPresetChanged(MarginPreset? value)
+    {
+        if (_refreshingStyleSelections || value is null || ActiveSession is null)
+        {
+            return;
+        }
+
+        var current = ActiveSession.CurrentSnapshot.Document.PageSettings;
+        _ = UpdatePageSettings(current with
+        {
+            TopMarginPt = value.MarginPt,
+            BottomMarginPt = value.MarginPt,
+            InnerMarginPt = value.MarginPt,
+            OuterMarginPt = value.MarginPt,
+        });
+    }
+
+    // --- Playback & AI Transcribe Controls (Honest Stage Notices) ---
+
+    [ObservableProperty]
+    public partial int PlaybackTempoBpm { get; set; } = 72;
+
+    [ObservableProperty]
+    public partial string PlaybackTempoLabel { get; private set; } = "72 BPM";
+
+    partial void OnPlaybackTempoBpmChanged(int value)
+    {
+        var clamped = Math.Clamp(value, 40, 160);
+        if (clamped != value)
+        {
+            PlaybackTempoBpm = clamped;
+            return;
+        }
+
+        PlaybackTempoLabel = $"{clamped.ToString(CultureInfo.InvariantCulture)} BPM";
+    }
+
+    [RelayCommand]
+    private void IncreaseTempo() => PlaybackTempoBpm = Math.Clamp(PlaybackTempoBpm + 4, 40, 160);
+
+    [RelayCommand]
+    private void DecreaseTempo() => PlaybackTempoBpm = Math.Clamp(PlaybackTempoBpm - 4, 40, 160);
+
+    public ImmutableArray<string> ByzantineScaleChoices { get; } =
+    [
+        "Diatonic (Mode I)",
+        "Soft Chromatic (Mode II)",
+        "Hard Chromatic (Pl. II)",
+        "Enharmonic (Mode III)",
+    ];
+
+    [ObservableProperty]
+    public partial string? SelectedByzantineScale { get; set; } = "Diatonic (Mode I)";
+
+    [RelayCommand]
+    private void PlayChant() => SetInfoFeedback(UiStrings.PlaybackStageNotice);
+
+    [RelayCommand]
+    private void StopChant() => SetInfoFeedback(UiStrings.PlaybackStageNotice);
+
+    [RelayCommand]
+    private void ImportAudioRecording() => SetInfoFeedback(UiStrings.AiTranscribeStageNotice);
+
+    [RelayCommand]
+    private void ScanManuscriptPdf() => SetInfoFeedback(UiStrings.AiTranscribeStageNotice);
+
+    private void InitializeMusicFontOptions()
+    {
+        var options = new List<MusicFontOption>();
+        if (_fontResolver is not null)
+        {
+            foreach (var entry in _fontResolver.GetAvailableMusicFontProfiles())
+            {
+                options.Add(new MusicFontOption(entry.ProfileId, entry.DisplayName));
+            }
+        }
+
+        if (options.Count == 0)
+        {
+            options.Add(new MusicFontOption(FontProfileId.DefaultEzPsaltica, "EZ Psaltica"));
+        }
+
+        AvailableMusicFonts = [.. options];
+        _refreshingStyleSelections = true;
+        try
+        {
+            SelectedMusicFontOption = AvailableMusicFonts[0];
+            SelectedNeumeTracking = NeumeTrackingChoices[1];
+            SelectedPageSizePreset = PageSizePresets[0];
+            SelectedMarginPreset = MarginPresets[0];
+        }
+        finally
+        {
+            _refreshingStyleSelections = false;
+        }
+    }
 
     [ObservableProperty]
     public partial bool CanUndo { get; private set; }
@@ -2122,6 +2877,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         IsLyricsMode = state.ActiveMode == EditorMode.Lyrics;
 
         IsSidePanelOpen = state.IsSidePanelOpen;
+        UpdateChromeVisibility();
 
         if (ActiveSession is null)
         {
@@ -2156,6 +2912,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         RefreshLyricsState();
         RefreshFreeTextState();
         RefreshBookStylesAndOutline();
+        RefreshRibbonSelections();
+        RefreshPageAndSectionStatus();
         RefreshLineLayout();
         RefreshResourceReport();
     }
@@ -2458,6 +3216,102 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
                 activeOffset.X,
                 activeOffset.Y)
             : UiStrings.VisualOffsetDefault;
+
+        VisualOffsetXLabel = activeOffset.X.ToString("0.##", CultureInfo.InvariantCulture);
+        VisualOffsetYLabel = activeOffset.Y.ToString("0.##", CultureInfo.InvariantCulture);
+    }
+
+    private void RefreshRibbonSelections()
+    {
+        if (ActiveSession is null)
+        {
+            VisualOffsetXLabel = "0";
+            VisualOffsetYLabel = "0";
+            return;
+        }
+
+        var doc = ActiveSession.CurrentSnapshot.Document;
+        var activeCluster = ActiveSession.ActiveCluster;
+        var activeMusicStyleId = activeCluster?.MusicStyleId ?? doc.Styles.DefaultMusicStyleId;
+        var musicStyle = doc.Styles.ResolveMusicStyle(activeMusicStyleId) ?? doc.Styles.MusicStyles.FirstOrDefault();
+        var paraStyle = ActiveSession.ActiveParagraphStyle;
+        var textStyle = ActiveSession.ActiveTextStyle;
+        var ps = doc.PageSettings;
+
+        _refreshingStyleSelections = true;
+        try
+        {
+            if (musicStyle is not null)
+            {
+                var matchingFont = AvailableMusicFonts.FirstOrDefault(f => f.ProfileId == musicStyle.FontProfileId);
+                SelectedMusicFontOption = matchingFont ?? AvailableMusicFonts.FirstOrDefault();
+                SelectedMusicFontSizePt = MusicFontSizeChoices.OrderBy(s => Math.Abs(s - musicStyle.FontSizePt)).First();
+
+                var normalizedInk = musicStyle.PrimaryColorHex.Trim();
+                var isRed = normalizedInk.Equals("#A62626", StringComparison.OrdinalIgnoreCase)
+                    || normalizedInk.Equals("#B3261E", StringComparison.OrdinalIgnoreCase);
+                IsNeumeInkRed = isRed;
+                IsNeumeInkBlack = !isRed;
+                IsRubricMusicStyleActive = activeMusicStyleId == DocumentStyles.BuiltinRubricMusicStyleId || isRed;
+
+                SelectedNeumeTracking = NeumeTrackingChoices
+                    .OrderBy(t => Math.Abs(t.ClusterGapEm - musicStyle.ClusterGapEm))
+                    .First();
+            }
+
+            if (paraStyle is not null)
+            {
+                RowSpacingLabel = $"{paraStyle.LineHeightMultiplier.ToString("0.00", CultureInfo.InvariantCulture)}×";
+                ParagraphGapLabel = $"{paraStyle.SpaceAfterPt.ToString("0", CultureInfo.InvariantCulture)} pt";
+                SelectedLineHeightMultiplier = LineHeightChoices
+                    .OrderBy(h => Math.Abs(h - paraStyle.LineHeightMultiplier))
+                    .First();
+            }
+
+            var matchingTextFamily = TextFontFamilyChoices.FirstOrDefault(
+                f => f.Equals(textStyle.FontFamily, StringComparison.OrdinalIgnoreCase));
+            SelectedTextFontFamily = matchingTextFamily ?? TextFontFamilyChoices[0];
+            SelectedTextFontSizePt = TextFontSizeChoices
+                .OrderBy(s => Math.Abs(s - textStyle.FontSizePt))
+                .First();
+
+            var textColorNorm = FreeTextStyleModel.NormalizeColorHex(textStyle.ColorHex);
+            var isTextRed = textColorNorm.Equals("#A62626", StringComparison.OrdinalIgnoreCase)
+                || textColorNorm.Equals("#B3261E", StringComparison.OrdinalIgnoreCase);
+            IsTextInkRed = isTextRed;
+            IsTextInkBlack = !isTextRed;
+
+            SelectedPageSizePreset = PageSizePresets
+                .OrderBy(p => Math.Abs(p.WidthPt - ps.WidthPt) + Math.Abs(p.HeightPt - ps.HeightPt))
+                .First();
+            SelectedMarginPreset = MarginPresets
+                .OrderBy(m => Math.Abs(m.MarginPt - ps.TopMarginPt))
+                .First();
+        }
+        finally
+        {
+            _refreshingStyleSelections = false;
+        }
+    }
+
+    private void RefreshPageAndSectionStatus()
+    {
+        var totalPages = Math.Max(1, ActivePagedLayout?.Pages.Length ?? 1);
+        var currentPage = 1;
+        if (ActivePagedLayout is { Pages.IsEmpty: false } layout &&
+            ActiveSession is not null &&
+            PagedCaretNavigator.ResolveCaretLocation(layout, ActiveSession.Caret) is { } loc)
+        {
+            currentPage = Math.Clamp(loc.PageIndex + 1, 1, totalPages);
+        }
+
+        PageStatusText = UiStrings.StatusPageFormat
+            .Replace("{0}", currentPage.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{1}", totalPages.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+
+        SectionStatusText = !string.IsNullOrWhiteSpace(ActiveChantName)
+            ? ActiveChantName
+            : UiStrings.StatusDefaultSection;
     }
 
     public void RequestPagedLayout(PageSettings? pageSettingsOverride = null)
@@ -2499,6 +3353,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             : string.Empty;
         LastPagedLayoutError = null;
         IsPagedLayoutInProgress = false;
+        RefreshPageAndSectionStatus();
 
         if (_feedbackOwnedByPagedLayout)
         {
@@ -2694,6 +3549,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         HasTocEntries = false;
         HasTocConvergenceWarning = false;
         TocWarningMessage = string.Empty;
+        VisualOffsetXLabel = "0";
+        VisualOffsetYLabel = "0";
+        PageStatusText = UiStrings.StatusPageFormat
+            .Replace("{0}", "1", StringComparison.Ordinal)
+            .Replace("{1}", "1", StringComparison.Ordinal);
+        SectionStatusText = UiStrings.StatusDefaultSection;
     }
 
     public void Dispose()

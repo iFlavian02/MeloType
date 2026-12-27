@@ -565,4 +565,184 @@
   <data name="ExportPdfSuccessFormat" xml:space="preserve">
     <value>Exported {1} page(s) to {0}.</value>
   </data>
+  <data name="QuickAccessSaveTooltip" xml:space="preserve">
+    <value>Save (Ctrl+S)</value>
+  </data>
+  <data name="QuickAccessUndoTooltip" xml:space="preserve">
+    <value>Undo (Ctrl+Z)</value>
+  </data>
+  <data name="QuickAccessRedoTooltip" xml:space="preserve">
+    <value>Redo (Ctrl+Y)</value>
+  </data>
+  <data name="QuickAccessExportPdfTooltip" xml:space="preserve">
+    <value>Export PDF</value>
+  </data>
+  <data name="CommandSearchPlaceholder" xml:space="preserve">
+    <value>Search symbols or commands...</value>
+  </data>
+  <data name="DocumentPropertiesTooltip" xml:space="preserve">
+    <value>Document properties</value>
+  </data>
+  <data name="TitleBarPlayLabel" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="TitleBarStopTooltip" xml:space="preserve">
+    <value>Stop playback</value>
+  </data>
+  <data name="WindowMinimizeTooltip" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="WindowMaximizeTooltip" xml:space="preserve">
+    <value>Maximize</value>
+  </data>
+  <data name="WindowCloseTooltip" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="RibbonTabNeumeEditing" xml:space="preserve">
+    <value>Neume Editing</value>
+  </data>
+  <data name="RibbonTabTextFormatting" xml:space="preserve">
+    <value>Text Formatting</value>
+  </data>
+  <data name="RibbonTabPageLayout" xml:space="preserve">
+    <value>Page Layout</value>
+  </data>
+  <data name="RibbonTabPlayback" xml:space="preserve">
+    <value>Playback</value>
+  </data>
+  <data name="RibbonTabAiTranscribe" xml:space="preserve">
+    <value>AI Transcribe</value>
+  </data>
+  <data name="ModeShortNeume" xml:space="preserve">
+    <value>Neume</value>
+  </data>
+  <data name="ModeShortIson" xml:space="preserve">
+    <value>Ison</value>
+  </data>
+  <data name="ModeShortFreeText" xml:space="preserve">
+    <value>Free Text</value>
+  </data>
+  <data name="ModeShortLyrics" xml:space="preserve">
+    <value>Lyrics</value>
+  </data>
+  <data name="RibbonGroupNeumeFontSize" xml:space="preserve">
+    <value>Neume Font &amp; Size</value>
+  </data>
+  <data name="RibbonGroupRowNeumeSpacing" xml:space="preserve">
+    <value>Row &amp; Neume Spacing</value>
+  </data>
+  <data name="RibbonGroupPositionIson" xml:space="preserve">
+    <value>Position &amp; Ison</value>
+  </data>
+  <data name="RibbonGroupMartyriaQualities" xml:space="preserve">
+    <value>Martyria &amp; Qualities</value>
+  </data>
+  <data name="RibbonLabelFont" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="RibbonLabelSize" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="RibbonLabelInk" xml:space="preserve">
+    <value>Ink:</value>
+  </data>
+  <data name="RibbonLabelStyle" xml:space="preserve">
+    <value>Style:</value>
+  </data>
+  <data name="RibbonLabelRowSpacing" xml:space="preserve">
+    <value>Row Spacing</value>
+  </data>
+  <data name="RibbonLabelParagraphGap" xml:space="preserve">
+    <value>Paragraph Gap</value>
+  </data>
+  <data name="RibbonLabelNeumeTracking" xml:space="preserve">
+    <value>Neume Tracking</value>
+  </data>
+  <data name="RibbonLabelVisualOffset" xml:space="preserve">
+    <value>Visual Offset</value>
+  </data>
+  <data name="RibbonLabelRubricStyle" xml:space="preserve">
+    <value>Red Marks</value>
+  </data>
+  <data name="RibbonAutoRubricateButton" xml:space="preserve">
+    <value>Rubric Style</value>
+  </data>
+  <data name="RibbonGroupFontColor" xml:space="preserve">
+    <value>Font &amp; Color</value>
+  </data>
+  <data name="RibbonGroupParagraphAlignment" xml:space="preserve">
+    <value>Paragraph &amp; Alignment</value>
+  </data>
+  <data name="RibbonGroupLiturgicalLyrics" xml:space="preserve">
+    <value>Styles &amp; Breaks</value>
+  </data>
+  <data name="RibbonLabelColor" xml:space="preserve">
+    <value>Color:</value>
+  </data>
+  <data name="RibbonLabelLineHeight" xml:space="preserve">
+    <value>Line Height</value>
+  </data>
+  <data name="RibbonLabelQuickStyles" xml:space="preserve">
+    <value>Quick Styles</value>
+  </data>
+  <data name="RibbonGroupPageSetup" xml:space="preserve">
+    <value>Page Setup</value>
+  </data>
+  <data name="RibbonGroupStructureBreaks" xml:space="preserve">
+    <value>Structure &amp; Breaks</value>
+  </data>
+  <data name="RibbonGroupBookTools" xml:space="preserve">
+    <value>Insert &amp; Book</value>
+  </data>
+  <data name="RibbonLabelPageSize" xml:space="preserve">
+    <value>Page Size</value>
+  </data>
+  <data name="RibbonLabelMargins" xml:space="preserve">
+    <value>Margins</value>
+  </data>
+  <data name="RibbonGroupChantSynthesis" xml:space="preserve">
+    <value>Chant Synthesis</value>
+  </data>
+  <data name="RibbonLabelTempo" xml:space="preserve">
+    <value>Tempo:</value>
+  </data>
+  <data name="RibbonLabelScale" xml:space="preserve">
+    <value>Scale:</value>
+  </data>
+  <data name="RibbonGroupAiTranscription" xml:space="preserve">
+    <value>AI Transcription</value>
+  </data>
+  <data name="RibbonImportAudioButton" xml:space="preserve">
+    <value>Import Audio Recording</value>
+  </data>
+  <data name="RibbonScanManuscriptButton" xml:space="preserve">
+    <value>Scan Manuscript PDF</value>
+  </data>
+  <data name="StatusPageFormat" xml:space="preserve">
+    <value>Page {0} of {1}</value>
+  </data>
+  <data name="StatusDefaultSection" xml:space="preserve">
+    <value>Section 1</value>
+  </data>
+  <data name="ViewSinglePageLabel" xml:space="preserve">
+    <value>Single Page</value>
+  </data>
+  <data name="ViewReadModeLabel" xml:space="preserve">
+    <value>Read View</value>
+  </data>
+  <data name="ZoomOutTooltip" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="ZoomInTooltip" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ZoomResetTooltip" xml:space="preserve">
+    <value>Reset zoom to 100%</value>
+  </data>
+  <data name="PlaybackStageNotice" xml:space="preserve">
+    <value>Chant synthesis playback is scheduled for Stage 08.</value>
+  </data>
+  <data name="AiTranscribeStageNotice" xml:space="preserve">
+    <value>AI transcription and manuscript scanning are scheduled for Stages 10–12.</value>
+  </data>
 </root>

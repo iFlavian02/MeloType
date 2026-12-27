@@ -10,6 +10,7 @@ using ByzWrite.Core.Results;
 using ByzWrite.Core.Validation;
 using ByzWrite.Layout.Contracts;
 using ByzWrite.Layout.HitTesting;
+using SkiaSharp;
 
 namespace ByzWrite.Desktop.Controls;
 
@@ -528,9 +529,30 @@ public sealed class PagedDocumentSurfaceControl : Control
             var canvas = lease.SkCanvas;
             var ptScale = (float)(ViewportCoordinateTransform.DipPerPt * ZoomFactor);
 
+            using var shadowSoftPaint = new SKPaint
+            {
+                Color = SKColors.White,
+                IsAntialias = true,
+                ImageFilter = SKImageFilter.CreateDropShadowOnly(0f, 10f, 14f, 14f, new SKColor(0, 0, 0, 15)),
+            };
+            using var shadowCrispPaint = new SKPaint
+            {
+                Color = SKColors.White,
+                IsAntialias = true,
+                ImageFilter = SKImageFilter.CreateDropShadowOnly(0f, 2f, 4f, 4f, new SKColor(0, 0, 0, 15)),
+            };
+
             for (var i = 0; i < Slices.Length; i++)
             {
                 var slice = Slices[i];
+                var shadowRect = SKRect.Create(
+                    (float)slice.PageRectDip.X,
+                    (float)slice.PageRectDip.Y,
+                    (float)slice.PageRectDip.Width,
+                    (float)slice.PageRectDip.Height);
+                canvas.DrawRect(shadowRect, shadowSoftPaint);
+                canvas.DrawRect(shadowRect, shadowCrispPaint);
+
                 canvas.Save();
                 canvas.Translate((float)slice.PageRectDip.X, (float)slice.PageRectDip.Y);
                 canvas.Scale(ptScale);

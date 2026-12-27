@@ -95,8 +95,9 @@ public sealed class EditorSurfaceControl : Control
 
     private static readonly Typeface PreeditTypeface = new("Times New Roman", FontStyle.Normal, FontWeight.Normal);
     private static readonly Typeface IsonBadgeTypeface = new("Segoe UI", FontStyle.Normal, FontWeight.SemiBold);
-    private static readonly IBrush ActiveClusterFill = new SolidColorBrush(Color.FromArgb(32, 37, 99, 235));
-    private static readonly IPen ActiveClusterPen = new Pen(new SolidColorBrush(Color.FromArgb(140, 37, 99, 235)), 1.0);
+    private static readonly IBrush ActiveClusterFill = new SolidColorBrush(Color.FromArgb(26, 166, 38, 38));
+    private static readonly IPen ActiveClusterPen = new Pen(new SolidColorBrush(Color.FromArgb(140, 166, 38, 38)), 1.0);
+    private static readonly IBrush NeumeCaretBrush = new SolidColorBrush(Color.FromRgb(166, 38, 38));
     private static readonly IBrush IsonNoneFill = new SolidColorBrush(Color.FromArgb(24, 100, 116, 139));
     private static readonly IPen IsonNonePen = new Pen(new SolidColorBrush(Color.FromArgb(170, 100, 116, 139)), 1.2, DashStyle.Dash);
     private static readonly IBrush IsonNoneBadgeFill = new SolidColorBrush(Color.FromRgb(241, 245, 249));
@@ -1884,7 +1885,7 @@ public sealed class EditorSurfaceControl : Control
     private static IBrush GetCaretBrush(EditorMode mode)
         => mode switch
         {
-            EditorMode.Neume => Brushes.RoyalBlue,
+            EditorMode.Neume => NeumeCaretBrush,
             EditorMode.Ison => Brushes.Crimson,
             EditorMode.FreeText => Brushes.SeaGreen,
             EditorMode.Lyrics => Brushes.BlueViolet,

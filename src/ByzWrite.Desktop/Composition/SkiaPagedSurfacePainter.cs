@@ -24,7 +24,7 @@ public sealed class SkiaPagedSurfacePainter : IPagedSurfacePainter, IDisposable
         ClearBackground: true,
         BackgroundColorHex: "#FFFFFF",
         DrawPageBorder: true,
-        PageBorderColorHex: "#CBD5E1",
+        PageBorderColorHex: "#E5E5E5",
         PageBorderThicknessPt: 0.75);
 
     private readonly SkiaPagePictureCache _cache;

@@ -1,0 +1,542 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <!-- Liturgical Book Editor Palette -->
+    <Color x:Key="ColorCrimsonTint">#FDF2F2</Color>
+    <Color x:Key="ColorCrimsonBorder">#E6B8B8</Color>
+    <Color x:Key="ColorPaper">#FFFFFF</Color>
+    <Color x:Key="ColorDesk">#F3F3F3</Color>
+    <Color x:Key="ColorRibbonBar">#FAFAFA</Color>
+    <Color x:Key="ColorDivider">#E5E5E5</Color>
+    <Color x:Key="ColorPrimary">#A62626</Color>
+    <Color x:Key="ColorOnPrimary">#FFFFFF</Color>
+    <Color x:Key="ColorOnPrimaryContainer">#840912</Color>
+    <Color x:Key="ColorSecondary">#5C5C5C</Color>
+    <Color x:Key="ColorSurface">#FFFFFF</Color>
+    <Color x:Key="ColorSurfaceContainerLow">#FAFAFA</Color>
+    <Color x:Key="ColorSurfaceContainer">#F3F3F3</Color>
+    <Color x:Key="ColorSurfaceContainerHigh">#EBEBEB</Color>
+    <Color x:Key="ColorOnSurface">#1F1F1F</Color>
+    <Color x:Key="ColorOnSurfaceVariant">#5C5C5C</Color>
+    <Color x:Key="ColorOutline">#737373</Color>
+    <Color x:Key="ColorError">#BA1A1A</Color>
+    <Color x:Key="ColorOnError">#FFFFFF</Color>
+    <Color x:Key="ColorSliderTrack">#D4D4D4</Color>
+
+    <SolidColorBrush x:Key="BrushCrimsonTint" Color="{StaticResource ColorCrimsonTint}" />
+    <SolidColorBrush x:Key="BrushCrimsonBorder" Color="{StaticResource ColorCrimsonBorder}" />
+    <SolidColorBrush x:Key="BrushPaper" Color="{StaticResource ColorPaper}" />
+    <SolidColorBrush x:Key="BrushDesk" Color="{StaticResource ColorDesk}" />
+    <SolidColorBrush x:Key="BrushRibbonBar" Color="{StaticResource ColorRibbonBar}" />
+    <SolidColorBrush x:Key="BrushDivider" Color="{StaticResource ColorDivider}" />
+    <SolidColorBrush x:Key="BrushPrimary" Color="{StaticResource ColorPrimary}" />
+    <SolidColorBrush x:Key="BrushOnPrimary" Color="{StaticResource ColorOnPrimary}" />
+    <SolidColorBrush x:Key="BrushOnPrimaryContainer" Color="{StaticResource ColorOnPrimaryContainer}" />
+    <SolidColorBrush x:Key="BrushSecondary" Color="{StaticResource ColorSecondary}" />
+    <SolidColorBrush x:Key="BrushSurface" Color="{StaticResource ColorSurface}" />
+    <SolidColorBrush x:Key="BrushSurfaceContainerLow" Color="{StaticResource ColorSurfaceContainerLow}" />
+    <SolidColorBrush x:Key="BrushSurfaceContainer" Color="{StaticResource ColorSurfaceContainer}" />
+    <SolidColorBrush x:Key="BrushSurfaceContainerHigh" Color="{StaticResource ColorSurfaceContainerHigh}" />
+    <SolidColorBrush x:Key="BrushOnSurface" Color="{StaticResource ColorOnSurface}" />
+    <SolidColorBrush x:Key="BrushOnSurfaceVariant" Color="{StaticResource ColorOnSurfaceVariant}" />
+    <SolidColorBrush x:Key="BrushOutline" Color="{StaticResource ColorOutline}" />
+    <SolidColorBrush x:Key="BrushError" Color="{StaticResource ColorError}" />
+    <SolidColorBrush x:Key="BrushOnError" Color="{StaticResource ColorOnError}" />
+    <SolidColorBrush x:Key="BrushSliderTrack" Color="{StaticResource ColorSliderTrack}" />
+
+    <!-- Override Fluent accent colors to liturgical crimson -->
+    <Color x:Key="SystemAccentColor">#A62626</Color>
+    <Color x:Key="SystemAccentColorLight1">#B83838</Color>
+    <Color x:Key="SystemAccentColorLight2">#CA5555</Color>
+    <Color x:Key="SystemAccentColorLight3">#E6B8B8</Color>
+    <Color x:Key="SystemAccentColorDark1">#840912</Color>
+    <Color x:Key="SystemAccentColorDark2">#6E070F</Color>
+    <Color x:Key="SystemAccentColorDark3">#58060C</Color>
+
+    <!-- Typography -->
+    <FontFamily x:Key="FontUi">Inter, Segoe UI, Arial, sans-serif</FontFamily>
+    <FontFamily x:Key="FontDoc">Georgia, Palatino Linotype, Cambria, Times New Roman, serif</FontFamily>
+    <FontFamily x:Key="FontMono">Consolas, Cascadia Mono, Menlo, monospace</FontFamily>
+
+    <!-- 24x24 Vector Icon Geometries -->
+    <StreamGeometry x:Key="IconSave">M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z</StreamGeometry>
+    <StreamGeometry x:Key="IconUndo">M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z</StreamGeometry>
+    <StreamGeometry x:Key="IconRedo">M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z</StreamGeometry>
+    <StreamGeometry x:Key="IconExportPdf">M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zm-5 8v-4h1.5a1.5 1.5 0 0 1 0 3H9v1H8zm1-3v1h.5a.5.5 0 0 0 0-1H9zm3 3v-4h1.2c1 0 1.8.8 1.8 2s-.8 2-1.8 2H12zm1-3v2h.2c.5 0 .8-.4.8-1s-.3-1-.8-1H13zm3 3v-4h2v1h-1v.5h1v1h-1V17h-1z</StreamGeometry>
+    <StreamGeometry x:Key="IconSearch">M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z</StreamGeometry>
+    <StreamGeometry x:Key="IconExpandMore">M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z</StreamGeometry>
+    <StreamGeometry x:Key="IconPlay">M8 5v14l11-7z</StreamGeometry>
+    <StreamGeometry x:Key="IconStop">M6 6h12v12H6z</StreamGeometry>
+    <StreamGeometry x:Key="IconSparkle">M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z</StreamGeometry>
+    <StreamGeometry x:Key="IconAlignLeft">M3 4h18v2H3V4zm0 4h12v2H3V8zm0 4h18v2H3v-2zm0 4h12v2H3v-2zm0 4h18v2H3v-2z</StreamGeometry>
+    <StreamGeometry x:Key="IconAlignCenter">M3 4h18v2H3V4zm3 4h12v2H6V8zm-3 4h18v2H3v-2zm3 4h12v2H6v-2zm-3 4h18v2H3v-2z</StreamGeometry>
+    <StreamGeometry x:Key="IconAlignRight">M3 4h18v2H3V4zm6 4h12v2H9V8zm-6 4h18v2H3v-2zm6 4h12v2H9v-2zm-6 4h18v2H3v-2z</StreamGeometry>
+    <StreamGeometry x:Key="IconAlignJustify">M3 4h18v2H3V4zm0 4h18v2H3V8zm0 4h18v2H3v-2zm0 4h18v2H3v-2zm0 4h18v2H3v-2z</StreamGeometry>
+    <StreamGeometry x:Key="IconSinglePage">M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 2 4 4h-4V4zM6 20V4h6v6h6v10H6zm2-6h8v2H8v-2zm0-4h4v2H8v-2z</StreamGeometry>
+    <StreamGeometry x:Key="IconReadView">M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z</StreamGeometry>
+    <StreamGeometry x:Key="IconSidePanel">M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v12h10V6H4zm12 0v12h4V6h-4z</StreamGeometry>
+    <StreamGeometry x:Key="IconWindowMinimize">M5 12h14v1.5H5z</StreamGeometry>
+    <StreamGeometry x:Key="IconWindowMaximize">M5 5h14v14H5V5zm1.5 1.5v11h11v-11h-11z</StreamGeometry>
+    <StreamGeometry x:Key="IconWindowClose">M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4 6.4 5z</StreamGeometry>
+    <StreamGeometry x:Key="IconReset">M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z</StreamGeometry>
+    <StreamGeometry x:Key="IconPageBreak">M4 11h3v2H4v-2zm5 0h6v2H9v-2zm8 0h3v2h-3v-2zM6 3h12v5h-2V5H8v3H6V3zm0 13h2v3h8v-3h2v5H6v-5z</StreamGeometry>
+    <StreamGeometry x:Key="IconChapter">M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM9 4h2v5l-1-.75L9 9V4zm9 16H6V4h1v9l3-2.25L13 13V4h5v16z</StreamGeometry>
+    <StreamGeometry x:Key="IconMusicNote">M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z</StreamGeometry>
+    <StreamGeometry x:Key="IconImage">M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z</StreamGeometry>
+    <StreamGeometry x:Key="IconValidate">M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z</StreamGeometry>
+  </Styles.Resources>
+
+  <!-- Title Bar Icon Buttons -->
+  <Style Selector="Button.icon-btn">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.icon-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushSurfaceContainerHigh}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+  </Style>
+  <Style Selector="Button.icon-btn:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushDivider}" />
+  </Style>
+  <Style Selector="Button.icon-btn:disabled /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+
+  <Style Selector="ToggleButton.icon-btn">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ToggleButton.icon-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushSurfaceContainerHigh}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+  </Style>
+  <Style Selector="ToggleButton.icon-btn:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushCrimsonTint}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushCrimsonBorder}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushPrimary}" />
+  </Style>
+
+  <!-- Compact Menu in Title Bar -->
+  <Style Selector="Menu.title-menu">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Height" Value="26" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Menu.title-menu > MenuItem">
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="FontFamily" Value="{StaticResource FontUi}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+    <Setter Property="Padding" Value="6,3" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+  <Style Selector="Menu.title-menu > MenuItem:pointerover /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{StaticResource BrushSurfaceContainerHigh}" />
+  </Style>
+  <Style Selector="Menu.title-menu > MenuItem:pointerover">
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+  </Style>
+
+  <!-- Window Control Buttons -->
+  <Style Selector="Button.window-ctrl-btn">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.window-ctrl-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushSurfaceContainerHigh}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+  </Style>
+
+  <Style Selector="Button.window-close-btn">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.window-close-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushError}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnError}" />
+  </Style>
+
+  <!-- Ribbon Tab Buttons -->
+  <Style Selector="Button.ribbon-tab">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="4,0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="FontFamily" Value="{StaticResource FontUi}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.ribbon-tab:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+  </Style>
+  <Style Selector="Button.ribbon-tab.active">
+    <Setter Property="Foreground" Value="{StaticResource BrushPrimary}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushPrimary}" />
+  </Style>
+  <Style Selector="Button.ribbon-tab.active /template/ ContentPresenter">
+    <Setter Property="Foreground" Value="{StaticResource BrushPrimary}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushPrimary}" />
+  </Style>
+
+  <!-- 4-Mode Quick Switcher Pills -->
+  <Style Selector="ToggleButton.mode-pill">
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="MinHeight" Value="22" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{StaticResource BrushSurfaceContainer}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontFamily" Value="{StaticResource FontUi}" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ToggleButton.mode-pill:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushSurfaceContainerHigh}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+  </Style>
+  <Style Selector="ToggleButton.mode-pill:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushPrimary}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnPrimary}" />
+  </Style>
+  <Style Selector="ToggleButton.mode-pill:checked">
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnPrimary}" />
+  </Style>
+
+  <!-- Ribbon Controls -->
+  <Style Selector="Button.ribbon-btn">
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="{StaticResource BrushSurface}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushDivider}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.ribbon-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushSurfaceContainerHigh}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushDivider}" />
+  </Style>
+  <Style Selector="Button.ribbon-btn:disabled /template/ ContentPresenter">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <Style Selector="Button.ribbon-primary-btn">
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="{StaticResource BrushPrimary}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnPrimary}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.ribbon-primary-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushOnPrimaryContainer}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnPrimary}" />
+  </Style>
+  <Style Selector="Button.ribbon-primary-btn:disabled /template/ ContentPresenter">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <Style Selector="Button.ribbon-crimson-btn">
+    <Setter Property="Height" Value="22" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Background" Value="{StaticResource BrushCrimsonTint}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushCrimsonBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource BrushPrimary}" />
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.ribbon-crimson-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#FCE5E5" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushPrimary}" />
+  </Style>
+
+  <Style Selector="ToggleButton.ribbon-toggle">
+    <Setter Property="MinHeight" Value="20" />
+    <Setter Property="Padding" Value="6,1" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ToggleButton.ribbon-toggle:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushSurfaceContainerHigh}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+  </Style>
+  <Style Selector="ToggleButton.ribbon-toggle:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushCrimsonTint}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushCrimsonBorder}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushPrimary}" />
+  </Style>
+
+  <Style Selector="Button.stepper-btn">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Background" Value="{StaticResource BrushSurface}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushDivider}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.stepper-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushSurfaceContainerHigh}" />
+  </Style>
+
+  <Style Selector="Button.swatch-btn">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushDivider}" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.swatch-btn.active">
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushOnSurface}" />
+  </Style>
+
+  <Style Selector="ComboBox.ribbon-combo">
+    <Setter Property="Height" Value="22" />
+    <Setter Property="MinHeight" Value="22" />
+    <Setter Property="Padding" Value="6,0,2,0" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Background" Value="{StaticResource BrushSurface}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushDivider}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ComboBox.ribbon-combo:focus /template/ Border#Background">
+    <Setter Property="BorderBrush" Value="{StaticResource BrushPrimary}" />
+  </Style>
+
+  <!-- Alignment Segmented Buttons -->
+  <Style Selector="ToggleButton.align-seg-btn">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ToggleButton.align-seg-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushSurfaceContainerHigh}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+  </Style>
+  <Style Selector="ToggleButton.align-seg-btn:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushCrimsonTint}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushPrimary}" />
+  </Style>
+
+  <!-- Title Bar Search TextBox -->
+  <Style Selector="TextBox.cmd-search-box">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBox.cmd-search-box /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="TextBox.cmd-search-box:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="TextBox.cmd-search-box:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- Status Bar View Toggle Buttons -->
+  <Style Selector="Button.status-view-btn">
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Padding" Value="6,0" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.status-view-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushSurfaceContainerHigh}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+  </Style>
+  <Style Selector="Button.status-view-btn.active /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushSurfaceContainerHigh}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+  </Style>
+  <Style Selector="Button.status-view-btn.active">
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+  </Style>
+
+  <!-- Slim Word-Style Zoom Slider -->
+  <Style Selector="Slider.zoom-slider">
+    <Setter Property="Height" Value="16" />
+    <Setter Property="MinHeight" Value="16" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid VerticalAlignment="Center" Height="16" Background="Transparent">
+          <Border Height="2"
+                  CornerRadius="1"
+                  VerticalAlignment="Center"
+                  Background="{StaticResource BrushSliderTrack}" />
+          <Track Name="PART_Track"
+                 Minimum="{TemplateBinding Minimum}"
+                 Maximum="{TemplateBinding Maximum}"
+                 Value="{TemplateBinding Value, Mode=TwoWay}"
+                 Orientation="Horizontal"
+                 VerticalAlignment="Center">
+            <Track.DecreaseButton>
+              <RepeatButton Name="PART_DecreaseButton"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Height="14"
+                            Padding="0" />
+            </Track.DecreaseButton>
+            <Track.IncreaseButton>
+              <RepeatButton Name="PART_IncreaseButton"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Height="14"
+                            Padding="0" />
+            </Track.IncreaseButton>
+            <Thumb Name="PART_Thumb"
+                   Width="10"
+                   Height="10"
+                   Cursor="Hand">
+              <Thumb.Template>
+                <ControlTemplate>
+                  <Ellipse Width="10"
+                           Height="10"
+                           Fill="{StaticResource BrushOnSurfaceVariant}" />
+                </ControlTemplate>
+              </Thumb.Template>
+            </Thumb>
+          </Track>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Slider.zoom-slider /template/ Thumb#PART_Thumb:pointerover Ellipse">
+    <Setter Property="Fill" Value="{StaticResource BrushPrimary}" />
+  </Style>
+
+  <!-- Inspector Chip Buttons -->
+  <Style Selector="Button.inspector-chip">
+    <Setter Property="Padding" Value="7,3" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="{StaticResource BrushSurface}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushDivider}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurface}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.inspector-chip:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushCrimsonTint}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushCrimsonBorder}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushPrimary}" />
+  </Style>
+
+  <!-- Typography Helper Classes -->
+  <Style Selector="TextBlock.ribbon-group-caption">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOutline}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0,1,0,0" />
+  </Style>
+  <Style Selector="TextBlock.ribbon-micro-label">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+  </Style>
+  <Style Selector="TextBlock.inspector-section-title">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource BrushOnSurfaceVariant}" />
+  </Style>
+  <Style Selector="Border.inspector-card">
+    <Setter Property="Background" Value="{StaticResource BrushSurface}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushDivider}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="10" />
+  </Style>
+</Styles>

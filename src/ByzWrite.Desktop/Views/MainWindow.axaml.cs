@@ -1,6 +1,8 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using ByzWrite.Application.Services;
 using ByzWrite.Core.Documents;
 using ByzWrite.Desktop.Services;
@@ -90,6 +92,136 @@ public partial class MainWindow : Window
 
         EditorSurface.Focus();
         Dispatcher.UIThread.Post(() => EditorSurface?.Focus(), DispatcherPriority.Loaded);
+    }
+
+    private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed &&
+            !IsInteractiveTitleBarSource(e.Source as Control))
+        {
+            BeginMoveDrag(e);
+        }
+    }
+
+    private void OnTitleBarDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (!IsInteractiveTitleBarSource(e.Source as Control))
+        {
+            ToggleMaximizeRestore();
+        }
+    }
+
+    private void OnMinimizeClick(object? sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState.Minimized;
+    }
+
+    private void OnMaximizeRestoreClick(object? sender, RoutedEventArgs e)
+    {
+        ToggleMaximizeRestore();
+    }
+
+    private void ToggleMaximizeRestore()
+    {
+        WindowState = WindowState == WindowState.Maximized
+            ? WindowState.Normal
+            : WindowState.Maximized;
+    }
+
+    private static bool IsInteractiveTitleBarSource(Control? source)
+    {
+        while (source is not null)
+        {
+            if (source is Button or TextBox or Menu or MenuItem)
+            {
+                return true;
+            }
+
+            if (source.Name == "TitleBar")
+            {
+                return false;
+            }
+
+            source = source.GetVisualParent() as Control;
+        }
+
+        return false;
+    }
+
+    private void OnCommandSearchKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm)
+        {
+            return;
+        }
+
+        if (e.Key == Key.Enter)
+        {
+            vm.ExecuteTopCommandSearchResultCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            vm.ClearCommandSearchCommand.Execute(null);
+            EditorSurface?.Focus();
+            e.Handled = true;
+        }
+    }
+
+    private void OnCommandSearchItemClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is Control { Tag: CommandSearchItem item })
+        {
+            vm.ExecuteCommandSearchItemCommand.Execute(item);
+        }
+    }
+
+    private void OnNeumeInkColorClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is Control { Tag: string colorHex })
+        {
+            vm.SetNeumeInkColorCommand.Execute(colorHex);
+        }
+    }
+
+    private void OnNudgeXDecClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            vm.NudgeVisualXCommand.Execute(-0.05);
+        }
+    }
+
+    private void OnNudgeXIncClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            vm.NudgeVisualXCommand.Execute(0.05);
+        }
+    }
+
+    private void OnNudgeYDecClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            vm.NudgeVisualYCommand.Execute(-0.05);
+        }
+    }
+
+    private void OnNudgeYIncClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            vm.NudgeVisualYCommand.Execute(0.05);
+        }
+    }
+
+    private void OnRibbonApplyParagraphStyleClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is Control { Tag: string styleIdRaw })
+        {
+            vm.ApplyParagraphStyleCommand.Execute(new StyleId(styleIdRaw));
+        }
     }
 
     private void OnPaletteSignClick(object? sender, RoutedEventArgs e)

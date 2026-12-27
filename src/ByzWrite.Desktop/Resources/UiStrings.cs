@@ -196,6 +196,75 @@ public static class UiStrings
     public static string ExportPdfCanceledMessage => Get(nameof(ExportPdfCanceledMessage));
     public static string ExportPdfSuccessFormat => Get(nameof(ExportPdfSuccessFormat));
 
+    public static string QuickAccessSaveTooltip => Get(nameof(QuickAccessSaveTooltip));
+    public static string QuickAccessUndoTooltip => Get(nameof(QuickAccessUndoTooltip));
+    public static string QuickAccessRedoTooltip => Get(nameof(QuickAccessRedoTooltip));
+    public static string QuickAccessExportPdfTooltip => Get(nameof(QuickAccessExportPdfTooltip));
+    public static string CommandSearchPlaceholder => Get(nameof(CommandSearchPlaceholder));
+    public static string DocumentPropertiesTooltip => Get(nameof(DocumentPropertiesTooltip));
+    public static string TitleBarPlayLabel => Get(nameof(TitleBarPlayLabel));
+    public static string TitleBarStopTooltip => Get(nameof(TitleBarStopTooltip));
+    public static string WindowMinimizeTooltip => Get(nameof(WindowMinimizeTooltip));
+    public static string WindowMaximizeTooltip => Get(nameof(WindowMaximizeTooltip));
+    public static string WindowCloseTooltip => Get(nameof(WindowCloseTooltip));
+
+    public static string RibbonTabNeumeEditing => Get(nameof(RibbonTabNeumeEditing));
+    public static string RibbonTabTextFormatting => Get(nameof(RibbonTabTextFormatting));
+    public static string RibbonTabPageLayout => Get(nameof(RibbonTabPageLayout));
+    public static string RibbonTabPlayback => Get(nameof(RibbonTabPlayback));
+    public static string RibbonTabAiTranscribe => Get(nameof(RibbonTabAiTranscribe));
+
+    public static string ModeShortNeume => Get(nameof(ModeShortNeume));
+    public static string ModeShortIson => Get(nameof(ModeShortIson));
+    public static string ModeShortFreeText => Get(nameof(ModeShortFreeText));
+    public static string ModeShortLyrics => Get(nameof(ModeShortLyrics));
+
+    public static string RibbonGroupNeumeFontSize => Get(nameof(RibbonGroupNeumeFontSize));
+    public static string RibbonGroupRowNeumeSpacing => Get(nameof(RibbonGroupRowNeumeSpacing));
+    public static string RibbonGroupPositionIson => Get(nameof(RibbonGroupPositionIson));
+    public static string RibbonGroupMartyriaQualities => Get(nameof(RibbonGroupMartyriaQualities));
+    public static string RibbonLabelFont => Get(nameof(RibbonLabelFont));
+    public static string RibbonLabelSize => Get(nameof(RibbonLabelSize));
+    public static string RibbonLabelInk => Get(nameof(RibbonLabelInk));
+    public static string RibbonLabelStyle => Get(nameof(RibbonLabelStyle));
+    public static string RibbonLabelRowSpacing => Get(nameof(RibbonLabelRowSpacing));
+    public static string RibbonLabelParagraphGap => Get(nameof(RibbonLabelParagraphGap));
+    public static string RibbonLabelNeumeTracking => Get(nameof(RibbonLabelNeumeTracking));
+    public static string RibbonLabelVisualOffset => Get(nameof(RibbonLabelVisualOffset));
+    public static string RibbonLabelRubricStyle => Get(nameof(RibbonLabelRubricStyle));
+    public static string RibbonAutoRubricateButton => Get(nameof(RibbonAutoRubricateButton));
+
+    public static string RibbonGroupFontColor => Get(nameof(RibbonGroupFontColor));
+    public static string RibbonGroupParagraphAlignment => Get(nameof(RibbonGroupParagraphAlignment));
+    public static string RibbonGroupLiturgicalLyrics => Get(nameof(RibbonGroupLiturgicalLyrics));
+    public static string RibbonLabelColor => Get(nameof(RibbonLabelColor));
+    public static string RibbonLabelLineHeight => Get(nameof(RibbonLabelLineHeight));
+    public static string RibbonLabelQuickStyles => Get(nameof(RibbonLabelQuickStyles));
+
+    public static string RibbonGroupPageSetup => Get(nameof(RibbonGroupPageSetup));
+    public static string RibbonGroupStructureBreaks => Get(nameof(RibbonGroupStructureBreaks));
+    public static string RibbonGroupBookTools => Get(nameof(RibbonGroupBookTools));
+    public static string RibbonLabelPageSize => Get(nameof(RibbonLabelPageSize));
+    public static string RibbonLabelMargins => Get(nameof(RibbonLabelMargins));
+
+    public static string RibbonGroupChantSynthesis => Get(nameof(RibbonGroupChantSynthesis));
+    public static string RibbonLabelTempo => Get(nameof(RibbonLabelTempo));
+    public static string RibbonLabelScale => Get(nameof(RibbonLabelScale));
+
+    public static string RibbonGroupAiTranscription => Get(nameof(RibbonGroupAiTranscription));
+    public static string RibbonImportAudioButton => Get(nameof(RibbonImportAudioButton));
+    public static string RibbonScanManuscriptButton => Get(nameof(RibbonScanManuscriptButton));
+
+    public static string StatusPageFormat => Get(nameof(StatusPageFormat));
+    public static string StatusDefaultSection => Get(nameof(StatusDefaultSection));
+    public static string ViewSinglePageLabel => Get(nameof(ViewSinglePageLabel));
+    public static string ViewReadModeLabel => Get(nameof(ViewReadModeLabel));
+    public static string ZoomOutTooltip => Get(nameof(ZoomOutTooltip));
+    public static string ZoomInTooltip => Get(nameof(ZoomInTooltip));
+    public static string ZoomResetTooltip => Get(nameof(ZoomResetTooltip));
+    public static string PlaybackStageNotice => Get(nameof(PlaybackStageNotice));
+    public static string AiTranscribeStageNotice => Get(nameof(AiTranscribeStageNotice));
+
     public static string GetModeLabel(EditorMode mode) => mode switch
     {
         EditorMode.Neume => ModeNeumeLabel,

@@ -7,9 +7,14 @@
         xmlns:controls="using:ByzWrite.Desktop.Controls"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="1120" d:DesignHeight="720"
-        Width="1120" Height="720"
-        MinWidth="760" MinHeight="480"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="820"
+        Width="1280" Height="820"
+        MinWidth="840" MinHeight="560"
+        Background="{StaticResource BrushDesk}"
+        Foreground="{StaticResource BrushOnSurface}"
+        FontFamily="{StaticResource FontUi}"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="36"
         x:Class="ByzWrite.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
@@ -27,198 +32,1036 @@
   </Window.KeyBindings>
 
   <DockPanel LastChildFill="True">
-    <!-- Main Menu -->
-    <Menu Name="MainMenu" DockPanel.Dock="Top">
-      <MenuItem Name="MenuFileItem" Header="{x:Static res:UiStrings.MenuFile}">
-        <MenuItem Name="MenuFileNewItem"
-                  Header="{x:Static res:UiStrings.MenuFileNew}"
-                  Command="{Binding NewDocumentCommand}" />
-        <MenuItem Name="MenuFileNewIncludeTocItem"
-                  Header="{x:Static res:UiStrings.MenuFileNewIncludeToc}"
-                  ToggleType="CheckBox"
-                  IsChecked="{Binding NewProjectIncludeToc, Mode=OneWay}"
-                  Command="{Binding ToggleNewProjectIncludeTocCommand}" />
-        <MenuItem Name="MenuFileOpenItem"
-                  Header="{x:Static res:UiStrings.MenuFileOpen}"
-                  Command="{Binding OpenDocumentCommand}" />
-        <Separator />
-        <MenuItem Name="MenuFileSaveItem"
-                  Header="{x:Static res:UiStrings.MenuFileSave}"
-                  IsEnabled="{Binding HasOpenDocument}"
-                  Command="{Binding SaveDocumentCommand}" />
-        <MenuItem Name="MenuFileSaveAsItem"
-                  Header="{x:Static res:UiStrings.MenuFileSaveAs}"
-                  IsEnabled="{Binding HasOpenDocument}"
-                  Command="{Binding SaveDocumentAsCommand}" />
-        <MenuItem Name="MenuFileExportPdfItem"
-                  Header="{x:Static res:UiStrings.MenuFileExportPdf}"
-                  IsEnabled="{Binding HasOpenDocument}"
-                  Command="{Binding ExportPdfCommand}" />
-        <Separator />
-        <MenuItem Name="MenuFileExitItem" Header="{x:Static res:UiStrings.MenuFileExit}" Click="OnExitMenuClick" />
-      </MenuItem>
+    <!-- TOP CHROME: TITLE BAR + RIBBON -->
+    <Border DockPanel.Dock="Top"
+            Background="{StaticResource BrushSurface}"
+            BorderBrush="{StaticResource BrushDivider}"
+            BorderThickness="0,0,0,1">
+      <StackPanel>
 
-      <MenuItem Name="MenuEditItem" Header="{x:Static res:UiStrings.MenuEdit}">
-        <MenuItem Name="MenuEditUndoItem"
-                  Header="{x:Static res:UiStrings.MenuEditUndo}"
-                  IsEnabled="{Binding CanUndo}"
-                  Command="{Binding UndoCommand}" />
-        <MenuItem Name="MenuEditRedoItem"
-                  Header="{x:Static res:UiStrings.MenuEditRedo}"
-                  IsEnabled="{Binding CanRedo}"
-                  Command="{Binding RedoCommand}" />
-        <Separator />
-        <MenuItem Name="MenuEditCutItem"
-                  Header="{x:Static res:UiStrings.MenuEditCut}"
-                  IsEnabled="{Binding CanCut}"
-                  Command="{Binding CutCommand}" />
-        <MenuItem Name="MenuEditCopyItem"
-                  Header="{x:Static res:UiStrings.MenuEditCopy}"
-                  IsEnabled="{Binding CanCopy}"
-                  Command="{Binding CopyCommand}" />
-        <MenuItem Name="MenuEditPasteItem"
-                  Header="{x:Static res:UiStrings.MenuEditPaste}"
-                  IsEnabled="{Binding CanPaste}"
-                  Command="{Binding PasteCommand}" />
-        <MenuItem Name="MenuEditSelectAllItem"
-                  Header="{x:Static res:UiStrings.MenuEditSelectAll}"
-                  IsEnabled="{Binding HasOpenDocument}"
-                  Command="{Binding SelectAllCommand}" />
-        <Separator />
-        <MenuItem Name="MenuEditResetPositionItem"
-                  Header="{x:Static res:UiStrings.MenuEditResetPosition}"
-                  IsEnabled="{Binding CanResetPosition}"
-                  Command="{Binding ResetPositionCommand}" />
-      </MenuItem>
+        <!-- 1. TITLE BAR (36px) -->
+        <Border Name="TitleBar"
+                Height="36"
+                Padding="12,0"
+                Background="{StaticResource BrushSurface}"
+                BorderBrush="{StaticResource BrushDivider}"
+                BorderThickness="0,0,0,1"
+                PointerPressed="OnTitleBarPointerPressed"
+                DoubleTapped="OnTitleBarDoubleTapped">
+          <Grid ColumnDefinitions="Auto,*,Auto">
 
-      <MenuItem Name="MenuViewItem" Header="{x:Static res:UiStrings.MenuView}">
-        <MenuItem Name="MenuViewSidePanelItem"
-                  Header="{x:Static res:UiStrings.MenuViewToggleSidePanel}"
-                  ToggleType="CheckBox"
-                  IsChecked="{Binding IsSidePanelOpen, Mode=OneWay}"
-                  Command="{Binding ToggleSidePanelCommand}" />
-        <Separator />
-        <MenuItem Header="{x:Static res:UiStrings.MenuViewModeNeume}"
-                  Command="{Binding SwitchModeCommand}"
-                  CommandParameter="{x:Static editing:EditorMode.Neume}" />
-        <MenuItem Header="{x:Static res:UiStrings.MenuViewModeIson}"
-                  Command="{Binding SwitchModeCommand}"
-                  CommandParameter="{x:Static editing:EditorMode.Ison}" />
-        <MenuItem Header="{x:Static res:UiStrings.MenuViewModeFreeText}"
-                  Command="{Binding SwitchModeCommand}"
-                  CommandParameter="{x:Static editing:EditorMode.FreeText}" />
-        <MenuItem Header="{x:Static res:UiStrings.MenuViewModeLyrics}"
-                  Command="{Binding SwitchModeCommand}"
-                  CommandParameter="{x:Static editing:EditorMode.Lyrics}" />
-      </MenuItem>
+            <!-- Left: Brand + Quick Access + Compact Menu -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <!-- Brand Badge + Name -->
+              <Border BorderBrush="{StaticResource BrushDivider}"
+                      BorderThickness="0,0,1,0"
+                      Padding="0,0,10,0"
+                      VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                  <Border Width="20"
+                          Height="20"
+                          CornerRadius="4"
+                          Background="{StaticResource BrushPrimary}"
+                          ToolTip.Tip="{x:Static res:UiStrings.AppTitle}">
+                    <Canvas Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                      <Path Data="M3,10.5 C5.5,8 10.5,8 13,5.5"
+                            Stroke="#FFFFFF"
+                            StrokeThickness="1.8"
+                            StrokeLineCap="Round" />
+                      <Ellipse Canvas.Left="11.1"
+                               Canvas.Top="9.6"
+                               Width="2.8"
+                               Height="2.8"
+                               Fill="#FFFFFF" />
+                    </Canvas>
+                  </Border>
+                  <TextBlock Text="{x:Static res:UiStrings.AppTitle}"
+                             FontSize="13"
+                             FontWeight="SemiBold"
+                             Foreground="{StaticResource BrushOnSurface}"
+                             VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
 
-      <MenuItem Name="MenuPlaybackItem" Header="{x:Static res:UiStrings.MenuPlayback}">
-        <MenuItem Header="{x:Static res:UiStrings.MenuPlaybackPlay}" IsEnabled="{Binding HasOpenDocument}" />
-        <MenuItem Header="{x:Static res:UiStrings.MenuPlaybackPlayFromNeume}" IsEnabled="{Binding HasOpenDocument}" />
-        <MenuItem Header="{x:Static res:UiStrings.MenuPlaybackStop}" IsEnabled="{Binding HasOpenDocument}" />
-      </MenuItem>
-
-      <MenuItem Name="MenuToolsItem" Header="{x:Static res:UiStrings.MenuTools}">
-        <MenuItem Name="MenuToolsInsertImageItem"
-                  Header="{x:Static res:UiStrings.MenuToolsInsertImage}"
-                  IsEnabled="{Binding HasOpenDocument}"
-                  Command="{Binding InsertImageCommand}" />
-        <MenuItem Name="MenuToolsInsertDecorationItem"
-                  Header="{x:Static res:UiStrings.MenuToolsInsertDecoration}"
-                  IsEnabled="{Binding HasOpenDocument}"
-                  Command="{Binding InsertDecorationCommand}" />
-        <Separator />
-        <MenuItem Name="MenuToolsInsertPageBreakItem"
-                  Header="{x:Static res:UiStrings.MenuToolsInsertPageBreak}"
-                  IsEnabled="{Binding HasOpenDocument}"
-                  Command="{Binding InsertPageBreakCommand}" />
-        <MenuItem Name="MenuToolsInsertChapterBreakItem"
-                  Header="{x:Static res:UiStrings.MenuToolsInsertChapterBreak}"
-                  IsEnabled="{Binding HasOpenDocument}"
-                  Command="{Binding InsertChapterBreakCommand}" />
-        <MenuItem Name="MenuToolsStartNewChantItem"
-                  Header="{x:Static res:UiStrings.MenuToolsStartNewChant}"
-                  IsEnabled="{Binding HasOpenDocument}"
-                  Command="{Binding StartNewChantCommand}" />
-        <Separator />
-        <MenuItem Header="{x:Static res:UiStrings.MenuToolsImportPdfImage}" IsEnabled="{Binding HasOpenDocument}" />
-        <MenuItem Name="MenuToolsValidateBookItem"
-                  Header="{x:Static res:UiStrings.MenuToolsValidateBook}"
-                  IsEnabled="{Binding HasOpenDocument}"
-                  Command="{Binding ValidateDocumentResourcesCommand}" />
-      </MenuItem>
-    </Menu>
-
-    <!-- Mode Toolbar -->
-    <Border Name="ModeToolbar"
-            DockPanel.Dock="Top"
-            Padding="12,8"
-            BorderThickness="0,0,0,1"
-            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-            Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
-      <Grid ColumnDefinitions="*,Auto">
-        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-          <TextBlock Text="{x:Static res:UiStrings.ToolbarModeLabel}"
-                     VerticalAlignment="Center"
-                     FontWeight="SemiBold"
-                     Margin="0,0,4,0" />
-
-          <ToggleButton Name="ModeNeumeButton"
+              <!-- Quick Access Toolbar -->
+              <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                <Button Classes="icon-btn"
                         Focusable="False"
-                        Content="{x:Static res:UiStrings.ModeNeumeLabel}"
-                        IsChecked="{Binding IsNeumeMode, Mode=OneWay}"
-                        Command="{Binding SwitchModeCommand}"
-                        CommandParameter="{x:Static editing:EditorMode.Neume}" />
-
-          <ToggleButton Name="ModeIsonButton"
+                        IsEnabled="{Binding HasOpenDocument}"
+                        ToolTip.Tip="{x:Static res:UiStrings.QuickAccessSaveTooltip}"
+                        Command="{Binding SaveDocumentCommand}">
+                  <PathIcon Data="{StaticResource IconSave}" Width="15" Height="15" />
+                </Button>
+                <Button Classes="icon-btn"
                         Focusable="False"
-                        Content="{x:Static res:UiStrings.ModeIsonLabel}"
-                        IsChecked="{Binding IsIsonMode, Mode=OneWay}"
-                        Command="{Binding SwitchModeCommand}"
-                        CommandParameter="{x:Static editing:EditorMode.Ison}" />
-
-          <ToggleButton Name="ModeFreeTextButton"
+                        IsEnabled="{Binding CanUndo}"
+                        ToolTip.Tip="{x:Static res:UiStrings.QuickAccessUndoTooltip}"
+                        Command="{Binding UndoCommand}">
+                  <PathIcon Data="{StaticResource IconUndo}" Width="15" Height="15" />
+                </Button>
+                <Button Classes="icon-btn"
                         Focusable="False"
-                        Content="{x:Static res:UiStrings.ModeFreeTextLabel}"
-                        IsChecked="{Binding IsFreeTextMode, Mode=OneWay}"
-                        Command="{Binding SwitchModeCommand}"
-                        CommandParameter="{x:Static editing:EditorMode.FreeText}" />
-
-          <ToggleButton Name="ModeLyricsButton"
+                        IsEnabled="{Binding CanRedo}"
+                        ToolTip.Tip="{x:Static res:UiStrings.QuickAccessRedoTooltip}"
+                        Command="{Binding RedoCommand}">
+                  <PathIcon Data="{StaticResource IconRedo}" Width="15" Height="15" />
+                </Button>
+                <Button Classes="icon-btn"
                         Focusable="False"
-                        Content="{x:Static res:UiStrings.ModeLyricsLabel}"
-                        IsChecked="{Binding IsLyricsMode, Mode=OneWay}"
-                        Command="{Binding SwitchModeCommand}"
-                        CommandParameter="{x:Static editing:EditorMode.Lyrics}" />
-        </StackPanel>
+                        IsEnabled="{Binding HasOpenDocument}"
+                        ToolTip.Tip="{x:Static res:UiStrings.QuickAccessExportPdfTooltip}"
+                        Command="{Binding ExportPdfCommand}">
+                  <PathIcon Data="{StaticResource IconExportPdf}" Width="15" Height="15" />
+                </Button>
+              </StackPanel>
 
-        <ToggleButton Name="ToggleSidePanelButton"
-                      Grid.Column="1"
+              <Rectangle Width="1" Height="16" Fill="{StaticResource BrushDivider}" Margin="2,0" VerticalAlignment="Center" />
+
+              <!-- Compact 5-item Menu Bar -->
+              <Menu Name="MainMenu" Classes="title-menu">
+                <MenuItem Name="MenuFileItem" Header="{x:Static res:UiStrings.MenuFile}">
+                  <MenuItem Name="MenuFileNewItem"
+                            Header="{x:Static res:UiStrings.MenuFileNew}"
+                            Command="{Binding NewDocumentCommand}" />
+                  <MenuItem Name="MenuFileNewIncludeTocItem"
+                            Header="{x:Static res:UiStrings.MenuFileNewIncludeToc}"
+                            ToggleType="CheckBox"
+                            IsChecked="{Binding NewProjectIncludeToc, Mode=OneWay}"
+                            Command="{Binding ToggleNewProjectIncludeTocCommand}" />
+                  <MenuItem Name="MenuFileOpenItem"
+                            Header="{x:Static res:UiStrings.MenuFileOpen}"
+                            Command="{Binding OpenDocumentCommand}" />
+                  <Separator />
+                  <MenuItem Name="MenuFileSaveItem"
+                            Header="{x:Static res:UiStrings.MenuFileSave}"
+                            IsEnabled="{Binding HasOpenDocument}"
+                            Command="{Binding SaveDocumentCommand}" />
+                  <MenuItem Name="MenuFileSaveAsItem"
+                            Header="{x:Static res:UiStrings.MenuFileSaveAs}"
+                            IsEnabled="{Binding HasOpenDocument}"
+                            Command="{Binding SaveDocumentAsCommand}" />
+                  <MenuItem Name="MenuFileExportPdfItem"
+                            Header="{x:Static res:UiStrings.MenuFileExportPdf}"
+                            IsEnabled="{Binding HasOpenDocument}"
+                            Command="{Binding ExportPdfCommand}" />
+                  <Separator />
+                  <MenuItem Name="MenuFileExitItem"
+                            Header="{x:Static res:UiStrings.MenuFileExit}"
+                            Click="OnExitMenuClick" />
+                </MenuItem>
+
+                <MenuItem Name="MenuEditItem" Header="{x:Static res:UiStrings.MenuEdit}">
+                  <MenuItem Name="MenuEditUndoItem"
+                            Header="{x:Static res:UiStrings.MenuEditUndo}"
+                            IsEnabled="{Binding CanUndo}"
+                            Command="{Binding UndoCommand}" />
+                  <MenuItem Name="MenuEditRedoItem"
+                            Header="{x:Static res:UiStrings.MenuEditRedo}"
+                            IsEnabled="{Binding CanRedo}"
+                            Command="{Binding RedoCommand}" />
+                  <Separator />
+                  <MenuItem Name="MenuEditCutItem"
+                            Header="{x:Static res:UiStrings.MenuEditCut}"
+                            IsEnabled="{Binding CanCut}"
+                            Command="{Binding CutCommand}" />
+                  <MenuItem Name="MenuEditCopyItem"
+                            Header="{x:Static res:UiStrings.MenuEditCopy}"
+                            IsEnabled="{Binding CanCopy}"
+                            Command="{Binding CopyCommand}" />
+                  <MenuItem Name="MenuEditPasteItem"
+                            Header="{x:Static res:UiStrings.MenuEditPaste}"
+                            IsEnabled="{Binding CanPaste}"
+                            Command="{Binding PasteCommand}" />
+                  <MenuItem Name="MenuEditSelectAllItem"
+                            Header="{x:Static res:UiStrings.MenuEditSelectAll}"
+                            IsEnabled="{Binding HasOpenDocument}"
+                            Command="{Binding SelectAllCommand}" />
+                  <Separator />
+                  <MenuItem Name="MenuEditResetPositionItem"
+                            Header="{x:Static res:UiStrings.MenuEditResetPosition}"
+                            IsEnabled="{Binding CanResetPosition}"
+                            Command="{Binding ResetPositionCommand}" />
+                </MenuItem>
+
+                <MenuItem Name="MenuViewItem" Header="{x:Static res:UiStrings.MenuView}">
+                  <MenuItem Name="MenuViewSidePanelItem"
+                            Header="{x:Static res:UiStrings.MenuViewToggleSidePanel}"
+                            ToggleType="CheckBox"
+                            IsChecked="{Binding IsSidePanelOpen, Mode=OneWay}"
+                            Command="{Binding ToggleSidePanelCommand}" />
+                  <Separator />
+                  <MenuItem Header="{x:Static res:UiStrings.MenuViewModeNeume}"
+                            Command="{Binding SwitchModeCommand}"
+                            CommandParameter="{x:Static editing:EditorMode.Neume}" />
+                  <MenuItem Header="{x:Static res:UiStrings.MenuViewModeIson}"
+                            Command="{Binding SwitchModeCommand}"
+                            CommandParameter="{x:Static editing:EditorMode.Ison}" />
+                  <MenuItem Header="{x:Static res:UiStrings.MenuViewModeFreeText}"
+                            Command="{Binding SwitchModeCommand}"
+                            CommandParameter="{x:Static editing:EditorMode.FreeText}" />
+                  <MenuItem Header="{x:Static res:UiStrings.MenuViewModeLyrics}"
+                            Command="{Binding SwitchModeCommand}"
+                            CommandParameter="{x:Static editing:EditorMode.Lyrics}" />
+                </MenuItem>
+
+                <MenuItem Name="MenuPlaybackItem" Header="{x:Static res:UiStrings.MenuPlayback}">
+                  <MenuItem Header="{x:Static res:UiStrings.MenuPlaybackPlay}"
+                            IsEnabled="{Binding HasOpenDocument}"
+                            Command="{Binding PlayChantCommand}" />
+                  <MenuItem Header="{x:Static res:UiStrings.MenuPlaybackPlayFromNeume}"
+                            IsEnabled="{Binding HasOpenDocument}"
+                            Command="{Binding PlayChantCommand}" />
+                  <MenuItem Header="{x:Static res:UiStrings.MenuPlaybackStop}"
+                            IsEnabled="{Binding HasOpenDocument}"
+                            Command="{Binding StopChantCommand}" />
+                </MenuItem>
+
+                <MenuItem Name="MenuToolsItem" Header="{x:Static res:UiStrings.MenuTools}">
+                  <MenuItem Name="MenuToolsInsertImageItem"
+                            Header="{x:Static res:UiStrings.MenuToolsInsertImage}"
+                            IsEnabled="{Binding HasOpenDocument}"
+                            Command="{Binding InsertImageCommand}" />
+                  <MenuItem Name="MenuToolsInsertDecorationItem"
+                            Header="{x:Static res:UiStrings.MenuToolsInsertDecoration}"
+                            IsEnabled="{Binding HasOpenDocument}"
+                            Command="{Binding InsertDecorationCommand}" />
+                  <Separator />
+                  <MenuItem Name="MenuToolsInsertPageBreakItem"
+                            Header="{x:Static res:UiStrings.MenuToolsInsertPageBreak}"
+                            IsEnabled="{Binding HasOpenDocument}"
+                            Command="{Binding InsertPageBreakCommand}" />
+                  <MenuItem Name="MenuToolsInsertChapterBreakItem"
+                            Header="{x:Static res:UiStrings.MenuToolsInsertChapterBreak}"
+                            IsEnabled="{Binding HasOpenDocument}"
+                            Command="{Binding InsertChapterBreakCommand}" />
+                  <MenuItem Name="MenuToolsStartNewChantItem"
+                            Header="{x:Static res:UiStrings.MenuToolsStartNewChant}"
+                            IsEnabled="{Binding HasOpenDocument}"
+                            Command="{Binding StartNewChantCommand}" />
+                  <Separator />
+                  <MenuItem Header="{x:Static res:UiStrings.MenuToolsImportPdfImage}"
+                            IsEnabled="{Binding HasOpenDocument}"
+                            Command="{Binding ScanManuscriptPdfCommand}" />
+                  <MenuItem Name="MenuToolsValidateBookItem"
+                            Header="{x:Static res:UiStrings.MenuToolsValidateBook}"
+                            IsEnabled="{Binding HasOpenDocument}"
+                            Command="{Binding ValidateDocumentResourcesCommand}" />
+                </MenuItem>
+              </Menu>
+            </StackPanel>
+
+            <!-- Center: Document Title Pill + Command Search -->
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="10">
+              <Button Name="DocumentTitleButton"
                       Focusable="False"
-                      Content="{x:Static res:UiStrings.ToolbarToggleSidePanel}"
-                      IsChecked="{Binding IsSidePanelOpen, Mode=OneWay}"
-                      Command="{Binding ToggleSidePanelCommand}" />
-      </Grid>
+                      Background="Transparent"
+                      BorderThickness="0"
+                      CornerRadius="4"
+                      Padding="8,3"
+                      Cursor="Hand"
+                      ToolTip.Tip="{x:Static res:UiStrings.DocumentPropertiesTooltip}">
+                <Button.Flyout>
+                  <Flyout Placement="Bottom">
+                    <StackPanel Spacing="8" Width="260" Margin="4">
+                      <TextBlock Text="{Binding DocumentStatusText}"
+                                 FontSize="13"
+                                 FontWeight="SemiBold"
+                                 TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding RevisionStatusText}"
+                                 FontSize="11"
+                                 Foreground="{StaticResource BrushOnSurfaceVariant}" />
+                      <TextBlock Text="{Binding EmbeddedImagesStatusText}"
+                                 IsVisible="{Binding HasOpenDocument}"
+                                 FontSize="11"
+                                 Foreground="{StaticResource BrushOnSurfaceVariant}" />
+                      <TextBlock Text="{Binding CurrentFilePath}"
+                                 IsVisible="{Binding CurrentFilePath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                 FontSize="10"
+                                 TextWrapping="Wrap"
+                                 Foreground="{StaticResource BrushOutline}" />
+                      <Separator Background="{StaticResource BrushDivider}" Height="1" />
+                      <WrapPanel Orientation="Horizontal">
+                        <Button Classes="ribbon-btn" Margin="0,0,4,4" Content="{x:Static res:UiStrings.MenuFileNew}" Command="{Binding NewDocumentCommand}" />
+                        <Button Classes="ribbon-btn" Margin="0,0,4,4" Content="{x:Static res:UiStrings.MenuFileOpen}" Command="{Binding OpenDocumentCommand}" />
+                        <Button Classes="ribbon-btn" Margin="0,0,4,4" Content="{x:Static res:UiStrings.MenuFileSave}" IsEnabled="{Binding HasOpenDocument}" Command="{Binding SaveDocumentCommand}" />
+                        <Button Classes="ribbon-btn" Margin="0,0,4,4" Content="{x:Static res:UiStrings.MenuFileSaveAs}" IsEnabled="{Binding HasOpenDocument}" Command="{Binding SaveDocumentAsCommand}" />
+                        <Button Classes="ribbon-btn" Margin="0,0,4,4" Content="{x:Static res:UiStrings.MenuToolsValidateBook}" IsEnabled="{Binding HasOpenDocument}" Command="{Binding ValidateDocumentResourcesCommand}" />
+                      </WrapPanel>
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding DocumentStatusText}"
+                             FontSize="12"
+                             FontWeight="Medium"
+                             Foreground="{StaticResource BrushOnSurface}"
+                             MaxWidth="200"
+                             TextTrimming="CharacterEllipsis" />
+                  <PathIcon Data="{StaticResource IconExpandMore}"
+                            Width="13"
+                            Height="13"
+                            Foreground="{StaticResource BrushOutline}" />
+                </StackPanel>
+              </Button>
+
+              <!-- Search Bar -->
+              <Grid>
+                <Border Name="CommandSearchBorder"
+                        Width="220"
+                        Height="24"
+                        CornerRadius="6"
+                        Background="{StaticResource BrushSurfaceContainer}"
+                        BorderBrush="{StaticResource BrushDivider}"
+                        BorderThickness="1"
+                        Padding="7,0">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <PathIcon Grid.Column="0"
+                              Data="{StaticResource IconSearch}"
+                              Width="12"
+                              Height="12"
+                              Margin="0,0,6,0"
+                              Foreground="{StaticResource BrushOutline}"
+                              VerticalAlignment="Center" />
+                    <TextBox Name="CommandSearchBox"
+                             Grid.Column="1"
+                             Classes="cmd-search-box"
+                             PlaceholderText="{x:Static res:UiStrings.CommandSearchPlaceholder}"
+                             Text="{Binding CommandSearchQuery, Mode=TwoWay}"
+                             KeyDown="OnCommandSearchKeyDown" />
+                  </Grid>
+                </Border>
+
+                <Popup IsOpen="{Binding IsCommandSearchOpen, Mode=OneWay}"
+                       PlacementTarget="{Binding #CommandSearchBorder}"
+                       Placement="BottomEdgeAlignedLeft"
+                       IsLightDismissEnabled="True">
+                  <Border Width="260"
+                          MaxHeight="280"
+                          Margin="0,2,0,0"
+                          Background="{StaticResource BrushSurface}"
+                          BorderBrush="{StaticResource BrushDivider}"
+                          BorderThickness="1"
+                          CornerRadius="6"
+                          Padding="4"
+                          BoxShadow="0 4 16 0 #1F000000">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                      <ItemsControl ItemsSource="{Binding CommandSearchResults}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:CommandSearchItem">
+                            <Button Focusable="False"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    CornerRadius="4"
+                                    Padding="8,5"
+                                    Click="OnCommandSearchItemClick"
+                                    Tag="{Binding}">
+                              <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0" Spacing="1">
+                                  <TextBlock Text="{Binding Title}"
+                                             FontSize="12"
+                                             Foreground="{StaticResource BrushOnSurface}" />
+                                  <TextBlock Text="{Binding Category}"
+                                             FontSize="10"
+                                             Foreground="{StaticResource BrushOutline}" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding Shortcut}"
+                                           FontFamily="{StaticResource FontMono}"
+                                           FontSize="10"
+                                           Foreground="{StaticResource BrushOutline}"
+                                           VerticalAlignment="Center" />
+                              </Grid>
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                  </Border>
+                </Popup>
+              </Grid>
+            </StackPanel>
+
+            <!-- Right: Playback Mini-Controls + Inspector Toggle + Window Controls -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Border Background="{StaticResource BrushRibbonBar}"
+                      BorderBrush="{StaticResource BrushDivider}"
+                      BorderThickness="1"
+                      CornerRadius="4"
+                      Padding="6,2">
+                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <Button Focusable="False"
+                          Background="Transparent"
+                          BorderThickness="0"
+                          Padding="2,1"
+                          IsEnabled="{Binding HasOpenDocument}"
+                          Foreground="{StaticResource BrushPrimary}"
+                          Cursor="Hand"
+                          Command="{Binding PlayChantCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                      <PathIcon Data="{StaticResource IconPlay}" Width="12" Height="12" Foreground="{StaticResource BrushPrimary}" />
+                      <TextBlock Text="{x:Static res:UiStrings.TitleBarPlayLabel}"
+                                 FontSize="11"
+                                 FontWeight="Medium"
+                                 Foreground="{StaticResource BrushPrimary}" />
+                    </StackPanel>
+                  </Button>
+                  <Rectangle Width="1" Height="12" Fill="{StaticResource BrushDivider}" VerticalAlignment="Center" />
+                  <Button Focusable="False"
+                          Background="Transparent"
+                          BorderThickness="0"
+                          Padding="2,1"
+                          IsEnabled="{Binding HasOpenDocument}"
+                          ToolTip.Tip="{x:Static res:UiStrings.TitleBarStopTooltip}"
+                          Cursor="Hand"
+                          Command="{Binding StopChantCommand}">
+                    <PathIcon Data="{StaticResource IconStop}" Width="11" Height="11" Foreground="{StaticResource BrushOnSurfaceVariant}" />
+                  </Button>
+                </StackPanel>
+              </Border>
+
+              <ToggleButton Name="ToggleSidePanelButton"
+                            Classes="icon-btn"
+                            Focusable="False"
+                            ToolTip.Tip="{x:Static res:UiStrings.ToolbarToggleSidePanel}"
+                            IsChecked="{Binding IsSidePanelOpen, Mode=OneWay}"
+                            Command="{Binding ToggleSidePanelCommand}">
+                <PathIcon Data="{StaticResource IconSidePanel}" Width="15" Height="15" />
+              </ToggleButton>
+
+              <Border BorderBrush="{StaticResource BrushDivider}"
+                      BorderThickness="1,0,0,0"
+                      Padding="6,0,0,0">
+                <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                  <Button Classes="window-ctrl-btn"
+                          Focusable="False"
+                          ToolTip.Tip="{x:Static res:UiStrings.WindowMinimizeTooltip}"
+                          Click="OnMinimizeClick">
+                    <PathIcon Data="{StaticResource IconWindowMinimize}" Width="11" Height="11" />
+                  </Button>
+                  <Button Classes="window-ctrl-btn"
+                          Focusable="False"
+                          ToolTip.Tip="{x:Static res:UiStrings.WindowMaximizeTooltip}"
+                          Click="OnMaximizeRestoreClick">
+                    <PathIcon Data="{StaticResource IconWindowMaximize}" Width="10" Height="10" />
+                  </Button>
+                  <Button Classes="window-close-btn"
+                          Focusable="False"
+                          ToolTip.Tip="{x:Static res:UiStrings.WindowCloseTooltip}"
+                          Click="OnExitMenuClick">
+                    <PathIcon Data="{StaticResource IconWindowClose}" Width="10" Height="10" />
+                  </Button>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- 2. RIBBON CHROME (Tab Bar + Contextual Strip) -->
+        <StackPanel Name="RibbonChrome"
+                    Background="{StaticResource BrushRibbonBar}"
+                    IsVisible="{Binding IsRibbonVisible}">
+
+          <!-- Ribbon Tab Bar (32px) -->
+          <Border Height="32"
+                  Padding="16,0"
+                  Background="{StaticResource BrushSurface}"
+                  BorderBrush="{StaticResource BrushDivider}"
+                  BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto">
+              <!-- Left: 5 Ribbon Tabs -->
+              <StackPanel Name="RibbonTabBar"
+                          Grid.Column="0"
+                          Orientation="Horizontal"
+                          Spacing="18"
+                          VerticalAlignment="Stretch">
+                <Button Name="RibbonTabNeumeButton"
+                        Classes="ribbon-tab"
+                        Classes.active="{Binding IsNeumeEditingTab}"
+                        Focusable="False"
+                        Content="{x:Static res:UiStrings.RibbonTabNeumeEditing}"
+                        Command="{Binding SelectRibbonTabCommand}"
+                        CommandParameter="{x:Static vm:RibbonTab.NeumeEditing}" />
+                <Button Name="RibbonTabTextButton"
+                        Classes="ribbon-tab"
+                        Classes.active="{Binding IsTextFormattingTab}"
+                        Focusable="False"
+                        Content="{x:Static res:UiStrings.RibbonTabTextFormatting}"
+                        Command="{Binding SelectRibbonTabCommand}"
+                        CommandParameter="{x:Static vm:RibbonTab.TextFormatting}" />
+                <Button Name="RibbonTabPageLayoutButton"
+                        Classes="ribbon-tab"
+                        Classes.active="{Binding IsPageLayoutTab}"
+                        Focusable="False"
+                        Content="{x:Static res:UiStrings.RibbonTabPageLayout}"
+                        Command="{Binding SelectRibbonTabCommand}"
+                        CommandParameter="{x:Static vm:RibbonTab.PageLayout}" />
+                <Button Name="RibbonTabPlaybackButton"
+                        Classes="ribbon-tab"
+                        Classes.active="{Binding IsPlaybackTab}"
+                        Focusable="False"
+                        Content="{x:Static res:UiStrings.RibbonTabPlayback}"
+                        Command="{Binding SelectRibbonTabCommand}"
+                        CommandParameter="{x:Static vm:RibbonTab.Playback}" />
+                <Button Name="RibbonTabAiButton"
+                        Classes="ribbon-tab"
+                        Classes.active="{Binding IsAiTranscribeTab}"
+                        Focusable="False"
+                        Command="{Binding SelectRibbonTabCommand}"
+                        CommandParameter="{x:Static vm:RibbonTab.AiTranscribe}">
+                  <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconSparkle}" Width="12" Height="12" Foreground="{StaticResource BrushPrimary}" />
+                    <TextBlock Text="{x:Static res:UiStrings.RibbonTabAiTranscribe}" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+
+              <!-- Right: 4-Mode Quick Switcher (F9-F12) -->
+              <StackPanel Name="ModeToolbar"
+                          Grid.Column="1"
+                          Orientation="Horizontal"
+                          Spacing="4"
+                          VerticalAlignment="Center">
+                <ToggleButton Name="ModeNeumeButton"
+                              Classes="mode-pill"
+                              Focusable="False"
+                              IsChecked="{Binding IsNeumeMode, Mode=OneWay}"
+                              Command="{Binding SwitchModeCommand}"
+                              CommandParameter="{x:Static editing:EditorMode.Neume}">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Text="{x:Static res:UiStrings.ModeShortNeume}" />
+                    <TextBlock Text="F9" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="SemiBold" Opacity="0.85" />
+                  </StackPanel>
+                </ToggleButton>
+
+                <ToggleButton Name="ModeIsonButton"
+                              Classes="mode-pill"
+                              Focusable="False"
+                              IsChecked="{Binding IsIsonMode, Mode=OneWay}"
+                              Command="{Binding SwitchModeCommand}"
+                              CommandParameter="{x:Static editing:EditorMode.Ison}">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Text="{x:Static res:UiStrings.ModeShortIson}" />
+                    <TextBlock Text="F10" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="SemiBold" Opacity="0.85" />
+                  </StackPanel>
+                </ToggleButton>
+
+                <ToggleButton Name="ModeFreeTextButton"
+                              Classes="mode-pill"
+                              Focusable="False"
+                              IsChecked="{Binding IsFreeTextMode, Mode=OneWay}"
+                              Command="{Binding SwitchModeCommand}"
+                              CommandParameter="{x:Static editing:EditorMode.FreeText}">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Text="{x:Static res:UiStrings.ModeShortFreeText}" />
+                    <TextBlock Text="F11" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="SemiBold" Opacity="0.85" />
+                  </StackPanel>
+                </ToggleButton>
+
+                <ToggleButton Name="ModeLyricsButton"
+                              Classes="mode-pill"
+                              Focusable="False"
+                              IsChecked="{Binding IsLyricsMode, Mode=OneWay}"
+                              Command="{Binding SwitchModeCommand}"
+                              CommandParameter="{x:Static editing:EditorMode.Lyrics}">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Text="{x:Static res:UiStrings.ModeShortLyrics}" />
+                    <TextBlock Text="F12" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="SemiBold" Opacity="0.85" />
+                  </StackPanel>
+                </ToggleButton>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- Ribbon Strip (66px) -->
+          <ScrollViewer Height="66"
+                        Background="{StaticResource BrushRibbonBar}"
+                        HorizontalScrollBarVisibility="Auto"
+                        VerticalScrollBarVisibility="Disabled">
+            <Grid Margin="16,4">
+
+              <!-- PANEL 1: NEUME EDITING -->
+              <StackPanel Name="RibbonPanelNeumeEditing"
+                          Orientation="Horizontal"
+                          Spacing="16"
+                          IsVisible="{Binding IsNeumeEditingTab}">
+
+                <!-- Group 1: Neume Font & Size -->
+                <Border BorderBrush="{StaticResource BrushDivider}" BorderThickness="0,0,1,0" Padding="0,0,16,0">
+                  <Grid RowDefinitions="*,Auto">
+                    <StackPanel Grid.Row="0" Spacing="4" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelFont}" VerticalAlignment="Center" />
+                        <ComboBox Classes="ribbon-combo"
+                                  Width="122"
+                                  Focusable="False"
+                                  IsEnabled="{Binding HasOpenDocument}"
+                                  ItemsSource="{Binding AvailableMusicFonts}"
+                                  SelectedItem="{Binding SelectedMusicFontOption, Mode=TwoWay}" />
+                        <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelSize}" VerticalAlignment="Center" />
+                        <ComboBox Classes="ribbon-combo"
+                                  Width="56"
+                                  Focusable="False"
+                                  IsEnabled="{Binding HasOpenDocument}"
+                                  ItemsSource="{Binding MusicFontSizeChoices}"
+                                  SelectedItem="{Binding SelectedMusicFontSizePt, Mode=TwoWay}" />
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                          <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelInk}" VerticalAlignment="Center" />
+                          <Button Classes="swatch-btn"
+                                  Classes.active="{Binding IsNeumeInkBlack}"
+                                  Focusable="False"
+                                  IsEnabled="{Binding HasOpenDocument}"
+                                  Background="#1F1F1F"
+                                  ToolTip.Tip="Charcoal Black (#1F1F1F)"
+                                  Tag="#1F1F1F"
+                                  Click="OnNeumeInkColorClick" />
+                          <Button Classes="swatch-btn"
+                                  Classes.active="{Binding IsNeumeInkRed}"
+                                  Focusable="False"
+                                  IsEnabled="{Binding HasOpenDocument}"
+                                  Background="#A62626"
+                                  ToolTip.Tip="Liturgical Red (#A62626)"
+                                  Tag="#A62626"
+                                  Click="OnNeumeInkColorClick" />
+                        </StackPanel>
+                        <Rectangle Width="1" Height="14" Fill="{StaticResource BrushDivider}" />
+                        <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                          <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelStyle}" VerticalAlignment="Center" />
+                          <ToggleButton Classes="ribbon-toggle"
+                                        Focusable="False"
+                                        IsEnabled="{Binding HasOpenDocument}"
+                                        IsChecked="{Binding !IsRubricMusicStyleActive, Mode=OneWay}"
+                                        Content="Default"
+                                        Command="{Binding ToggleRubricMusicStyleCommand}" />
+                          <ToggleButton Classes="ribbon-toggle"
+                                        Focusable="False"
+                                        IsEnabled="{Binding HasOpenDocument}"
+                                        IsChecked="{Binding IsRubricMusicStyleActive, Mode=OneWay}"
+                                        Content="Rubric"
+                                        Command="{Binding ToggleRubricMusicStyleCommand}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupNeumeFontSize}" />
+                  </Grid>
+                </Border>
+
+                <!-- Group 2: Row & Neume Spacing -->
+                <Border BorderBrush="{StaticResource BrushDivider}" BorderThickness="0,0,1,0" Padding="0,0,16,0">
+                  <Grid RowDefinitions="*,Auto">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                      <StackPanel Spacing="2">
+                        <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelRowSpacing}" />
+                        <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                          <Button Classes="stepper-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Content="−" Command="{Binding DecreaseRowSpacingCommand}" />
+                          <TextBlock Text="{Binding RowSpacingLabel}" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="SemiBold" Width="38" TextAlignment="Center" VerticalAlignment="Center" />
+                          <Button Classes="stepper-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Content="+" Command="{Binding IncreaseRowSpacingCommand}" />
+                        </StackPanel>
+                      </StackPanel>
+                      <Rectangle Width="1" Height="28" Fill="{StaticResource BrushDivider}" />
+                      <StackPanel Spacing="2">
+                        <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelParagraphGap}" />
+                        <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                          <Button Classes="stepper-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Content="−" Command="{Binding DecreaseParagraphGapCommand}" />
+                          <TextBlock Text="{Binding ParagraphGapLabel}" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="SemiBold" Width="34" TextAlignment="Center" VerticalAlignment="Center" />
+                          <Button Classes="stepper-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Content="+" Command="{Binding IncreaseParagraphGapCommand}" />
+                        </StackPanel>
+                      </StackPanel>
+                      <Rectangle Width="1" Height="28" Fill="{StaticResource BrushDivider}" />
+                      <StackPanel Spacing="2">
+                        <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelNeumeTracking}" />
+                        <ComboBox Classes="ribbon-combo"
+                                  Width="128"
+                                  Focusable="False"
+                                  IsEnabled="{Binding HasOpenDocument}"
+                                  ItemsSource="{Binding NeumeTrackingChoices}"
+                                  SelectedItem="{Binding SelectedNeumeTracking, Mode=TwoWay}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupRowNeumeSpacing}" />
+                  </Grid>
+                </Border>
+
+                <!-- Group 3: Position & Ison -->
+                <Border BorderBrush="{StaticResource BrushDivider}" BorderThickness="0,0,1,0" Padding="0,0,16,0">
+                  <Grid RowDefinitions="*,Auto">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                      <StackPanel Spacing="2">
+                        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="X" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource BrushOutline}" Width="11" VerticalAlignment="Center" />
+                          <Button Classes="stepper-btn" Width="18" Height="18" Focusable="False" IsEnabled="{Binding HasActiveCluster}" Content="−" Click="OnNudgeXDecClick" />
+                          <TextBlock Text="{Binding VisualOffsetXLabel}" FontFamily="{StaticResource FontMono}" FontSize="10" Width="28" TextAlignment="Center" VerticalAlignment="Center" />
+                          <Button Classes="stepper-btn" Width="18" Height="18" Focusable="False" IsEnabled="{Binding HasActiveCluster}" Content="+" Click="OnNudgeXIncClick" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="Y" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource BrushOutline}" Width="11" VerticalAlignment="Center" />
+                          <Button Classes="stepper-btn" Width="18" Height="18" Focusable="False" IsEnabled="{Binding HasActiveCluster}" Content="−" Click="OnNudgeYDecClick" />
+                          <TextBlock Text="{Binding VisualOffsetYLabel}" FontFamily="{StaticResource FontMono}" FontSize="10" Width="28" TextAlignment="Center" VerticalAlignment="Center" />
+                          <Button Classes="stepper-btn" Width="18" Height="18" Focusable="False" IsEnabled="{Binding HasActiveCluster}" Content="+" Click="OnNudgeYIncClick" />
+                        </StackPanel>
+                      </StackPanel>
+                      <Rectangle Width="1" Height="28" Fill="{StaticResource BrushDivider}" />
+                      <StackPanel Spacing="2">
+                        <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelVisualOffset}" />
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <Button Classes="ribbon-btn"
+                                  Height="22"
+                                  Padding="6,0"
+                                  Focusable="False"
+                                  IsEnabled="{Binding CanResetPosition}"
+                                  Content="Reset"
+                                  Command="{Binding ResetPositionCommand}" />
+                          <Button Classes="ribbon-btn"
+                                  Height="22"
+                                  Padding="6,0"
+                                  Focusable="False"
+                                  IsEnabled="{Binding HasLocalIsonMarker}"
+                                  Content="Clear Ison"
+                                  Command="{Binding ClearActiveIsonCommand}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupPositionIson}" />
+                  </Grid>
+                </Border>
+
+                <!-- Group 4: Martyria & Qualities -->
+                <Grid RowDefinitions="*,Auto">
+                  <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <CheckBox Focusable="False"
+                              FontSize="10.5"
+                              Foreground="{StaticResource BrushOnSurfaceVariant}"
+                              Content="Replace conflicts"
+                              IsChecked="{Binding ReplaceConflictingComponents, Mode=TwoWay}" />
+                    <Rectangle Width="1" Height="24" Fill="{StaticResource BrushDivider}" />
+                    <StackPanel Spacing="2">
+                      <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelRubricStyle}" />
+                      <Button Classes="ribbon-crimson-btn"
+                              Focusable="False"
+                              IsEnabled="{Binding HasOpenDocument}"
+                              Content="{x:Static res:UiStrings.RibbonAutoRubricateButton}"
+                              Command="{Binding ToggleRubricMusicStyleCommand}" />
+                    </StackPanel>
+                  </StackPanel>
+                  <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupMartyriaQualities}" />
+                </Grid>
+              </StackPanel>
+
+              <!-- PANEL 2: TEXT FORMATTING -->
+              <StackPanel Name="RibbonPanelTextFormatting"
+                          Orientation="Horizontal"
+                          Spacing="16"
+                          IsVisible="{Binding IsTextFormattingTab}">
+
+                <!-- Group 1: Font & Color -->
+                <Border BorderBrush="{StaticResource BrushDivider}" BorderThickness="0,0,1,0" Padding="0,0,16,0">
+                  <Grid RowDefinitions="*,Auto">
+                    <StackPanel Grid.Row="0" Spacing="4" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <ComboBox Classes="ribbon-combo"
+                                  Width="126"
+                                  Focusable="False"
+                                  IsEnabled="{Binding HasOpenDocument}"
+                                  ItemsSource="{Binding TextFontFamilyChoices}"
+                                  SelectedItem="{Binding SelectedTextFontFamily, Mode=TwoWay}" />
+                        <ComboBox Classes="ribbon-combo"
+                                  Width="54"
+                                  Focusable="False"
+                                  IsEnabled="{Binding HasOpenDocument}"
+                                  ItemsSource="{Binding TextFontSizeChoices}"
+                                  SelectedItem="{Binding SelectedTextFontSizePt, Mode=TwoWay}" />
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                          <ToggleButton Classes="ribbon-toggle"
+                                        Width="22"
+                                        Focusable="False"
+                                        FontWeight="Bold"
+                                        Content="B"
+                                        ToolTip.Tip="{x:Static res:UiStrings.FreeTextBoldTooltip}"
+                                        IsEnabled="{Binding HasOpenDocument}"
+                                        IsChecked="{Binding IsActiveTextBold, Mode=OneWay}"
+                                        Command="{Binding ToggleBoldCommand}" />
+                          <ToggleButton Classes="ribbon-toggle"
+                                        Width="22"
+                                        Focusable="False"
+                                        FontStyle="Italic"
+                                        Content="I"
+                                        ToolTip.Tip="{x:Static res:UiStrings.FreeTextItalicTooltip}"
+                                        IsEnabled="{Binding HasOpenDocument}"
+                                        IsChecked="{Binding IsActiveTextItalic, Mode=OneWay}"
+                                        Command="{Binding ToggleItalicCommand}" />
+                          <ToggleButton Classes="ribbon-toggle"
+                                        Width="22"
+                                        Focusable="False"
+                                        Content="U"
+                                        ToolTip.Tip="{x:Static res:UiStrings.FreeTextUnderlineTooltip}"
+                                        IsEnabled="{Binding HasOpenDocument}"
+                                        IsChecked="{Binding IsActiveTextUnderline, Mode=OneWay}"
+                                        Command="{Binding ToggleUnderlineCommand}" />
+                        </StackPanel>
+                        <Rectangle Width="1" Height="14" Fill="{StaticResource BrushDivider}" />
+                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                          <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelColor}" VerticalAlignment="Center" />
+                          <Button Classes="swatch-btn"
+                                  Classes.active="{Binding IsTextInkBlack}"
+                                  Focusable="False"
+                                  IsEnabled="{Binding HasOpenDocument}"
+                                  Background="#1F1F1F"
+                                  Tag="#1F1F1F"
+                                  Click="OnFreeTextColorClick" />
+                          <Button Classes="swatch-btn"
+                                  Classes.active="{Binding IsTextInkRed}"
+                                  Focusable="False"
+                                  IsEnabled="{Binding HasOpenDocument}"
+                                  Background="#A62626"
+                                  Tag="#A62626"
+                                  Click="OnFreeTextColorClick" />
+                        </StackPanel>
+                      </StackPanel>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupFontColor}" />
+                  </Grid>
+                </Border>
+
+                <!-- Group 2: Paragraph & Alignment (preserves Align*Button names for tests) -->
+                <Border BorderBrush="{StaticResource BrushDivider}" BorderThickness="0,0,1,0" Padding="0,0,16,0">
+                  <Grid RowDefinitions="*,Auto">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                      <Border Background="{StaticResource BrushSurface}"
+                              BorderBrush="{StaticResource BrushDivider}"
+                              BorderThickness="1"
+                              CornerRadius="4"
+                              Padding="2">
+                        <StackPanel Orientation="Horizontal" Spacing="1">
+                          <ToggleButton Name="AlignLeftButton"
+                                        Classes="align-seg-btn"
+                                        Focusable="False"
+                                        ToolTip.Tip="Align Left"
+                                        IsChecked="{Binding IsAlignLeft, Mode=OneWay}"
+                                        Click="OnAlignLeftClick">
+                            <PathIcon Data="{StaticResource IconAlignLeft}" Width="13" Height="13" />
+                          </ToggleButton>
+                          <ToggleButton Name="AlignCenterButton"
+                                        Classes="align-seg-btn"
+                                        Focusable="False"
+                                        ToolTip.Tip="Align Center"
+                                        IsChecked="{Binding IsAlignCenter, Mode=OneWay}"
+                                        Click="OnAlignCenterClick">
+                            <PathIcon Data="{StaticResource IconAlignCenter}" Width="13" Height="13" />
+                          </ToggleButton>
+                          <ToggleButton Name="AlignRightButton"
+                                        Classes="align-seg-btn"
+                                        Focusable="False"
+                                        ToolTip.Tip="Align Right"
+                                        IsChecked="{Binding IsAlignRight, Mode=OneWay}"
+                                        Click="OnAlignRightClick">
+                            <PathIcon Data="{StaticResource IconAlignRight}" Width="13" Height="13" />
+                          </ToggleButton>
+                          <ToggleButton Name="AlignJustifyButton"
+                                        Classes="align-seg-btn"
+                                        Focusable="False"
+                                        ToolTip.Tip="Justify"
+                                        IsChecked="{Binding IsAlignJustify, Mode=OneWay}"
+                                        Click="OnAlignJustifyClick">
+                            <PathIcon Data="{StaticResource IconAlignJustify}" Width="13" Height="13" />
+                          </ToggleButton>
+                        </StackPanel>
+                      </Border>
+                      <Rectangle Width="1" Height="26" Fill="{StaticResource BrushDivider}" />
+                      <StackPanel Spacing="2">
+                        <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelLineHeight}" />
+                        <ComboBox Classes="ribbon-combo"
+                                  Width="64"
+                                  Focusable="False"
+                                  IsEnabled="{Binding HasOpenDocument}"
+                                  ItemsSource="{Binding LineHeightChoices}"
+                                  SelectedItem="{Binding SelectedLineHeightMultiplier, Mode=TwoWay}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupParagraphAlignment}" />
+                  </Grid>
+                </Border>
+
+                <!-- Group 3: Quick Styles & Breaks -->
+                <Grid RowDefinitions="*,Auto">
+                  <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Classes="ribbon-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Content="Body" Tag="para.body" Click="OnRibbonApplyParagraphStyleClick" />
+                    <Button Classes="ribbon-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Content="Heading 1" Tag="para.heading1" Click="OnRibbonApplyParagraphStyleClick" />
+                    <Button Classes="ribbon-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Content="Heading 2" Tag="para.heading2" Click="OnRibbonApplyParagraphStyleClick" />
+                    <Button Classes="ribbon-crimson-btn" Height="24" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Content="Rubric" Tag="para.rubric" Click="OnRibbonApplyParagraphStyleClick" />
+                    <Rectangle Width="1" Height="22" Fill="{StaticResource BrushDivider}" />
+                    <Button Classes="ribbon-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Content="Paragraph" Command="{Binding InsertParagraphBreakCommand}" />
+                    <Button Classes="ribbon-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Content="Line Break" Command="{Binding InsertSoftLineBreakCommand}" />
+                  </StackPanel>
+                  <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupLiturgicalLyrics}" />
+                </Grid>
+              </StackPanel>
+
+              <!-- PANEL 3: PAGE LAYOUT -->
+              <StackPanel Name="RibbonPanelPageLayout"
+                          Orientation="Horizontal"
+                          Spacing="16"
+                          IsVisible="{Binding IsPageLayoutTab}">
+
+                <Border BorderBrush="{StaticResource BrushDivider}" BorderThickness="0,0,1,0" Padding="0,0,16,0">
+                  <Grid RowDefinitions="*,Auto">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <StackPanel Spacing="2">
+                        <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelPageSize}" />
+                        <ComboBox Classes="ribbon-combo"
+                                  Width="148"
+                                  Focusable="False"
+                                  IsEnabled="{Binding HasOpenDocument}"
+                                  ItemsSource="{Binding PageSizePresets}"
+                                  SelectedItem="{Binding SelectedPageSizePreset, Mode=TwoWay}" />
+                      </StackPanel>
+                      <StackPanel Spacing="2">
+                        <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelMargins}" />
+                        <ComboBox Classes="ribbon-combo"
+                                  Width="128"
+                                  Focusable="False"
+                                  IsEnabled="{Binding HasOpenDocument}"
+                                  ItemsSource="{Binding MarginPresets}"
+                                  SelectedItem="{Binding SelectedMarginPreset, Mode=TwoWay}" />
+                      </StackPanel>
+                      <CheckBox Focusable="False" FontSize="10.5" Content="{x:Static res:UiStrings.ShowPageNumbersLabel}" IsChecked="{Binding ShowPageNumbers, Mode=TwoWay}" IsEnabled="{Binding HasOpenDocument}" VerticalAlignment="Bottom" />
+                      <CheckBox Focusable="False" FontSize="10.5" Content="{x:Static res:UiStrings.MirrorMarginsLabel}" IsChecked="{Binding MirrorMargins, Mode=TwoWay}" IsEnabled="{Binding HasOpenDocument}" VerticalAlignment="Bottom" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupPageSetup}" />
+                  </Grid>
+                </Border>
+
+                <Border BorderBrush="{StaticResource BrushDivider}" BorderThickness="0,0,1,0" Padding="0,0,16,0">
+                  <Grid RowDefinitions="*,Auto">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <Button Classes="ribbon-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Command="{Binding InsertPageBreakCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <PathIcon Data="{StaticResource IconPageBreak}" Width="13" Height="13" />
+                          <TextBlock Text="{x:Static res:UiStrings.InsertPageBreakButton}" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="ribbon-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Command="{Binding InsertChapterBreakCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <PathIcon Data="{StaticResource IconChapter}" Width="13" Height="13" />
+                          <TextBlock Text="{x:Static res:UiStrings.InsertChapterBreakButton}" />
+                        </StackPanel>
+                      </Button>
+                      <Button Classes="ribbon-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Command="{Binding StartNewChantCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <PathIcon Data="{StaticResource IconMusicNote}" Width="13" Height="13" />
+                          <TextBlock Text="{x:Static res:UiStrings.StartNewChantButton}" />
+                        </StackPanel>
+                      </Button>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupStructureBreaks}" />
+                  </Grid>
+                </Border>
+
+                <Grid RowDefinitions="*,Auto">
+                  <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Classes="ribbon-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Command="{Binding InsertImageCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="4">
+                        <PathIcon Data="{StaticResource IconImage}" Width="13" Height="13" />
+                        <TextBlock Text="Image" />
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="ribbon-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Content="Decoration" Command="{Binding InsertDecorationCommand}" />
+                    <ToggleButton Classes="ribbon-toggle" Height="24" Focusable="False" IsEnabled="{Binding HasOpenDocument}" IsChecked="{Binding IsTocEnabled, Mode=OneWay}" Content="TOC" Command="{Binding ToggleTocCommand}" />
+                    <Button Classes="ribbon-btn" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Command="{Binding ValidateDocumentResourcesCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="4">
+                        <PathIcon Data="{StaticResource IconValidate}" Width="13" Height="13" />
+                        <TextBlock Text="Validate" />
+                      </StackPanel>
+                    </Button>
+                  </StackPanel>
+                  <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupBookTools}" />
+                </Grid>
+              </StackPanel>
+
+              <!-- PANEL 4: PLAYBACK -->
+              <StackPanel Name="RibbonPanelPlayback"
+                          Orientation="Horizontal"
+                          Spacing="16"
+                          IsVisible="{Binding IsPlaybackTab}">
+                <Grid RowDefinitions="*,Auto">
+                  <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Button Classes="ribbon-primary-btn" Height="26" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Command="{Binding PlayChantCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="4">
+                        <PathIcon Data="{StaticResource IconPlay}" Width="12" Height="12" Foreground="#FFFFFF" />
+                        <TextBlock Text="{x:Static res:UiStrings.TitleBarPlayLabel}" />
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="ribbon-btn" Height="26" Focusable="False" IsEnabled="{Binding HasOpenDocument}" Content="Stop" Command="{Binding StopChantCommand}" />
+                    <Rectangle Width="1" Height="22" Fill="{StaticResource BrushDivider}" />
+                    <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelTempo}" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                      <Button Classes="stepper-btn" Focusable="False" Content="−" Command="{Binding DecreaseTempoCommand}" />
+                      <TextBlock Text="{Binding PlaybackTempoLabel}" FontFamily="{StaticResource FontMono}" FontSize="10.5" FontWeight="SemiBold" Width="48" TextAlignment="Center" VerticalAlignment="Center" />
+                      <Button Classes="stepper-btn" Focusable="False" Content="+" Command="{Binding IncreaseTempoCommand}" />
+                    </StackPanel>
+                    <TextBlock Classes="ribbon-micro-label" Text="{x:Static res:UiStrings.RibbonLabelScale}" VerticalAlignment="Center" />
+                    <ComboBox Classes="ribbon-combo"
+                              Width="156"
+                              Focusable="False"
+                              ItemsSource="{Binding ByzantineScaleChoices}"
+                              SelectedItem="{Binding SelectedByzantineScale, Mode=TwoWay}" />
+                  </StackPanel>
+                  <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupChantSynthesis}" />
+                </Grid>
+              </StackPanel>
+
+              <!-- PANEL 5: AI TRANSCRIBE -->
+              <StackPanel Name="RibbonPanelAiTranscribe"
+                          Orientation="Horizontal"
+                          Spacing="16"
+                          IsVisible="{Binding IsAiTranscribeTab}">
+                <Grid RowDefinitions="*,Auto">
+                  <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Classes="ribbon-primary-btn"
+                            Focusable="False"
+                            Content="{x:Static res:UiStrings.RibbonImportAudioButton}"
+                            Command="{Binding ImportAudioRecordingCommand}" />
+                    <Button Classes="ribbon-btn"
+                            Height="28"
+                            Padding="12,0"
+                            Focusable="False"
+                            Content="{x:Static res:UiStrings.RibbonScanManuscriptButton}"
+                            Command="{Binding ScanManuscriptPdfCommand}" />
+                  </StackPanel>
+                  <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupAiTranscription}" />
+                </Grid>
+              </StackPanel>
+            </Grid>
+          </ScrollViewer>
+        </StackPanel>
+      </StackPanel>
     </Border>
 
-    <!-- Startup Recovery Banner -->
+    <!-- STARTUP RECOVERY BANNER -->
     <Border Name="RecoveryBanner"
             DockPanel.Dock="Top"
-            Padding="12,8"
+            Padding="12,7"
             BorderThickness="0,0,0,1"
             BorderBrush="#D97706"
             Background="#FEF3C7"
             IsVisible="{Binding HasPendingRecovery}">
       <DockPanel LastChildFill="True">
-        <StackPanel DockPanel.Dock="Right"
-                    Orientation="Horizontal"
-                    Spacing="8"
-                    Margin="12,0,0,0">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
           <Button Name="RecoveryRestoreButton"
+                  Classes="ribbon-btn"
                   Focusable="False"
                   Content="{x:Static res:UiStrings.RecoveryBannerRestoreButton}"
                   Command="{Binding RecoverPendingSnapshotCommand}" />
           <Button Name="RecoveryDiscardButton"
+                  Classes="ribbon-btn"
                   Focusable="False"
                   Content="{x:Static res:UiStrings.RecoveryBannerDiscardButton}"
                   Command="{Binding DiscardPendingRecoveryCommand}" />
@@ -227,985 +1070,949 @@
                    VerticalAlignment="Center"
                    Foreground="#92400E"
                    FontWeight="SemiBold"
+                   FontSize="12"
                    TextWrapping="Wrap"
                    Text="{Binding PendingRecoveryMessage}" />
       </DockPanel>
     </Border>
 
-    <!-- Status Bar -->
+    <!-- 4. BOTTOM STATUS BAR (26px) -->
     <Border Name="StatusBar"
             DockPanel.Dock="Bottom"
-            Padding="12,6"
+            Height="26"
+            Padding="12,0"
             BorderThickness="0,1,0,0"
-            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-            Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
-      <Grid ColumnDefinitions="Auto,*,Auto">
-        <TextBlock Name="StatusModeText"
-                   Grid.Column="0"
-                   Text="{Binding ActiveModeStatusText}"
-                   FontWeight="SemiBold" />
-        <TextBlock Name="StatusDocumentText"
-                   Grid.Column="1"
-                   Margin="16,0,16,0"
-                   Text="{Binding DocumentStatusText}"
-                   Opacity="0.8" />
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12">
+            BorderBrush="{StaticResource BrushDivider}"
+            Background="{StaticResource BrushRibbonBar}">
+      <Grid ColumnDefinitions="*,Auto">
+        <!-- Left: Page, Active Mode, Section, Autosave, Revision -->
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <TextBlock Name="StatusPageText"
+                     FontSize="11"
+                     Foreground="{StaticResource BrushOnSurfaceVariant}"
+                     Text="{Binding PageStatusText}" />
+          <TextBlock Text="·" FontSize="11" Foreground="{StaticResource BrushDivider}" />
+          <TextBlock Name="StatusModeText"
+                     FontSize="11"
+                     FontWeight="Medium"
+                     Foreground="{StaticResource BrushOnSurface}"
+                     Text="{Binding ActiveModeStatusText}" />
+          <TextBlock Text="·" FontSize="11" Foreground="{StaticResource BrushDivider}" />
+          <TextBlock Name="StatusSectionText"
+                     FontSize="11"
+                     Foreground="{StaticResource BrushOnSurfaceVariant}"
+                     Text="{Binding SectionStatusText}" />
           <TextBlock Name="StatusAutosaveText"
-                     Text="{Binding AutosaveStatusText}"
-                     Opacity="0.8" />
+                     FontSize="11"
+                     Foreground="{StaticResource BrushOutline}"
+                     Margin="8,0,0,0"
+                     Text="{Binding AutosaveStatusText}" />
           <TextBlock Name="StatusRevisionText"
-                     Text="{Binding RevisionStatusText}"
-                     Opacity="0.8" />
+                     FontSize="11"
+                     Foreground="{StaticResource BrushOutline}"
+                     IsVisible="{Binding HasOpenDocument}"
+                     Text="{Binding RevisionStatusText}" />
+        </StackPanel>
+
+        <!-- Right: View Toggles + Zoom Slider -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+            <Button Name="ViewSinglePageButton"
+                    Classes="status-view-btn"
+                    Classes.active="{Binding IsSinglePageView}"
+                    Focusable="False"
+                    Command="{Binding SetSinglePageViewCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <PathIcon Data="{StaticResource IconSinglePage}" Width="12" Height="12" />
+                <TextBlock Text="{x:Static res:UiStrings.ViewSinglePageLabel}" />
+              </StackPanel>
+            </Button>
+            <Button Name="ViewReadModeButton"
+                    Classes="status-view-btn"
+                    Classes.active="{Binding IsReadView}"
+                    Focusable="False"
+                    Command="{Binding SetReadViewCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <PathIcon Data="{StaticResource IconReadView}" Width="12" Height="12" />
+                <TextBlock Text="{x:Static res:UiStrings.ViewReadModeLabel}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+
+          <Rectangle Width="1" Height="14" Fill="{StaticResource BrushDivider}" VerticalAlignment="Center" />
+
+          <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+            <Button Focusable="False"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="3,0"
+                    FontSize="12"
+                    Foreground="{StaticResource BrushOnSurfaceVariant}"
+                    ToolTip.Tip="{x:Static res:UiStrings.ZoomOutTooltip}"
+                    Cursor="Hand"
+                    Content="−"
+                    Command="{Binding ZoomStepOutCommand}" />
+            <Slider Name="ZoomSlider"
+                    Classes="zoom-slider"
+                    Width="84"
+                    Minimum="70"
+                    Maximum="140"
+                    Value="{Binding ZoomPercent, Mode=TwoWay}" />
+            <Button Focusable="False"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="3,0"
+                    FontSize="12"
+                    Foreground="{StaticResource BrushOnSurfaceVariant}"
+                    ToolTip.Tip="{x:Static res:UiStrings.ZoomInTooltip}"
+                    Cursor="Hand"
+                    Content="+"
+                    Command="{Binding ZoomStepInCommand}" />
+            <Button Focusable="False"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="2,0"
+                    MinWidth="34"
+                    FontSize="11"
+                    Foreground="{StaticResource BrushOnSurface}"
+                    ToolTip.Tip="{x:Static res:UiStrings.ZoomResetTooltip}"
+                    Cursor="Hand"
+                    Content="{Binding ZoomPercentLabel}"
+                    Command="{Binding ResetZoomCommand}" />
+          </StackPanel>
         </StackPanel>
       </Grid>
     </Border>
 
-    <!-- Main Workspace + Collapsible Side Panel -->
+    <!-- 3. MAIN WORKSPACE + COLLAPSIBLE INSPECTOR -->
     <Grid ColumnDefinitions="*,Auto">
-      <!-- Empty Document Area -->
-      <Border Name="EmptyDocumentSurface"
-              Grid.Column="0"
-              Padding="32"
-              IsVisible="{Binding !HasOpenDocument}"
-              Background="{DynamicResource SystemControlPageBackgroundChromeLowBrush}">
-        <Border MaxWidth="540"
-                Padding="28"
-                CornerRadius="8"
-                BorderThickness="1"
-                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center">
-          <StackPanel Spacing="12">
-            <TextBlock Text="{x:Static res:UiStrings.EmptyDocumentTitle}"
-                       FontSize="20"
-                       FontWeight="SemiBold" />
-            <TextBlock Text="{x:Static res:UiStrings.EmptyDocumentSubtitle}"
-                       TextWrapping="Wrap"
-                       Opacity="0.85" />
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <TextBlock Text="{x:Static res:UiStrings.EmptyDocumentModeHintPrefix}"
-                         FontWeight="SemiBold" />
-              <TextBlock Name="EmptySurfaceActiveModeText"
-                         Text="{Binding ActiveModeLabel}"
-                         FontWeight="SemiBold" />
-            </StackPanel>
-            <TextBlock Text="{Binding ActiveModeDescription}"
-                       TextWrapping="Wrap"
-                       Opacity="0.8" />
-            <TextBlock Text="{x:Static res:UiStrings.EmptyDocumentShortcutHint}"
-                       TextWrapping="Wrap"
-                       FontSize="12"
-                       Opacity="0.7" />
-            <CheckBox Name="NewProjectIncludeTocCheckBox"
-                      Focusable="False"
-                      Content="{x:Static res:UiStrings.NewProjectIncludeTocLabel}"
-                      IsChecked="{Binding NewProjectIncludeToc, Mode=TwoWay}" />
-            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
-              <Button Name="EmptyNewDocumentButton"
-                      Focusable="False"
-                      Content="{x:Static res:UiStrings.EmptyNewDocumentButton}"
-                      Command="{Binding NewDocumentCommand}" />
-              <Button Name="EmptyOpenDocumentButton"
-                      Focusable="False"
-                      Content="{x:Static res:UiStrings.EmptyOpenDocumentButton}"
-                      Command="{Binding OpenDocumentCommand}" />
-            </StackPanel>
-          </StackPanel>
+      <DockPanel Grid.Column="0" LastChildFill="True" Background="{StaticResource BrushDesk}">
+
+        <!-- Subtle Word-style Page Ruler (20px) -->
+        <Border Name="PageRulerBar"
+                DockPanel.Dock="Top"
+                Height="20"
+                Background="{StaticResource BrushRibbonBar}"
+                BorderBrush="{StaticResource BrushDivider}"
+                BorderThickness="0,0,0,1"
+                IsVisible="{Binding IsRulerVisible}">
+          <Grid Width="794" HorizontalAlignment="Center">
+            <Border Width="666"
+                    Height="10"
+                    VerticalAlignment="Center"
+                    Background="{StaticResource BrushSurface}"
+                    BorderBrush="{StaticResource BrushDivider}"
+                    BorderThickness="1,0" />
+            <Rectangle Width="1" Height="6" Fill="{StaticResource BrushDivider}" HorizontalAlignment="Left" Margin="64,0,0,0" VerticalAlignment="Bottom" />
+            <Rectangle Width="1" Height="4" Fill="{StaticResource BrushDivider}" HorizontalAlignment="Left" Margin="148,0,0,0" VerticalAlignment="Bottom" />
+            <Rectangle Width="1" Height="6" Fill="{StaticResource BrushDivider}" HorizontalAlignment="Left" Margin="232,0,0,0" VerticalAlignment="Bottom" />
+            <Rectangle Width="1" Height="4" Fill="{StaticResource BrushDivider}" HorizontalAlignment="Left" Margin="315,0,0,0" VerticalAlignment="Bottom" />
+            <Rectangle Width="1" Height="7" Fill="{StaticResource BrushOutline}" Opacity="0.45" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
+            <Rectangle Width="1" Height="4" Fill="{StaticResource BrushDivider}" HorizontalAlignment="Right" Margin="0,0,315,0" VerticalAlignment="Bottom" />
+            <Rectangle Width="1" Height="6" Fill="{StaticResource BrushDivider}" HorizontalAlignment="Right" Margin="0,0,232,0" VerticalAlignment="Bottom" />
+            <Rectangle Width="1" Height="4" Fill="{StaticResource BrushDivider}" HorizontalAlignment="Right" Margin="0,0,148,0" VerticalAlignment="Bottom" />
+            <Rectangle Width="1" Height="6" Fill="{StaticResource BrushDivider}" HorizontalAlignment="Right" Margin="0,0,64,0" VerticalAlignment="Bottom" />
+          </Grid>
         </Border>
-      </Border>
 
-      <!-- Active Document Workspace -->
-      <Border Name="DocumentWorkspace"
-              Grid.Column="0"
-              Padding="24"
-              IsVisible="{Binding HasOpenDocument}"
-              Background="{DynamicResource SystemControlPageBackgroundChromeLowBrush}">
-        <DockPanel LastChildFill="True">
-          <Border Name="EditorFeedbackBanner"
-                  DockPanel.Dock="Top"
-                  Margin="0,0,0,12"
-                  Padding="10,8"
-                  CornerRadius="4"
-                  Background="#FEF2F2"
-                  BorderBrush="#DC2626"
-                  BorderThickness="1"
-                  IsVisible="{Binding HasFeedback}">
+        <Grid>
+          <!-- Empty Document Area (Centered A4 Paper Card) -->
+          <Border Name="EmptyDocumentSurface"
+                  IsVisible="{Binding !HasOpenDocument}"
+                  Background="{StaticResource BrushDesk}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <Border MaxWidth="680"
+                      MinWidth="460"
+                      Margin="32"
+                      Padding="56,48"
+                      Background="{StaticResource BrushPaper}"
+                      BorderBrush="{StaticResource BrushDivider}"
+                      BorderThickness="1"
+                      BoxShadow="0 2 8 0 #0F000000, 0 12 32 0 #0F000000"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center">
+                <StackPanel Spacing="16" HorizontalAlignment="Center">
+                  <StackPanel Spacing="6" HorizontalAlignment="Center">
+                    <TextBlock Text="{x:Static res:UiStrings.EmptyDocumentTitle}"
+                               FontFamily="{StaticResource FontDoc}"
+                               FontSize="26"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource BrushPrimary}"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="{x:Static res:UiStrings.EmptyDocumentSubtitle}"
+                               FontFamily="{StaticResource FontDoc}"
+                               FontSize="14"
+                               FontStyle="Italic"
+                               Foreground="{StaticResource BrushOnSurfaceVariant}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               MaxWidth="440" />
+                  </StackPanel>
+
+                  <Border Background="{StaticResource BrushCrimsonTint}"
+                          BorderBrush="{StaticResource BrushCrimsonBorder}"
+                          BorderThickness="1"
+                          CornerRadius="4"
+                          Padding="12,8"
+                          HorizontalAlignment="Center">
+                    <StackPanel Spacing="3" HorizontalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                        <TextBlock Text="{x:Static res:UiStrings.EmptyDocumentModeHintPrefix}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource BrushOnPrimaryContainer}" />
+                        <TextBlock Name="EmptySurfaceActiveModeText"
+                                   Text="{Binding ActiveModeLabel}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource BrushPrimary}" />
+                      </StackPanel>
+                      <TextBlock Text="{Binding ActiveModeDescription}"
+                                 FontSize="11.5"
+                                 Foreground="{StaticResource BrushOnSurfaceVariant}"
+                                 TextWrapping="Wrap"
+                                 TextAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+
+                  <TextBlock Text="{x:Static res:UiStrings.EmptyDocumentShortcutHint}"
+                             FontSize="11"
+                             Foreground="{StaticResource BrushOutline}"
+                             TextWrapping="Wrap"
+                             TextAlignment="Center"
+                             MaxWidth="420" />
+
+                  <CheckBox Name="NewProjectIncludeTocCheckBox"
+                            Focusable="False"
+                            FontSize="12"
+                            HorizontalAlignment="Center"
+                            Content="{x:Static res:UiStrings.NewProjectIncludeTocLabel}"
+                            IsChecked="{Binding NewProjectIncludeToc, Mode=TwoWay}" />
+
+                  <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,4,0,0">
+                    <Button Name="EmptyNewDocumentButton"
+                            Classes="ribbon-primary-btn"
+                            Height="34"
+                            Padding="18,0"
+                            FontSize="12"
+                            Focusable="False"
+                            Content="{x:Static res:UiStrings.EmptyNewDocumentButton}"
+                            Command="{Binding NewDocumentCommand}" />
+                    <Button Name="EmptyOpenDocumentButton"
+                            Classes="ribbon-btn"
+                            Height="34"
+                            Padding="18,0"
+                            FontSize="12"
+                            Focusable="False"
+                            Content="{x:Static res:UiStrings.EmptyOpenDocumentButton}"
+                            Command="{Binding OpenDocumentCommand}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </ScrollViewer>
+          </Border>
+
+          <!-- Active Document Workspace -->
+          <Border Name="DocumentWorkspace"
+                  IsVisible="{Binding HasOpenDocument}"
+                  Background="{StaticResource BrushDesk}">
             <DockPanel LastChildFill="True">
-              <Button Name="MigrateLegacyFileButton"
-                      DockPanel.Dock="Right"
-                      Margin="12,0,0,0"
-                      Content="{x:Static res:UiStrings.MigrateLegacyFileButton}"
-                      Command="{Binding MigratePendingLegacyDocumentCommand}"
-                      IsVisible="{Binding HasPendingLegacyMigration}" />
-              <TextBlock Name="EditorFeedbackText"
-                         VerticalAlignment="Center"
-                         Text="{Binding FeedbackMessage}"
-                         Foreground="#991B1B"
-                         TextWrapping="Wrap"
-                         FontSize="12" />
+              <Border Name="EditorFeedbackBanner"
+                      DockPanel.Dock="Top"
+                      Margin="16,12,16,0"
+                      Padding="10,7"
+                      CornerRadius="4"
+                      Background="{StaticResource BrushCrimsonTint}"
+                      BorderBrush="{StaticResource BrushCrimsonBorder}"
+                      BorderThickness="1"
+                      IsVisible="{Binding HasFeedback}">
+                <DockPanel LastChildFill="True">
+                  <Button Name="MigrateLegacyFileButton"
+                          DockPanel.Dock="Right"
+                          Classes="ribbon-btn"
+                          Margin="12,0,0,0"
+                          Content="{x:Static res:UiStrings.MigrateLegacyFileButton}"
+                          Command="{Binding MigratePendingLegacyDocumentCommand}"
+                          IsVisible="{Binding HasPendingLegacyMigration}" />
+                  <TextBlock Name="EditorFeedbackText"
+                             VerticalAlignment="Center"
+                             Text="{Binding FeedbackMessage}"
+                             Foreground="{StaticResource BrushOnPrimaryContainer}"
+                             TextWrapping="Wrap"
+                             FontSize="12" />
+                </DockPanel>
+              </Border>
+
+              <Border Name="PdfExportProgressBanner"
+                      DockPanel.Dock="Top"
+                      Margin="16,10,16,0"
+                      Padding="10,7"
+                      CornerRadius="4"
+                      Background="#EFF6FF"
+                      BorderBrush="#2563EB"
+                      BorderThickness="1"
+                      IsVisible="{Binding IsPdfExportInProgress}">
+                <DockPanel LastChildFill="True">
+                  <Button Name="CancelPdfExportButton"
+                          DockPanel.Dock="Right"
+                          Classes="ribbon-btn"
+                          Focusable="False"
+                          Margin="12,0,0,0"
+                          Content="{x:Static res:UiStrings.ExportPdfCancelButton}"
+                          Command="{Binding CancelPdfExportCommand}" />
+                  <TextBlock Name="PdfExportProgressText"
+                             VerticalAlignment="Center"
+                             Text="{x:Static res:UiStrings.ExportPdfInProgressMessage}"
+                             Foreground="#1E40AF"
+                             FontWeight="SemiBold"
+                             FontSize="12" />
+                </DockPanel>
+              </Border>
+
+              <Border Name="ResourceWarningBanner"
+                      DockPanel.Dock="Top"
+                      Margin="16,10,16,0"
+                      Padding="10,7"
+                      CornerRadius="4"
+                      Background="#FEF3C7"
+                      BorderBrush="#D97706"
+                      BorderThickness="1"
+                      IsVisible="{Binding HasResourceWarnings}">
+                <TextBlock Name="ResourceWarningText"
+                           Text="{Binding ResourceWarningSummary}"
+                           Foreground="#92400E"
+                           FontWeight="SemiBold"
+                           TextWrapping="Wrap"
+                           FontSize="12" />
+              </Border>
+
+              <Border Name="LyricsEndOfSectionBanner"
+                      DockPanel.Dock="Top"
+                      Margin="16,10,16,0"
+                      Padding="10,6"
+                      CornerRadius="4"
+                      Background="#FEF3C7"
+                      BorderBrush="#D97706"
+                      BorderThickness="1"
+                      IsVisible="{Binding IsLyricsEndOfSectionVisible}">
+                <TextBlock Name="LyricsEndOfSectionText"
+                           Text="{x:Static res:UiStrings.LyricsEndOfSectionLabel}"
+                           Foreground="#92400E"
+                           FontWeight="SemiBold"
+                           FontSize="12" />
+              </Border>
+
+              <ScrollViewer Name="EditorScrollViewer"
+                            HorizontalScrollBarVisibility="Auto"
+                            VerticalScrollBarVisibility="Auto">
+                <controls:EditorSurfaceControl Name="EditorSurface"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Top"
+                                               InputController="{Binding ActiveInputController}"
+                                               PagedLayout="{Binding ActivePagedLayout}"
+                                               PagedPainter="{Binding PagedSurfacePainter}"
+                                               LayoutResult="{Binding ActiveLineLayout}"
+                                               Painter="{Binding LinePreviewPainter}"
+                                               ZoomFactor="{Binding ZoomFactor, Mode=TwoWay}"
+                                               PageGapPt="20"
+                                               ViewportPaddingPt="28"
+                                               PaddingPt="20" />
+              </ScrollViewer>
             </DockPanel>
           </Border>
+        </Grid>
+      </DockPanel>
 
-          <Border Name="PdfExportProgressBanner"
-                  DockPanel.Dock="Top"
-                  Margin="0,0,0,12"
-                  Padding="10,8"
-                  CornerRadius="4"
-                  Background="#EFF6FF"
-                  BorderBrush="#2563EB"
-                  BorderThickness="1"
-                  IsVisible="{Binding IsPdfExportInProgress}">
-            <DockPanel LastChildFill="True">
-              <Button Name="CancelPdfExportButton"
-                      DockPanel.Dock="Right"
-                      Focusable="False"
-                      Margin="12,0,0,0"
-                      Content="{x:Static res:UiStrings.ExportPdfCancelButton}"
-                      Command="{Binding CancelPdfExportCommand}" />
-              <TextBlock Name="PdfExportProgressText"
-                         VerticalAlignment="Center"
-                         Text="{x:Static res:UiStrings.ExportPdfInProgressMessage}"
-                         Foreground="#1E40AF"
-                         FontWeight="SemiBold"
-                         FontSize="12" />
-            </DockPanel>
-          </Border>
-
-          <Border Name="ResourceWarningBanner"
-                  DockPanel.Dock="Top"
-                  Margin="0,0,0,12"
-                  Padding="10,8"
-                  CornerRadius="4"
-                  Background="#FEF3C7"
-                  BorderBrush="#D97706"
-                  BorderThickness="1"
-                  IsVisible="{Binding HasResourceWarnings}">
-            <TextBlock Name="ResourceWarningText"
-                       Text="{Binding ResourceWarningSummary}"
-                       Foreground="#92400E"
-                       FontWeight="SemiBold"
-                       TextWrapping="Wrap"
-                       FontSize="12" />
-          </Border>
-
-          <Border Name="LyricsEndOfSectionBanner"
-                  DockPanel.Dock="Top"
-                  Margin="0,0,0,12"
-                  Padding="10,6"
-                  CornerRadius="4"
-                  Background="#FEF3C7"
-                  BorderBrush="#D97706"
-                  BorderThickness="1"
-                  IsVisible="{Binding IsLyricsEndOfSectionVisible}">
-            <TextBlock Name="LyricsEndOfSectionText"
-                       Text="{x:Static res:UiStrings.LyricsEndOfSectionLabel}"
-                       Foreground="#92400E"
-                       FontWeight="SemiBold"
-                       FontSize="12" />
-          </Border>
-
-          <ScrollViewer Name="EditorScrollViewer"
-                        HorizontalScrollBarVisibility="Auto"
-                        VerticalScrollBarVisibility="Auto">
-            <controls:EditorSurfaceControl Name="EditorSurface"
-                                           HorizontalAlignment="Stretch"
-                                           VerticalAlignment="Top"
-                                           InputController="{Binding ActiveInputController}"
-                                           PagedLayout="{Binding ActivePagedLayout}"
-                                           PagedPainter="{Binding PagedSurfacePainter}"
-                                           LayoutResult="{Binding ActiveLineLayout}"
-                                           Painter="{Binding LinePreviewPainter}"
-                                           ZoomFactor="{Binding ZoomFactor, Mode=TwoWay}"
-                                           PaddingPt="20" />
-          </ScrollViewer>
-        </DockPanel>
-      </Border>
-
-      <!-- Collapsible Side Panel -->
+      <!-- Collapsible Inspector Side Panel -->
       <Border Name="SidePanel"
               Grid.Column="1"
-              Width="300"
-              IsVisible="{Binding IsSidePanelOpen}"
+              Width="276"
+              IsVisible="{Binding IsSidePanelDisplayed}"
               BorderThickness="1,0,0,0"
-              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-              Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
-              Padding="14">
+              BorderBrush="{StaticResource BrushDivider}"
+              Background="{StaticResource BrushRibbonBar}"
+              Padding="12">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-          <StackPanel Spacing="14">
+          <StackPanel Spacing="12">
+            <!-- Header -->
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Grid.Column="0"
                          Text="{x:Static res:UiStrings.SidePanelTitle}"
-                         FontSize="16"
+                         FontSize="13"
                          FontWeight="SemiBold"
+                         Foreground="{StaticResource BrushOnSurface}"
                          VerticalAlignment="Center" />
               <Button Name="SidePanelCloseButton"
                       Grid.Column="1"
+                      Classes="icon-btn"
+                      Width="22"
+                      Height="22"
                       Focusable="False"
-                      Content="×"
                       ToolTip.Tip="{x:Static res:UiStrings.SidePanelCloseTooltip}"
-                      Command="{Binding ToggleSidePanelCommand}" />
+                      Command="{Binding ToggleSidePanelCommand}">
+                <PathIcon Data="{StaticResource IconWindowClose}" Width="9" Height="9" />
+              </Button>
             </Grid>
 
-            <StackPanel Spacing="4">
-              <TextBlock Text="{x:Static res:UiStrings.SidePanelModeSectionTitle}"
-                         FontWeight="SemiBold"
-                         FontSize="12"
-                         Opacity="0.75" />
-              <TextBlock Name="SidePanelModeLabel"
-                         Text="{Binding ActiveModeLabel}"
-                         FontWeight="SemiBold" />
-              <TextBlock Text="{Binding ActiveModeDescription}"
-                         TextWrapping="Wrap"
-                         FontSize="12"
-                         Opacity="0.85" />
-            </StackPanel>
+            <!-- Active Mode & Document Card -->
+            <Border Classes="inspector-card">
+              <StackPanel Spacing="8">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.SidePanelModeSectionTitle}" />
+                  <TextBlock Name="SidePanelModeLabel"
+                             Text="{Binding ActiveModeLabel}"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="{StaticResource BrushPrimary}" />
+                  <TextBlock Text="{Binding ActiveModeDescription}"
+                             TextWrapping="Wrap"
+                             FontSize="11"
+                             Foreground="{StaticResource BrushOnSurfaceVariant}" />
+                </StackPanel>
+                <Rectangle Height="1" Fill="{StaticResource BrushDivider}" />
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.SidePanelDocumentSectionTitle}" />
+                  <TextBlock Text="{Binding DocumentStatusText}"
+                             FontSize="12"
+                             FontWeight="Medium"
+                             Foreground="{StaticResource BrushOnSurface}" />
+                  <TextBlock Text="{Binding RevisionStatusText}"
+                             FontSize="11"
+                             Foreground="{StaticResource BrushOutline}" />
+                  <TextBlock Name="SidePanelEmbeddedImagesText"
+                             Text="{Binding EmbeddedImagesStatusText}"
+                             IsVisible="{Binding HasOpenDocument}"
+                             FontSize="11"
+                             Foreground="{StaticResource BrushOutline}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
 
-            <StackPanel Spacing="4">
-              <TextBlock Text="{x:Static res:UiStrings.SidePanelDocumentSectionTitle}"
-                         FontWeight="SemiBold"
-                         FontSize="12"
-                         Opacity="0.75" />
-              <TextBlock Text="{Binding DocumentStatusText}"
-                         FontSize="13" />
-              <TextBlock Text="{Binding RevisionStatusText}"
-                         FontSize="12"
-                         Opacity="0.75" />
-              <TextBlock Name="SidePanelEmbeddedImagesText"
-                         Text="{Binding EmbeddedImagesStatusText}"
-                         IsVisible="{Binding HasOpenDocument}"
-                         FontSize="12"
-                         Opacity="0.75" />
-            </StackPanel>
-
-            <!-- Neume Mode Palette & Active Cluster Inspector -->
+            <!-- Document-dependent Inspector Sections -->
             <StackPanel Name="NeumePalettePanel"
                         Spacing="10"
                         IsVisible="{Binding HasOpenDocument}">
-              <StackPanel Spacing="8" IsVisible="{Binding IsNeumeMode}">
-                <TextBlock Text="{x:Static res:UiStrings.NeumePaletteSectionTitle}"
-                           FontWeight="SemiBold"
-                           FontSize="13" />
 
-                <CheckBox Focusable="False"
-                          FontSize="11"
-                          Content="{x:Static res:UiStrings.NeumePaletteReplaceToggle}"
-                          IsChecked="{Binding ReplaceConflictingComponents, Mode=TwoWay}" />
+              <!-- Neume Mode Palette -->
+              <Border Classes="inspector-card" IsVisible="{Binding IsNeumeMode}">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="{x:Static res:UiStrings.NeumePaletteSectionTitle}"
+                             FontWeight="SemiBold"
+                             FontSize="12"
+                             Foreground="{StaticResource BrushOnSurface}" />
 
-                <TextBlock Text="{x:Static res:UiStrings.NeumeGroupBase}"
-                           FontWeight="SemiBold"
-                           FontSize="11"
-                           Opacity="0.75" />
-                <ItemsControl ItemsSource="{Binding BaseNeumeItems}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <WrapPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="editing:NeumePaletteItem">
-                      <Button Focusable="False"
-                              Margin="0,0,4,4"
-                              Padding="6,3"
-                              FontSize="11"
-                              Click="OnPaletteSignClick"
-                              Tag="{Binding SignId}"
-                              ToolTip.Tip="{Binding NameEl}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                          <TextBlock Text="{Binding NameEn}" />
-                          <TextBlock Text="{Binding ShortcutLabel}" Opacity="0.6" />
-                        </StackPanel>
-                      </Button>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                  <CheckBox Focusable="False"
+                            FontSize="11"
+                            Content="{x:Static res:UiStrings.NeumePaletteReplaceToggle}"
+                            IsChecked="{Binding ReplaceConflictingComponents, Mode=TwoWay}" />
 
-                <TextBlock Text="{x:Static res:UiStrings.NeumeGroupCompound}"
-                           FontWeight="SemiBold"
-                           FontSize="11"
-                           Opacity="0.75" />
-                <ItemsControl ItemsSource="{Binding CompoundNeumeItems}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <WrapPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="editing:NeumePaletteItem">
-                      <Button Focusable="False"
-                              Margin="0,0,4,4"
-                              Padding="6,3"
-                              FontSize="11"
-                              Click="OnPaletteSignClick"
-                              Tag="{Binding SignId}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                          <TextBlock Text="{Binding NameEn}" />
-                          <TextBlock Text="{Binding ShortcutLabel}" Opacity="0.6" />
-                        </StackPanel>
-                      </Button>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                  <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.NeumeGroupBase}" />
+                  <ItemsControl ItemsSource="{Binding BaseNeumeItems}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="editing:NeumePaletteItem">
+                        <Button Classes="inspector-chip"
+                                Focusable="False"
+                                Margin="0,0,4,4"
+                                Click="OnPaletteSignClick"
+                                Tag="{Binding SignId}"
+                                ToolTip.Tip="{Binding NameEl}">
+                          <StackPanel Orientation="Horizontal" Spacing="4">
+                            <TextBlock Text="{Binding NameEn}" />
+                            <TextBlock Text="{Binding ShortcutLabel}" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource BrushOutline}" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
 
-                <TextBlock Text="{x:Static res:UiStrings.NeumeGroupComponents}"
-                           FontWeight="SemiBold"
-                           FontSize="11"
-                           Opacity="0.75" />
-                <ItemsControl ItemsSource="{Binding ComponentNeumeItems}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <WrapPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="editing:NeumePaletteItem">
-                      <Button Focusable="False"
-                              Margin="0,0,4,4"
-                              Padding="6,3"
-                              FontSize="11"
-                              Click="OnPaletteSignClick"
-                              Tag="{Binding SignId}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                          <TextBlock Text="{Binding NameEn}" />
-                          <TextBlock Text="{Binding ShortcutLabel}" Opacity="0.6" />
-                        </StackPanel>
-                      </Button>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                  <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.NeumeGroupCompound}" />
+                  <ItemsControl ItemsSource="{Binding CompoundNeumeItems}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="editing:NeumePaletteItem">
+                        <Button Classes="inspector-chip"
+                                Focusable="False"
+                                Margin="0,0,4,4"
+                                Click="OnPaletteSignClick"
+                                Tag="{Binding SignId}">
+                          <StackPanel Orientation="Horizontal" Spacing="4">
+                            <TextBlock Text="{Binding NameEn}" />
+                            <TextBlock Text="{Binding ShortcutLabel}" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource BrushOutline}" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
 
-                <TextBlock Text="{x:Static res:UiStrings.NeumeGroupFthorasAndMarks}"
-                           FontWeight="SemiBold"
-                           FontSize="11"
-                           Opacity="0.75" />
-                <ItemsControl ItemsSource="{Binding FthoraAndMarkItems}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <WrapPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="editing:NeumePaletteItem">
-                      <Button Focusable="False"
-                              Margin="0,0,4,4"
-                              Padding="6,3"
-                              FontSize="11"
-                              Click="OnPaletteSignClick"
-                              Tag="{Binding SignId}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                          <TextBlock Text="{Binding NameEn}" />
-                          <TextBlock Text="{Binding ShortcutLabel}" Opacity="0.6" />
-                        </StackPanel>
-                      </Button>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
+                  <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.NeumeGroupComponents}" />
+                  <ItemsControl ItemsSource="{Binding ComponentNeumeItems}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="editing:NeumePaletteItem">
+                        <Button Classes="inspector-chip"
+                                Focusable="False"
+                                Margin="0,0,4,4"
+                                Click="OnPaletteSignClick"
+                                Tag="{Binding SignId}">
+                          <StackPanel Orientation="Horizontal" Spacing="4">
+                            <TextBlock Text="{Binding NameEn}" />
+                            <TextBlock Text="{Binding ShortcutLabel}" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource BrushOutline}" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.NeumeGroupFthorasAndMarks}" />
+                  <ItemsControl ItemsSource="{Binding FthoraAndMarkItems}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="editing:NeumePaletteItem">
+                        <Button Classes="inspector-chip"
+                                Focusable="False"
+                                Margin="0,0,4,4"
+                                Click="OnPaletteSignClick"
+                                Tag="{Binding SignId}">
+                          <StackPanel Orientation="Horizontal" Spacing="4">
+                            <TextBlock Text="{Binding NameEn}" />
+                            <TextBlock Text="{Binding ShortcutLabel}" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource BrushOutline}" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
 
               <!-- Lyrics Mode Inspector -->
-              <StackPanel Name="LyricsInspectorPanel"
-                          Spacing="8"
-                          IsVisible="{Binding IsLyricsMode}">
-                <TextBlock Text="{x:Static res:UiStrings.LyricsInspectorTitle}"
-                           FontWeight="SemiBold"
-                           FontSize="13" />
-                <TextBlock Name="LyricsStatusHintText"
-                           Text="{Binding LyricsStatusHint}"
-                           TextWrapping="Wrap"
-                           FontSize="11"
-                           Opacity="0.8" />
-                <StackPanel Spacing="4" IsVisible="{Binding HasLyricsTarget}">
-                  <TextBlock Text="{x:Static res:UiStrings.LyricsSyllableLabel}"
+              <Border Classes="inspector-card" IsVisible="{Binding IsLyricsMode}">
+                <StackPanel Name="LyricsInspectorPanel" Spacing="8">
+                  <TextBlock Text="{x:Static res:UiStrings.LyricsInspectorTitle}"
                              FontWeight="SemiBold"
+                             FontSize="12" />
+                  <TextBlock Name="LyricsStatusHintText"
+                             Text="{Binding LyricsStatusHint}"
+                             TextWrapping="Wrap"
                              FontSize="11"
-                             Opacity="0.75" />
-                  <Border Padding="8,5"
-                          CornerRadius="4"
-                          BorderThickness="1"
-                          BorderBrush="#7C3AED"
-                          Background="#F5F3FF">
-                    <TextBlock Name="LyricsInspectorDraftText"
-                               Text="{Binding LyricsDraftText}"
-                               FontSize="13"
-                               Foreground="#1F2937" />
-                  </Border>
-                  <WrapPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <Button Name="LyricsCommitButton"
-                            Focusable="False"
-                            Margin="0,0,4,4"
-                            Padding="6,3"
-                            FontSize="11"
-                            Content="{x:Static res:UiStrings.LyricsCommitButton}"
-                            Command="{Binding CommitLyricsCommand}" />
-                    <Button Name="LyricsNextButton"
-                            Focusable="False"
-                            Margin="0,0,4,4"
-                            Padding="6,3"
-                            FontSize="11"
-                            Content="{x:Static res:UiStrings.LyricsNextClusterButton}"
-                            Command="{Binding AdvanceLyricsCommand}" />
-                    <Button Name="LyricsClearButton"
-                            Focusable="False"
-                            Margin="0,0,4,4"
-                            Padding="6,3"
-                            FontSize="11"
-                            Content="{x:Static res:UiStrings.LyricsClearButton}"
-                            Command="{Binding ClearLyricsCommand}" />
-                  </WrapPanel>
+                             Foreground="{StaticResource BrushOnSurfaceVariant}" />
+                  <StackPanel Spacing="6" IsVisible="{Binding HasLyricsTarget}">
+                    <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.LyricsSyllableLabel}" />
+                    <Border Padding="8,5"
+                            CornerRadius="4"
+                            BorderThickness="1"
+                            BorderBrush="{StaticResource BrushCrimsonBorder}"
+                            Background="{StaticResource BrushCrimsonTint}">
+                      <TextBlock Name="LyricsInspectorDraftText"
+                                 Text="{Binding LyricsDraftText}"
+                                 FontSize="13"
+                                 Foreground="{StaticResource BrushOnSurface}" />
+                    </Border>
+                    <WrapPanel Orientation="Horizontal">
+                      <Button Name="LyricsCommitButton" Classes="inspector-chip" Focusable="False" Margin="0,0,4,4" Content="{x:Static res:UiStrings.LyricsCommitButton}" Command="{Binding CommitLyricsCommand}" />
+                      <Button Name="LyricsNextButton" Classes="inspector-chip" Focusable="False" Margin="0,0,4,4" Content="{x:Static res:UiStrings.LyricsNextClusterButton}" Command="{Binding AdvanceLyricsCommand}" />
+                      <Button Name="LyricsClearButton" Classes="inspector-chip" Focusable="False" Margin="0,0,4,4" Content="{x:Static res:UiStrings.LyricsClearButton}" Command="{Binding ClearLyricsCommand}" />
+                    </WrapPanel>
+                  </StackPanel>
                 </StackPanel>
-              </StackPanel>
+              </Border>
 
-              <!-- Ison Mode Palette & Local/Effective Ison State -->
+              <!-- Ison Mode Palette -->
               <StackPanel Name="IsonPalettePanel" Spacing="8" IsVisible="{Binding IsIsonMode}">
-                <TextBlock Text="{x:Static res:UiStrings.IsonPaletteSectionTitle}"
-                           FontWeight="SemiBold"
-                           FontSize="13" />
-                <TextBlock Text="{x:Static res:UiStrings.IsonPaletteHint}"
-                           TextWrapping="Wrap"
-                           FontSize="11"
-                           Opacity="0.75" />
-
-                <StackPanel Name="IsonLocalStatusCard" Spacing="4">
-                  <TextBlock Text="{x:Static res:UiStrings.IsonLocalMarkerTitle}"
-                             FontWeight="SemiBold"
-                             FontSize="11"
-                             Opacity="0.75" />
-
-                  <Border Name="IsonStateNoneBadge"
-                          Padding="8,5"
-                          CornerRadius="4"
-                          Background="#F1F5F9"
-                          BorderBrush="#94A3B8"
-                          BorderThickness="1"
-                          IsVisible="{Binding IsLocalIsonNone}">
-                    <TextBlock Text="{Binding ActiveIsonLocalStateLabel}"
-                               Foreground="#334155"
+                <Border Classes="inspector-card">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="{x:Static res:UiStrings.IsonPaletteSectionTitle}"
                                FontWeight="SemiBold"
                                FontSize="12" />
-                  </Border>
+                    <TextBlock Text="{x:Static res:UiStrings.IsonPaletteHint}"
+                               TextWrapping="Wrap"
+                               FontSize="11"
+                               Foreground="{StaticResource BrushOnSurfaceVariant}" />
 
-                  <Border Name="IsonStateSetBadge"
-                          Padding="8,5"
-                          CornerRadius="4"
-                          Background="#FEE2E2"
-                          BorderBrush="#DC2626"
-                          BorderThickness="1"
-                          IsVisible="{Binding IsLocalIsonSet}">
-                    <TextBlock Text="{Binding ActiveIsonLocalStateLabel}"
-                               Foreground="#991B1B"
-                               FontWeight="SemiBold"
-                               FontSize="12" />
-                  </Border>
+                    <StackPanel Name="IsonLocalStatusCard" Spacing="4">
+                      <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.IsonLocalMarkerTitle}" />
 
-                  <Border Name="IsonStateStopBadge"
-                          Padding="8,5"
-                          CornerRadius="4"
-                          Background="#FEF3C7"
-                          BorderBrush="#D97706"
-                          BorderThickness="1"
-                          IsVisible="{Binding IsLocalIsonStop}">
-                    <TextBlock Text="{Binding ActiveIsonLocalStateLabel}"
-                               Foreground="#92400E"
-                               FontWeight="SemiBold"
-                               FontSize="12" />
-                  </Border>
+                      <Border Name="IsonStateNoneBadge"
+                              Padding="8,5"
+                              CornerRadius="4"
+                              Background="{StaticResource BrushSurfaceContainer}"
+                              BorderBrush="{StaticResource BrushDivider}"
+                              BorderThickness="1"
+                              IsVisible="{Binding IsLocalIsonNone}">
+                        <TextBlock Text="{Binding ActiveIsonLocalStateLabel}"
+                                   Foreground="{StaticResource BrushOnSurfaceVariant}"
+                                   FontWeight="SemiBold"
+                                   FontSize="11.5" />
+                      </Border>
 
-                  <TextBlock Name="IsonEffectiveStateText"
-                             Text="{Binding ActiveIsonEffectiveStateLabel}"
-                             IsVisible="{Binding HasActiveCluster}"
-                             FontSize="11"
-                             Opacity="0.8" />
-                </StackPanel>
+                      <Border Name="IsonStateSetBadge"
+                              Padding="8,5"
+                              CornerRadius="4"
+                              Background="{StaticResource BrushCrimsonTint}"
+                              BorderBrush="{StaticResource BrushCrimsonBorder}"
+                              BorderThickness="1"
+                              IsVisible="{Binding IsLocalIsonSet}">
+                        <TextBlock Text="{Binding ActiveIsonLocalStateLabel}"
+                                   Foreground="{StaticResource BrushOnPrimaryContainer}"
+                                   FontWeight="SemiBold"
+                                   FontSize="11.5" />
+                      </Border>
 
-                <ItemsControl Name="IsonPaletteItemsControl" ItemsSource="{Binding IsonPaletteItems}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <WrapPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="editing:IsonPaletteItem">
-                      <Button Focusable="False"
-                              Margin="0,0,4,4"
-                              Padding="8,4"
+                      <Border Name="IsonStateStopBadge"
+                              Padding="8,5"
+                              CornerRadius="4"
+                              Background="#FEF3C7"
+                              BorderBrush="#D97706"
+                              BorderThickness="1"
+                              IsVisible="{Binding IsLocalIsonStop}">
+                        <TextBlock Text="{Binding ActiveIsonLocalStateLabel}"
+                                   Foreground="#92400E"
+                                   FontWeight="SemiBold"
+                                   FontSize="11.5" />
+                      </Border>
+
+                      <TextBlock Name="IsonEffectiveStateText"
+                                 Text="{Binding ActiveIsonEffectiveStateLabel}"
+                                 IsVisible="{Binding HasActiveCluster}"
+                                 FontSize="11"
+                                 Foreground="{StaticResource BrushOnSurfaceVariant}" />
+                    </StackPanel>
+
+                    <ItemsControl Name="IsonPaletteItemsControl" ItemsSource="{Binding IsonPaletteItems}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="editing:IsonPaletteItem">
+                          <Button Classes="inspector-chip"
+                                  Focusable="False"
+                                  Margin="0,0,4,4"
+                                  Click="OnIsonPaletteSignClick"
+                                  Tag="{Binding SignId}"
+                                  ToolTip.Tip="{Binding NameEn}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                              <TextBlock Text="{Binding ShortLabel}" FontWeight="SemiBold" />
+                              <TextBlock Text="{Binding ShortcutLabel}" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource BrushOutline}" />
+                            </StackPanel>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <CheckBox Name="IsonAdvanceCheckBox"
+                              Focusable="False"
                               FontSize="11"
-                              Click="OnIsonPaletteSignClick"
-                              Tag="{Binding SignId}"
-                              ToolTip.Tip="{Binding NameEn}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                          <TextBlock Text="{Binding ShortLabel}" FontWeight="SemiBold" />
-                          <TextBlock Text="{Binding ShortcutLabel}" Opacity="0.6" />
-                        </StackPanel>
-                      </Button>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                              Content="{x:Static res:UiStrings.IsonAdvanceToggle}"
+                              IsChecked="{Binding AdvanceAfterIsonChange, Mode=TwoWay}" />
 
-                <CheckBox Name="IsonAdvanceCheckBox"
-                          Focusable="False"
-                          FontSize="11"
-                          Content="{x:Static res:UiStrings.IsonAdvanceToggle}"
-                          IsChecked="{Binding AdvanceAfterIsonChange, Mode=TwoWay}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Button Name="PrevIsonClusterButton" Classes="ribbon-btn" Focusable="False" Content="{x:Static res:UiStrings.IsonPrevClusterButton}" Command="{Binding MoveToPreviousIsonClusterCommand}" />
+                      <Button Name="NextIsonClusterButton" Classes="ribbon-btn" Focusable="False" Content="{x:Static res:UiStrings.IsonNextClusterButton}" Command="{Binding MoveToNextIsonClusterCommand}" />
+                    </StackPanel>
 
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Button Name="PrevIsonClusterButton"
-                          Focusable="False"
-                          FontSize="11"
-                          Content="{x:Static res:UiStrings.IsonPrevClusterButton}"
-                          Command="{Binding MoveToPreviousIsonClusterCommand}" />
-                  <Button Name="NextIsonClusterButton"
-                          Focusable="False"
-                          FontSize="11"
-                          Content="{x:Static res:UiStrings.IsonNextClusterButton}"
-                          Command="{Binding MoveToNextIsonClusterCommand}" />
-                </StackPanel>
+                    <Button Name="ClearIsonButton"
+                            Classes="ribbon-btn"
+                            HorizontalAlignment="Stretch"
+                            Focusable="False"
+                            IsEnabled="{Binding HasLocalIsonMarker}"
+                            Content="{x:Static res:UiStrings.IsonClearButton}"
+                            Command="{Binding ClearActiveIsonCommand}" />
 
-                <Button Name="ClearIsonButton"
-                        Focusable="False"
-                        FontSize="11"
-                        IsEnabled="{Binding HasLocalIsonMarker}"
-                        Content="{x:Static res:UiStrings.IsonClearButton}"
-                        Command="{Binding ClearActiveIsonCommand}" />
-
-                <TextBlock Name="IsonEndOfSectionText"
-                           Text="{x:Static res:UiStrings.IsonEndOfSectionNotice}"
-                           IsVisible="{Binding IsIsonEndOfSectionVisible}"
-                           Foreground="#92400E"
-                           FontSize="11"
-                           TextWrapping="Wrap" />
+                    <TextBlock Name="IsonEndOfSectionText"
+                               Text="{x:Static res:UiStrings.IsonEndOfSectionNotice}"
+                               IsVisible="{Binding IsIsonEndOfSectionVisible}"
+                               Foreground="#92400E"
+                               FontSize="11"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
               </StackPanel>
 
-              <!-- Free Text Mode Controls (S04.5) -->
+              <!-- Free Text Mode Controls -->
               <StackPanel Name="FreeTextPanel" Spacing="8" IsVisible="{Binding IsFreeTextMode}">
-                <TextBlock Text="{x:Static res:UiStrings.FreeTextStyleSectionTitle}"
-                           FontWeight="SemiBold"
-                           FontSize="13" />
+                <Border Classes="inspector-card">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="{x:Static res:UiStrings.FreeTextStyleSectionTitle}"
+                               FontWeight="SemiBold"
+                               FontSize="12" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.FreeTextActiveStyleLabel}" />
+                      <TextBlock Name="FreeTextActiveStyleText"
+                                 Text="{Binding ActiveTextStyleName}"
+                                 FontSize="11"
+                                 FontWeight="SemiBold" />
+                    </StackPanel>
+                    <TextBlock Name="FreeTextParagraphStatusText"
+                               Text="{Binding ActiveParagraphStatusText}"
+                               FontSize="11"
+                               Foreground="{StaticResource BrushOnSurfaceVariant}" />
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <ToggleButton Name="FreeTextBoldToggle"
+                                    Classes="ribbon-toggle"
+                                    MinWidth="30"
+                                    Focusable="False"
+                                    FontWeight="Bold"
+                                    Content="B"
+                                    ToolTip.Tip="{x:Static res:UiStrings.FreeTextBoldTooltip}"
+                                    IsChecked="{Binding IsActiveTextBold, Mode=OneWay}"
+                                    Command="{Binding ToggleBoldCommand}" />
+                      <ToggleButton Name="FreeTextItalicToggle"
+                                    Classes="ribbon-toggle"
+                                    MinWidth="30"
+                                    Focusable="False"
+                                    FontStyle="Italic"
+                                    Content="I"
+                                    ToolTip.Tip="{x:Static res:UiStrings.FreeTextItalicTooltip}"
+                                    IsChecked="{Binding IsActiveTextItalic, Mode=OneWay}"
+                                    Command="{Binding ToggleItalicCommand}" />
+                      <ToggleButton Name="FreeTextUnderlineToggle"
+                                    Classes="ribbon-toggle"
+                                    MinWidth="30"
+                                    Focusable="False"
+                                    Content="U"
+                                    ToolTip.Tip="{x:Static res:UiStrings.FreeTextUnderlineTooltip}"
+                                    IsChecked="{Binding IsActiveTextUnderline, Mode=OneWay}"
+                                    Command="{Binding ToggleUnderlineCommand}" />
+                    </StackPanel>
 
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="{x:Static res:UiStrings.FreeTextActiveStyleLabel}"
-                             FontSize="11"
-                             Opacity="0.75" />
-                  <TextBlock Name="FreeTextActiveStyleText"
-                             Text="{Binding ActiveTextStyleName}"
-                             FontSize="11"
-                             FontWeight="SemiBold" />
-                </StackPanel>
+                    <ItemsControl Name="FreeTextStylePresetList" ItemsSource="{Binding FreeTextStylePresets}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="editing:FreeTextStylePreset">
+                          <Button Classes="inspector-chip"
+                                  Focusable="False"
+                                  Margin="0,0,4,4"
+                                  Click="OnFreeTextStylePresetClick"
+                                  Tag="{Binding StyleId}"
+                                  Content="{Binding Name}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
 
-                <TextBlock Name="FreeTextParagraphStatusText"
-                           Text="{Binding ActiveParagraphStatusText}"
-                           FontSize="11"
-                           Opacity="0.75" />
+                    <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.FreeTextColorSectionTitle}" />
+                    <ItemsControl Name="FreeTextColorList" ItemsSource="{Binding FreeTextColorPresets}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="editing:FreeTextColorPreset">
+                          <Button Classes="inspector-chip"
+                                  Focusable="False"
+                                  Margin="0,0,4,4"
+                                  Click="OnFreeTextColorClick"
+                                  Tag="{Binding ColorHex}"
+                                  Content="{Binding Name}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
 
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <ToggleButton Name="FreeTextBoldToggle"
-                                Focusable="False"
-                                MinWidth="32"
-                                FontWeight="Bold"
-                                Content="B"
-                                ToolTip.Tip="{x:Static res:UiStrings.FreeTextBoldTooltip}"
-                                IsChecked="{Binding IsActiveTextBold, Mode=OneWay}"
-                                Command="{Binding ToggleBoldCommand}" />
-                  <ToggleButton Name="FreeTextItalicToggle"
-                                Focusable="False"
-                                MinWidth="32"
-                                FontStyle="Italic"
-                                Content="I"
-                                ToolTip.Tip="{x:Static res:UiStrings.FreeTextItalicTooltip}"
-                                IsChecked="{Binding IsActiveTextItalic, Mode=OneWay}"
-                                Command="{Binding ToggleItalicCommand}" />
-                  <ToggleButton Name="FreeTextUnderlineToggle"
-                                Focusable="False"
-                                MinWidth="32"
-                                Content="U"
-                                ToolTip.Tip="{x:Static res:UiStrings.FreeTextUnderlineTooltip}"
-                                IsChecked="{Binding IsActiveTextUnderline, Mode=OneWay}"
-                                Command="{Binding ToggleUnderlineCommand}" />
-                </StackPanel>
-
-                <ItemsControl Name="FreeTextStylePresetList" ItemsSource="{Binding FreeTextStylePresets}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <WrapPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="editing:FreeTextStylePreset">
-                      <Button Focusable="False"
-                              Margin="0,0,4,4"
-                              Padding="6,3"
-                              FontSize="11"
-                              Click="OnFreeTextStylePresetClick"
-                              Tag="{Binding StyleId}"
-                              Content="{Binding Name}" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <TextBlock Text="{x:Static res:UiStrings.FreeTextColorSectionTitle}"
-                           FontWeight="SemiBold"
-                           FontSize="11"
-                           Opacity="0.75" />
-                <ItemsControl Name="FreeTextColorList" ItemsSource="{Binding FreeTextColorPresets}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <WrapPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="editing:FreeTextColorPreset">
-                      <Button Focusable="False"
-                              Margin="0,0,4,4"
-                              Padding="6,3"
-                              FontSize="11"
-                              Click="OnFreeTextColorClick"
-                              Tag="{Binding ColorHex}"
-                              Content="{Binding Name}" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <TextBlock Text="{x:Static res:UiStrings.FreeTextBreaksSectionTitle}"
-                           FontWeight="SemiBold"
-                           FontSize="11"
-                           Opacity="0.75" />
-                <StackPanel Spacing="4">
-                  <Button Name="FreeTextParagraphBreakButton"
-                          Focusable="False"
-                          FontSize="11"
-                          Content="{x:Static res:UiStrings.FreeTextParagraphBreakButton}"
-                          Command="{Binding InsertParagraphBreakCommand}" />
-                  <Button Name="FreeTextSoftBreakButton"
-                          Focusable="False"
-                          FontSize="11"
-                          Content="{x:Static res:UiStrings.FreeTextSoftBreakButton}"
-                          Command="{Binding InsertSoftLineBreakCommand}" />
-                </StackPanel>
+                    <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.FreeTextBreaksSectionTitle}" />
+                    <Button Name="FreeTextParagraphBreakButton"
+                            Classes="ribbon-btn"
+                            HorizontalAlignment="Stretch"
+                            Focusable="False"
+                            Content="{x:Static res:UiStrings.FreeTextParagraphBreakButton}"
+                            Command="{Binding InsertParagraphBreakCommand}" />
+                    <Button Name="FreeTextSoftBreakButton"
+                            Classes="ribbon-btn"
+                            HorizontalAlignment="Stretch"
+                            Focusable="False"
+                            Content="{x:Static res:UiStrings.FreeTextSoftBreakButton}"
+                            Command="{Binding InsertSoftLineBreakCommand}" />
+                  </StackPanel>
+                </Border>
               </StackPanel>
 
               <!-- Active Cluster Inspector -->
-              <StackPanel Name="ActiveClusterPanel" Spacing="6">
-                <TextBlock Text="{x:Static res:UiStrings.ActiveClusterSectionTitle}"
-                           FontWeight="SemiBold"
-                           FontSize="12"
-                           Opacity="0.75" />
-                <TextBlock Name="ActiveClusterLabelText"
-                           Text="{Binding ActiveClusterLabel}"
-                           FontSize="12"
-                           FontWeight="SemiBold" />
-
-                <StackPanel Orientation="Horizontal"
-                            Spacing="4"
-                            IsVisible="{Binding HasActiveCluster}">
-                  <TextBlock Text="{x:Static res:UiStrings.ActiveClusterIsonPrefix}"
-                             FontSize="11"
-                             Opacity="0.75" />
-                  <TextBlock Name="ActiveClusterIsonText"
-                             Text="{Binding ActiveIsonLocalStateLabel}"
-                             FontSize="11"
-                             FontWeight="SemiBold" />
-                </StackPanel>
-
-                <ItemsControl ItemsSource="{Binding ActiveClusterComponents}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ActiveClusterComponentItem">
-                      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
-                        <TextBlock Grid.Column="0"
-                                   Text="{Binding DisplayName}"
-                                   FontSize="11"
-                                   VerticalAlignment="Center" />
-                        <Button Grid.Column="1"
-                                Focusable="False"
-                                Content="×"
-                                Padding="5,1"
-                                FontSize="11"
-                                Click="OnRemoveComponentClick"
-                                Tag="{Binding ComponentId}" />
-                      </Grid>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <StackPanel Spacing="4" IsVisible="{Binding HasActiveCluster}">
-                  <TextBlock Text="{x:Static res:UiStrings.VisualOffsetsSectionTitle}"
+              <Border Classes="inspector-card">
+                <StackPanel Name="ActiveClusterPanel" Spacing="6">
+                  <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.ActiveClusterSectionTitle}" />
+                  <TextBlock Name="ActiveClusterLabelText"
+                             Text="{Binding ActiveClusterLabel}"
+                             FontSize="12"
                              FontWeight="SemiBold"
-                             FontSize="11"
-                             Opacity="0.75" />
-                  <TextBlock Name="SelectedVisualTargetText"
-                             Text="{Binding SelectedVisualTargetLabel}"
-                             FontSize="11" />
-                  <TextBlock Name="VisualOffsetSummaryText"
-                             Text="{Binding ActiveVisualOffsetSummary}"
-                             FontSize="11"
-                             Opacity="0.8" />
-                  <Button Name="ResetPositionButton"
-                          Focusable="False"
-                          FontSize="11"
-                          IsEnabled="{Binding CanResetPosition}"
-                          Content="{x:Static res:UiStrings.ResetPositionButton}"
-                          Command="{Binding ResetPositionCommand}" />
-                </StackPanel>
+                             Foreground="{StaticResource BrushOnSurface}" />
 
-                <Button Focusable="False"
-                        FontSize="11"
-                        IsVisible="{Binding HasActiveCluster}"
-                        Content="{x:Static res:UiStrings.DeleteClusterButton}"
-                        Command="{Binding DeleteActiveClusterCommand}" />
-              </StackPanel>
-
-              <!-- Book Styles & Structure (S07.1) -->
-              <StackPanel Name="BookStylesAndStructurePanel"
-                          Spacing="8"
-                          Margin="0,8,0,0">
-                <Separator />
-                <TextBlock Text="{x:Static res:UiStrings.BookStylesSectionTitle}"
-                           FontWeight="SemiBold"
-                           FontSize="13" />
-
-                <TextBlock Text="{x:Static res:UiStrings.BookParagraphStyleLabel}"
-                           FontWeight="SemiBold"
-                           FontSize="11"
-                           Opacity="0.75" />
-                <ItemsControl Name="BookParagraphStyleList" ItemsSource="{Binding BookParagraphStyles}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <WrapPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="editing:BookParagraphStyleOption">
-                      <Button Focusable="False"
-                              Margin="0,0,4,4"
-                              Padding="6,3"
-                              FontSize="11"
-                              Click="OnBookParagraphStyleClick"
-                              Tag="{Binding StyleId}"
-                              Content="{Binding Name}" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <TextBlock Text="{x:Static res:UiStrings.BookParagraphAlignmentLabel}"
-                           FontWeight="SemiBold"
-                           FontSize="11"
-                           Opacity="0.75" />
-                <StackPanel Orientation="Horizontal" Spacing="4">
-                  <ToggleButton Name="AlignLeftButton"
-                                Focusable="False"
-                                MinWidth="32"
-                                FontSize="11"
-                                Content="{x:Static res:UiStrings.AlignLeftLabel}"
-                                IsChecked="{Binding IsAlignLeft, Mode=OneWay}"
-                                Click="OnAlignLeftClick" />
-                  <ToggleButton Name="AlignCenterButton"
-                                Focusable="False"
-                                MinWidth="32"
-                                FontSize="11"
-                                Content="{x:Static res:UiStrings.AlignCenterLabel}"
-                                IsChecked="{Binding IsAlignCenter, Mode=OneWay}"
-                                Click="OnAlignCenterClick" />
-                  <ToggleButton Name="AlignRightButton"
-                                Focusable="False"
-                                MinWidth="32"
-                                FontSize="11"
-                                Content="{x:Static res:UiStrings.AlignRightLabel}"
-                                IsChecked="{Binding IsAlignRight, Mode=OneWay}"
-                                Click="OnAlignRightClick" />
-                  <ToggleButton Name="AlignJustifyButton"
-                                Focusable="False"
-                                MinWidth="32"
-                                FontSize="11"
-                                Content="{x:Static res:UiStrings.AlignJustifyLabel}"
-                                IsChecked="{Binding IsAlignJustify, Mode=OneWay}"
-                                Click="OnAlignJustifyClick" />
-                </StackPanel>
-
-                <TextBlock Text="{x:Static res:UiStrings.BookMusicStyleLabel}"
-                           FontWeight="SemiBold"
-                           FontSize="11"
-                           Opacity="0.75" />
-                <ItemsControl Name="BookMusicStyleList" ItemsSource="{Binding BookMusicStyles}">
-                  <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                      <WrapPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                  </ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="editing:BookMusicStyleOption">
-                      <Button Focusable="False"
-                              Margin="0,0,4,4"
-                              Padding="6,3"
-                              FontSize="11"
-                              Click="OnBookMusicStyleClick"
-                              Tag="{Binding StyleId}"
-                              Content="{Binding Name}" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <Separator />
-                <TextBlock Text="{x:Static res:UiStrings.BookStructureSectionTitle}"
-                           FontWeight="SemiBold"
-                           FontSize="13" />
-
-                <StackPanel Orientation="Horizontal" Spacing="4">
-                  <TextBlock Text="{x:Static res:UiStrings.ActiveChantPrefix}"
-                             FontSize="11"
-                             Opacity="0.75" />
-                  <TextBlock Name="ActiveChantText"
-                             Text="{Binding ActiveChantName}"
-                             FontSize="11"
-                             FontWeight="SemiBold" />
-                </StackPanel>
-
-                <Button Name="InsertPageBreakButton"
-                        Focusable="False"
-                        FontSize="11"
-                        HorizontalAlignment="Stretch"
-                        Content="{x:Static res:UiStrings.InsertPageBreakButton}"
-                        Command="{Binding InsertPageBreakCommand}" />
-
-                <TextBox Name="NewChapterTitleBox"
-                         FontSize="11"
-                         PlaceholderText="{x:Static res:UiStrings.NewChapterTitleWatermark}"
-                         Text="{Binding NewChapterTitle, Mode=TwoWay}" />
-                <Button Name="InsertChapterBreakButton"
-                        Focusable="False"
-                        FontSize="11"
-                        HorizontalAlignment="Stretch"
-                        Content="{x:Static res:UiStrings.InsertChapterBreakButton}"
-                        Command="{Binding InsertChapterBreakCommand}" />
-
-                <TextBox Name="NewChantNameBox"
-                         FontSize="11"
-                         PlaceholderText="{x:Static res:UiStrings.NewChantNameWatermark}"
-                         Text="{Binding NewChantName, Mode=TwoWay}" />
-                <Button Name="StartNewChantButton"
-                        Focusable="False"
-                        FontSize="11"
-                        HorizontalAlignment="Stretch"
-                        Content="{x:Static res:UiStrings.StartNewChantButton}"
-                        Command="{Binding StartNewChantCommand}" />
-
-                <TextBlock Text="{x:Static res:UiStrings.ChapterOutlineTitle}"
-                           FontWeight="SemiBold"
-                           FontSize="11"
-                           Opacity="0.75" />
-                <TextBlock Name="ChapterOutlineEmptyNotice"
-                           Text="{x:Static res:UiStrings.ChapterOutlineEmptyText}"
-                           FontSize="11"
-                           Opacity="0.65"
-                           IsVisible="{Binding !HasChapterOutline}" />
-                <ItemsControl Name="ChapterOutlineList"
-                              ItemsSource="{Binding ChapterOutline}"
-                              IsVisible="{Binding HasChapterOutline}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="docs:BookOutlineEntry">
-                      <Button Focusable="False"
-                              Margin="0,0,0,3"
-                              Padding="6,3"
-                              FontSize="11"
-                              HorizontalAlignment="Stretch"
-                              HorizontalContentAlignment="Left"
-                              Click="OnOutlineEntryClick"
-                              Tag="{Binding BlockId}"
-                              Content="{Binding Title}" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <Separator />
-                <StackPanel Name="PageFurniturePanel" Spacing="6">
-                  <TextBlock Text="{x:Static res:UiStrings.PageFurnitureSectionTitle}"
-                             FontWeight="SemiBold"
-                             FontSize="13" />
-                  <Button Name="InsertDecorationButton"
-                          Focusable="False"
-                          FontSize="11"
-                          HorizontalAlignment="Stretch"
-                          Content="{x:Static res:UiStrings.InsertDecorationButton}"
-                          Command="{Binding InsertDecorationCommand}" />
-                  <TextBox Name="PageHeaderTemplateBox"
-                           FontSize="11"
-                           PlaceholderText="{x:Static res:UiStrings.PageHeaderTemplateWatermark}"
-                           Text="{Binding PageHeaderTemplate, Mode=TwoWay}" />
-                  <TextBox Name="PageFooterTemplateBox"
-                           FontSize="11"
-                           PlaceholderText="{x:Static res:UiStrings.PageFooterTemplateWatermark}"
-                           Text="{Binding PageFooterTemplate, Mode=TwoWay}" />
-                  <CheckBox Name="ShowPageNumbersCheckBox"
-                            Focusable="False"
-                            FontSize="11"
-                            Content="{x:Static res:UiStrings.ShowPageNumbersLabel}"
-                            IsChecked="{Binding ShowPageNumbers, Mode=TwoWay}" />
-                  <CheckBox Name="MirrorMarginsCheckBox"
-                            Focusable="False"
-                            FontSize="11"
-                            Content="{x:Static res:UiStrings.MirrorMarginsLabel}"
-                            IsChecked="{Binding MirrorMargins, Mode=TwoWay}" />
-                  <Button Name="ApplyPageSettingsButton"
-                          Focusable="False"
-                          FontSize="11"
-                          HorizontalAlignment="Stretch"
-                          Content="{x:Static res:UiStrings.ApplyPageSettingsButton}"
-                          Command="{Binding ApplyPageSettingsCommand}" />
-                </StackPanel>
-
-                <Separator />
-                <StackPanel Name="TocSettingsPanel" Spacing="6">
-                  <TextBlock Text="{x:Static res:UiStrings.TocSectionTitle}"
-                             FontWeight="SemiBold"
-                             FontSize="13" />
-                  <CheckBox Name="DocumentIncludeTocCheckBox"
-                            Focusable="False"
-                            FontSize="11"
-                            Content="{x:Static res:UiStrings.DocumentIncludeTocLabel}"
-                            IsChecked="{Binding IsTocEnabled, Mode=OneWay}"
-                            Command="{Binding ToggleTocCommand}" />
-                  <TextBox Name="TocTitleBox"
-                           FontSize="11"
-                           PlaceholderText="{x:Static res:UiStrings.TocTitleWatermark}"
-                           Text="{Binding TocTitle, Mode=TwoWay}"
-                           IsEnabled="{Binding IsTocEnabled}" />
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <TextBlock Text="{x:Static res:UiStrings.TocMaxHeadingLevelLabel}"
-                               FontSize="11"
-                               VerticalAlignment="Center"
-                               Opacity="0.75" />
-                    <ComboBox Name="TocMaxHeadingLevelCombo"
-                              FontSize="11"
-                              MinWidth="64"
-                              ItemsSource="{Binding TocHeadingLevelChoices}"
-                              SelectedItem="{Binding TocMaxHeadingLevel, Mode=TwoWay}"
-                              IsEnabled="{Binding IsTocEnabled}" />
+                  <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasActiveCluster}">
+                    <TextBlock Text="{x:Static res:UiStrings.ActiveClusterIsonPrefix}" FontSize="11" Foreground="{StaticResource BrushOnSurfaceVariant}" />
+                    <TextBlock Name="ActiveClusterIsonText" Text="{Binding ActiveIsonLocalStateLabel}" FontSize="11" FontWeight="SemiBold" />
                   </StackPanel>
-                  <CheckBox Name="TocIncludePageNumbersCheckBox"
+
+                  <ItemsControl ItemsSource="{Binding ActiveClusterComponents}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ActiveClusterComponentItem">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,3">
+                          <TextBlock Grid.Column="0" Text="{Binding DisplayName}" FontSize="11" VerticalAlignment="Center" />
+                          <Button Grid.Column="1" Classes="stepper-btn" Focusable="False" Content="×" Click="OnRemoveComponentClick" Tag="{Binding ComponentId}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <StackPanel Spacing="4" IsVisible="{Binding HasActiveCluster}">
+                    <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.VisualOffsetsSectionTitle}" />
+                    <TextBlock Name="SelectedVisualTargetText" Text="{Binding SelectedVisualTargetLabel}" FontSize="11" />
+                    <TextBlock Name="VisualOffsetSummaryText" Text="{Binding ActiveVisualOffsetSummary}" FontSize="11" Foreground="{StaticResource BrushOnSurfaceVariant}" />
+                    <Button Name="ResetPositionButton"
+                            Classes="ribbon-btn"
+                            HorizontalAlignment="Stretch"
                             Focusable="False"
-                            FontSize="11"
-                            Content="{x:Static res:UiStrings.TocIncludePageNumbersLabel}"
-                            IsChecked="{Binding TocIncludePageNumbers, Mode=TwoWay}"
-                            IsEnabled="{Binding IsTocEnabled}" />
-                  <Button Name="ApplyTocSettingsButton"
-                          Focusable="False"
-                          FontSize="11"
+                            IsEnabled="{Binding CanResetPosition}"
+                            Content="{x:Static res:UiStrings.ResetPositionButton}"
+                            Command="{Binding ResetPositionCommand}" />
+                  </StackPanel>
+
+                  <Button Classes="ribbon-crimson-btn"
                           HorizontalAlignment="Stretch"
-                          Content="{x:Static res:UiStrings.ApplyTocSettingsButton}"
-                          Command="{Binding ApplyTocSettingsCommand}"
-                          IsEnabled="{Binding IsTocEnabled}" />
-                  <Border Name="TocConvergenceWarningBanner"
-                          Padding="6,4"
-                          CornerRadius="3"
-                          Background="#FEF3C7"
-                          BorderBrush="#D97706"
-                          BorderThickness="1"
-                          IsVisible="{Binding HasTocConvergenceWarning}">
-                    <TextBlock Name="TocConvergenceWarningText"
-                               FontSize="11"
-                               Foreground="#92400E"
-                               TextWrapping="Wrap"
-                               Text="{Binding TocWarningMessage}" />
-                  </Border>
+                          Height="24"
+                          Focusable="False"
+                          IsVisible="{Binding HasActiveCluster}"
+                          Content="{x:Static res:UiStrings.DeleteClusterButton}"
+                          Command="{Binding DeleteActiveClusterCommand}" />
                 </StackPanel>
-              </StackPanel>
+              </Border>
+
+              <!-- Book Styles & Structure -->
+              <Border Classes="inspector-card">
+                <StackPanel Name="BookStylesAndStructurePanel" Spacing="8">
+                  <TextBlock Text="{x:Static res:UiStrings.BookStylesSectionTitle}"
+                             FontWeight="SemiBold"
+                             FontSize="12" />
+
+                  <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.BookParagraphStyleLabel}" />
+                  <ItemsControl Name="BookParagraphStyleList" ItemsSource="{Binding BookParagraphStyles}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="editing:BookParagraphStyleOption">
+                        <Button Classes="inspector-chip"
+                                Focusable="False"
+                                Margin="0,0,4,4"
+                                Click="OnBookParagraphStyleClick"
+                                Tag="{Binding StyleId}"
+                                Content="{Binding Name}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.BookMusicStyleLabel}" />
+                  <ItemsControl Name="BookMusicStyleList" ItemsSource="{Binding BookMusicStyles}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="editing:BookMusicStyleOption">
+                        <Button Classes="inspector-chip"
+                                Focusable="False"
+                                Margin="0,0,4,4"
+                                Click="OnBookMusicStyleClick"
+                                Tag="{Binding StyleId}"
+                                Content="{Binding Name}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <Rectangle Height="1" Fill="{StaticResource BrushDivider}" />
+
+                  <TextBlock Text="{x:Static res:UiStrings.BookStructureSectionTitle}"
+                             FontWeight="SemiBold"
+                             FontSize="12" />
+
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Text="{x:Static res:UiStrings.ActiveChantPrefix}" FontSize="11" Foreground="{StaticResource BrushOnSurfaceVariant}" />
+                    <TextBlock Name="ActiveChantText" Text="{Binding ActiveChantName}" FontSize="11" FontWeight="SemiBold" />
+                  </StackPanel>
+
+                  <Button Name="InsertPageBreakButton" Classes="ribbon-btn" HorizontalAlignment="Stretch" Focusable="False" Content="{x:Static res:UiStrings.InsertPageBreakButton}" Command="{Binding InsertPageBreakCommand}" />
+
+                  <TextBox Name="NewChapterTitleBox" FontSize="11" PlaceholderText="{x:Static res:UiStrings.NewChapterTitleWatermark}" Text="{Binding NewChapterTitle, Mode=TwoWay}" />
+                  <Button Name="InsertChapterBreakButton" Classes="ribbon-btn" HorizontalAlignment="Stretch" Focusable="False" Content="{x:Static res:UiStrings.InsertChapterBreakButton}" Command="{Binding InsertChapterBreakCommand}" />
+
+                  <TextBox Name="NewChantNameBox" FontSize="11" PlaceholderText="{x:Static res:UiStrings.NewChantNameWatermark}" Text="{Binding NewChantName, Mode=TwoWay}" />
+                  <Button Name="StartNewChantButton" Classes="ribbon-btn" HorizontalAlignment="Stretch" Focusable="False" Content="{x:Static res:UiStrings.StartNewChantButton}" Command="{Binding StartNewChantCommand}" />
+
+                  <TextBlock Classes="inspector-section-title" Text="{x:Static res:UiStrings.ChapterOutlineTitle}" />
+                  <TextBlock Name="ChapterOutlineEmptyNotice" Text="{x:Static res:UiStrings.ChapterOutlineEmptyText}" FontSize="11" Foreground="{StaticResource BrushOutline}" IsVisible="{Binding !HasChapterOutline}" />
+                  <ItemsControl Name="ChapterOutlineList" ItemsSource="{Binding ChapterOutline}" IsVisible="{Binding HasChapterOutline}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="docs:BookOutlineEntry">
+                        <Button Classes="inspector-chip"
+                                Focusable="False"
+                                Margin="0,0,0,3"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left"
+                                Click="OnOutlineEntryClick"
+                                Tag="{Binding BlockId}"
+                                Content="{Binding Title}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <Rectangle Height="1" Fill="{StaticResource BrushDivider}" />
+
+                  <StackPanel Name="PageFurniturePanel" Spacing="6">
+                    <TextBlock Text="{x:Static res:UiStrings.PageFurnitureSectionTitle}" FontWeight="SemiBold" FontSize="12" />
+                    <Button Name="InsertDecorationButton" Classes="ribbon-btn" HorizontalAlignment="Stretch" Focusable="False" Content="{x:Static res:UiStrings.InsertDecorationButton}" Command="{Binding InsertDecorationCommand}" />
+                    <TextBox Name="PageHeaderTemplateBox" FontSize="11" PlaceholderText="{x:Static res:UiStrings.PageHeaderTemplateWatermark}" Text="{Binding PageHeaderTemplate, Mode=TwoWay}" />
+                    <TextBox Name="PageFooterTemplateBox" FontSize="11" PlaceholderText="{x:Static res:UiStrings.PageFooterTemplateWatermark}" Text="{Binding PageFooterTemplate, Mode=TwoWay}" />
+                    <CheckBox Name="ShowPageNumbersCheckBox" Focusable="False" FontSize="11" Content="{x:Static res:UiStrings.ShowPageNumbersLabel}" IsChecked="{Binding ShowPageNumbers, Mode=TwoWay}" />
+                    <CheckBox Name="MirrorMarginsCheckBox" Focusable="False" FontSize="11" Content="{x:Static res:UiStrings.MirrorMarginsLabel}" IsChecked="{Binding MirrorMargins, Mode=TwoWay}" />
+                    <Button Name="ApplyPageSettingsButton" Classes="ribbon-btn" HorizontalAlignment="Stretch" Focusable="False" Content="{x:Static res:UiStrings.ApplyPageSettingsButton}" Command="{Binding ApplyPageSettingsCommand}" />
+                  </StackPanel>
+
+                  <Rectangle Height="1" Fill="{StaticResource BrushDivider}" />
+
+                  <StackPanel Name="TocSettingsPanel" Spacing="6">
+                    <TextBlock Text="{x:Static res:UiStrings.TocSectionTitle}" FontWeight="SemiBold" FontSize="12" />
+                    <CheckBox Name="DocumentIncludeTocCheckBox" Focusable="False" FontSize="11" Content="{x:Static res:UiStrings.DocumentIncludeTocLabel}" IsChecked="{Binding IsTocEnabled, Mode=OneWay}" Command="{Binding ToggleTocCommand}" />
+                    <TextBox Name="TocTitleBox" FontSize="11" PlaceholderText="{x:Static res:UiStrings.TocTitleWatermark}" Text="{Binding TocTitle, Mode=TwoWay}" IsEnabled="{Binding IsTocEnabled}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="{x:Static res:UiStrings.TocMaxHeadingLevelLabel}" FontSize="11" VerticalAlignment="Center" Foreground="{StaticResource BrushOnSurfaceVariant}" />
+                      <ComboBox Name="TocMaxHeadingLevelCombo" Classes="ribbon-combo" MinWidth="60" ItemsSource="{Binding TocHeadingLevelChoices}" SelectedItem="{Binding TocMaxHeadingLevel, Mode=TwoWay}" IsEnabled="{Binding IsTocEnabled}" />
+                    </StackPanel>
+                    <CheckBox Name="TocIncludePageNumbersCheckBox" Focusable="False" FontSize="11" Content="{x:Static res:UiStrings.TocIncludePageNumbersLabel}" IsChecked="{Binding TocIncludePageNumbers, Mode=TwoWay}" IsEnabled="{Binding IsTocEnabled}" />
+                    <Button Name="ApplyTocSettingsButton" Classes="ribbon-btn" HorizontalAlignment="Stretch" Focusable="False" Content="{x:Static res:UiStrings.ApplyTocSettingsButton}" Command="{Binding ApplyTocSettingsCommand}" IsEnabled="{Binding IsTocEnabled}" />
+                    <Border Name="TocConvergenceWarningBanner"
+                            Padding="6,4"
+                            CornerRadius="3"
+                            Background="#FEF3C7"
+                            BorderBrush="#D97706"
+                            BorderThickness="1"
+                            IsVisible="{Binding HasTocConvergenceWarning}">
+                      <TextBlock Name="TocConvergenceWarningText" FontSize="11" Foreground="#92400E" TextWrapping="Wrap" Text="{Binding TocWarningMessage}" />
+                    </Border>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
             </StackPanel>
           </StackPanel>
         </ScrollViewer>
