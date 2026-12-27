@@ -1429,6 +1429,10 @@ public sealed class EditorSession : IDisposable
         var doc = CurrentSnapshot.Document;
         var nextIndex = doc.MusicSections.Length + 1;
         var sectionName = string.IsNullOrWhiteSpace(name) ? $"Chant {nextIndex}" : name.Trim();
+        var effectiveMusicStyleId = defaultMusicStyleId ?? doc.Styles.DefaultMusicStyleId;
+        var effectiveFontProfileId = defaultFontProfileId
+            ?? doc.Styles.ResolveMusicStyle(effectiveMusicStyleId)?.FontProfileId
+            ?? FontProfileId.DefaultEzPsaltica;
         var section = new MusicSection(
             MusicSectionId.New(),
             sectionName,
@@ -1436,8 +1440,8 @@ public sealed class EditorSession : IDisposable
             scaleProfile ?? ScaleProfileRef.DiatonicDefault,
             tempoBpm,
             isonPolicy ?? IsonPolicy.Default,
-            defaultMusicStyleId ?? doc.Styles.DefaultMusicStyleId,
-            defaultFontProfileId ?? FontProfileId.DefaultEzPsaltica);
+            effectiveMusicStyleId,
+            effectiveFontProfileId);
 
         var caret = CaretNavigator.Normalize(doc, Caret);
         var blockIdx = -1;
@@ -1767,7 +1771,12 @@ public sealed class EditorSession : IDisposable
         var doc = CurrentSnapshot.Document;
         var sectionId = ResolveActiveSectionId(doc, Caret)
             ?? (doc.MusicSections.Length > 0 ? doc.MusicSections[0].Id : MusicSectionId.New());
-        var cluster = new NeumeCluster(InlineId.New(), sectionId, baseSignId);
+        var effectiveFontProfileId = ResolveEffectiveMusicFontProfileId(doc, sectionId);
+        var cluster = new NeumeCluster(
+            InlineId.New(),
+            sectionId,
+            baseSignId,
+            musicFontProfileId: effectiveFontProfileId);
 
         return InsertInlineNodeAtSelection($"Insert {entry.NameEn}", cluster);
     }
@@ -1804,6 +1813,7 @@ public sealed class EditorSession : IDisposable
         var doc = CurrentSnapshot.Document;
         var sectionId = ResolveActiveSectionId(doc, Caret)
             ?? (doc.MusicSections.Length > 0 ? doc.MusicSections[0].Id : MusicSectionId.New());
+        var effectiveFontProfileId = ResolveEffectiveMusicFontProfileId(doc, sectionId);
         var martyria = new MartyriaNode(
             InlineId.New(),
             sectionId,
@@ -1811,9 +1821,38 @@ public sealed class EditorSession : IDisposable
             modeSignId ?? defaultModeSign,
             targetPitch,
             MartyriaRole.Verification,
-            doc.Styles.DefaultMusicStyleId);
+            doc.Styles.DefaultMusicStyleId,
+            musicFontProfileId: effectiveFontProfileId);
 
         return InsertInlineNodeAtSelection($"Insert {entry.NameEn}", martyria);
+    }
+
+    private FontProfileId ResolveEffectiveMusicFontProfileId(BookDocument doc, MusicSectionId sectionId)
+    {
+        StyleId? musicStyleId = doc.Styles.DefaultMusicStyleId;
+        var activePara = doc.Blocks.OfType<FlowParagraph>().FirstOrDefault(b => b.Id == Caret.BlockId);
+        if (activePara is not null)
+        {
+            var paraStyle = doc.Styles.ResolveParagraphStyle(activePara.ParagraphStyleId);
+            if (paraStyle?.DefaultMusicStyleId is { } paraMusicStyleId)
+            {
+                musicStyleId = paraMusicStyleId;
+            }
+        }
+
+        if (musicStyleId is { } resolvedStyleId &&
+            doc.Styles.ResolveMusicStyle(resolvedStyleId) is { } musicStyle)
+        {
+            return musicStyle.FontProfileId;
+        }
+
+        var section = doc.MusicSections.FirstOrDefault(s => s.Id == sectionId);
+        if (section?.DefaultFontProfileId is { } sectionProfileId)
+        {
+            return sectionProfileId;
+        }
+
+        return FontProfileId.DefaultEzPsaltica;
     }
 
     public Result<DocumentEditResult, Diagnostic> AddComponentToActiveCluster(

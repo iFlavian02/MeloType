@@ -107,6 +107,10 @@ internal static partial class PdfStructureInspector
                     {
                         curX = double.Parse(op.Groups[1].Value, CultureInfo.InvariantCulture);
                         curY = double.Parse(op.Groups[2].Value, CultureInfo.InvariantCulture);
+                        if (Math.Abs(curX) > 1e-6 || Math.Abs(curY) > 1e-6)
+                        {
+                            positions.Add(new PointPt(curX, -curY));
+                        }
                     }
                     else if (op.Groups[3].Success)
                     {

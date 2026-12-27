@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "docs/fixtures.md": {
-    "mtime": 1796249996.9340675,
-    "seen": 1796250193.8278363,
-    "ast_hash": "67c8a491c728d608dd3fa57b905dc43f",
+    "mtime": 1798382135.5382998,
+    "seen": 1798382165.4803343,
+    "ast_hash": "3b7b428618141b3362d087ccb7443dcc",
     "semantic_hash": ""
   },
   "docs/tasks/S00.2.md": {
@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/ViewModels/MainViewModel.cs": {
-    "mtime": 1798380026.889893,
-    "seen": 1798380410.5536609,
-    "ast_hash": "98c10c9192019e84568c0b9248f3cfba",
+    "mtime": 1798381795.7736585,
+    "seen": 1798382165.4801533,
+    "ast_hash": "0190d43f586c2024b2080abd17ed09ce",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/ViewModels/ViewModelBase.cs": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/EditorSession.cs": {
-    "mtime": 1798377256.7049246,
-    "seen": 1798377416.3732283,
-    "ast_hash": "6f64bd81a4607e19a68994304cc94b2e",
+    "mtime": 1798381795.5859327,
+    "seen": 1798382165.4800563,
+    "ast_hash": "456f315c20277e628bfe61ba8169d799",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/IInternalClipboard.cs": {
@@ -1026,9 +1026,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Documents/BookDocument.cs": {
-    "mtime": 1798377137.2053008,
-    "seen": 1798377416.3732886,
-    "ast_hash": "5014ab253813790b9f58cf82182ebbf5",
+    "mtime": 1798381799.2396338,
+    "seen": 1798382165.4801092,
+    "ast_hash": "c5df77e0c1444bd81695c52e6da529b4",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Documents/CaretPosition.cs": {
@@ -1080,9 +1080,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Documents/MusicSection.cs": {
-    "mtime": 1796254847.395667,
-    "seen": 1796254873.348062,
-    "ast_hash": "9800d74ed64a463875d53425c72a3a46",
+    "mtime": 1798381795.0451684,
+    "seen": 1798382165.4801192,
+    "ast_hash": "b8d2d8f050f7fdb3ffbad65390acbbfb",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Documents/NeumeAttachments.cs": {
@@ -1950,9 +1950,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/ProjectDocumentWorkspace.cs": {
-    "mtime": 1798377256.6474156,
-    "seen": 1798377416.3732438,
-    "ast_hash": "05d89f07916cc8bca2452ee474d9ab08",
+    "mtime": 1798381795.4095745,
+    "seen": 1798382165.4800704,
+    "ast_hash": "63efe20ce530cfe08820f264c66185f1",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/SessionId.cs": {
@@ -3102,21 +3102,45 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Pdf/LicensedFixtureFontHarness.cs": {
-    "mtime": 1798380190.0585585,
-    "seen": 1798380410.5537634,
-    "ast_hash": "35ba64edb4b6669f16cccce30ab04269",
+    "mtime": 1798381819.61863,
+    "seen": 1798382165.4802568,
+    "ast_hash": "6bc4692b792721d8357918df38de5597",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Pdf/PdfStructureInspector.cs": {
-    "mtime": 1798380282.5123959,
-    "seen": 1798380410.553764,
-    "ast_hash": "1ad5778c4d849418d4b6bc48a960e627",
+    "mtime": 1798381819.8006203,
+    "seen": 1798382165.4802585,
+    "ast_hash": "73ac8cde52940133aa3a1ffce84523ae",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Pdf/VectorPdfExportIntegrationTests.cs": {
     "mtime": 1798380305.4140675,
     "seen": 1798380410.5537648,
     "ast_hash": "2d2b4f92261ded10750546a8f4d05edb",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.DesktopTests/BookAuthoringAndM2GateDesktopTests.cs": {
+    "mtime": 1798381977.3745854,
+    "seen": 1798382165.4802096,
+    "ast_hash": "1f24961ce27188aab6ea99c66ffdcc59",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.IntegrationTests/Layout/BookAuthoringFixtureBuilder.cs": {
+    "mtime": 1798382002.6478052,
+    "seen": 1798382165.4802487,
+    "ast_hash": "5ff813e91832a0df3b76c9f4f53c2af2",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.IntegrationTests/Pdf/PageRenderGeometryComparer.cs": {
+    "mtime": 1798382061.5672195,
+    "seen": 1798382165.4802575,
+    "ast_hash": "6b42c105638db871420cfd0aec1075ac",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.IntegrationTests/Storage/BookReopenAndPdfFidelityTests.cs": {
+    "mtime": 1798382141.0713458,
+    "seen": 1798382165.480261,
+    "ast_hash": "a93af35233d24d1699020d9c44695109",
     "semantic_hash": ""
   }
 }

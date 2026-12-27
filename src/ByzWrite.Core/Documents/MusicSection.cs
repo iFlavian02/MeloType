@@ -115,7 +115,10 @@ public sealed record MusicSection
 
     public FontProfileId? DefaultFontProfileId { get; init; }
 
-    public static MusicSection CreateDefault(MusicSectionId? id = null, string name = "Chant 1")
+    public static MusicSection CreateDefault(
+        MusicSectionId? id = null,
+        string name = "Chant 1",
+        FontProfileId? defaultFontProfileId = null)
         => new(
             id ?? MusicSectionId.New(),
             name,
@@ -124,5 +127,5 @@ public sealed record MusicSection
             72.0,
             IsonPolicy.Default,
             DocumentStyles.BuiltinMusicStyleId,
-            FontProfileId.DefaultEzPsaltica);
+            defaultFontProfileId ?? FontProfileId.DefaultEzPsaltica);
 }

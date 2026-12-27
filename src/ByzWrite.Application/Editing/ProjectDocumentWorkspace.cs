@@ -106,11 +106,13 @@ public sealed class ProjectDocumentWorkspace : IDisposable
         bool includeTableOfContents = false,
         string tocTitle = "Table of Contents",
         int tocMaxHeadingLevel = 3,
-        bool tocIncludePageNumbers = true)
+        bool tocIncludePageNumbers = true,
+        FontProfileId? defaultFontProfileId = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         var document = BookDocument.CreateBook(
             title,
+            defaultFontProfileId: defaultFontProfileId,
             includeTableOfContents: includeTableOfContents,
             tocTitle: tocTitle,
             tocMaxHeadingLevel: tocMaxHeadingLevel,

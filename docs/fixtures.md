@@ -52,3 +52,33 @@ Următoarele exemple reale (pagini sau decupaje de partitură) sunt necesare pen
 | --- | --- | --- | --- | --- |
 | `FX-SYNTH-S002-COMBOS` | `[SYNTHETIC]` | 15 clustere reprezentative EZ (`EZ Psaltica`, `EZ Fthora`, `EZ Special-I`, `EZ Special-II`, `EZ Oxeia`) cu variante contextuale (`klasma a/A/Z/z`, `omalon {/[`, `gorgon s/S/x`, `fthora d/D/2`, `martyria c+C`, `ison C/V`) | [`spikes/font-probe/Services/ProbeSceneBuilder.cs`](../spikes/font-probe/Services/ProbeSceneBuilder.cs) + [`spikes/font-probe/ez-probe-profile.json`](../spikes/font-probe/ez-probe-profile.json) | Nu intră în setul blind AI (`Stage 11`) |
 | `FX-SYNTH-S002-TEXT` | `[SYNTHETIC]` | Silabe românești (`ă â î ș ț / Ă Â Î Ș Ț`), silabe grecești politonice (`Κύ-ρι-ε, ἐ-λέ-η-σον ψυ-χῶν ἡ-μῶν`) și rând mixt `neume -> "(Glas 1 — ș/ț, τῷ Θεῷ)" -> neume` | [`spikes/font-probe/Services/ProbeSceneBuilder.cs`](../spikes/font-probe/Services/ProbeSceneBuilder.cs) | Randat cu `Times New Roman` (`notdefCount = 0`) |
+| `FX-SYNTH-S075-BOOK-25P` | `[SYNTHETIC]` | Carte reprezentativă de 26 pagini (12 capitole, 24 intrări TOC, rânduri mixte, diacritice RO, greacă politonică, semne compuse + componente + mărturii + ftorale + ison, imagini PNG inline & decorație 3:1/1:1, ajustări manuale `VisualOverrides`, margini pare/impare oglindite, antet/subsol și numere de pagină) | [`tests/ByzWrite.IntegrationTests/Layout/BookAuthoringFixtureBuilder.cs`](../tests/ByzWrite.IntegrationTests/Layout/BookAuthoringFixtureBuilder.cs) (`BuildRepresentativeAuthorBook`) | Profil permis `licensed-fixture-chant` (OFL-1.1 `Inter-Regular.ttf`) + `Times New Roman` (`fsType = 0x0008`, `0` `.notdef`) |
+| `FX-SYNTH-S075-BOOK-200P` | `[SYNTHETIC]` | Carte reprezentativă de 242 pagini (24 capitole, 48 intrări TOC până la pagina 233, convergență TOC pe 3 cifre, cache LRU pagini limitat, `.psbook` mutat și redeschis, export PDF vectorial complet 242 pagini și paritate PDFium) | [`tests/ByzWrite.IntegrationTests/Layout/BookAuthoringFixtureBuilder.cs`](../tests/ByzWrite.IntegrationTests/Layout/BookAuthoringFixtureBuilder.cs) (`BuildLargeRepresentativeBook`) | Profil permis `licensed-fixture-chant` (OFL-1.1 `Inter-Regular.ttf`) + `Times New Roman` (`fsType = 0x0008`, `0` `.notdef`) |
+
+---
+
+## 4. Evidență Poartă M2 (`S07.5` — Windows / macOS)
+
+### 4.1 Profil compatibil permis utilizat în editor și PDF
+
+* **Notație muzicală:** `licensed-fixture-chant` (construit din `Inter-Regular.ttf`, SIL OFL-1.1, extras din `Avalonia.Fonts.Inter`, cu `allowPdfEmbedding = true` în [`tests/ByzWrite.IntegrationTests/Pdf/LicensedFixtureFontHarness.cs`](../tests/ByzWrite.IntegrationTests/Pdf/LicensedFixtureFontHarness.cs)).
+* **Text Unicode:** `Times New Roman` (`OS/2 fsType = 0x0008`, încorporare permisă, `0` `.notdef` pe română și greacă politonică).
+
+### 4.2 Rezultate verificate pe Windows (Release)
+
+* **Build Release:** `dotnet build ByzWrite.sln -c Release --no-restore -p:UseSharedCompilation=false -m:1` — `0 Warning(s), 0 Error(s)`.
+* **Suite de teste:**
+  * `ByzWrite.UnitTests`: **258 / 258 passed**.
+  * `ByzWrite.DesktopTests`: **40 / 40 passed** (inclusiv testul end-to-end M2 [`BookAuthoringAndM2GateDesktopTests`](../tests/ByzWrite.DesktopTests/BookAuthoringAndM2GateDesktopTests.cs): redactare 12 capitole / 24 intrări TOC / 20–30 pagini cu profil compatibil permis, salvare `.psbook`, ștergere surse imagini + mutare pachet, redeschidere și export PDF vectorial).
+  * `ByzWrite.IntegrationTests`: **63 / 64 passed** — toate testele `S07.5` / `S07.4` au trecut; singurul eșec este regresia preexistentă urmărită în `REM.3` (`LocalRecoveryStoreTests.Forced_close_after_autosave_recovers_edits_and_assets_without_overwriting_original`: `Expected NewerThanOriginal, Actual SupersededByNewerManualSave`).
+* **Măsurători `BookReopenAndPdfFidelityTests` (PDFium via `PDFtoImage` vs `SkiaDisplayListRenderer` la 144 DPI, toleranță antialiasing simetrică `1 px`):**
+  * **Carte 26 pagini (`FX-SYNTH-S075-BOOK-25P`):** `26` pagini, `24` intrări TOC convergente, renumerotare verificată după inserare `PageBreakBlock` (`13 -> 14`), `maxInkDeltaPx = 1`, `maxDiffPct = 0.0011%`, `pdfBytes = 2,107,809`, `/FontFile2` încorporat, `0` capturi bitmap de pagină întreagă, paritate `MediaBox`/PDFium `<= 1.0 pt`, paritate origini glyph `<= 0.5 pt`, cerneală roșie rubrică prezentă în editor și PDF.
+  * **Carte 242 pagini (`FX-SYNTH-S075-BOOK-200P`):** `242` pagini, `48` intrări TOC convergente (`maxTocPage = 233`, 3 cifre), cache LRU pagini limitat (`<= 8`), `maxInkDeltaPx = 1`, `maxDiffPct = 0.0023%` (paginile `121` și `241`: `0 diffPx / 0.0000%`), `pdfBytes = 2,615,140`, `/FontFile2` încorporat, `0` capturi bitmap de pagină întreagă, paritate `MediaBox`/PDFium `<= 1.0 pt`, cerneală roșie rubrică prezentă.
+  * **Profil implicit `ez-psaltica`:** blocat explicit la export PDF cu `EXPORT_BLOCKED_FORBIDDEN_FONT` (PDF-ul anterior rămâne intact), conform `ADR-003`.
+
+### 4.3 Elemente externe / lacune deschise pentru M2
+
+1. **Carte reală de la autor (20–30 pagini) (`S00.1` / `REM.1`):** încă în așteptare; fixture-urile `[SYNTHETIC]` de mai sus acoperă verificarea tehnică provizorie.
+2. **Acord de licență pentru fonturile EZ (`REM.7` / `ADR-003` / `ISS-CAT-006`):** neconfirmat încă; `ez-psaltica` rămâne blocat explicit la export PDF.
+3. **Verificare UI și cititor PDF independent pe hardware macOS real (`REM.6` / `ADR-007` / `ISS-CAT-009`):** în așteptarea accesului fizic la un Mac.
+4. **Selecție UI de font muzical/text (`REM.8`):** urmărit separat în [`tasks/REM.8.md`](../tasks/REM.8.md).

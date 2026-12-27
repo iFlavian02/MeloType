@@ -42,6 +42,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private readonly IImageAssetLoader? _imageAssetLoader;
     private readonly ILayoutEngine? _pagedLayoutEngine;
     private readonly IPdfExporter? _pdfExporter;
+    private readonly IFontResolver? _fontResolver;
     private readonly PagedLayoutCoordinator? _pagedLayoutCoordinator;
     private readonly SynchronizationContext? _uiSyncContext;
     private ProjectDocumentWorkspace? _workspace;
@@ -68,7 +69,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         ILayoutEngine? pagedLayoutEngine = null,
         IPagedSurfacePainter? pagedSurfacePainter = null,
         IUiThreadDispatcher? uiDispatcher = null,
-        IPdfExporter? pdfExporter = null)
+        IPdfExporter? pdfExporter = null,
+        IFontResolver? fontResolver = null)
     {
         ArgumentNullException.ThrowIfNull(shellController);
         ArgumentNullException.ThrowIfNull(backendRegistry);
@@ -90,6 +92,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _imageAssetLoader = imageAssetLoader;
         _pagedLayoutEngine = pagedLayoutEngine;
         _pdfExporter = pdfExporter;
+        _fontResolver = fontResolver;
         _uiSyncContext = SynchronizationContext.Current;
 
         if (pagedLayoutEngine is not null)
@@ -524,10 +527,26 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        FontProfileId? defaultFontProfileId = null;
+        if (_fontResolver is not null)
+        {
+            var ezProfile = _fontResolver.ResolveNotationProfile(FontProfileId.DefaultEzPsaltica);
+            if (ezProfile.IsFallback)
+            {
+                var firstComplete = _fontResolver.GetAvailableMusicFontProfiles()
+                    .FirstOrDefault(static p => p.IsComplete);
+                if (firstComplete is not null)
+                {
+                    defaultFontProfileId = firstComplete.ProfileId;
+                }
+            }
+        }
+
         var workspace = ProjectDocumentWorkspace.CreateNew(
             UiStrings.UntitledDocumentTitle,
             catalogResult.Value,
-            includeTableOfContents: NewProjectIncludeToc);
+            includeTableOfContents: NewProjectIncludeToc,
+            defaultFontProfileId: defaultFontProfileId);
         AttachWorkspace(workspace);
     }
 

@@ -52,7 +52,7 @@ public sealed record BookDocument
         DocumentId? documentId = null,
         FontProfileId? defaultFontProfileId = null)
     {
-        var section = MusicSection.CreateDefault();
+        var section = MusicSection.CreateDefault(defaultFontProfileId: defaultFontProfileId);
         var paragraph = new FlowParagraph(
             BlockId.New(),
             DocumentStyles.BuiltinParagraphStyleId);
@@ -77,7 +77,7 @@ public sealed record BookDocument
         int tocMaxHeadingLevel = 3,
         bool tocIncludePageNumbers = true)
     {
-        var section = MusicSection.CreateDefault();
+        var section = MusicSection.CreateDefault(defaultFontProfileId: defaultFontProfileId);
         var paragraph = new FlowParagraph(
             BlockId.New(),
             DocumentStyles.BuiltinParagraphStyleId);

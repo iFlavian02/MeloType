@@ -156,6 +156,58 @@ internal sealed class LicensedFixtureFontHarness : IDisposable
         bool useRestrictedTextFont = false)
         => new(CreateResolverOptions(defaultFallbackProfileId, useRestrictedTextFont));
 
+    private const string PolytonicVerificationSample = "ăâîșțĂÂÎȘȚΚύριεἐλέησονψυχῶνἡμῶνἅγιοςτῷΘεῷ";
+    private static readonly string[] PolytonicTextFontCandidates =
+    [
+        "Times New Roman",
+        "Palatino Linotype",
+        "Noto Serif",
+        "DejaVu Serif",
+        "Liberation Serif",
+        "Arial",
+    ];
+
+    public static (string FamilyName, bool SupportsPolytonicGreek) ResolvePermittedPolytonicTextFont(
+        DefaultFontResolver resolver)
+    {
+        ArgumentNullException.ThrowIfNull(resolver);
+        var shaper = new HarfBuzzTextShaper(resolver);
+
+        foreach (var candidate in PolytonicTextFontCandidates)
+        {
+            var regular = resolver.ResolveTextFont(candidate, 11.0, isBold: false, isItalic: false);
+            if (regular.IsFailure || regular.Value.IsFallback || regular.Value.Identity.IsPdfEmbeddingRestrictedByOs2)
+            {
+                continue;
+            }
+
+            var bold = resolver.ResolveTextFont(candidate, 11.0, isBold: true, isItalic: false);
+            if (bold.IsFailure || bold.Value.IsFallback || bold.Value.Identity.IsPdfEmbeddingRestrictedByOs2)
+            {
+                continue;
+            }
+
+            var italic = resolver.ResolveTextFont(candidate, 11.0, isBold: false, isItalic: true);
+            if (italic.IsFailure || italic.Value.IsFallback || italic.Value.Identity.IsPdfEmbeddingRestrictedByOs2)
+            {
+                continue;
+            }
+
+            var shaped = shaper.Shape(PolytonicVerificationSample, regular.Value.EffectiveFont, language: "el");
+            if (shaped.IsFailure || shaped.Value.Glyphs.IsEmpty)
+            {
+                continue;
+            }
+
+            if (shaped.Value.Glyphs.All(static g => g.GlyphId != 0))
+            {
+                return (candidate, true);
+            }
+        }
+
+        return (LicensedTextFamily, false);
+    }
+
     private static byte[] ExtractAvaloniaResourceBytes(string targetPath)
     {
         var assembly = typeof(InterFontCollection).Assembly;
@@ -308,14 +360,64 @@ internal sealed class LicensedFixtureFontHarness : IDisposable
             },
             signs = new Dictionary<string, object>
             {
+                // Base intervals (MinimalVertical)
                 ["neume.ison"] = new { defaultGlyph = new { subFontId, charCode = 0x0399 }, placementMode = "Advance", widthClass = "Medium" },
                 ["neume.oligon"] = new { defaultGlyph = new { subFontId, charCode = 0x039F }, placementMode = "Advance", widthClass = "Wide" },
                 ["neume.petaste"] = new { defaultGlyph = new { subFontId, charCode = 0x03A0 }, placementMode = "Advance", widthClass = "Medium" },
                 ["neume.kentemata"] = new { defaultGlyph = new { subFontId, charCode = 0x039A }, placementMode = "Advance", widthClass = "Narrow" },
+                ["neume.kentima"] = new { defaultGlyph = new { subFontId, charCode = 0x039B }, placementMode = "Advance", widthClass = "Narrow" },
                 ["neume.apostrophos"] = new { defaultGlyph = new { subFontId, charCode = 0x0391 }, placementMode = "Advance", widthClass = "Narrow" },
+                ["neume.hyporrhoe"] = new { defaultGlyph = new { subFontId, charCode = 0x03A5 }, placementMode = "Advance", widthClass = "Medium" },
+                ["neume.elafron"] = new { defaultGlyph = new { subFontId, charCode = 0x0395 }, placementMode = "Advance", widthClass = "Medium" },
+                ["neume.chamilis"] = new { defaultGlyph = new { subFontId, charCode = 0x03A7 }, placementMode = "Advance", widthClass = "Wide" },
+                ["neume.oxeia"] = new { defaultGlyph = new { subFontId, charCode = 0x039E }, placementMode = "Advance", widthClass = "Wide" },
+
+                // Compound intervals (MinimalVertical)
+                ["neume.oligon_kentima_below"] = new { defaultGlyph = new { subFontId, charCode = 0x0042 }, placementMode = "Advance", widthClass = "Wide" },
+                ["neume.oligon_kentima_above"] = new { defaultGlyph = new { subFontId, charCode = 0x0043 }, placementMode = "Advance", widthClass = "Wide" },
+                ["neume.oligon_hypsili"] = new { defaultGlyph = new { subFontId, charCode = 0x0048 }, placementMode = "Advance", widthClass = "Wide" },
+                ["neume.oligon_kentemata_below"] = new { defaultGlyph = new { subFontId, charCode = 0x0044 }, placementMode = "Advance", widthClass = "Wide" },
+                ["neume.oligon_kentemata_above"] = new { defaultGlyph = new { subFontId, charCode = 0x0045 }, placementMode = "Advance", widthClass = "Wide" },
+                ["neume.elafron_apostrophos"] = new { defaultGlyph = new { subFontId, charCode = 0x0046 }, placementMode = "Advance", widthClass = "Wide" },
+
+                // Time & quality components
                 ["time.klasma"] = new { defaultGlyph = new { subFontId, charCode = 0x0027 }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance" },
+                ["time.gorgon"] = new { defaultGlyph = new { subFontId, charCode = 0x005E }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance" },
+                ["time.hapli"] = new { defaultGlyph = new { subFontId, charCode = 0x002E }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance" },
+                ["time.dipli"] = new { defaultGlyph = new { subFontId, charCode = 0x003A }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance" },
+                ["time.korona"] = new { defaultGlyph = new { subFontId, charCode = 0x002A }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance", defaultColorRole = "RubricRed" },
+                ["quality.psifiston"] = new { defaultGlyph = new { subFontId, charCode = 0x007E }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance" },
+                ["quality.vareia"] = new { defaultGlyph = new { subFontId, charCode = 0x005C }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance" },
+                ["quality.omalon"] = new { defaultGlyph = new { subFontId, charCode = 0x005F }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance" },
+
+                // Fthora
+                ["fthora.diatonic_ni"] = new { defaultGlyph = new { subFontId, charCode = 0x03B4 }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance", defaultColorRole = "RubricRed" },
+                ["fthora.diatonic_pa"] = new { defaultGlyph = new { subFontId, charCode = 0x03C6 }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance", defaultColorRole = "RubricRed" },
+                ["fthora.chromatic_soft_di"] = new { defaultGlyph = new { subFontId, charCode = 0x03B8 }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance", defaultColorRole = "RubricRed" },
+                ["fthora.chromatic_hard_di"] = new { defaultGlyph = new { subFontId, charCode = 0x0398 }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance", defaultColorRole = "RubricRed" },
+
+                // Martyria
+                ["martyria.ni_note"] = new { defaultGlyph = new { subFontId, charCode = 0x03BD }, placementMode = "Advance", widthClass = "Narrow", defaultColorRole = "RubricRed" },
+                ["martyria.ni_sign"] = new { defaultGlyph = new { subFontId, charCode = 0x0034 }, placementMode = "Advance", widthClass = "Narrow", defaultColorRole = "RubricRed" },
+                ["martyria.pa_note"] = new { defaultGlyph = new { subFontId, charCode = 0x03C0 }, placementMode = "Advance", widthClass = "Narrow", defaultColorRole = "RubricRed" },
+                ["martyria.pa_sign"] = new { defaultGlyph = new { subFontId, charCode = 0x0031 }, placementMode = "Advance", widthClass = "Narrow", defaultColorRole = "RubricRed" },
+                ["martyria.di_note"] = new { defaultGlyph = new { subFontId, charCode = 0x03B4 }, placementMode = "Advance", widthClass = "Narrow", defaultColorRole = "RubricRed" },
+                ["martyria.di_sign"] = new { defaultGlyph = new { subFontId, charCode = 0x0032 }, placementMode = "Advance", widthClass = "Narrow", defaultColorRole = "RubricRed" },
+                ["martyria.mode_pa"] = new { defaultGlyph = new { subFontId, charCode = 0x0050 }, placementMode = "Advance", widthClass = "Medium", defaultColorRole = "RubricRed" },
+
+                // Ison
                 ["ison.ni"] = new { defaultGlyph = new { subFontId, charCode = 0x039D }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance", defaultColorRole = "RubricRed" },
+                ["ison.pa"] = new { defaultGlyph = new { subFontId, charCode = 0x0070 }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance", defaultColorRole = "RubricRed" },
+                ["ison.vu"] = new { defaultGlyph = new { subFontId, charCode = 0x0056 }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance", defaultColorRole = "RubricRed" },
+                ["ison.ga"] = new { defaultGlyph = new { subFontId, charCode = 0x0047 }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance", defaultColorRole = "RubricRed" },
+                ["ison.di"] = new { defaultGlyph = new { subFontId, charCode = 0x0064 }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance", defaultColorRole = "RubricRed" },
+                ["ison.ke"] = new { defaultGlyph = new { subFontId, charCode = 0x004B }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance", defaultColorRole = "RubricRed" },
+                ["ison.zo"] = new { defaultGlyph = new { subFontId, charCode = 0x005A }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance", defaultColorRole = "RubricRed" },
                 ["ison.stop"] = new { defaultGlyph = new { subFontId, charCode = 0x00D7 }, placementMode = "BackstrikeFromBaseEnd", advancePolicy = "ZeroAdvance", defaultColorRole = "RubricRed" },
+
+                // Measure & breath
+                ["measure.single_bar"] = new { defaultGlyph = new { subFontId, charCode = 0x007C }, placementMode = "Advance", widthClass = "Narrow" },
+                ["measure.stavros"] = new { defaultGlyph = new { subFontId, charCode = 0x002B }, placementMode = "Advance", widthClass = "Narrow", defaultColorRole = "RubricRed" },
             },
         };
 
