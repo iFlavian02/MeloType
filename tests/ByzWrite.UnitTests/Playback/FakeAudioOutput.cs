@@ -22,15 +22,37 @@ internal sealed class FakeAudioOutput : IAudioOutput
 
     public bool IsPlaying => _isPlaying;
 
+    public Diagnostic? LastDeviceFault { get; private set; }
+
     public bool IsDisposed => _disposed;
 
     public int StartCallCount { get; private set; }
 
     public int StopCallCount { get; private set; }
 
+    public Diagnostic? StartFailureDiagnostic { get; set; }
+
+    public Stream? LastStartedStream { get; private set; }
+
     public AudioDeviceConfig? LastConfig => _activeConfig;
 
     public IReadOnlyList<float> CapturedSamples => _capturedSamples;
+
+    public event EventHandler<Diagnostic>? DeviceFaulted;
+
+    public void SimulateDeviceLost(Diagnostic? fault = null, bool raiseEvent = true)
+    {
+        var diagnostic = fault ?? Diagnostic.Error(
+            DiagnosticCodes.AudioDeviceLost,
+            "Simulated audio device detachment.");
+        _isPlaying = false;
+        _activeStream = null;
+        LastDeviceFault = diagnostic;
+        if (raiseEvent)
+        {
+            DeviceFaulted?.Invoke(this, diagnostic);
+        }
+    }
 
     public float[] GetChannelSamples(int channel = 0)
     {
@@ -75,8 +97,16 @@ internal sealed class FakeAudioOutput : IAudioOutput
                 "Invalid audio device config."));
         }
 
+        if (StartFailureDiagnostic is { } failure)
+        {
+            LastDeviceFault = failure;
+            return Task.FromResult(Result.Fail<Unit>(failure));
+        }
+
         _capturedSamples.Clear();
         _activeStream = pcmStream;
+        LastStartedStream = pcmStream;
+        LastDeviceFault = null;
         _activeConfig = config;
         Interlocked.Exchange(ref _currentSamplePosition, 0);
         _isPlaying = true;

@@ -125,6 +125,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
                 _logger,
                 resolvedUiDispatcher);
             _playbackCoordinator.PositionChanged += OnPlaybackPositionChanged;
+            _playbackCoordinator.PlaybackFaulted += OnPlaybackFaulted;
         }
 
         SelectedPlaybackInitialPitch = PlaybackInitialPitchChoices[1]; // Pa default
@@ -1206,7 +1207,37 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     private void OnPlaybackPositionChanged(object? sender, PlaybackPositionSnapshot snapshot)
     {
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (snapshot.State != PlaybackState.Stopped)
+        {
+            if (ActiveSession is null)
+            {
+                return;
+            }
+
+            if (snapshot.Revision is { } rev && rev.Value < ActiveSession.SemanticRevision.Value)
+            {
+                return;
+            }
+        }
+
         ApplyPlaybackPositionSnapshot(snapshot);
+    }
+
+    private void OnPlaybackFaulted(object? sender, Diagnostic diagnostic)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        LastPlaybackError = diagnostic;
+        SetFeedback(diagnostic);
+        ApplyPlaybackPositionSnapshot(PlaybackPositionSnapshot.Stopped);
     }
 
     private void ApplyPlaybackPositionSnapshot(PlaybackPositionSnapshot snapshot)
@@ -1949,6 +1980,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         ActiveInputController = controller;
         PagedSurfacePainter?.SetPackageAssets(workspace.PackageAssets);
         _pagedLayoutCoordinator?.AttachSession(session, scheduleInitialLayout: false);
+        _playbackCoordinator?.AttachSession(session);
 
         if (_recoveryStore is not null)
         {
@@ -3796,10 +3828,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private void DetachActiveSession()
     {
         CancelAndDisposePdfExport();
-        if (_playbackCoordinator is not null)
-        {
-            _ = _playbackCoordinator.StopAsync();
-        }
+        _playbackCoordinator?.DetachSession();
 
         ApplyPlaybackPositionSnapshot(PlaybackPositionSnapshot.Stopped);
         LastPlaybackDiagnostics = ImmutableArray<Diagnostic>.Empty;
@@ -3880,6 +3909,11 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public void Dispose()
     {
+        if (_disposed)
+        {
+            return;
+        }
+
         _disposed = true;
         CancelAndDisposePdfExport();
         _shellController.StateChanged -= OnShellStateChanged;
@@ -3888,6 +3922,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         if (_playbackCoordinator is not null)
         {
             _playbackCoordinator.PositionChanged -= OnPlaybackPositionChanged;
+            _playbackCoordinator.PlaybackFaulted -= OnPlaybackFaulted;
             _playbackCoordinator.Dispose();
         }
 

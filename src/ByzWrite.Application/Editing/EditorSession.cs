@@ -19,6 +19,13 @@ public sealed record LyricsNavigationResult(
     CaretPosition Caret,
     bool SectionEndIndicatorVisible);
 
+public sealed record DocumentMutationNotification(
+    SessionId SessionId,
+    DocumentId DocumentId,
+    DocumentRevision PreviousRevision,
+    DocumentRevision NextRevision,
+    ChangeFlags ChangeFlags);
+
 public sealed class EditorSession : IDisposable
 {
     private readonly NotationCatalog _catalog;
@@ -47,6 +54,7 @@ public sealed class EditorSession : IDisposable
         CurrentSnapshot = initialRevision is { } rev
             ? new DocumentSnapshot(initialDocument, rev)
             : DocumentSnapshot.CreateInitial(initialDocument);
+        SemanticRevision = CurrentSnapshot.Revision;
 
         var firstBlockId = initialDocument.Blocks.Length > 0
             ? initialDocument.Blocks[0].Id
@@ -69,6 +77,8 @@ public sealed class EditorSession : IDisposable
     public CaretPosition Caret => Selection.Active;
 
     public DocumentRevision DocumentRevision => CurrentSnapshot.Revision;
+
+    public DocumentRevision SemanticRevision { get; private set; }
 
     public ChangeSet? LastChangeSet { get; private set; }
 
@@ -196,6 +206,12 @@ public sealed class EditorSession : IDisposable
     public bool CanUndo => _history.CanUndo;
 
     public bool CanRedo => _history.CanRedo;
+
+    /// <summary>
+    /// Raised synchronously after an edit/Undo/Redo succeeds and strictly before
+    /// <see cref="CurrentSnapshot"/> advances to the new <see cref="DocumentRevision"/> (EC15).
+    /// </summary>
+    public event EventHandler<DocumentMutationNotification>? SnapshotPublishing;
 
     public event EventHandler<DocumentSnapshot>? SnapshotChanged;
 
@@ -3397,9 +3413,11 @@ public sealed class EditorSession : IDisposable
             editResult.UndoData,
             editResult.Snapshot.Document,
             coalesceKey,
-            typedCharacterCount);
+            typedCharacterCount,
+            editResult.ChangeSet.Flags);
 
-        CommitSnapshotAndInvalidateLayout(editResult.Snapshot, editResult.ChangeSet);
+        NotifySnapshotPublishing(editResult.Snapshot.Revision, editResult.ChangeSet.Flags);
+        CommitSnapshotAndInvalidateLayout(editResult.Snapshot, editResult.ChangeSet, editResult.ChangeSet.Flags);
         Selection = editResult.SelectionRemap.SelectionAfter;
         IsEndOfSectionIndicatorVisible = false;
         PruneSelectedVisualTarget();
@@ -3420,9 +3438,12 @@ public sealed class EditorSession : IDisposable
         ClearPreeditCore();
         ActiveVisualDrag = null;
         _pendingTextStyleOverride = null;
+        var nextRevision = CurrentSnapshot.Revision.Next();
+        NotifySnapshotPublishing(nextRevision, transition.ChangeFlags);
         CommitSnapshotAndInvalidateLayout(
-            new DocumentSnapshot(transition.Document, CurrentSnapshot.Revision.Next()),
-            changeSet: null);
+            new DocumentSnapshot(transition.Document, nextRevision),
+            changeSet: null,
+            transition.ChangeFlags);
         Selection = transition.Selection;
         IsEndOfSectionIndicatorVisible = false;
         PruneSelectedVisualTarget();
@@ -3443,9 +3464,12 @@ public sealed class EditorSession : IDisposable
         ClearPreeditCore();
         ActiveVisualDrag = null;
         _pendingTextStyleOverride = null;
+        var nextRevision = CurrentSnapshot.Revision.Next();
+        NotifySnapshotPublishing(nextRevision, transition.ChangeFlags);
         CommitSnapshotAndInvalidateLayout(
-            new DocumentSnapshot(transition.Document, CurrentSnapshot.Revision.Next()),
-            changeSet: null);
+            new DocumentSnapshot(transition.Document, nextRevision),
+            changeSet: null,
+            transition.ChangeFlags);
         Selection = transition.Selection;
         IsEndOfSectionIndicatorVisible = false;
         PruneSelectedVisualTarget();
@@ -3631,13 +3655,33 @@ public sealed class EditorSession : IDisposable
         return newLease;
     }
 
-    private void CommitSnapshotAndInvalidateLayout(DocumentSnapshot nextSnapshot, ChangeSet? changeSet)
+    private void NotifySnapshotPublishing(DocumentRevision nextRevision, ChangeFlags changeFlags)
+    {
+        SnapshotPublishing?.Invoke(
+            this,
+            new DocumentMutationNotification(
+                SessionId,
+                CurrentSnapshot.Document.DocumentId,
+                CurrentSnapshot.Revision,
+                nextRevision,
+                changeFlags));
+    }
+
+    private void CommitSnapshotAndInvalidateLayout(
+        DocumentSnapshot nextSnapshot,
+        ChangeSet? changeSet,
+        ChangeFlags changeFlags = ChangeFlags.None)
     {
         LayoutJobLease? previousLease;
         lock (_layoutJobLock)
         {
             CurrentSnapshot = nextSnapshot;
             LastChangeSet = changeSet;
+            if ((changeFlags & ChangeFlags.Semantic) != 0)
+            {
+                SemanticRevision = nextSnapshot.Revision;
+            }
+
             _layoutSequence++;
             _activeLayoutSequence = 0;
             previousLease = _activeLayoutLease;

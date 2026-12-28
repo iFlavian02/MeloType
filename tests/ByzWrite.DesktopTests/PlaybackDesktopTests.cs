@@ -475,6 +475,247 @@ public sealed class PlaybackDesktopTests
         }
     }
 
+    [AvaloniaFact]
+    public async Task Semantic_edit_and_undo_stop_playback_clear_highlight_and_reject_stale_ui_ticks()
+    {
+        var fakeOutput = new ControlledFakeAudioOutput();
+        var uiDispatcher = new DeferredUiThreadDispatcher();
+
+        using var provider = CompositionRoot.BuildServiceProvider(services =>
+        {
+            StubServiceOverrides.ApplyAll(services);
+            services.AddSingleton<IAudioOutput>(fakeOutput);
+            services.AddSingleton<IUiThreadDispatcher>(uiDispatcher);
+        });
+
+        var window = provider.GetRequiredService<MainWindow>();
+        var vm = Assert.IsType<MainViewModel>(window.DataContext);
+        var surface = window.FindControl<EditorSurfaceControl>("EditorSurface");
+        Assert.NotNull(surface);
+
+        window.Show();
+        try
+        {
+            vm.NewDocumentCommand.Execute(null);
+            var session = vm.ActiveSession!;
+            InsertCluster(session, "neume.oligon");
+            InsertCluster(session, "neume.petaste");
+            if (vm.ActivePagedLayoutCoordinator is not null)
+            {
+                await vm.ActivePagedLayoutCoordinator.WaitForIdleAsync();
+            }
+
+            vm.PlaybackTempoBpm = 60;
+            await vm.PlayChantAsync();
+            var stream1 = fakeOutput.LastStartedStream;
+            Assert.NotNull(stream1);
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+            Assert.NotNull(vm.PlaybackHighlightNodeId);
+
+            // Delay UI dispatch and queue a stale clock sync tick for rev 1.
+            uiDispatcher.IsDelayed = true;
+            fakeOutput.PumpFrames(24000);
+            vm.ActivePlaybackCoordinator!.RequestClockSync();
+            Assert.Equal(1, uiDispatcher.PendingCount);
+
+            // Semantic edit stops playback synchronously and disposes stream.
+            InsertCluster(session, "neume.ison");
+            uiDispatcher.IsDelayed = false;
+            uiDispatcher.Flush();
+
+            Assert.Equal(PlaybackState.Stopped, vm.PlaybackState);
+            Assert.Null(vm.PlaybackHighlightNodeId);
+            Assert.Null(surface.PlaybackHighlightNodeId);
+            Assert.Null(surface.PlaybackHighlightRectDip);
+            Assert.False(fakeOutput.IsPlaying);
+            Assert.False(stream1.CanRead);
+
+            // Restart playback on new revision, then Undo -> stops immediately and disposes stream.
+            await vm.PlayChantAsync();
+            var stream2 = fakeOutput.LastStartedStream;
+            Assert.NotNull(stream2);
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+
+            vm.UndoCommand.Execute(null);
+            Assert.Equal(PlaybackState.Stopped, vm.PlaybackState);
+            Assert.Null(vm.PlaybackHighlightNodeId);
+            Assert.Null(surface.PlaybackHighlightNodeId);
+            Assert.False(fakeOutput.IsPlaying);
+            Assert.False(stream2.CanRead);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Scroll_zoom_caret_and_selection_preserve_active_playback()
+    {
+        var fakeOutput = new ControlledFakeAudioOutput();
+        var uiDispatcher = new DeferredUiThreadDispatcher();
+
+        using var provider = CompositionRoot.BuildServiceProvider(services =>
+        {
+            StubServiceOverrides.ApplyAll(services);
+            services.AddSingleton<IAudioOutput>(fakeOutput);
+            services.AddSingleton<IUiThreadDispatcher>(uiDispatcher);
+        });
+
+        var window = provider.GetRequiredService<MainWindow>();
+        var vm = Assert.IsType<MainViewModel>(window.DataContext);
+        window.Show();
+
+        try
+        {
+            vm.NewDocumentCommand.Execute(null);
+            var session = vm.ActiveSession!;
+            var blockId = session.Caret.BlockId;
+            var c1 = InsertCluster(session, "neume.oligon");
+            var c2 = InsertCluster(session, "neume.petaste");
+            var c3 = InsertCluster(session, "neume.ison");
+
+            vm.PlaybackTempoBpm = 60;
+            await vm.PlayChantAsync();
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+            Assert.Equal(c1, vm.PlaybackHighlightNodeId);
+
+            // Zoom, scroll, caret move, and selection change must preserve playback.
+            vm.ZoomFactor = 1.25;
+            var scrollViewer = window.FindControl<ScrollViewer>("DocumentScrollViewer");
+            if (scrollViewer is not null)
+            {
+                scrollViewer.Offset = new Avalonia.Vector(0, 120);
+            }
+
+            session.MoveCaret(CaretPosition.AfterInline(blockId, c2));
+            session.SetSelection(new DocumentSelection(
+                CaretPosition.BeforeInline(blockId, c1),
+                CaretPosition.AfterInline(blockId, c3)));
+
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+            Assert.True(fakeOutput.IsPlaying);
+
+            fakeOutput.PumpFrames(50000); // Into c2
+            vm.ActivePlaybackCoordinator!.RequestClockSync();
+            uiDispatcher.Flush();
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+            Assert.Equal(c2, vm.PlaybackHighlightNodeId);
+
+            await vm.StopChantAsync();
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Unavailable_and_detached_audio_output_surface_diagnostics_and_recover()
+    {
+        var fakeOutput = new ControlledFakeAudioOutput();
+        var uiDispatcher = new DeferredUiThreadDispatcher();
+
+        using var provider = CompositionRoot.BuildServiceProvider(services =>
+        {
+            StubServiceOverrides.ApplyAll(services);
+            services.AddSingleton<IAudioOutput>(fakeOutput);
+            services.AddSingleton<IUiThreadDispatcher>(uiDispatcher);
+        });
+
+        var window = provider.GetRequiredService<MainWindow>();
+        var vm = Assert.IsType<MainViewModel>(window.DataContext);
+        window.Show();
+
+        try
+        {
+            vm.NewDocumentCommand.Execute(null);
+            InsertCluster(vm.ActiveSession!, "neume.ison");
+
+            // Absent/unavailable device on StartAsync.
+            fakeOutput.StartFailureDiagnostic = Diagnostic.Error(
+                DiagnosticCodes.AudioDeviceUnavailable,
+                "No playback device available.");
+            await vm.PlayChantAsync();
+            Assert.Equal(PlaybackState.Stopped, vm.PlaybackState);
+            Assert.Equal(DiagnosticCodes.AudioDeviceUnavailable, vm.LastPlaybackError?.Code);
+            Assert.Contains(DiagnosticCodes.AudioDeviceUnavailable, vm.FeedbackMessage, StringComparison.Ordinal);
+
+            // Clear failure and start playback, then simulate mid-playback detachment.
+            fakeOutput.StartFailureDiagnostic = null;
+            await vm.PlayChantAsync();
+            var stream = fakeOutput.LastStartedStream;
+            Assert.NotNull(stream);
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+
+            fakeOutput.SimulateDeviceLost();
+            await vm.ActivePlaybackCoordinator!.WaitForIdleAsync();
+            uiDispatcher.Flush();
+
+            Assert.Equal(PlaybackState.Stopped, vm.PlaybackState);
+            Assert.Null(vm.PlaybackHighlightNodeId);
+            Assert.Equal(DiagnosticCodes.AudioDeviceLost, vm.LastPlaybackError?.Code);
+            Assert.Contains(DiagnosticCodes.AudioDeviceLost, vm.FeedbackMessage, StringComparison.Ordinal);
+            Assert.False(stream.CanRead);
+
+            // Subsequent playback recovers cleanly.
+            await vm.PlayChantAsync();
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+            await vm.StopChantAsync();
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Closing_window_during_playback_stops_audio_releases_stream_and_disposes_output()
+    {
+        var fakeOutput = new ControlledFakeAudioOutput();
+        var uiDispatcher = new DeferredUiThreadDispatcher();
+
+        using (var provider = CompositionRoot.BuildServiceProvider(services =>
+               {
+                   StubServiceOverrides.ApplyAll(services);
+                   services.AddSingleton<IAudioOutput>(_ => fakeOutput);
+                   services.AddSingleton<IUiThreadDispatcher>(uiDispatcher);
+               }))
+        {
+            var window = provider.GetRequiredService<MainWindow>();
+            var vm = Assert.IsType<MainViewModel>(window.DataContext);
+            window.Show();
+
+            vm.NewDocumentCommand.Execute(null);
+            InsertCluster(vm.ActiveSession!, "neume.oligon");
+            InsertCluster(vm.ActiveSession!, "neume.petaste");
+
+            vm.PlaybackTempoBpm = 60;
+            await vm.PlayChantAsync();
+            var stream = fakeOutput.LastStartedStream;
+            Assert.NotNull(stream);
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+
+            uiDispatcher.IsDelayed = true;
+            fakeOutput.PumpFrames(12000);
+            vm.ActivePlaybackCoordinator!.RequestClockSync();
+
+            window.Close();
+
+            Assert.False(fakeOutput.IsPlaying);
+            Assert.True(fakeOutput.StopCallCount >= 1);
+            Assert.False(stream.CanRead);
+            Assert.Equal(PlaybackState.Stopped, vm.PlaybackState);
+            Assert.Null(vm.PlaybackHighlightNodeId);
+
+            uiDispatcher.IsDelayed = false;
+            uiDispatcher.Flush();
+            Assert.Null(vm.PlaybackHighlightNodeId);
+        }
+
+        Assert.True(fakeOutput.IsDisposed);
+    }
+
     private sealed class EmptyTimelineScoreInterpreter : IScoreInterpreter
     {
         public Result<PerformanceTimeline, Diagnostic> Compile(
@@ -508,16 +749,50 @@ public sealed class PlaybackDesktopTests
 
         public bool IsPlaying => _isPlaying;
 
+        public Diagnostic? LastDeviceFault { get; private set; }
+
+        public bool IsDisposed { get; private set; }
+
+        public int StopCallCount { get; private set; }
+
+        public Diagnostic? StartFailureDiagnostic { get; set; }
+
+        public Stream? LastStartedStream { get; private set; }
+
         public IReadOnlyList<float> CapturedSamples => _capturedSamples;
 
+        public event EventHandler<Diagnostic>? DeviceFaulted;
+
         public void ClearCaptured() => _capturedSamples.Clear();
+
+        public void SimulateDeviceLost(Diagnostic? fault = null, bool raiseEvent = true)
+        {
+            var diagnostic = fault ?? Diagnostic.Error(
+                DiagnosticCodes.AudioDeviceLost,
+                "Simulated audio device detachment.");
+            _isPlaying = false;
+            _activeStream = null;
+            LastDeviceFault = diagnostic;
+            if (raiseEvent)
+            {
+                DeviceFaulted?.Invoke(this, diagnostic);
+            }
+        }
 
         public Task<Result<Unit, Diagnostic>> StartAsync(
             Stream pcmStream,
             AudioDeviceConfig config,
             CancellationToken cancellationToken = default)
         {
+            if (StartFailureDiagnostic is { } failure)
+            {
+                LastDeviceFault = failure;
+                return Task.FromResult(Result.Fail<Unit>(failure));
+            }
+
             _activeStream = pcmStream;
+            LastStartedStream = pcmStream;
+            LastDeviceFault = null;
             _activeConfig = config;
             Interlocked.Exchange(ref _currentSamplePosition, 0);
             _isPlaying = true;
@@ -528,6 +803,7 @@ public sealed class PlaybackDesktopTests
         {
             _isPlaying = false;
             _activeStream = null;
+            StopCallCount++;
             return Task.FromResult(Result.Ok(Unit.Value));
         }
 
@@ -586,6 +862,7 @@ public sealed class PlaybackDesktopTests
         {
             _isPlaying = false;
             _activeStream = null;
+            IsDisposed = true;
         }
     }
 

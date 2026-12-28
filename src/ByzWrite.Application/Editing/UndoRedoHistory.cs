@@ -24,12 +24,14 @@ public sealed record UndoEntry(
     bool IsTypingCoalesceable,
     string? CoalesceKey,
     int CoalescedCharacterCount,
-    long EstimatedBytes);
+    long EstimatedBytes,
+    ChangeFlags ChangeFlags = ChangeFlags.Semantic | ChangeFlags.Layout);
 
 public sealed record UndoTransition(
     string Description,
     BookDocument Document,
-    DocumentSelection Selection);
+    DocumentSelection Selection,
+    ChangeFlags ChangeFlags = ChangeFlags.Semantic | ChangeFlags.Layout);
 
 /// <summary>
 /// Transactional Undo/Redo history with typing coalescing and configurable count/memory eviction limits.
@@ -69,7 +71,8 @@ public sealed class UndoRedoHistory
         UndoData undoData,
         BookDocument documentAfter,
         string? coalesceKey = null,
-        int typedCharacterCount = 1)
+        int typedCharacterCount = 1,
+        ChangeFlags changeFlags = ChangeFlags.Semantic | ChangeFlags.Layout)
     {
         ArgumentNullException.ThrowIfNull(undoData);
         ArgumentNullException.ThrowIfNull(documentAfter);
@@ -109,6 +112,7 @@ public sealed class UndoRedoHistory
                     TimestampUtc = now,
                     CoalescedCharacterCount = combinedChars,
                     EstimatedBytes = EstimateEntryBytes(top.DocumentBefore, documentAfter),
+                    ChangeFlags = top.ChangeFlags | changeFlags,
                 };
 
                 _totalEstimatedBytes = _totalEstimatedBytes - top.EstimatedBytes + merged.EstimatedBytes;
@@ -129,7 +133,8 @@ public sealed class UndoRedoHistory
             undoData.IsTypingCoalesceable,
             coalesceKey,
             undoData.IsTypingCoalesceable ? Math.Max(1, typedCharacterCount) : 0,
-            estimatedBytes);
+            estimatedBytes,
+            changeFlags);
 
         _undoStack.Add(entry);
         _totalEstimatedBytes += estimatedBytes;
@@ -148,7 +153,7 @@ public sealed class UndoRedoHistory
         _redoStack.Add(entry);
         _coalescingBroken = true;
 
-        return new UndoTransition(entry.Description, entry.DocumentBefore, entry.SelectionBefore);
+        return new UndoTransition(entry.Description, entry.DocumentBefore, entry.SelectionBefore, entry.ChangeFlags);
     }
 
     public UndoTransition? Redo()
@@ -163,7 +168,7 @@ public sealed class UndoRedoHistory
         _undoStack.Add(entry);
         _coalescingBroken = true;
 
-        return new UndoTransition(entry.Description, entry.DocumentAfter, entry.SelectionAfter);
+        return new UndoTransition(entry.Description, entry.DocumentAfter, entry.SelectionAfter, entry.ChangeFlags);
     }
 
     public void Clear()

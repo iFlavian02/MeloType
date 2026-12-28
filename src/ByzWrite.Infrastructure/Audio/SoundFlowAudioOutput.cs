@@ -11,6 +11,7 @@ using SoundFlow.Abstracts.Devices;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Enums;
 using SoundFlow.Structs;
+using SoundFlow.Structs.Events;
 using Result = ByzWrite.Core.Results.Result;
 
 namespace ByzWrite.Infrastructure.Audio;
@@ -24,6 +25,7 @@ public sealed class SoundFlowAudioOutput : IAudioOutput
 {
     private const string StartOperationName = "Audio.Start";
     private const string StopOperationName = "Audio.Stop";
+    private const string DeviceFaultOperationName = "Audio.DeviceLost";
 
     private readonly IOperationLogger? _operationLogger;
     private readonly SemaphoreSlim _lifecycleLock = new(1, 1);
@@ -31,7 +33,12 @@ public sealed class SoundFlowAudioOutput : IAudioOutput
     private MiniAudioEngine? _engine;
     private AudioPlaybackDevice? _activeDevice;
     private PcmStreamSoundComponent? _activeComponent;
+    private EventHandler? _activeDeviceDisposedHandler;
+    private Diagnostic? _lastDeviceFault;
+    private long _sessionSequence;
     private long _lastSamplePosition;
+    private int _stoppingIntentionally;
+    private int _faultRaisedForSession;
     private int _disposed;
 
     public SoundFlowAudioOutput(IOperationLogger? operationLogger = null)
@@ -53,9 +60,33 @@ public sealed class SoundFlowAudioOutput : IAudioOutput
         get
         {
             var active = Volatile.Read(ref _activeComponent);
-            return active is not null && active.IsActive;
+            if (active is null || !active.IsActive)
+            {
+                return false;
+            }
+
+            var device = Volatile.Read(ref _activeDevice);
+            if (device is null || device.IsDisposed || !device.IsRunning)
+            {
+                if (!active.HasReachedEof && Volatile.Read(ref _stoppingIntentionally) == 0)
+                {
+                    ReportUnexpectedDeviceLoss(
+                        Volatile.Read(ref _sessionSequence),
+                        Diagnostic.Error(
+                            DiagnosticCodes.AudioDeviceLost,
+                            "The active audio playback device was disconnected or stopped unexpectedly."));
+                }
+
+                return false;
+            }
+
+            return true;
         }
     }
+
+    public Diagnostic? LastDeviceFault => Volatile.Read(ref _lastDeviceFault);
+
+    public event EventHandler<Diagnostic>? DeviceFaulted;
 
     [SuppressMessage(
         "Design",
@@ -115,8 +146,16 @@ public sealed class SoundFlowAudioOutput : IAudioOutput
 
             StopActiveSessionLocked();
             Interlocked.Exchange(ref _lastSamplePosition, 0);
+            Interlocked.Exchange(ref _lastDeviceFault, null);
+            Interlocked.Exchange(ref _faultRaisedForSession, 0);
+            var sessionSequence = Interlocked.Increment(ref _sessionSequence);
 
-            _engine ??= new MiniAudioEngine();
+            if (_engine is null)
+            {
+                _engine = new MiniAudioEngine();
+                _engine.DeviceStopped += OnEngineDeviceStopped;
+            }
+
             _engine.UpdateAudioDevicesInfo();
 
             var devices = _engine.PlaybackDevices;
@@ -149,11 +188,19 @@ public sealed class SoundFlowAudioOutput : IAudioOutput
             };
 
             createdDevice = _engine.InitializePlaybackDevice(selectedDevice, format);
-            createdComponent = new PcmStreamSoundComponent(_engine, format, pcmStream);
+            createdComponent = new PcmStreamSoundComponent(
+                _engine,
+                format,
+                pcmStream,
+                diag => ReportUnexpectedDeviceLoss(sessionSequence, diag));
+
+            EventHandler disposedHandler = (_, _) => OnActiveDeviceDisposed(sessionSequence);
+            createdDevice.OnDisposed += disposedHandler;
 
             createdDevice.MasterMixer.AddComponent(createdComponent);
             Volatile.Write(ref _activeComponent, createdComponent);
-            _activeDevice = createdDevice;
+            Volatile.Write(ref _activeDevice, createdDevice);
+            _activeDeviceDisposedHandler = disposedHandler;
 
             createdDevice.Start();
             createdDevice = null;
@@ -170,6 +217,7 @@ public sealed class SoundFlowAudioOutput : IAudioOutput
         catch (Exception ex)
         {
             CleanupFailedStart(createdDevice, createdComponent);
+            DisposeEngineLocked();
             _operationLogger?.LogError(operationId, StartOperationName, DiagnosticCodes.AudioOutputFailed, ex);
             return Result.Fail<Unit>(
                 DiagnosticCodes.AudioOutputFailed,
@@ -215,8 +263,7 @@ public sealed class SoundFlowAudioOutput : IAudioOutput
         try
         {
             StopActiveSessionLocked();
-            _engine?.Dispose();
-            _engine = null;
+            DisposeEngineLocked();
         }
         finally
         {
@@ -224,6 +271,137 @@ public sealed class SoundFlowAudioOutput : IAudioOutput
         }
 
         _lifecycleLock.Dispose();
+    }
+
+    private void DisposeEngineLocked()
+    {
+        var engine = _engine;
+        _engine = null;
+        if (engine is null)
+        {
+            return;
+        }
+
+        engine.DeviceStopped -= OnEngineDeviceStopped;
+        engine.Dispose();
+    }
+
+    private void OnEngineDeviceStopped(object? sender, DeviceEventArgs e)
+    {
+        if (Volatile.Read(ref _disposed) != 0 || Volatile.Read(ref _stoppingIntentionally) != 0)
+        {
+            return;
+        }
+
+        var activeDevice = Volatile.Read(ref _activeDevice);
+        if (activeDevice is null || !ReferenceEquals(e.Device, activeDevice))
+        {
+            return;
+        }
+
+        var activeComponent = Volatile.Read(ref _activeComponent);
+        if (activeComponent is null || !activeComponent.IsActive || activeComponent.HasReachedEof)
+        {
+            return;
+        }
+
+        ReportUnexpectedDeviceLoss(
+            Volatile.Read(ref _sessionSequence),
+            Diagnostic.Error(
+                DiagnosticCodes.AudioDeviceLost,
+                "The active audio playback device was disconnected or stopped unexpectedly."));
+    }
+
+    private void OnActiveDeviceDisposed(long expectedSessionSequence)
+    {
+        if (Volatile.Read(ref _disposed) != 0
+            || Volatile.Read(ref _stoppingIntentionally) != 0
+            || Volatile.Read(ref _sessionSequence) != expectedSessionSequence)
+        {
+            return;
+        }
+
+        var activeComponent = Volatile.Read(ref _activeComponent);
+        if (activeComponent is null || !activeComponent.IsActive || activeComponent.HasReachedEof)
+        {
+            return;
+        }
+
+        ReportUnexpectedDeviceLoss(
+            expectedSessionSequence,
+            Diagnostic.Error(
+                DiagnosticCodes.AudioDeviceLost,
+                "The active audio playback device was disconnected or stopped unexpectedly."));
+    }
+
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "Device fault notifications may originate on native/audio threads and must never throw back into MiniAudio.")]
+    private void ReportUnexpectedDeviceLoss(long expectedSessionSequence, Diagnostic diagnostic)
+    {
+        if (Volatile.Read(ref _disposed) != 0
+            || Volatile.Read(ref _stoppingIntentionally) != 0
+            || Volatile.Read(ref _sessionSequence) != expectedSessionSequence)
+        {
+            return;
+        }
+
+        if (Interlocked.Exchange(ref _faultRaisedForSession, 1) != 0)
+        {
+            return;
+        }
+
+        Interlocked.Exchange(ref _lastDeviceFault, diagnostic);
+        Volatile.Read(ref _activeComponent)?.RequestStop();
+
+        var operationId = _operationLogger?.BeginOperation(DeviceFaultOperationName) ?? OperationId.New();
+        _operationLogger?.LogDiagnostic(operationId, DeviceFaultOperationName, diagnostic);
+
+        _ = Task.Run(() => TeardownFaultedSessionAsync(expectedSessionSequence));
+
+        try
+        {
+            DeviceFaulted?.Invoke(this, diagnostic);
+        }
+        catch (Exception)
+        {
+            // Keep real-time/native callbacks isolated from subscriber exceptions.
+        }
+    }
+
+    private async Task TeardownFaultedSessionAsync(long expectedSessionSequence)
+    {
+        if (Volatile.Read(ref _disposed) != 0)
+        {
+            return;
+        }
+
+        try
+        {
+            await _lifecycleLock.WaitAsync();
+        }
+        catch (ObjectDisposedException)
+        {
+            return;
+        }
+
+        try
+        {
+            if (Volatile.Read(ref _disposed) != 0 || Volatile.Read(ref _sessionSequence) != expectedSessionSequence)
+            {
+                return;
+            }
+
+            StopActiveSessionLocked();
+        }
+        finally
+        {
+            if (Volatile.Read(ref _disposed) == 0)
+            {
+                _lifecycleLock.Release();
+            }
+        }
     }
 
     private void CleanupFailedStart(AudioPlaybackDevice? createdDevice, PcmStreamSoundComponent? createdComponent)
@@ -248,24 +426,38 @@ public sealed class SoundFlowAudioOutput : IAudioOutput
 
     private void StopActiveSessionLocked()
     {
-        var component = Interlocked.Exchange(ref _activeComponent, null);
-        var device = _activeDevice;
-        _activeDevice = null;
-
-        if (component is not null)
+        Interlocked.Exchange(ref _stoppingIntentionally, 1);
+        try
         {
-            component.RequestStop();
+            var component = Interlocked.Exchange(ref _activeComponent, null);
+            var device = Interlocked.Exchange(ref _activeDevice, null);
+            var disposedHandler = _activeDeviceDisposedHandler;
+            _activeDeviceDisposedHandler = null;
+
+            if (device is not null && disposedHandler is not null)
+            {
+                device.OnDisposed -= disposedHandler;
+            }
+
+            if (component is not null)
+            {
+                component.RequestStop();
+            }
+
+            if (device is not null)
+            {
+                TryDetachAndStopDevice(device, component);
+            }
+
+            if (component is not null)
+            {
+                Interlocked.Exchange(ref _lastSamplePosition, component.FramesPlayed);
+                component.Dispose();
+            }
         }
-
-        if (device is not null)
+        finally
         {
-            TryDetachAndStopDevice(device, component);
-        }
-
-        if (component is not null)
-        {
-            Interlocked.Exchange(ref _lastSamplePosition, component.FramesPlayed);
-            component.Dispose();
+            Interlocked.Exchange(ref _stoppingIntentionally, 0);
         }
     }
 
@@ -351,6 +543,7 @@ public sealed class SoundFlowAudioOutput : IAudioOutput
         private readonly Stream _pcmStream;
         private readonly int _channels;
         private readonly int _bytesPerFrame;
+        private readonly Action<Diagnostic>? _onStreamFault;
 
         private byte[] _readBuffer;
         private int _carryBytes;
@@ -359,12 +552,17 @@ public sealed class SoundFlowAudioOutput : IAudioOutput
         private int _eofReached;
         private int _isActive = 1;
 
-        public PcmStreamSoundComponent(AudioEngine engine, AudioFormat format, Stream pcmStream)
+        public PcmStreamSoundComponent(
+            AudioEngine engine,
+            AudioFormat format,
+            Stream pcmStream,
+            Action<Diagnostic>? onStreamFault = null)
             : base(engine, format)
         {
             _pcmStream = pcmStream;
             _channels = format.Channels;
             _bytesPerFrame = AudioPcmFormat.GetBytesPerFrame(_channels);
+            _onStreamFault = onStreamFault;
             _readBuffer = new byte[Math.Max(4096, _bytesPerFrame * 1024)];
         }
 
@@ -373,6 +571,8 @@ public sealed class SoundFlowAudioOutput : IAudioOutput
         public long FramesPlayed => Interlocked.Read(ref _framesPlayed);
 
         public bool IsActive => Volatile.Read(ref _isActive) != 0;
+
+        public bool HasReachedEof => Volatile.Read(ref _eofReached) != 0;
 
         public void RequestStop()
         {
@@ -436,7 +636,15 @@ public sealed class SoundFlowAudioOutput : IAudioOutput
             }
             catch (Exception)
             {
+                var wasStopping = Volatile.Read(ref _stopRequested) != 0;
                 RequestStop();
+                if (!wasStopping)
+                {
+                    _onStreamFault?.Invoke(Diagnostic.Error(
+                        DiagnosticCodes.AudioOutputFailed,
+                        "Audio stream read failed unexpectedly during playback."));
+                }
+
                 return;
             }
 

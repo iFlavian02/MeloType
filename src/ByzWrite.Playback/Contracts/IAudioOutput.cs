@@ -65,6 +65,18 @@ public interface IAudioOutput : IDisposable
     /// </summary>
     bool IsPlaying { get; }
 
+    /// <summary>
+    /// Gets the most recent device loss or playback fault diagnostic for the current or last faulted session,
+    /// or <see langword="null"/> if no fault occurred. Cleared when a subsequent <see cref="StartAsync"/> begins.
+    /// </summary>
+    Diagnostic? LastDeviceFault { get; }
+
+    /// <summary>
+    /// Raised when the active playback device is disconnected, lost, or fails unexpectedly during playback.
+    /// Implementations must cease reading from the PCM stream and release the failed device handle.
+    /// </summary>
+    event EventHandler<Diagnostic>? DeviceFaulted;
+
     Task<Result<Unit, Diagnostic>> StartAsync(
         Stream pcmStream,
         AudioDeviceConfig config,

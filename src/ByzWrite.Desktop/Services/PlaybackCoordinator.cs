@@ -1,5 +1,7 @@
 using System.Collections.Immutable;
+using ByzWrite.Application.Editing;
 using ByzWrite.Application.Logging;
+using ByzWrite.Core.Contracts;
 using ByzWrite.Core.Documents;
 using ByzWrite.Core.Results;
 using ByzWrite.Core.Validation;
@@ -23,6 +25,8 @@ public sealed class PlaybackCoordinator : IDisposable
     private const string PlayFromOperationName = "Playback.PlayFrom";
     private const string PauseOperationName = "Playback.Pause";
     private const string StopOperationName = "Playback.Stop";
+    private const string SemanticStopOperationName = "Playback.StopOnSemanticEdit";
+    private const string DeviceFaultOperationName = "Playback.DeviceFault";
 
     private static readonly TimeSpan DefaultPollInterval = TimeSpan.FromMilliseconds(20);
 
@@ -33,7 +37,10 @@ public sealed class PlaybackCoordinator : IDisposable
     private readonly IUiThreadDispatcher _uiDispatcher;
     private readonly TimeSpan _pollInterval;
     private readonly SemaphoreSlim _transportLock = new(1, 1);
+    private readonly Lock _backgroundTasksLock = new();
+    private readonly HashSet<Task> _backgroundTasks = [];
 
+    private EditorSession? _attachedSession;
     private Timer? _pollTimer;
     private PcmAudioStream? _activeStream;
     private TimelineSampleMap? _sampleMap;
@@ -43,6 +50,7 @@ public sealed class PlaybackCoordinator : IDisposable
     private long _baseFrameOffset;
     private long _pausedFrame;
     private long _generation;
+    private long _lastReportedFaultGeneration = -1;
     private int _uiSyncPending;
     private int _disposed;
 
@@ -70,6 +78,7 @@ public sealed class PlaybackCoordinator : IDisposable
         _logger = logger;
         _uiDispatcher = uiDispatcher ?? new SynchronizationContextUiDispatcher();
         _pollInterval = pollInterval ?? DefaultPollInterval;
+        _audioOutput.DeviceFaulted += OnAudioDeviceFaulted;
     }
 
     public PlaybackState State => _state;
@@ -79,6 +88,56 @@ public sealed class PlaybackCoordinator : IDisposable
     public VoiceMixSettings MixSettings => _mixSettings;
 
     public event EventHandler<PlaybackPositionSnapshot>? PositionChanged;
+
+    public event EventHandler<Diagnostic>? PlaybackFaulted;
+
+    public void AttachSession(EditorSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        DetachSession();
+        if (IsDisposed())
+        {
+            return;
+        }
+
+        _attachedSession = session;
+        session.SnapshotPublishing += OnSessionSnapshotPublishing;
+    }
+
+    public void DetachSession()
+    {
+        var previous = _attachedSession;
+        _attachedSession = null;
+        if (previous is not null)
+        {
+            previous.SnapshotPublishing -= OnSessionSnapshotPublishing;
+        }
+
+        if (_state != PlaybackState.Stopped || Volatile.Read(ref _activeStream) is not null)
+        {
+            StopImmediatelyForInvalidation(StopOperationName);
+        }
+    }
+
+    public async Task WaitForIdleAsync(CancellationToken cancellationToken = default)
+    {
+        while (true)
+        {
+            Task[] snapshot;
+            lock (_backgroundTasksLock)
+            {
+                if (_backgroundTasks.Count == 0)
+                {
+                    return;
+                }
+
+                snapshot = [.. _backgroundTasks];
+            }
+
+            await Task.WhenAll(snapshot).WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
 
     public async Task<Result<PlaybackStartOutcome, Diagnostic>> PlayOrResumeAsync(
         DocumentSnapshot snapshot,
@@ -140,6 +199,19 @@ public sealed class PlaybackCoordinator : IDisposable
                 && _activeContext is not null
                 && _activeContext.MatchesTransport(snapshot.Revision, sectionId, tempoBpm, initialPitch))
             {
+                if (IsSnapshotStaleForAttachedSession(snapshot))
+                {
+                    var staleGen = Interlocked.Increment(ref _generation);
+                    ResetToStoppedState(disposeStream: true);
+                    PublishOnUi(PlaybackPositionSnapshot.Stopped, staleGen);
+                    _logger.CompleteOperation(opId, PlayOperationName);
+                    return Result.Ok(new PlaybackStartOutcome(
+                        Started: false,
+                        Timeline: null,
+                        Diagnostics: ImmutableArray<Diagnostic>.Empty,
+                        WasEmptyTimeline: false));
+                }
+
                 var resumeFrame = _pausedFrame >= _sampleMap.TotalFrames ? 0 : Math.Max(0, _pausedFrame);
                 var bytesPerFrame = AudioPcmFormat.GetBytesPerFrame(_activeStream.Channels);
                 _activeStream.Seek(checked(resumeFrame * bytesPerFrame), SeekOrigin.Begin);
@@ -147,6 +219,7 @@ public sealed class PlaybackCoordinator : IDisposable
 
                 _baseFrameOffset = resumeFrame;
                 _pausedFrame = resumeFrame;
+                var startGeneration = Interlocked.Increment(ref _generation);
 
                 var startResult = await _audioOutput.StartAsync(
                     _activeStream,
@@ -154,18 +227,37 @@ public sealed class PlaybackCoordinator : IDisposable
                     cancellationToken);
                 if (startResult.IsFailure)
                 {
+                    var failGen = Interlocked.Increment(ref _generation);
                     ResetToStoppedState(disposeStream: true);
                     _logger.LogDiagnostic(opId, PlayOperationName, startResult.Error);
-                    PublishOnUi(PlaybackPositionSnapshot.Stopped);
+                    PublishOnUi(PlaybackPositionSnapshot.Stopped, failGen);
                     return Result.Fail<PlaybackStartOutcome>(startResult.Error);
                 }
 
-                Interlocked.Increment(ref _generation);
+                if (IsDisposed()
+                    || Interlocked.Read(ref _generation) != startGeneration
+                    || IsSnapshotStaleForAttachedSession(snapshot))
+                {
+                    await _audioOutput.StopAsync(CancellationToken.None);
+                    ResetToStoppedState(disposeStream: true);
+                    if (!IsDisposed() && Interlocked.Read(ref _generation) == startGeneration)
+                    {
+                        PublishOnUi(PlaybackPositionSnapshot.Stopped, startGeneration);
+                    }
+
+                    _logger.CompleteOperation(opId, PlayOperationName);
+                    return Result.Ok(new PlaybackStartOutcome(
+                        Started: false,
+                        Timeline: null,
+                        Diagnostics: ImmutableArray<Diagnostic>.Empty,
+                        WasEmptyTimeline: false));
+                }
+
                 _state = PlaybackState.Playing;
                 StartPollTimer();
 
                 var resumeSnapshot = _sampleMap.ResolveAtSample(resumeFrame, PlaybackState.Playing);
-                PublishOnUi(resumeSnapshot);
+                PublishOnUi(resumeSnapshot, startGeneration);
                 _logger.CompleteOperation(opId, PlayOperationName);
                 return Result.Ok(new PlaybackStartOutcome(
                     Started: true,
@@ -288,11 +380,23 @@ public sealed class PlaybackCoordinator : IDisposable
         CancellationToken cancellationToken)
     {
         StopPollTimer();
-        Interlocked.Increment(ref _generation);
+        var stopGen = Interlocked.Increment(ref _generation);
         await _audioOutput.StopAsync(cancellationToken);
         DisposeActiveStream();
         _sampleMap = null;
         _activeContext = null;
+
+        if (IsSnapshotStaleForAttachedSession(snapshot))
+        {
+            ResetToStoppedState(disposeStream: true);
+            PublishOnUi(PlaybackPositionSnapshot.Stopped, stopGen);
+            _logger.CompleteOperation(opId, operationName);
+            return Result.Ok(new PlaybackStartOutcome(
+                Started: false,
+                Timeline: null,
+                Diagnostics: ImmutableArray<Diagnostic>.Empty,
+                WasEmptyTimeline: false));
+        }
 
         var compileResult = _scoreInterpreter.Compile(
             snapshot,
@@ -305,7 +409,7 @@ public sealed class PlaybackCoordinator : IDisposable
         {
             ResetToStoppedState(disposeStream: true);
             _logger.LogDiagnostic(opId, operationName, compileResult.Error);
-            PublishOnUi(PlaybackPositionSnapshot.Stopped);
+            PublishOnUi(PlaybackPositionSnapshot.Stopped, stopGen);
             return Result.Fail<PlaybackStartOutcome>(compileResult.Error);
         }
 
@@ -317,7 +421,7 @@ public sealed class PlaybackCoordinator : IDisposable
             {
                 ResetToStoppedState(disposeStream: true);
                 _logger.LogDiagnostic(opId, operationName, sliceResult.Error);
-                PublishOnUi(PlaybackPositionSnapshot.Stopped);
+                PublishOnUi(PlaybackPositionSnapshot.Stopped, stopGen);
                 return Result.Fail<PlaybackStartOutcome>(sliceResult.Error);
             }
 
@@ -332,7 +436,7 @@ public sealed class PlaybackCoordinator : IDisposable
         {
             ResetToStoppedState(disposeStream: true);
             _logger.LogDiagnostic(opId, operationName, mapResult.Error);
-            PublishOnUi(PlaybackPositionSnapshot.Stopped);
+            PublishOnUi(PlaybackPositionSnapshot.Stopped, stopGen);
             return Result.Fail<PlaybackStartOutcome>(mapResult.Error);
         }
 
@@ -340,7 +444,7 @@ public sealed class PlaybackCoordinator : IDisposable
         if (sampleMap.TotalFrames <= 0)
         {
             ResetToStoppedState(disposeStream: true);
-            PublishOnUi(PlaybackPositionSnapshot.Stopped);
+            PublishOnUi(PlaybackPositionSnapshot.Stopped, stopGen);
             _logger.CompleteOperation(opId, operationName);
             return Result.Ok(new PlaybackStartOutcome(
                 Started: false,
@@ -360,7 +464,7 @@ public sealed class PlaybackCoordinator : IDisposable
         {
             ResetToStoppedState(disposeStream: true);
             _logger.LogDiagnostic(opId, operationName, streamResult.Error);
-            PublishOnUi(PlaybackPositionSnapshot.Stopped);
+            PublishOnUi(PlaybackPositionSnapshot.Stopped, stopGen);
             return Result.Fail<PlaybackStartOutcome>(streamResult.Error);
         }
 
@@ -375,6 +479,7 @@ public sealed class PlaybackCoordinator : IDisposable
             stream.Seek(checked(startFrame * bytesPerFrame), SeekOrigin.Begin);
         }
 
+        var startGeneration = Interlocked.Increment(ref _generation);
         var outputStart = await _audioOutput.StartAsync(
             stream,
             stream.ToAudioDeviceConfig(),
@@ -384,8 +489,28 @@ public sealed class PlaybackCoordinator : IDisposable
             stream.Dispose();
             ResetToStoppedState(disposeStream: false);
             _logger.LogDiagnostic(opId, operationName, outputStart.Error);
-            PublishOnUi(PlaybackPositionSnapshot.Stopped);
+            PublishOnUi(PlaybackPositionSnapshot.Stopped, startGeneration);
             return Result.Fail<PlaybackStartOutcome>(outputStart.Error);
+        }
+
+        if (IsDisposed()
+            || Interlocked.Read(ref _generation) != startGeneration
+            || IsSnapshotStaleForAttachedSession(snapshot))
+        {
+            await _audioOutput.StopAsync(CancellationToken.None);
+            stream.Dispose();
+            ResetToStoppedState(disposeStream: false);
+            if (!IsDisposed() && Interlocked.Read(ref _generation) == startGeneration)
+            {
+                PublishOnUi(PlaybackPositionSnapshot.Stopped, startGeneration);
+            }
+
+            _logger.CompleteOperation(opId, operationName);
+            return Result.Ok(new PlaybackStartOutcome(
+                Started: false,
+                Timeline: null,
+                Diagnostics: ImmutableArray<Diagnostic>.Empty,
+                WasEmptyTimeline: false));
         }
 
         Volatile.Write(ref _activeStream, stream);
@@ -394,11 +519,10 @@ public sealed class PlaybackCoordinator : IDisposable
         _baseFrameOffset = startFrame;
         _pausedFrame = startFrame;
         _state = PlaybackState.Playing;
-        Interlocked.Increment(ref _generation);
         StartPollTimer();
 
         var startSnapshot = sampleMap.ResolveAtSample(startFrame, PlaybackState.Playing);
-        PublishOnUi(startSnapshot);
+        PublishOnUi(startSnapshot, startGeneration);
         _logger.CompleteOperation(opId, operationName);
         return Result.Ok(new PlaybackStartOutcome(
             Started: true,
@@ -426,7 +550,7 @@ public sealed class PlaybackCoordinator : IDisposable
             }
 
             StopPollTimer();
-            Interlocked.Increment(ref _generation);
+            var pauseGen = Interlocked.Increment(ref _generation);
             var stopResult = await _audioOutput.StopAsync(cancellationToken);
 
             var pausedFrame = Math.Clamp(
@@ -437,7 +561,7 @@ public sealed class PlaybackCoordinator : IDisposable
             if (pausedFrame >= _sampleMap.TotalFrames)
             {
                 ResetToStoppedState(disposeStream: true);
-                PublishOnUi(PlaybackPositionSnapshot.Stopped);
+                PublishOnUi(PlaybackPositionSnapshot.Stopped, pauseGen);
             }
             else
             {
@@ -445,7 +569,7 @@ public sealed class PlaybackCoordinator : IDisposable
                 _baseFrameOffset = pausedFrame;
                 _state = PlaybackState.Paused;
                 var pausedSnapshot = _sampleMap.ResolveAtSample(pausedFrame, PlaybackState.Paused);
-                PublishOnUi(pausedSnapshot);
+                PublishOnUi(pausedSnapshot, pauseGen);
             }
 
             if (stopResult.IsFailure)
@@ -476,10 +600,10 @@ public sealed class PlaybackCoordinator : IDisposable
         try
         {
             StopPollTimer();
-            Interlocked.Increment(ref _generation);
+            var stopGen = Interlocked.Increment(ref _generation);
             var stopResult = await _audioOutput.StopAsync(cancellationToken);
             ResetToStoppedState(disposeStream: true);
-            PublishOnUi(PlaybackPositionSnapshot.Stopped);
+            PublishOnUi(PlaybackPositionSnapshot.Stopped, stopGen);
 
             if (stopResult.IsFailure)
             {
@@ -545,7 +669,8 @@ public sealed class PlaybackCoordinator : IDisposable
             return;
         }
 
-        _uiDispatcher.Post(ProcessClockSyncOnUiThread);
+        var queuedGeneration = Interlocked.Read(ref _generation);
+        _uiDispatcher.Post(() => ProcessClockSyncOnUiThread(queuedGeneration));
     }
 
     public void Dispose()
@@ -553,6 +678,15 @@ public sealed class PlaybackCoordinator : IDisposable
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
+        }
+
+        _audioOutput.DeviceFaulted -= OnAudioDeviceFaulted;
+
+        var previousSession = _attachedSession;
+        _attachedSession = null;
+        if (previousSession is not null)
+        {
+            previousSession.SnapshotPublishing -= OnSessionSnapshotPublishing;
         }
 
         StopPollTimer();
@@ -587,28 +721,336 @@ public sealed class PlaybackCoordinator : IDisposable
         _transportLock.Dispose();
     }
 
-    private void ProcessClockSyncOnUiThread()
+    private void OnSessionSnapshotPublishing(object? sender, DocumentMutationNotification notification)
     {
-        Interlocked.Exchange(ref _uiSyncPending, 0);
+        if (IsDisposed() || !ReferenceEquals(sender, _attachedSession))
+        {
+            return;
+        }
 
-        if (IsDisposed() || _state != PlaybackState.Playing || _sampleMap is null)
+        if ((notification.ChangeFlags & ChangeFlags.Semantic) == 0)
+        {
+            return;
+        }
+
+        StopImmediatelyForInvalidation(SemanticStopOperationName);
+    }
+
+    private void StopImmediatelyForInvalidation(string operationName)
+    {
+        var stopGeneration = Interlocked.Increment(ref _generation);
+        StopPollTimer();
+
+        var liveStream = Volatile.Read(ref _activeStream);
+        if (liveStream is not null)
+        {
+            try
+            {
+                liveStream.VolumeControl.MasterGain = 0.0;
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+        }
+
+        if (_state == PlaybackState.Stopped && liveStream is null && !_audioOutput.IsPlaying)
+        {
+            if (CurrentPosition.State != PlaybackState.Stopped)
+            {
+                PublishOnUi(PlaybackPositionSnapshot.Stopped, stopGeneration);
+            }
+
+            return;
+        }
+
+        if (!_transportLock.Wait(0))
+        {
+            _state = PlaybackState.Stopped;
+            PublishOnUi(PlaybackPositionSnapshot.Stopped, stopGeneration);
+            TrackBackgroundTask(StopAfterLockAsync(stopGeneration, operationName));
+            return;
+        }
+
+        var releaseLockInFinally = true;
+        try
+        {
+            var opId = _logger.BeginOperation(operationName);
+            var streamToDispose = Interlocked.Exchange(ref _activeStream, null);
+            _sampleMap = null;
+            _activeContext = null;
+            _baseFrameOffset = 0;
+            _pausedFrame = 0;
+            _state = PlaybackState.Stopped;
+
+            var stopTask = _audioOutput.StopAsync(CancellationToken.None);
+            if (stopTask.IsCompleted)
+            {
+                Result<Unit, Diagnostic> stopResult = Result.Ok(Unit.Value);
+                try
+                {
+                    stopResult = stopTask.GetAwaiter().GetResult();
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+
+                streamToDispose?.Dispose();
+                if (stopResult.IsFailure)
+                {
+                    _logger.LogDiagnostic(opId, operationName, stopResult.Error);
+                }
+                else
+                {
+                    _logger.CompleteOperation(opId, operationName);
+                }
+
+                PublishOnUi(PlaybackPositionSnapshot.Stopped, stopGeneration);
+                return;
+            }
+
+            releaseLockInFinally = false;
+            PublishOnUi(PlaybackPositionSnapshot.Stopped, stopGeneration);
+            TrackBackgroundTask(FinishAsyncStopHoldingLockAsync(opId, operationName, stopTask, streamToDispose));
+        }
+        finally
+        {
+            if (releaseLockInFinally && !IsDisposed())
+            {
+                _transportLock.Release();
+            }
+        }
+    }
+
+    private async Task FinishAsyncStopHoldingLockAsync(
+        OperationId opId,
+        string operationName,
+        Task<Result<Unit, Diagnostic>> stopTask,
+        PcmAudioStream? streamToDispose)
+    {
+        try
+        {
+            var stopResult = await stopTask.ConfigureAwait(false);
+            if (stopResult.IsFailure)
+            {
+                _logger.LogDiagnostic(opId, operationName, stopResult.Error);
+            }
+            else
+            {
+                _logger.CompleteOperation(opId, operationName);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            _logger.CompleteOperation(opId, operationName);
+        }
+        catch (ObjectDisposedException)
+        {
+            _logger.CompleteOperation(opId, operationName);
+        }
+        finally
+        {
+            streamToDispose?.Dispose();
+            if (!IsDisposed())
+            {
+                _transportLock.Release();
+            }
+        }
+    }
+
+    private async Task StopAfterLockAsync(long stopGeneration, string operationName)
+    {
+        if (IsDisposed())
+        {
+            return;
+        }
+
+        try
+        {
+            await _transportLock.WaitAsync().ConfigureAwait(false);
+        }
+        catch (ObjectDisposedException)
+        {
+            return;
+        }
+
+        try
+        {
+            if (IsDisposed() || Interlocked.Read(ref _generation) != stopGeneration)
+            {
+                return;
+            }
+
+            var opId = _logger.BeginOperation(operationName);
+            StopPollTimer();
+            var stopResult = await _audioOutput.StopAsync(CancellationToken.None).ConfigureAwait(false);
+            ResetToStoppedState(disposeStream: true);
+            if (stopResult.IsFailure)
+            {
+                _logger.LogDiagnostic(opId, operationName, stopResult.Error);
+            }
+            else
+            {
+                _logger.CompleteOperation(opId, operationName);
+            }
+
+            PublishOnUi(PlaybackPositionSnapshot.Stopped, stopGeneration);
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+        finally
+        {
+            if (!IsDisposed())
+            {
+                _transportLock.Release();
+            }
+        }
+    }
+
+    private void OnAudioDeviceFaulted(object? sender, Diagnostic diagnostic)
+    {
+        if (IsDisposed())
         {
             return;
         }
 
         var expectedGeneration = Interlocked.Read(ref _generation);
+        TrackBackgroundTask(HandleDeviceFaultAsync(expectedGeneration, diagnostic));
+    }
+
+    private async Task HandleDeviceFaultAsync(long expectedGeneration, Diagnostic diagnostic)
+    {
+        if (IsDisposed())
+        {
+            return;
+        }
+
+        try
+        {
+            await _transportLock.WaitAsync().ConfigureAwait(false);
+        }
+        catch (ObjectDisposedException)
+        {
+            return;
+        }
+
+        try
+        {
+            if (IsDisposed())
+            {
+                return;
+            }
+
+            if (Interlocked.Read(ref _generation) != expectedGeneration
+                && _state == PlaybackState.Stopped
+                && Volatile.Read(ref _activeStream) is null)
+            {
+                return;
+            }
+
+            if (_lastReportedFaultGeneration == expectedGeneration)
+            {
+                return;
+            }
+
+            _lastReportedFaultGeneration = expectedGeneration;
+            StopPollTimer();
+            var faultGen = Interlocked.Increment(ref _generation);
+
+            try
+            {
+                await _audioOutput.StopAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+            catch (OperationCanceledException)
+            {
+            }
+
+            ResetToStoppedState(disposeStream: true);
+            var opId = _logger.BeginOperation(DeviceFaultOperationName);
+            _logger.LogDiagnostic(opId, DeviceFaultOperationName, diagnostic);
+
+            void PublishFault()
+            {
+                if (IsDisposed() || Interlocked.Read(ref _generation) != faultGen)
+                {
+                    return;
+                }
+
+                PublishPositionDirect(PlaybackPositionSnapshot.Stopped);
+                PlaybackFaulted?.Invoke(this, diagnostic);
+            }
+
+            if (_uiDispatcher.CheckAccess())
+            {
+                PublishFault();
+            }
+            else
+            {
+                _uiDispatcher.Post(PublishFault);
+            }
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+        finally
+        {
+            if (!IsDisposed())
+            {
+                _transportLock.Release();
+            }
+        }
+    }
+
+    private void ProcessClockSyncOnUiThread(long expectedGeneration)
+    {
+        Interlocked.Exchange(ref _uiSyncPending, 0);
+
+        if (IsDisposed()
+            || Interlocked.Read(ref _generation) != expectedGeneration
+            || _state != PlaybackState.Playing
+            || _sampleMap is null)
+        {
+            return;
+        }
+
+        if (_attachedSession is { } session && _sampleMap.Revision.Value < session.SemanticRevision.Value)
+        {
+            return;
+        }
+
+        var fault = _audioOutput.LastDeviceFault;
+        if (fault is not null)
+        {
+            TrackBackgroundTask(HandleDeviceFaultAsync(expectedGeneration, fault));
+            return;
+        }
+
         var outputPosition = _audioOutput.CurrentSamplePosition;
         var outputIsPlaying = _audioOutput.IsPlaying;
+
+        fault = _audioOutput.LastDeviceFault;
+        if (fault is not null)
+        {
+            TrackBackgroundTask(HandleDeviceFaultAsync(expectedGeneration, fault));
+            return;
+        }
+
         var absoluteFrame = Math.Clamp(_baseFrameOffset + outputPosition, 0, _sampleMap.TotalFrames);
 
         if (!outputIsPlaying || absoluteFrame >= _sampleMap.TotalFrames)
         {
-            _ = CompleteNaturalEndAsync(expectedGeneration);
+            TrackBackgroundTask(CompleteNaturalEndAsync(expectedGeneration));
             return;
         }
 
         var snapshot = _sampleMap.ResolveAtSample(absoluteFrame, PlaybackState.Playing);
-        PublishPositionDirect(snapshot);
+        PublishPositionIfCurrent(snapshot, expectedGeneration);
     }
 
     private async Task CompleteNaturalEndAsync(long expectedGeneration)
@@ -635,10 +1077,10 @@ public sealed class PlaybackCoordinator : IDisposable
             }
 
             StopPollTimer();
-            Interlocked.Increment(ref _generation);
+            var endGen = Interlocked.Increment(ref _generation);
             await _audioOutput.StopAsync(CancellationToken.None);
             ResetToStoppedState(disposeStream: true);
-            PublishOnUi(PlaybackPositionSnapshot.Stopped);
+            PublishOnUi(PlaybackPositionSnapshot.Stopped, endGen);
         }
         catch (ObjectDisposedException)
         {
@@ -650,6 +1092,46 @@ public sealed class PlaybackCoordinator : IDisposable
                 _transportLock.Release();
             }
         }
+    }
+
+    private void TrackBackgroundTask(Task task)
+    {
+        if (task.IsCompleted)
+        {
+            return;
+        }
+
+        lock (_backgroundTasksLock)
+        {
+            _backgroundTasks.Add(task);
+        }
+
+        _ = task.ContinueWith(
+            (completed, state) =>
+            {
+                var coordinator = (PlaybackCoordinator)state!;
+                lock (coordinator._backgroundTasksLock)
+                {
+                    coordinator._backgroundTasks.Remove(completed);
+                }
+            },
+            this,
+            CancellationToken.None,
+            TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
+    }
+
+    private bool IsSnapshotStaleForAttachedSession(DocumentSnapshot snapshot)
+    {
+        var session = _attachedSession;
+        if (session is null)
+        {
+            return false;
+        }
+
+        return session.IsDisposed
+            || session.CurrentSnapshot.Document.DocumentId != snapshot.Document.DocumentId
+            || snapshot.Revision.Value < session.SemanticRevision.Value;
     }
 
     private void StartPollTimer()
@@ -698,15 +1180,33 @@ public sealed class PlaybackCoordinator : IDisposable
         stream.VolumeControl.MasterGain = mix.MasterGain;
     }
 
-    private void PublishOnUi(PlaybackPositionSnapshot snapshot)
+    private void PublishOnUi(PlaybackPositionSnapshot snapshot, long expectedGeneration)
     {
         if (_uiDispatcher.CheckAccess())
         {
-            PublishPositionDirect(snapshot);
+            PublishPositionIfCurrent(snapshot, expectedGeneration);
             return;
         }
 
-        _uiDispatcher.Post(() => PublishPositionDirect(snapshot));
+        _uiDispatcher.Post(() => PublishPositionIfCurrent(snapshot, expectedGeneration));
+    }
+
+    private void PublishPositionIfCurrent(PlaybackPositionSnapshot snapshot, long expectedGeneration)
+    {
+        if (IsDisposed() || Interlocked.Read(ref _generation) != expectedGeneration)
+        {
+            return;
+        }
+
+        if (snapshot.State != PlaybackState.Stopped
+            && _attachedSession is { } session
+            && snapshot.Revision is { } rev
+            && rev.Value < session.SemanticRevision.Value)
+        {
+            return;
+        }
+
+        PublishPositionDirect(snapshot);
     }
 
     private void PublishPositionDirect(PlaybackPositionSnapshot snapshot)

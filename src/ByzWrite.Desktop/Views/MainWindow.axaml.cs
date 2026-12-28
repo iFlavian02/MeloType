@@ -78,8 +78,10 @@ public partial class MainWindow : Window
 
         if (_subscribedViewModel is not null)
         {
-            _subscribedViewModel.FocusEditorRequested -= OnFocusEditorRequested;
+            var vm = _subscribedViewModel;
+            vm.FocusEditorRequested -= OnFocusEditorRequested;
             _subscribedViewModel = null;
+            vm.Dispose();
         }
     }
 

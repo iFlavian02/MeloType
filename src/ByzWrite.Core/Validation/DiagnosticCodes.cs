@@ -140,6 +140,7 @@ public static class DiagnosticCodes
     // Audio output
     public const string AudioInvalidConfig = "AUDIO_INVALID_CONFIG";
     public const string AudioDeviceUnavailable = "AUDIO_DEVICE_UNAVAILABLE";
+    public const string AudioDeviceLost = "AUDIO_DEVICE_LOST";
     public const string AudioOutputDisposed = "AUDIO_OUTPUT_DISPOSED";
     public const string AudioOutputFailed = "AUDIO_OUTPUT_FAILED";
 }

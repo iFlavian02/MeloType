@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using ByzWrite.Core.Documents;
+using ByzWrite.Core.Results;
 using ByzWrite.Core.Validation;
 using ByzWrite.Desktop.Composition;
 using ByzWrite.Infrastructure.Audio;
@@ -164,6 +165,50 @@ public sealed class SoundFlowAudioOutputTests
     }
 
     [Fact]
+    public async Task SoundFlowAudioOutput_reports_stream_fault_and_recovers_on_subsequent_start()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var output = new SoundFlowAudioOutput();
+        var faultTcs = new TaskCompletionSource<Diagnostic>(TaskCreationOptions.RunContinuationsAsynchronously);
+        output.DeviceFaulted += (_, diag) => faultTcs.TrySetResult(diag);
+
+        using var faultingStream = new FaultingTestStream(framesBeforeFault: 2048, channels: 2);
+        var startResult = await output.StartAsync(
+            faultingStream,
+            new AudioDeviceConfig(SampleRateHz: 48000, Channels: 2),
+            ct);
+
+        if (!startResult.IsSuccess)
+        {
+            Assert.Equal(DiagnosticCodes.AudioDeviceUnavailable, startResult.Error.Code);
+            Assert.False(output.IsPlaying);
+            return;
+        }
+
+        var fault = await faultTcs.Task.WaitAsync(TimeSpan.FromSeconds(2), ct);
+        Assert.Equal(DiagnosticCodes.AudioOutputFailed, fault.Code);
+        Assert.Equal(DiagnosticCodes.AudioOutputFailed, output.LastDeviceFault?.Code);
+        Assert.False(output.IsPlaying);
+
+        // Wait briefly for background fault teardown to release the failed device handle.
+        await Task.Delay(50, ct);
+
+        // Verify a healthy subsequent StartAsync clears LastDeviceFault and plays cleanly.
+        var synthesizer = new TwoVoicePcmSynthesizer();
+        using var healthyStream = synthesizer.CreatePcmStream(
+            CreateTestTimeline(durationSeconds: 0.20),
+            new SynthesisOptions(SampleRateHz: 48000, Channels: 2),
+            new VoiceMixSettings(MelodyVolume: 0.50, IsonVolume: 0.40, MasterGain: 0.20)).Value;
+
+        var recoverResult = await output.StartAsync(healthyStream, healthyStream.ToAudioDeviceConfig(), ct);
+        Assert.True(recoverResult.IsSuccess);
+        Assert.Null(output.LastDeviceFault);
+
+        Assert.True((await output.StopAsync(ct)).IsSuccess);
+        Assert.False(output.IsPlaying);
+    }
+
+    [Fact]
     public void CompositionRoot_resolves_synthesizer_and_audio_output_and_disposes_cleanly()
     {
         using var provider = CompositionRoot.BuildServiceProvider();
@@ -189,5 +234,41 @@ public sealed class SoundFlowAudioOutputTests
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
         public override void SetLength(long value) => throw new NotSupportedException();
         public override void Write(byte[] buffer, int offset, int count) { }
+    }
+
+    private sealed class FaultingTestStream : Stream
+    {
+        private readonly long _bytesBeforeFault;
+        private long _bytesRead;
+
+        public FaultingTestStream(int framesBeforeFault, int channels)
+        {
+            _bytesBeforeFault = checked((long)framesBeforeFault * AudioPcmFormat.GetBytesPerFrame(channels));
+        }
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => _bytesRead; set => throw new NotSupportedException(); }
+        public override void Flush() { }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (_bytesRead >= _bytesBeforeFault)
+            {
+                throw new IOException("Simulated stream read fault.");
+            }
+
+            var remaining = _bytesBeforeFault - _bytesRead;
+            var toWrite = (int)Math.Min(count, remaining);
+            Array.Clear(buffer, offset, toWrite);
+            _bytesRead += toWrite;
+            return toWrite;
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 }
