@@ -273,6 +273,9 @@ public static class UiStrings
     public static string PlaybackUnavailableMessage => Get(nameof(PlaybackUnavailableMessage));
     public static string PlaybackEmptySectionMessage => Get(nameof(PlaybackEmptySectionMessage));
     public static string PlaybackDiagnosticsFormat => Get(nameof(PlaybackDiagnosticsFormat));
+    public static string PlaybackNoSelectedNeumeMessage => Get(nameof(PlaybackNoSelectedNeumeMessage));
+    public static string RibbonPlayFromNeumeLabel => Get(nameof(RibbonPlayFromNeumeLabel));
+    public static string RibbonPlayFromNeumeTooltip => Get(nameof(RibbonPlayFromNeumeTooltip));
     public static string AiTranscribeStageNotice => Get(nameof(AiTranscribeStageNotice));
 
     public static string GetModeLabel(EditorMode mode) => mode switch

@@ -210,8 +210,8 @@
                             Command="{Binding PlayChantCommand}" />
                   <MenuItem Name="MenuPlaybackPlayFromNeumeItem"
                             Header="{x:Static res:UiStrings.MenuPlaybackPlayFromNeume}"
-                            IsEnabled="{Binding CanPlayOrResumePlayback}"
-                            Command="{Binding PlayChantCommand}" />
+                            IsEnabled="{Binding CanPlayFromSelectedNeume}"
+                            Command="{Binding PlayFromSelectedNeumeCommand}" />
                   <MenuItem Name="MenuPlaybackPauseItem"
                             Header="{x:Static res:UiStrings.MenuPlaybackPause}"
                             IsEnabled="{Binding CanPausePlayback}"
@@ -1025,6 +1025,14 @@
                           <TextBlock Text="{Binding PlayButtonLabel}" />
                         </StackPanel>
                       </Button>
+                      <Button Name="PlaybackPlayFromNeumeButton"
+                              Classes="ribbon-btn"
+                              Height="26"
+                              Focusable="False"
+                              IsEnabled="{Binding CanPlayFromSelectedNeume}"
+                              ToolTip.Tip="{x:Static res:UiStrings.RibbonPlayFromNeumeTooltip}"
+                              Content="{x:Static res:UiStrings.RibbonPlayFromNeumeLabel}"
+                              Command="{Binding PlayFromSelectedNeumeCommand}" />
                       <Button Name="PlaybackPauseButton"
                               Classes="ribbon-btn"
                               Height="26"

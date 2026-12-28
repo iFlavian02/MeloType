@@ -135,6 +135,7 @@ public static class DiagnosticCodes
     public const string PlaybackInvalidDuration = "PLAYBACK_INVALID_DURATION";
     public const string PlaybackInvalidVolume = "PLAYBACK_INVALID_VOLUME";
     public const string PlaybackInvalidEnvelope = "PLAYBACK_INVALID_ENVELOPE";
+    public const string PlaybackSourceNodeNotFound = "PLAYBACK_SOURCE_NODE_NOT_FOUND";
 
     // Audio output
     public const string AudioInvalidConfig = "AUDIO_INVALID_CONFIG";

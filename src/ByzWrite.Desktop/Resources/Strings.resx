@@ -772,6 +772,15 @@
   <data name="PlaybackDiagnosticsFormat" xml:space="preserve">
     <value>Playback started with {0} diagnostic(s). First: {1}</value>
   </data>
+  <data name="PlaybackNoSelectedNeumeMessage" xml:space="preserve">
+    <value>Select a neume cluster to start playback from.</value>
+  </data>
+  <data name="RibbonPlayFromNeumeLabel" xml:space="preserve">
+    <value>From Neume</value>
+  </data>
+  <data name="RibbonPlayFromNeumeTooltip" xml:space="preserve">
+    <value>Play from selected neume</value>
+  </data>
   <data name="AiTranscribeStageNotice" xml:space="preserve">
     <value>AI transcription and manuscript scanning are scheduled for Stages 10–12.</value>
   </data>

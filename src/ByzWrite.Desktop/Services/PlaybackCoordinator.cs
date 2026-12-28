@@ -20,6 +20,7 @@ public sealed record PlaybackStartOutcome(
 public sealed class PlaybackCoordinator : IDisposable
 {
     private const string PlayOperationName = "Playback.Play";
+    private const string PlayFromOperationName = "Playback.PlayFrom";
     private const string PauseOperationName = "Playback.Pause";
     private const string StopOperationName = "Playback.Stop";
 
@@ -136,7 +137,8 @@ public sealed class PlaybackCoordinator : IDisposable
             if (_state == PlaybackState.Paused
                 && _activeStream is not null
                 && _sampleMap is not null
-                && Equals(_activeContext, requestedContext))
+                && _activeContext is not null
+                && _activeContext.MatchesTransport(snapshot.Revision, sectionId, tempoBpm, initialPitch))
             {
                 var resumeFrame = _pausedFrame >= _sampleMap.TotalFrames ? 0 : Math.Max(0, _pausedFrame);
                 var bytesPerFrame = AudioPcmFormat.GetBytesPerFrame(_activeStream.Channels);
@@ -172,8 +174,10 @@ public sealed class PlaybackCoordinator : IDisposable
                     WasEmptyTimeline: false));
             }
 
-            // If paused on the same revision and section but tempo/pitch changed, preserve beat position.
+            // If paused on the same revision and section but tempo/pitch changed, preserve beat position
+            // and any PlayFrom origin node so playback continues inside the same sliced timeline.
             double? pausedBeat = null;
+            InlineId? resumeStartNodeId = null;
             if (_state == PlaybackState.Paused
                 && _sampleMap is not null
                 && _activeContext is not null
@@ -181,112 +185,20 @@ public sealed class PlaybackCoordinator : IDisposable
                 && _activeContext.MusicSectionId == sectionId)
             {
                 pausedBeat = _sampleMap.SampleToBeat(_pausedFrame);
+                resumeStartNodeId = _activeContext.StartNodeId;
             }
 
-            StopPollTimer();
-            Interlocked.Increment(ref _generation);
-            await _audioOutput.StopAsync(cancellationToken);
-            DisposeActiveStream();
-            _sampleMap = null;
-            _activeContext = null;
-
-            var compileResult = _scoreInterpreter.Compile(
+            return await CompileAndStartLockedAsync(
+                opId,
+                PlayOperationName,
                 snapshot,
                 sectionId,
-                new ScoreInterpretationOptions(
-                    UseMinimalProfile: true,
-                    InitialPitchOverride: initialPitch,
-                    TempoBpmOverride: tempoBpm));
-            if (compileResult.IsFailure)
-            {
-                ResetToStoppedState(disposeStream: true);
-                _logger.LogDiagnostic(opId, PlayOperationName, compileResult.Error);
-                PublishOnUi(PlaybackPositionSnapshot.Stopped);
-                return Result.Fail<PlaybackStartOutcome>(compileResult.Error);
-            }
-
-            var timeline = compileResult.Value;
-            var mapResult = TimelineSampleMap.Create(
-                timeline,
-                AudioPcmFormat.DefaultSampleRateHz,
-                tempoBpmOverride: tempoBpm);
-            if (mapResult.IsFailure)
-            {
-                ResetToStoppedState(disposeStream: true);
-                _logger.LogDiagnostic(opId, PlayOperationName, mapResult.Error);
-                PublishOnUi(PlaybackPositionSnapshot.Stopped);
-                return Result.Fail<PlaybackStartOutcome>(mapResult.Error);
-            }
-
-            var sampleMap = mapResult.Value;
-            if (sampleMap.TotalFrames <= 0)
-            {
-                ResetToStoppedState(disposeStream: true);
-                PublishOnUi(PlaybackPositionSnapshot.Stopped);
-                _logger.CompleteOperation(opId, PlayOperationName);
-                return Result.Ok(new PlaybackStartOutcome(
-                    Started: false,
-                    Timeline: timeline,
-                    Diagnostics: timeline.Diagnostics,
-                    WasEmptyTimeline: true));
-            }
-
-            var streamResult = _synthesizer.CreatePcmStream(
-                timeline,
-                new SynthesisOptions(
-                    SampleRateHz: sampleMap.SampleRateHz,
-                    Channels: AudioPcmFormat.DefaultChannels,
-                    TempoBpmOverride: tempoBpm),
-                normalizedMix);
-            if (streamResult.IsFailure)
-            {
-                ResetToStoppedState(disposeStream: true);
-                _logger.LogDiagnostic(opId, PlayOperationName, streamResult.Error);
-                PublishOnUi(PlaybackPositionSnapshot.Stopped);
-                return Result.Fail<PlaybackStartOutcome>(streamResult.Error);
-            }
-
-            var stream = streamResult.Value;
-            var startFrame = pausedBeat is { } beat
-                ? Math.Clamp(sampleMap.BeatToFrame(beat), 0, Math.Max(0, sampleMap.TotalFrames - 1))
-                : 0;
-
-            if (startFrame > 0)
-            {
-                var bytesPerFrame = AudioPcmFormat.GetBytesPerFrame(stream.Channels);
-                stream.Seek(checked(startFrame * bytesPerFrame), SeekOrigin.Begin);
-            }
-
-            var outputStart = await _audioOutput.StartAsync(
-                stream,
-                stream.ToAudioDeviceConfig(),
+                resumeStartNodeId,
+                tempoBpm,
+                initialPitch,
+                normalizedMix,
+                pausedBeat,
                 cancellationToken);
-            if (outputStart.IsFailure)
-            {
-                stream.Dispose();
-                ResetToStoppedState(disposeStream: false);
-                _logger.LogDiagnostic(opId, PlayOperationName, outputStart.Error);
-                PublishOnUi(PlaybackPositionSnapshot.Stopped);
-                return Result.Fail<PlaybackStartOutcome>(outputStart.Error);
-            }
-
-            Volatile.Write(ref _activeStream, stream);
-            _sampleMap = sampleMap;
-            _activeContext = requestedContext;
-            _baseFrameOffset = startFrame;
-            _pausedFrame = startFrame;
-            _state = PlaybackState.Playing;
-            Interlocked.Increment(ref _generation);
-            StartPollTimer();
-
-            var startSnapshot = sampleMap.ResolveAtSample(startFrame, PlaybackState.Playing);
-            PublishOnUi(startSnapshot);
-            _logger.CompleteOperation(opId, PlayOperationName);
-            return Result.Ok(new PlaybackStartOutcome(
-                Started: true,
-                Timeline: timeline,
-                Diagnostics: timeline.Diagnostics,
-                WasEmptyTimeline: false));
         }
         catch (OperationCanceledException)
         {
@@ -297,6 +209,202 @@ public sealed class PlaybackCoordinator : IDisposable
         {
             _transportLock.Release();
         }
+    }
+
+    public async Task<Result<PlaybackStartOutcome, Diagnostic>> PlayFromAsync(
+        DocumentSnapshot snapshot,
+        MusicSectionId sectionId,
+        InlineId startNodeId,
+        double tempoBpm,
+        PitchDescriptor initialPitch,
+        VoiceMixSettings mixSettings,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentNullException.ThrowIfNull(initialPitch);
+        ArgumentNullException.ThrowIfNull(mixSettings);
+
+        var opId = _logger.BeginOperation(PlayFromOperationName);
+        if (IsDisposed())
+        {
+            var diag = Diagnostic.Error(DiagnosticCodes.AudioOutputDisposed, "Playback coordinator has been disposed.");
+            _logger.LogDiagnostic(opId, PlayFromOperationName, diag);
+            return Result.Fail<PlaybackStartOutcome>(diag);
+        }
+
+        if (!double.IsFinite(tempoBpm) || tempoBpm <= 0.0)
+        {
+            var diag = Diagnostic.Error(DiagnosticCodes.PlaybackInvalidOptions, "Tempo must be a finite positive number.");
+            _logger.LogDiagnostic(opId, PlayFromOperationName, diag);
+            return Result.Fail<PlaybackStartOutcome>(diag);
+        }
+
+        var normalizedMix = NormalizeMix(mixSettings);
+        _mixSettings = normalizedMix;
+
+        await _transportLock.WaitAsync(cancellationToken);
+        try
+        {
+            if (IsDisposed())
+            {
+                var diag = Diagnostic.Error(DiagnosticCodes.AudioOutputDisposed, "Playback coordinator has been disposed.");
+                _logger.LogDiagnostic(opId, PlayFromOperationName, diag);
+                return Result.Fail<PlaybackStartOutcome>(diag);
+            }
+
+            return await CompileAndStartLockedAsync(
+                opId,
+                PlayFromOperationName,
+                snapshot,
+                sectionId,
+                startNodeId,
+                tempoBpm,
+                initialPitch,
+                normalizedMix,
+                seekBeat: null,
+                cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            _logger.CompleteOperation(opId, PlayFromOperationName);
+            throw;
+        }
+        finally
+        {
+            _transportLock.Release();
+        }
+    }
+
+    private async Task<Result<PlaybackStartOutcome, Diagnostic>> CompileAndStartLockedAsync(
+        OperationId opId,
+        string operationName,
+        DocumentSnapshot snapshot,
+        MusicSectionId sectionId,
+        InlineId? startNodeId,
+        double tempoBpm,
+        PitchDescriptor initialPitch,
+        VoiceMixSettings normalizedMix,
+        double? seekBeat,
+        CancellationToken cancellationToken)
+    {
+        StopPollTimer();
+        Interlocked.Increment(ref _generation);
+        await _audioOutput.StopAsync(cancellationToken);
+        DisposeActiveStream();
+        _sampleMap = null;
+        _activeContext = null;
+
+        var compileResult = _scoreInterpreter.Compile(
+            snapshot,
+            sectionId,
+            new ScoreInterpretationOptions(
+                UseMinimalProfile: true,
+                InitialPitchOverride: initialPitch,
+                TempoBpmOverride: tempoBpm));
+        if (compileResult.IsFailure)
+        {
+            ResetToStoppedState(disposeStream: true);
+            _logger.LogDiagnostic(opId, operationName, compileResult.Error);
+            PublishOnUi(PlaybackPositionSnapshot.Stopped);
+            return Result.Fail<PlaybackStartOutcome>(compileResult.Error);
+        }
+
+        var timeline = compileResult.Value;
+        if (startNodeId is { } originNodeId)
+        {
+            var sliceResult = timeline.PlayFrom(originNodeId);
+            if (sliceResult.IsFailure)
+            {
+                ResetToStoppedState(disposeStream: true);
+                _logger.LogDiagnostic(opId, operationName, sliceResult.Error);
+                PublishOnUi(PlaybackPositionSnapshot.Stopped);
+                return Result.Fail<PlaybackStartOutcome>(sliceResult.Error);
+            }
+
+            timeline = sliceResult.Value;
+        }
+
+        var mapResult = TimelineSampleMap.Create(
+            timeline,
+            AudioPcmFormat.DefaultSampleRateHz,
+            tempoBpmOverride: tempoBpm);
+        if (mapResult.IsFailure)
+        {
+            ResetToStoppedState(disposeStream: true);
+            _logger.LogDiagnostic(opId, operationName, mapResult.Error);
+            PublishOnUi(PlaybackPositionSnapshot.Stopped);
+            return Result.Fail<PlaybackStartOutcome>(mapResult.Error);
+        }
+
+        var sampleMap = mapResult.Value;
+        if (sampleMap.TotalFrames <= 0)
+        {
+            ResetToStoppedState(disposeStream: true);
+            PublishOnUi(PlaybackPositionSnapshot.Stopped);
+            _logger.CompleteOperation(opId, operationName);
+            return Result.Ok(new PlaybackStartOutcome(
+                Started: false,
+                Timeline: timeline,
+                Diagnostics: timeline.Diagnostics,
+                WasEmptyTimeline: true));
+        }
+
+        var streamResult = _synthesizer.CreatePcmStream(
+            timeline,
+            new SynthesisOptions(
+                SampleRateHz: sampleMap.SampleRateHz,
+                Channels: AudioPcmFormat.DefaultChannels,
+                TempoBpmOverride: tempoBpm),
+            normalizedMix);
+        if (streamResult.IsFailure)
+        {
+            ResetToStoppedState(disposeStream: true);
+            _logger.LogDiagnostic(opId, operationName, streamResult.Error);
+            PublishOnUi(PlaybackPositionSnapshot.Stopped);
+            return Result.Fail<PlaybackStartOutcome>(streamResult.Error);
+        }
+
+        var stream = streamResult.Value;
+        var startFrame = seekBeat is { } beat
+            ? Math.Clamp(sampleMap.BeatToFrame(beat), 0, Math.Max(0, sampleMap.TotalFrames - 1))
+            : 0;
+
+        if (startFrame > 0)
+        {
+            var bytesPerFrame = AudioPcmFormat.GetBytesPerFrame(stream.Channels);
+            stream.Seek(checked(startFrame * bytesPerFrame), SeekOrigin.Begin);
+        }
+
+        var outputStart = await _audioOutput.StartAsync(
+            stream,
+            stream.ToAudioDeviceConfig(),
+            cancellationToken);
+        if (outputStart.IsFailure)
+        {
+            stream.Dispose();
+            ResetToStoppedState(disposeStream: false);
+            _logger.LogDiagnostic(opId, operationName, outputStart.Error);
+            PublishOnUi(PlaybackPositionSnapshot.Stopped);
+            return Result.Fail<PlaybackStartOutcome>(outputStart.Error);
+        }
+
+        Volatile.Write(ref _activeStream, stream);
+        _sampleMap = sampleMap;
+        _activeContext = new PlaybackContext(snapshot.Revision, sectionId, tempoBpm, initialPitch, startNodeId);
+        _baseFrameOffset = startFrame;
+        _pausedFrame = startFrame;
+        _state = PlaybackState.Playing;
+        Interlocked.Increment(ref _generation);
+        StartPollTimer();
+
+        var startSnapshot = sampleMap.ResolveAtSample(startFrame, PlaybackState.Playing);
+        PublishOnUi(startSnapshot);
+        _logger.CompleteOperation(opId, operationName);
+        return Result.Ok(new PlaybackStartOutcome(
+            Started: true,
+            Timeline: timeline,
+            Diagnostics: timeline.Diagnostics,
+            WasEmptyTimeline: false));
     }
 
     public async Task<Result<Unit, Diagnostic>> PauseAsync(CancellationToken cancellationToken = default)
@@ -622,5 +730,17 @@ public sealed class PlaybackCoordinator : IDisposable
         DocumentRevision Revision,
         MusicSectionId MusicSectionId,
         double TempoBpm,
-        PitchDescriptor InitialPitch);
+        PitchDescriptor InitialPitch,
+        InlineId? StartNodeId = null)
+    {
+        public bool MatchesTransport(
+            DocumentRevision revision,
+            MusicSectionId sectionId,
+            double tempoBpm,
+            PitchDescriptor initialPitch)
+            => Revision == revision
+                && MusicSectionId == sectionId
+                && TempoBpm.Equals(tempoBpm)
+                && Equals(InitialPitch, initialPitch);
+    }
 }

@@ -1027,6 +1027,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public partial bool CanPlayOrResumePlayback { get; private set; }
 
     [ObservableProperty]
+    public partial bool CanPlayFromSelectedNeume { get; private set; }
+
+    [ObservableProperty]
     public partial bool CanPausePlayback { get; private set; }
 
     [ObservableProperty]
@@ -1105,6 +1108,47 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             PlaybackTempoBpm,
             initialPitch,
             mix);
+        HandlePlaybackStartResult(result);
+    }
+
+    [RelayCommand]
+    public async Task PlayFromSelectedNeumeAsync()
+    {
+        if (_playbackCoordinator is null)
+        {
+            SetInfoFeedback(UiStrings.PlaybackUnavailableMessage);
+            return;
+        }
+
+        if (ActiveSession is null)
+        {
+            return;
+        }
+
+        var targetCluster = ActiveSession.PlaybackStartCluster;
+        if (targetCluster is null)
+        {
+            SetInfoFeedback(UiStrings.PlaybackNoSelectedNeumeMessage);
+            return;
+        }
+
+        var snapshot = ActiveSession.CurrentSnapshot;
+        var initialPitch = SelectedPlaybackInitialPitch?.Pitch ?? PitchDescriptor.Pa;
+        var mix = new VoiceMixSettings(PlaybackMelodyVolume, PlaybackIsonVolume, MasterGain: 1.0);
+        LastPlaybackError = null;
+
+        var result = await _playbackCoordinator.PlayFromAsync(
+            snapshot,
+            targetCluster.MusicSectionId,
+            targetCluster.Id,
+            PlaybackTempoBpm,
+            initialPitch,
+            mix);
+        HandlePlaybackStartResult(result);
+    }
+
+    private void HandlePlaybackStartResult(Result<PlaybackStartOutcome, Diagnostic> result)
+    {
         if (result.IsFailure)
         {
             LastPlaybackError = result.Error;
@@ -1184,6 +1228,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     {
         var hasSession = HasOpenDocument && _playbackCoordinator is not null;
         CanPlayOrResumePlayback = hasSession && PlaybackState != PlaybackState.Playing;
+        CanPlayFromSelectedNeume = hasSession && ActiveSession?.PlaybackStartCluster is not null;
         CanPausePlayback = hasSession && PlaybackState == PlaybackState.Playing;
         CanStopPlayback = hasSession && PlaybackState != PlaybackState.Stopped;
     }
@@ -3176,6 +3221,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         IsDraggingVisualAdjustment = ActiveSession.IsDraggingVisualAdjustment;
 
         RefreshActiveCluster();
+        UpdatePlaybackActionFlags();
         RefreshLyricsState();
         RefreshFreeTextState();
         RefreshBookStylesAndOutline();

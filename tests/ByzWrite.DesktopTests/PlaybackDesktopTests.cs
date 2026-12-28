@@ -300,6 +300,194 @@ public sealed class PlaybackDesktopTests
         }
     }
 
+    [AvaloniaFact]
+    public async Task PlayFromSelectedNeume_matches_full_playback_with_prior_ison_and_multi_event_cluster()
+    {
+        var fakeOutput = new ControlledFakeAudioOutput();
+        var uiDispatcher = new DeferredUiThreadDispatcher();
+
+        using var provider = CompositionRoot.BuildServiceProvider(services =>
+        {
+            StubServiceOverrides.ApplyAll(services);
+            services.AddSingleton<IAudioOutput>(fakeOutput);
+            services.AddSingleton<IUiThreadDispatcher>(uiDispatcher);
+        });
+
+        var window = provider.GetRequiredService<MainWindow>();
+        var vm = Assert.IsType<MainViewModel>(window.DataContext);
+        var surface = window.FindControl<EditorSurfaceControl>("EditorSurface");
+        var menuItem = window.FindControl<MenuItem>("MenuPlaybackPlayFromNeumeItem");
+        var ribbonButton = window.FindControl<Button>("PlaybackPlayFromNeumeButton");
+        Assert.NotNull(surface);
+        Assert.NotNull(menuItem);
+        Assert.NotNull(ribbonButton);
+        Assert.Same(vm.PlayFromSelectedNeumeCommand, menuItem.Command);
+        Assert.Same(vm.PlayFromSelectedNeumeCommand, ribbonButton.Command);
+
+        window.Show();
+        try
+        {
+            vm.NewDocumentCommand.Execute(null);
+            var session = vm.ActiveSession!;
+            Assert.False(vm.CanPlayFromSelectedNeume);
+
+            var c1 = InsertCluster(session, "neume.ison");
+            // Set explicit ison Ni on cluster 1 (many neumes earlier).
+            var blockId = session.Caret.BlockId;
+            var setIsonResult = session.SetIsonOnActiveCluster(PitchDescriptor.Ni);
+            Assert.True(setIsonResult.IsSuccess);
+
+            InsertCluster(session, "neume.oligon");
+            InsertCluster(session, "neume.oligon");
+            InsertCluster(session, "neume.oligon");
+            InsertCluster(session, "neume.apostrophos");
+            InsertCluster(session, "neume.oligon");
+            InsertCluster(session, "neume.petaste");
+            var c8 = InsertCluster(session, "neume.hyporrhoe"); // Multi-event cluster (2 consecutive notes)
+            var gResult = session.AddComponentToActiveCluster(new SignId("time.gorgon"));
+            Assert.True(gResult.IsSuccess);
+            var c9 = InsertCluster(session, "neume.oligon");
+            var c10 = InsertCluster(session, "neume.ison");
+
+            if (vm.ActivePagedLayoutCoordinator is not null)
+            {
+                await vm.ActivePagedLayoutCoordinator.WaitForIdleAsync();
+            }
+
+            // At 60 BPM, 1 beat = 48,000 frames; c1..c7 = 7 beats, c8 = 0.5 + 0.5 beats, c9 = 1 beat, c10 = 1 beat.
+            vm.PlaybackTempoBpm = 60;
+            vm.SelectedPlaybackInitialPitch = vm.PlaybackInitialPitchChoices.Single(p => p.Label == "Pa");
+
+            // Full playback reference frequencies at c8 (first and second sub-events) and c9.
+            await vm.PlayChantAsync();
+            var coordinator = vm.ActivePlaybackCoordinator!;
+            fakeOutput.PumpFrames(7 * 48000);
+            coordinator.RequestClockSync();
+            uiDispatcher.Flush();
+            var fullC8FirstPos = coordinator.CurrentPosition;
+            Assert.Equal(c8, fullC8FirstPos.ActiveSourceNodeId);
+
+            fakeOutput.PumpFrames(24000);
+            coordinator.RequestClockSync();
+            uiDispatcher.Flush();
+            var fullC8SecondPos = coordinator.CurrentPosition;
+            Assert.Equal(c8, fullC8SecondPos.ActiveSourceNodeId);
+
+            fakeOutput.PumpFrames(24000);
+            coordinator.RequestClockSync();
+            uiDispatcher.Flush();
+            var fullC9Pos = coordinator.CurrentPosition;
+            Assert.Equal(c9, fullC9Pos.ActiveSourceNodeId);
+            await vm.StopChantAsync();
+
+            // Backward range selection c10..c8 still anchors deterministically at c8.
+            session.SetSelection(new DocumentSelection(
+                CaretPosition.AfterInline(blockId, c10),
+                CaretPosition.BeforeInline(blockId, c8)));
+            Assert.True(vm.CanPlayFromSelectedNeume);
+            Assert.Equal(c8, session.PlaybackStartCluster?.Id);
+
+            // Mute melody so non-silent PCM proves sustained ison recovered immediately.
+            vm.PlaybackMelodyVolume = 0.0;
+            vm.PlaybackIsonVolume = 0.8;
+            fakeOutput.ClearCaptured();
+
+            await vm.PlayFromSelectedNeumeAsync();
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+            Assert.Equal(c8, vm.PlaybackHighlightNodeId);
+            Assert.Equal(c8, surface.PlaybackHighlightNodeId);
+            Assert.Equal(fullC8FirstPos.ActiveMelodyFrequencyHz!.Value, coordinator.CurrentPosition.ActiveMelodyFrequencyHz!.Value, 6);
+            Assert.Equal(fullC8FirstPos.ActiveIsonFrequencyHz!.Value, coordinator.CurrentPosition.ActiveIsonFrequencyHz!.Value, 6);
+
+            // Pump 12,000 frames: non-silent sustained ison audio immediately from frame 0.
+            fakeOutput.PumpFrames(12000);
+            Assert.Contains(fakeOutput.CapturedSamples, static s => Math.Abs(s) > 1e-4f);
+
+            // Advance into c8's second sub-event.
+            fakeOutput.PumpFrames(12000); // Total 24,000 frames
+            coordinator.RequestClockSync();
+            uiDispatcher.Flush();
+            Assert.Equal(c8, vm.PlaybackHighlightNodeId);
+            Assert.Equal(fullC8SecondPos.ActiveMelodyFrequencyHz!.Value, coordinator.CurrentPosition.ActiveMelodyFrequencyHz!.Value, 6);
+            Assert.Equal(fullC8SecondPos.ActiveIsonFrequencyHz!.Value, coordinator.CurrentPosition.ActiveIsonFrequencyHz!.Value, 6);
+
+            // Advance into c9.
+            fakeOutput.PumpFrames(24000); // Total 48,000 frames
+            coordinator.RequestClockSync();
+            uiDispatcher.Flush();
+            Assert.Equal(c9, vm.PlaybackHighlightNodeId);
+            Assert.Equal(fullC9Pos.ActiveMelodyFrequencyHz!.Value, coordinator.CurrentPosition.ActiveMelodyFrequencyHz!.Value, 6);
+
+            // Pause mid-PlayFrom and resume via PlayChantAsync: must stay inside sliced stream on c9.
+            await vm.PauseChantAsync();
+            Assert.Equal(PlaybackState.Paused, vm.PlaybackState);
+            Assert.Equal(48000, vm.PlaybackSamplePosition);
+            Assert.Equal(c9, vm.PlaybackHighlightNodeId);
+
+            await vm.PlayChantAsync();
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+            Assert.Equal(48000, vm.PlaybackSamplePosition);
+            Assert.Equal(c9, vm.PlaybackHighlightNodeId);
+
+            await vm.StopChantAsync();
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task PlayFromSelectedNeume_on_unsupported_cluster_reports_diagnostic_and_stays_stopped()
+    {
+        var fakeOutput = new ControlledFakeAudioOutput();
+        var uiDispatcher = new DeferredUiThreadDispatcher();
+
+        using var provider = CompositionRoot.BuildServiceProvider(services =>
+        {
+            StubServiceOverrides.ApplyAll(services);
+            services.AddSingleton<IScoreInterpreter>(new EmptyTimelineScoreInterpreter());
+            services.AddSingleton<IAudioOutput>(fakeOutput);
+            services.AddSingleton<IUiThreadDispatcher>(uiDispatcher);
+        });
+
+        var window = provider.GetRequiredService<MainWindow>();
+        var vm = Assert.IsType<MainViewModel>(window.DataContext);
+        window.Show();
+
+        try
+        {
+            vm.NewDocumentCommand.Execute(null);
+            var session = vm.ActiveSession!;
+            var c1 = InsertCluster(session, "neume.oligon");
+            Assert.True(vm.CanPlayFromSelectedNeume);
+            Assert.Equal(c1, session.PlaybackStartCluster?.Id);
+
+            await vm.PlayFromSelectedNeumeAsync();
+            Assert.Equal(PlaybackState.Stopped, vm.PlaybackState);
+            Assert.NotNull(vm.LastPlaybackError);
+            Assert.Equal(DiagnosticCodes.PlaybackSourceNodeNotFound, vm.LastPlaybackError!.Code);
+            Assert.Contains(DiagnosticCodes.PlaybackSourceNodeNotFound, vm.FeedbackMessage, StringComparison.Ordinal);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private sealed class EmptyTimelineScoreInterpreter : IScoreInterpreter
+    {
+        public Result<PerformanceTimeline, Diagnostic> Compile(
+            DocumentSnapshot snapshot,
+            MusicSectionId sectionId,
+            ScoreInterpretationOptions? options = null)
+            => Result.Ok(new PerformanceTimeline(
+                snapshot.Revision,
+                sectionId,
+                [],
+                [Diagnostic.Warning(DiagnosticCodes.PlaybackUnsupportedSign, "Simulated unsupported sign.", sectionId.Value)]));
+    }
+
     private static InlineId InsertCluster(ByzWrite.Application.Editing.EditorSession session, string signId)
     {
         var result = session.InsertNeumeCluster(new SignId(signId));

@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using ByzWrite.Core.Documents;
 using ByzWrite.Core.Results;
+using ByzWrite.Core.Validation;
 
 namespace ByzWrite.Playback.Contracts;
 
@@ -224,6 +225,171 @@ public sealed record PerformanceTimeline
         }
     }
 
+    /// <summary>
+    /// Slices this compiled section timeline to begin at the earliest event belonging to
+    /// <paramref name="sourceNodeId"/>, trimming prior events and recovering any sustained
+    /// ison already active at that beat.
+    /// </summary>
+    public Result<PerformanceTimeline, Diagnostic> PlayFrom(InlineId sourceNodeId)
+    {
+        if (Events.IsEmpty)
+        {
+            return Result.Fail<PerformanceTimeline>(
+                DiagnosticCodes.PlaybackSourceNodeNotFound,
+                $"No playable events were found for source node '{sourceNodeId.Value}'.",
+                sourceNodeId.Value);
+        }
+
+        var found = false;
+        var startBeat = RationalBeat.Zero;
+        var fallbackTempo = 0.0;
+
+        for (var i = 0; i < Events.Length; i++)
+        {
+            var ev = Events[i];
+            if (ev.SourceNodeId != sourceNodeId)
+            {
+                continue;
+            }
+
+            if (!found || ev.StartBeat < startBeat)
+            {
+                startBeat = ev.StartBeat;
+                fallbackTempo = ev.TempoBpm;
+                found = true;
+            }
+        }
+
+        if (!found)
+        {
+            return Result.Fail<PerformanceTimeline>(
+                DiagnosticCodes.PlaybackSourceNodeNotFound,
+                $"No playable events were found for source node '{sourceNodeId.Value}'.",
+                sourceNodeId.Value);
+        }
+
+        // Order events deterministically before locating effective tempo and active sustained ison.
+        var ordered = new List<IndexedTimelineEvent>(Events.Length);
+        for (var i = 0; i < Events.Length; i++)
+        {
+            ordered.Add(new IndexedTimelineEvent(Events[i], i));
+        }
+
+        ordered.Sort(static (left, right) =>
+        {
+            var beatCmp = left.Event.StartBeat.CompareTo(right.Event.StartBeat);
+            if (beatCmp != 0)
+            {
+                return beatCmp;
+            }
+
+            var indexCmp = left.Event.EventIndex.CompareTo(right.Event.EventIndex);
+            if (indexCmp != 0)
+            {
+                return indexCmp;
+            }
+
+            return left.OriginalIndex.CompareTo(right.OriginalIndex);
+        });
+
+        var effectiveTempoAtStart = fallbackTempo;
+        var hasTempoAtOrBeforeStart = false;
+        var hasIsonAtStartBeat = false;
+        IndexedTimelineEvent? carriedIson = null;
+
+        for (var i = 0; i < ordered.Count; i++)
+        {
+            var entry = ordered[i];
+            var ev = entry.Event;
+
+            if (ev.StartBeat <= startBeat)
+            {
+                effectiveTempoAtStart = ev.TempoBpm;
+                hasTempoAtOrBeforeStart = true;
+            }
+
+            if (ev.Voice == PerformanceVoice.Ison)
+            {
+                if (ev.StartBeat == startBeat)
+                {
+                    hasIsonAtStartBeat = true;
+                }
+                else if (ev.StartBeat < startBeat && ev.EndBeat > startBeat)
+                {
+                    carriedIson = entry;
+                }
+            }
+        }
+
+        if (!hasTempoAtOrBeforeStart)
+        {
+            effectiveTempoAtStart = fallbackTempo;
+        }
+
+        var kept = new List<IndexedTimelineEvent>(ordered.Count);
+
+        if (!hasIsonAtStartBeat && carriedIson is { } activeIson)
+        {
+            var trimmedIson = activeIson.Event with
+            {
+                StartBeat = RationalBeat.Zero,
+                DurationBeats = activeIson.Event.EndBeat - startBeat,
+                TempoBpm = effectiveTempoAtStart,
+            };
+            kept.Add(new IndexedTimelineEvent(trimmedIson, activeIson.OriginalIndex));
+        }
+
+        for (var i = 0; i < ordered.Count; i++)
+        {
+            var entry = ordered[i];
+            if (entry.Event.StartBeat < startBeat)
+            {
+                continue;
+            }
+
+            var shifted = entry.Event with
+            {
+                StartBeat = entry.Event.StartBeat - startBeat,
+            };
+            kept.Add(new IndexedTimelineEvent(shifted, entry.OriginalIndex));
+        }
+
+        kept.Sort(static (left, right) =>
+        {
+            var beatCmp = left.Event.StartBeat.CompareTo(right.Event.StartBeat);
+            if (beatCmp != 0)
+            {
+                return beatCmp;
+            }
+
+            var voiceCmp = left.Event.Voice.CompareTo(right.Event.Voice);
+            if (voiceCmp != 0)
+            {
+                return voiceCmp;
+            }
+
+            var indexCmp = left.Event.EventIndex.CompareTo(right.Event.EventIndex);
+            if (indexCmp != 0)
+            {
+                return indexCmp;
+            }
+
+            return left.OriginalIndex.CompareTo(right.OriginalIndex);
+        });
+
+        var reindexed = ImmutableArray.CreateBuilder<PerformanceEvent>(kept.Count);
+        for (var i = 0; i < kept.Count; i++)
+        {
+            reindexed.Add(kept[i].Event with { EventIndex = i });
+        }
+
+        return Result.Ok(new PerformanceTimeline(
+            Revision,
+            MusicSectionId,
+            reindexed.MoveToImmutable(),
+            Diagnostics));
+    }
+
     public bool Equals(PerformanceTimeline? other)
     {
         if (other is null)
@@ -286,4 +452,6 @@ public sealed record PerformanceTimeline
             hash.Add(item is null ? 0 : comparer.GetHashCode(item));
         }
     }
+
+    private readonly record struct IndexedTimelineEvent(PerformanceEvent Event, int OriginalIndex);
 }

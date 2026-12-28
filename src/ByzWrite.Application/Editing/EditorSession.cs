@@ -87,6 +87,8 @@ public sealed class EditorSession : IDisposable
 
     public NeumeCluster? ActiveCluster => TryResolveActiveCluster(out _, out var cluster) ? cluster : null;
 
+    public NeumeCluster? PlaybackStartCluster => TryResolvePlaybackStartCluster(out _, out var cluster) ? cluster : null;
+
     public ActiveIsonStatus ActiveIsonStatus => IsonKeyMap.ResolveActiveIsonStatus(CurrentSnapshot.Document, ActiveCluster);
 
     public TextStyle ActiveTextStyle
@@ -2679,6 +2681,131 @@ public sealed class EditorSession : IDisposable
             description,
             [new InsertInlinesAtCaretOperation(Caret, [node], remapMusicalSectionToContext: true)],
             Selection));
+    }
+
+    /// <summary>
+    /// Resolves the deterministic starting <see cref="NeumeCluster"/> for Play-from-Neume playback:
+    /// the first cluster inside a non-collapsed selection, or the active/targeted/immediately-following
+    /// cluster for a collapsed caret.
+    /// </summary>
+    public bool TryResolvePlaybackStartCluster(out BlockId blockId, out NeumeCluster cluster)
+    {
+        var doc = CurrentSnapshot.Document;
+
+        if (!Selection.IsCollapsed)
+        {
+            var extracted = ClipboardPlanner.ExtractFragment(doc, Selection);
+            if (extracted.IsSuccess && extracted.Value.SemanticFragment is { } fragment)
+            {
+                foreach (var block in fragment.Blocks)
+                {
+                    if (block is not FlowParagraph fragmentPara)
+                    {
+                        continue;
+                    }
+
+                    foreach (var inline in fragmentPara.Inlines)
+                    {
+                        if (inline is NeumeCluster selectedCluster)
+                        {
+                            blockId = fragmentPara.Id;
+                            cluster = selectedCluster;
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            blockId = default;
+            cluster = null!;
+            return false;
+        }
+
+        if (SelectedVisualTarget is { } visualTarget &&
+            ValidateVisualTarget(doc, visualTarget, out var visualCluster, out _))
+        {
+            blockId = visualTarget.BlockId;
+            cluster = visualCluster;
+            return true;
+        }
+
+        if (TryResolveActiveCluster(out blockId, out cluster))
+        {
+            return true;
+        }
+
+        var normalized = CaretNavigator.Normalize(doc, Caret);
+        FlowParagraph? paragraph = null;
+        foreach (var block in doc.Blocks)
+        {
+            if (block.Id == normalized.BlockId && block is FlowParagraph fp)
+            {
+                paragraph = fp;
+                break;
+            }
+        }
+
+        if (paragraph is null)
+        {
+            blockId = default;
+            cluster = null!;
+            return false;
+        }
+
+        if (normalized.InlineId is null)
+        {
+            if (normalized.Boundary == InlineBoundary.Before &&
+                paragraph.Inlines.Length > 0 &&
+                paragraph.Inlines[0] is NeumeCluster firstCluster)
+            {
+                blockId = paragraph.Id;
+                cluster = firstCluster;
+                return true;
+            }
+
+            blockId = default;
+            cluster = null!;
+            return false;
+        }
+
+        var idx = -1;
+        for (var i = 0; i < paragraph.Inlines.Length; i++)
+        {
+            if (paragraph.Inlines[i].Id == normalized.InlineId.Value)
+            {
+                idx = i;
+                break;
+            }
+        }
+
+        if (idx >= 0)
+        {
+            if (normalized.Boundary == InlineBoundary.Before &&
+                paragraph.Inlines[idx] is NeumeCluster directBefore)
+            {
+                blockId = paragraph.Id;
+                cluster = directBefore;
+                return true;
+            }
+
+            var isAtInlineEnd = normalized.Boundary == InlineBoundary.After ||
+                (normalized.Boundary == InlineBoundary.TextOffset &&
+                 paragraph.Inlines[idx] is TextRun run &&
+                 normalized.GraphemeOffset >= GraphemeHelper.GetGraphemeLength(run.Text));
+
+            if (isAtInlineEnd &&
+                idx + 1 < paragraph.Inlines.Length &&
+                paragraph.Inlines[idx + 1] is NeumeCluster nextCluster)
+            {
+                blockId = paragraph.Id;
+                cluster = nextCluster;
+                return true;
+            }
+        }
+
+        blockId = default;
+        cluster = null!;
+        return false;
     }
 
     private bool TryResolveActiveCluster(out BlockId blockId, out NeumeCluster cluster)
