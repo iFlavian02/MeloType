@@ -162,6 +162,91 @@ public sealed class EditorSurfaceControlTests
         }
     }
 
+    [AvaloniaFact]
+    public void EditorSurfaceControl_neume_mode_hides_caret_bar_and_selects_clicked_neume_from_either_half()
+    {
+        using var provider = CompositionRoot.BuildServiceProvider();
+        var engine = provider.GetRequiredService<SingleLineLayoutEngine>();
+        var painter = provider.GetRequiredService<ILinePreviewPainter>();
+        var catalog = LoadCatalog();
+
+        var doc = BookDocument.CreateEmpty();
+        var para = (FlowParagraph)doc.Blocks[0];
+        var sec = doc.MusicSections[0].Id;
+        var nc1 = new NeumeCluster(new InlineId("inl_nc1"), sec, new SignId("neume.oligon"));
+        var nc2 = new NeumeCluster(new InlineId("inl_nc2"), sec, new SignId("neume.ison"));
+        doc = doc with { Blocks = [para with { Inlines = [nc1, nc2] }] };
+
+        using var session = new EditorSession(doc, catalog);
+        var controller = new EditorInputController(session);
+        var layout = engine.LayoutParagraph((FlowParagraph)session.CurrentSnapshot.Document.Blocks[0], doc.Styles).Value;
+
+        var control = new EditorSurfaceControl
+        {
+            InputController = controller,
+            Painter = painter,
+            LayoutResult = layout,
+            PaddingPt = 8.0,
+        };
+
+        var window = new Window
+        {
+            Width = 800,
+            Height = 300,
+            Content = control,
+        };
+
+        window.Show();
+        try
+        {
+            // No typing-like caret bar in Neume, Ison, or Lyrics modes; shown only in FreeText mode.
+            Assert.Equal(EditorMode.Neume, session.Mode);
+            Assert.False(control.IsCaretBarVisible);
+
+            session.SwitchMode(EditorMode.Ison);
+            Assert.False(control.IsCaretBarVisible);
+
+            session.SwitchMode(EditorMode.FreeText);
+            Assert.True(control.IsCaretBarVisible);
+
+            session.SwitchMode(EditorMode.Neume);
+            Assert.False(control.IsCaretBarVisible);
+
+            var originOffset = new PointPt(
+                control.PaddingPt - layout.Line.BoundsPt.Left,
+                control.PaddingPt - layout.Line.BoundsPt.Top);
+
+            var frag1 = layout.Fragments[0];
+            var frag2 = layout.Fragments[1];
+
+            // Clicking the left half of neume 2 selects neume 2 (not neume 1).
+            var leftHalfNc2Pt = new PointPt(
+                frag2.CoreBoundsPt.Left + (frag2.CoreBoundsPt.Width * 0.2),
+                frag2.CoreBoundsPt.Top + (frag2.CoreBoundsPt.Height * 0.5));
+            var leftHalfNc2Dip = ViewportCoordinateTransform.PointPtToDip(leftHalfNc2Pt, control.ZoomFactor, originOffset);
+            window.MouseDown(new Point(leftHalfNc2Dip.X, leftHalfNc2Dip.Y), MouseButton.Left);
+            window.MouseUp(new Point(leftHalfNc2Dip.X, leftHalfNc2Dip.Y), MouseButton.Left);
+
+            Assert.Equal(nc2.Id, session.ActiveCluster?.Id);
+            Assert.Equal(CaretPosition.AfterInline(para.Id, nc2.Id), session.Caret);
+
+            // Clicking the left half of neume 1 selects neume 1 (instead of clearing ActiveCluster).
+            var leftHalfNc1Pt = new PointPt(
+                frag1.CoreBoundsPt.Left + (frag1.CoreBoundsPt.Width * 0.2),
+                frag1.CoreBoundsPt.Top + (frag1.CoreBoundsPt.Height * 0.5));
+            var leftHalfNc1Dip = ViewportCoordinateTransform.PointPtToDip(leftHalfNc1Pt, control.ZoomFactor, originOffset);
+            window.MouseDown(new Point(leftHalfNc1Dip.X, leftHalfNc1Dip.Y), MouseButton.Left);
+            window.MouseUp(new Point(leftHalfNc1Dip.X, leftHalfNc1Dip.Y), MouseButton.Left);
+
+            Assert.Equal(nc1.Id, session.ActiveCluster?.Id);
+            Assert.Equal(CaretPosition.AfterInline(para.Id, nc1.Id), session.Caret);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private static NotationCatalog LoadCatalog()
     {
         var json = File.ReadAllText(CatalogPath);

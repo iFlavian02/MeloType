@@ -387,6 +387,9 @@ public sealed class EditorSurfaceControl : Control
 
     public Rect CaretRectDip => ComputeCaretRectDip();
 
+    public bool IsCaretBarVisible
+        => _inputController is not null && ShouldDrawCaretBar(_inputController.Session);
+
     public bool IsLyricsFieldVisible => ComputeLyricsFieldRectDip().HasValue;
 
     public Rect? LyricsFieldRectDip => ComputeLyricsFieldRectDip();
@@ -685,7 +688,8 @@ public sealed class EditorSurfaceControl : Control
                 var hit = exactHit ?? HitTestSurfaceDip(dip, snapToNearest: true);
                 if (hit is not null)
                 {
-                    var targetCaret = session.Mode == EditorMode.Lyrics &&
+                    var targetCaret = !hasShift &&
+                        session.Mode is EditorMode.Lyrics or EditorMode.Neume or EditorMode.Ison &&
                         hit.Kind is HitTestKind.NeumeCluster or HitTestKind.Lyrics or HitTestKind.NeumeComponent or HitTestKind.Ison
                         ? CaretPosition.AfterInline(hit.BlockId, hit.InlineId)
                         : hit.CaretPosition;
@@ -921,9 +925,7 @@ public sealed class EditorSurfaceControl : Control
             DrawSelectionHighlight(context, _layoutResult, _inputController.Session);
         }
 
-        var highlightedClusterId = _inputController.Session.Mode == EditorMode.Lyrics
-            ? _inputController.Session.LyricsState.ClusterId
-            : _inputController.Session.ActiveCluster?.Id;
+        var highlightedClusterId = ResolveHighlightedClusterId(_inputController.Session);
 
         if (_layoutResult is not null && highlightedClusterId is { } activeClusterId)
         {
@@ -1022,8 +1024,11 @@ public sealed class EditorSurfaceControl : Control
         }
 
         var caretRect = CaretRectDip;
-        var caretBrush = GetCaretBrush(_inputController.Session.Mode);
-        context.FillRectangle(caretBrush, caretRect);
+        if (ShouldDrawCaretBar(_inputController.Session))
+        {
+            var caretBrush = GetCaretBrush(_inputController.Session.Mode);
+            context.FillRectangle(caretBrush, caretRect);
+        }
 
         if (_inputController.Session.IsComposing)
         {
@@ -1433,9 +1438,7 @@ public sealed class EditorSurfaceControl : Control
             DrawPagedSelectionHighlight(context, layout, session, surfaceWidthDip);
         }
 
-        var highlightedClusterId = session.Mode == EditorMode.Lyrics
-            ? session.LyricsState.ClusterId
-            : session.ActiveCluster?.Id;
+        var highlightedClusterId = ResolveHighlightedClusterId(session);
 
         if (highlightedClusterId is { } activeClusterId &&
             PagedCaretNavigator.FindClusterFragment(layout, activeClusterId) is { } activeMatch &&
@@ -1484,7 +1487,10 @@ public sealed class EditorSurfaceControl : Control
         }
 
         var caretRect = CaretRectDip;
-        context.FillRectangle(GetCaretBrush(session.Mode), caretRect);
+        if (ShouldDrawCaretBar(session))
+        {
+            context.FillRectangle(GetCaretBrush(session.Mode), caretRect);
+        }
 
         if (session.IsComposing)
         {
@@ -1915,6 +1921,13 @@ public sealed class EditorSurfaceControl : Control
             return false;
         }
 
+        if (!hasShift &&
+            session.Mode is EditorMode.Neume or EditorMode.Ison &&
+            mapped.Key is EditorKey.Up or EditorKey.Down or EditorKey.PageUp or EditorKey.PageDown)
+        {
+            target = SnapNeumeClusterCaretToActive(session.CurrentSnapshot.Document, target);
+        }
+
         if (hasShift)
         {
             session.SetSelection(new DocumentSelection(session.Selection.Anchor, target));
@@ -2062,6 +2075,45 @@ public sealed class EditorSurfaceControl : Control
         }
 
         return 24.0;
+    }
+
+    private static bool ShouldDrawCaretBar(EditorSession session)
+        => session.Mode == EditorMode.FreeText;
+
+    private static InlineId? ResolveHighlightedClusterId(EditorSession session)
+        => session.Mode switch
+        {
+            EditorMode.Lyrics => session.LyricsState.ClusterId,
+            EditorMode.Neume or EditorMode.Ison => session.ActiveCluster?.Id,
+            _ => null,
+        };
+
+    private static CaretPosition SnapNeumeClusterCaretToActive(BookDocument document, CaretPosition caret)
+    {
+        if (caret.Boundary != InlineBoundary.Before || caret.InlineId is not { } inlineId)
+        {
+            return caret;
+        }
+
+        foreach (var block in document.Blocks)
+        {
+            if (block.Id != caret.BlockId || block is not FlowParagraph paragraph)
+            {
+                continue;
+            }
+
+            foreach (var inline in paragraph.Inlines)
+            {
+                if (inline.Id == inlineId && inline is NeumeCluster)
+                {
+                    return CaretPosition.AfterInline(caret.BlockId, inlineId);
+                }
+            }
+
+            break;
+        }
+
+        return caret;
     }
 
     private static IBrush GetCaretBrush(EditorMode mode)
