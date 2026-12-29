@@ -193,6 +193,8 @@ public sealed class ArchitectureTests
             typeof(ScaleDefinition),
             typeof(ScaleProfileRegistry),
             typeof(MusicalInterpretationState),
+            typeof(FthoraRule),
+            typeof(AccidentalRule),
             typeof(AudioDeviceConfig),
             typeof(VoiceMixSettings),
             typeof(SynthesisOptions),

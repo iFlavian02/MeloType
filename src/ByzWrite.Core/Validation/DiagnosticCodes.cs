@@ -130,6 +130,7 @@ public static class DiagnosticCodes
     public const string PlaybackUnsupportedSign = "PLAYBACK_UNSUPPORTED_SIGN";
     public const string PlaybackUnsupportedProfile = "PLAYBACK_UNSUPPORTED_PROFILE";
     public const string PlaybackSimplifiedScaleFallback = "PLAYBACK_SIMPLIFIED_SCALE_FALLBACK";
+    public const string PlaybackMartyriaMismatch = "PLAYBACK_MARTYRIA_MISMATCH";
     public const string PlaybackInvalidPitch = "PLAYBACK_INVALID_PITCH";
     public const string PlaybackInvalidOptions = "PLAYBACK_INVALID_OPTIONS";
     public const string PlaybackInvalidDuration = "PLAYBACK_INVALID_DURATION";

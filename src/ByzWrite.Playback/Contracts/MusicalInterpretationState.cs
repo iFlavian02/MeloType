@@ -96,6 +96,55 @@ public sealed record MusicalInterpretationState
         return this with { ActiveScale = activeScale };
     }
 
+    public MusicalInterpretationState WithBaseAndActiveScale(ScaleDefinition scale)
+    {
+        ArgumentNullException.ThrowIfNull(scale);
+        return this with
+        {
+            BaseScale = scale,
+            ActiveScale = scale,
+        };
+    }
+
+    /// <summary>
+    /// Applies a same-degree or cross-degree (parallagi) fthora modulation at a continuous
+    /// sounding frequency (Hz). Preserves <see cref="ActiveIsonFrequencyHz"/> and all other
+    /// ison span state unchanged per <see cref="IsonScaleChangeBehavior.HoldPhysicalFrequency"/>.
+    /// </summary>
+    public MusicalInterpretationState WithFthoraModulation(
+        ScaleDefinition targetScale,
+        int targetStepInOctave,
+        double continuousFrequencyHz)
+    {
+        ArgumentNullException.ThrowIfNull(targetScale);
+
+        if (targetStepInOctave < 0 || targetStepInOctave >= ScaleDefinition.StepsPerOctave)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(targetStepInOctave),
+                targetStepInOctave,
+                $"Target step index must be between 0 and {ScaleDefinition.StepsPerOctave - 1}.");
+        }
+
+        if (!double.IsFinite(continuousFrequencyHz) || continuousFrequencyHz <= 0.0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(continuousFrequencyHz),
+                "Continuous frequency Hz must be a finite positive number.");
+        }
+
+        var (currentOctave, _) = ScaleDefinition.FloorDivRem(CurrentAbsoluteStep, ScaleDefinition.StepsPerOctave);
+        var newAbsoluteStep = checked((currentOctave * ScaleDefinition.StepsPerOctave) + targetStepInOctave);
+        var newEffectiveReferenceA4Hz = targetScale.ComputeReanchoredReferenceA4Hz(newAbsoluteStep, continuousFrequencyHz);
+
+        return this with
+        {
+            ActiveScale = targetScale,
+            CurrentAbsoluteStep = newAbsoluteStep,
+            EffectiveReferenceA4Hz = newEffectiveReferenceA4Hz,
+        };
+    }
+
     public MusicalInterpretationState WithCursorBeat(RationalBeat cursorBeat)
         => this with { CursorBeat = cursorBeat };
 

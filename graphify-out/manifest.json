@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Architecture/ArchitectureTests.cs": {
-    "mtime": 1798568697.0947394,
-    "seen": 1798568782.5867767,
-    "ast_hash": "c0ac08396994424b18fc30c11d2050ca",
+    "mtime": 1798569764.9295359,
+    "seen": 1798569959.9272554,
+    "ast_hash": "89724aa1b01a45bd25ec12b2ff604626",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/ByzWrite.UnitTests.csproj": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Validation/DiagnosticCodes.cs": {
-    "mtime": 1798564682.397264,
-    "seen": 1798565062.6290286,
-    "ast_hash": "3687b531ab4fa3b9cb1b36ec594ed7c1",
+    "mtime": 1798569700.0171888,
+    "seen": 1798569959.9270983,
+    "ast_hash": "aac856cd6e3b5c5d018d7f80397987d1",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Validation/DocumentValidator.cs": {
@@ -3318,9 +3318,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/MusicalInterpretationState.cs": {
-    "mtime": 1798568651.3974688,
-    "seen": 1798568782.5866494,
-    "ast_hash": "9848362de2ccddec661c6191d78c77ec",
+    "mtime": 1798569700.514633,
+    "seen": 1798569959.9271836,
+    "ast_hash": "f1f1f528cb1632440ec72a7776cabcad",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/ScaleDefinition.cs": {
@@ -3336,9 +3336,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Interpretation/ExtendedScoreInterpreter.cs": {
-    "mtime": 1798568712.0497441,
-    "seen": 1798568782.586658,
-    "ast_hash": "808762993c5bc3201351a1af50f6bfdd",
+    "mtime": 1798569730.1785276,
+    "seen": 1798569959.9271884,
+    "ast_hash": "68be627d7847c023bf388ea36cc5fb6a",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Playback/ScaleProfileInterpreterTests.cs": {
@@ -3354,9 +3354,33 @@
     "semantic_hash": ""
   },
   "docs/tasks/S09.2.md": {
-    "mtime": 1798568772.0168262,
-    "seen": 1798568782.5870006,
-    "ast_hash": "31476a0a779e15c66b45eb972a3d6323",
+    "mtime": 1798568787.0601127,
+    "seen": 1798569959.9273758,
+    "ast_hash": "9f25488ff0bdb230fe6d26a88cb35824",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Playback/Contracts/ExtendedContextRules.cs": {
+    "mtime": 1798569700.2673888,
+    "seen": 1798569959.9271784,
+    "ast_hash": "ec816868ad33f9212e88274cd2ff9350",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Playback/MartyriaAndFthoraInterpreterTests.cs": {
+    "mtime": 1798569826.3678646,
+    "seen": 1798569959.9273074,
+    "ast_hash": "66d9c32730b7a20857b9f320fd608f9f",
+    "semantic_hash": ""
+  },
+  "docs/adr/004-martyria-fthora-context-rules.md": {
+    "mtime": 1798569949.3217146,
+    "seen": 1798569959.9273372,
+    "ast_hash": "d718def3a0f90dd948e77632d4c4792c",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S09.3.md": {
+    "mtime": 1798569949.5867815,
+    "seen": 1798569959.9273767,
+    "ast_hash": "58f31ab6d03d29ed9fb46ba92112c22f",
     "semantic_hash": ""
   }
 }
