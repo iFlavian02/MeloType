@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "docs/fixtures.md": {
-    "mtime": 1798385338.4763205,
-    "seen": 1798386436.2988784,
-    "ast_hash": "3b7b428618141b3362d087ccb7443dcc",
+    "mtime": 1798567539.1662273,
+    "seen": 1798567590.2653635,
+    "ast_hash": "ce8756523c5f905b75e46223d9d6771e",
     "semantic_hash": ""
   },
   "docs/tasks/S00.2.md": {
@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   "docs/notation-catalog.md": {
-    "mtime": 1796249996.9347908,
-    "seen": 1796250193.8278384,
-    "ast_hash": "af57cabcf4fea7559ed758b6f97ca861",
+    "mtime": 1798567538.9774227,
+    "seen": 1798567590.2653673,
+    "ast_hash": "853c65433e7ff6331f2aac2fbbd0b6d3",
     "semantic_hash": ""
   },
   "docs/tasks/S00.6.md": {
@@ -1704,8 +1704,8 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Controls/EditorSurfaceControl.cs": {
-    "mtime": 1798564934.6199715,
-    "seen": 1798565062.6290472,
+    "mtime": 1798565439.60965,
+    "seen": 1798567590.2648382,
     "ast_hash": "9b3ae4166b6472d96e7b7f3263f8e10a",
     "semantic_hash": ""
   },
@@ -1722,8 +1722,8 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/EditorSurfaceControlTests.cs": {
-    "mtime": 1798564949.3247976,
-    "seen": 1798565062.6292896,
+    "mtime": 1798565439.60965,
+    "seen": 1798567590.2650473,
     "ast_hash": "7204b0e626603f7e2b37dca3776fd863",
     "semantic_hash": ""
   },
@@ -2214,9 +2214,9 @@
     "semantic_hash": ""
   },
   "docs/planning/decisions.md": {
-    "mtime": 1797092231.2428114,
-    "seen": 1798044488.6510668,
-    "ast_hash": "9c8fa9c8789f0e3ba1b55e8d13ec8b13",
+    "mtime": 1798567538.7889044,
+    "seen": 1798567590.2653728,
+    "ast_hash": "07b7b0c004b48bf315f6e4c867db91cf",
     "semantic_hash": ""
   },
   "docs/planning/domain-model.md": {
@@ -3279,6 +3279,42 @@
     "mtime": 1798564682.2851722,
     "seen": 1798565062.6297903,
     "ast_hash": "c9cb151df3e86bdde5b52b5b30261b44",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Playback/Contracts/MusicSemanticsContracts.cs": {
+    "mtime": 1798567538.0745678,
+    "seen": 1798567590.2650125,
+    "ast_hash": "81f96fab192cf4a48cd6eef6bd3150c8",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Playback/MusicSemanticsContractsTests.cs": {
+    "mtime": 1798567573.1919572,
+    "seen": 1798567590.265324,
+    "ast_hash": "5e5739a0261187cd534d216d694cdd59",
+    "semantic_hash": ""
+  },
+  "SCALES_AND_MARTYRIAS.md": {
+    "mtime": 1798566515.1600273,
+    "seen": 1798567590.265359,
+    "ast_hash": "ea2096b34116153302813261bf62ea4c",
+    "semantic_hash": ""
+  },
+  "docs/adr/002-extended-musical-semantics.md": {
+    "mtime": 1798567538.2487605,
+    "seen": 1798567590.2653623,
+    "ast_hash": "ba1bcebae16f8c113a46bdef619d2086",
+    "semantic_hash": ""
+  },
+  "docs/music-semantics.md": {
+    "mtime": 1798567515.609648,
+    "seen": 1798567590.265366,
+    "ast_hash": "a3d792030b2ffa5aa676f3fe87ba3287",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S09.1.md": {
+    "mtime": 1798567538.4415054,
+    "seen": 1798567590.2654088,
+    "ast_hash": "1d6be17f8769fd521780bc7fac8cb2b3",
     "semantic_hash": ""
   }
 }

@@ -82,3 +82,25 @@ Următoarele exemple reale (pagini sau decupaje de partitură) sunt necesare pen
 2. **Acord de licență pentru fonturile EZ (`REM.7` / `ADR-003` / `ISS-CAT-006`):** neconfirmat încă; `ez-psaltica` rămâne blocat explicit la export PDF.
 3. **Verificare UI și cititor PDF independent pe hardware macOS real (`REM.6` / `ADR-007` / `ISS-CAT-009`):** în așteptarea accesului fizic la un Mac.
 4. **Selecție UI de font muzical/text (`REM.8`):** urmărit separat în [`tasks/REM.8.md`](../tasks/REM.8.md).
+
+---
+
+## 5. Fixture-uri de referință aprobate de autor (`S09.1` — [`docs/music-semantics.md`](music-semantics.md))
+
+Toate exemplele de mai jos sunt etichetate `[SYNTHETIC / AUTHOR-APPROVED]`; fixture-urile reale din `S00.1` (§2) rămân `needed`.
+
+| ID Fixture | Familie regulă | Referință | Consumator |
+| --- | --- | --- | --- |
+| `FX-SEM-01` | `SEM-SCALE`, `SEM-REG` — Diatonic 72-moria vs 12-TET & treceri de registru | [`music-semantics.md` §2.5](music-semantics.md#25-worked-example--fx-sem-01-diatonic-72-moria-vs-12-tet--register-crossings) | `S09.2` |
+| `FX-SEM-02` | `SEM-MART` — Mărturie `Verification` cu potrivire exactă | [`music-semantics.md` §3.1](music-semantics.md#31-worked-examples--fx-sem-02-fx-sem-03-fx-sem-04) | `S09.3` |
+| `FX-SEM-03` | `SEM-MART` — Mărturie `Verification` cu neconcordanță (diagnostic, fără reset pitch) | [`music-semantics.md` §3.1](music-semantics.md#31-worked-examples--fx-sem-02-fx-sem-03-fx-sem-04) | `S09.3` |
+| `FX-SEM-04` | `SEM-MART` — `SectionOpening` și `ScaleReset` | [`music-semantics.md` §3.1](music-semantics.md#31-worked-examples--fx-sem-02-fx-sem-03-fx-sem-04) | `S09.3` |
+| `FX-SEM-05` | `SEM-FTH` — Ftoraua cromatică tare pe aceeași treaptă + echivalență `PlayFrom` | [`music-semantics.md` §4.4](music-semantics.md#44-worked-examples--fx-sem-05-fx-sem-06-fx-sem-07) | `S09.3` |
+| `FX-SEM-06` | `SEM-FTH` — Ftoraua diatonică transpozitoare (parallagi `Pa` pe `Di`) | [`music-semantics.md` §4.4](music-semantics.md#44-worked-examples--fx-sem-05-fx-sem-06-fx-sem-07) | `S09.3` |
+| `FX-SEM-07` | `SEM-ACC` — Domeniu local pe un singur cluster (`accidental.diesis`) | [`music-semantics.md` §4.4](music-semantics.md#44-worked-examples--fx-sem-05-fx-sem-06-fx-sem-07) | `S09.3` |
+| `FX-SEM-08` | `SEM-ISON` — Ison menținut la Hz fizic peste ftorală, apoi reset explicit + `PlayFrom` | [`music-semantics.md` §5.3](music-semantics.md#53-worked-example--fx-sem-08-ison-held-across-fthora-then-explicitly-reset) | `S09.3` |
+| `FX-SEM-09` | `SEM-RHY` — `gorgon` pe notă simplă și pe notă prelungită (`klasma`) | [`music-semantics.md` §6.6](music-semantics.md#66-worked-examples--fx-sem-09-fx-sem-10-fx-sem-11-fx-sem-12) | `S09.4` |
+| `FX-SEM-10` | `SEM-RHY` — `hyporrhoe` simplu (`1+1`) vs `hyporrhoe + gorgon` (`1/2, 1/2, 1`) | [`music-semantics.md` §6.6](music-semantics.md#66-worked-examples--fx-sem-09-fx-sem-10-fx-sem-11-fx-sem-12) | `S09.4` |
+| `FX-SEM-11` | `SEM-RHY` — `digorgon`, `trigorgon`, `gorgon_dotted_left`, `digorgon_dotted` | [`music-semantics.md` §6.6](music-semantics.md#66-worked-examples--fx-sem-09-fx-sem-10-fx-sem-11-fx-sem-12) | `S09.4` |
+| `FX-SEM-12` | `SEM-RHY` — `argon` (`1/2, 1/2, 2`) și `korona` (dialog `addedBeats >= 1`) | [`music-semantics.md` §6.6](music-semantics.md#66-worked-examples--fx-sem-09-fx-sem-10-fx-sem-11-fx-sem-12) | `S09.4` |
+| `FX-SEM-13` | `SEM-QUAL` — Semne calitative ornamentale (fără efect la audiție) | [`music-semantics.md` §7.1](music-semantics.md#71-worked-example--fx-sem-13) | `S09.5` |

@@ -23,7 +23,7 @@
 <a id="adr-005"></a>
 ## ADR-005 Extended musical rules
 
-**Pending evidence.** The author approves examples, tuning, interpretive variants and ison behavior in S09.1. Use the simplified profile while extended rules are open. Different supported interpretations can become profiles only with a documented need and verified examples.
+**Partially Accepted (S09.1).** In [music-semantics.md](../music-semantics.md) and [ADR 002](../adr/002-extended-musical-semantics.md), the author approved: 1881 Patriarchal Committee 72-moria scales on a shared `Di/A4` reference plane (preserving `profile.minimal.diatonic.v1` 12-TET), held physical ison Hz across scale changes (`IsonScaleChangeBehavior.HoldPhysicalFrequency`), 12 standard fthoras (same-degree and parallagi), 6 single-cluster accidentals, check-only `Verification`/`Cadence` martyria roles, extended rhythmic/neighbor rules (including `hyporrhoe + gorgon = 1/2, 1/2, 1`, `argon = 1/2, 1/2, 2`, and user-prompted `korona` with minimum `1` beat), and ornamental-only quality signs (`QualityPlaybackPolicy.OrnamentalNoOp`). Pending author evidence: chroai (`fthora.zygos`, `fthora.kliton`, `fthora.spathi`), `time.diargon`, `tempo.agogi`, `neume.oligon_kentemata_hypsili`, and real score fixtures (`S00.1`).
 
 <a id="adr-006"></a>
 ## ADR-006 Recognition provider and rollout

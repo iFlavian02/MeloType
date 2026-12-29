@@ -168,7 +168,7 @@ Toate semnele de mai jos sunt definite în [`Assets/notation/catalog-v1.json`](.
 | `ISS-CAT-004` | `RequiredBeforeS03` | `Author` | Politica de afișare pentru `ison.stop`: `(Μ)` Melos vizibil implicit vs opțiune ascunsă. |
 | `ISS-CAT-005` | `RequiredBeforeS03` | `Joint` | Reprezentarea canonică a neumelor compuse (`BaseSignId` atomic vs descompunere `Base + Components`) pentru `S02.1` și AI. |
 | `ISS-CAT-006` | `RequiredBeforeM5` | `Author` | Confirmarea licenței pachetului de fonturi EZ (`allowRedistribution`/`Embedding` rămân `false`) sau adăugarea unui font open-licensed. |
-| `ISS-CAT-007` | `RequiredBeforeS09` | `Joint` | Specificația muzicală `S09.1` (`docs/music-semantics.md`): scări, ftorale, mărturii, acordaj ison și ornamente. |
+| `ISS-CAT-007` | `RequiredBeforeS09` | `Joint` | **Parțial rezolvat în `S09.1`:** [`docs/music-semantics.md`](music-semantics.md) aprobă scările 1881 (72 moria), rolurile de mărturii, 12 ftorale standard, 6 alterații, ison cu Hz menținut, ritmul/vecinii/korona și semnele calitative ornamentale. Rămân în așteptare: chroai (`zygos`/`kliton`/`spathi`), `time.diargon`, `tempo.agogi` și `neume.oligon_kentemata_hypsili`. |
 | `ISS-CAT-008` | `RequiredBeforeS11` | `Author` | Primirea fixtures reale (`S00.1`) și reluarea probei AI timpurii (`S00.3`). |
 | `ISS-CAT-009` | `RequiredBeforeM5` | `Engineering` | Verificare pe hardware macOS (fonturi politonice, captură PDF, `Fn+F9..F12`). |
 | `ISS-CAT-010` | `RequiredBeforeS03` | `Engineering` | Calibrarea fină a ancorelor `em` și golden tests geometrice pereche (`S03.3`) pentru toate cele 49 semne `MinimalVertical`. |
