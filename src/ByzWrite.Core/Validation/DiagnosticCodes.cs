@@ -144,4 +144,15 @@ public static class DiagnosticCodes
     public const string AudioDeviceLost = "AUDIO_DEVICE_LOST";
     public const string AudioOutputDisposed = "AUDIO_OUTPUT_DISPOSED";
     public const string AudioOutputFailed = "AUDIO_OUTPUT_FAILED";
+
+    // PDF import & rasterization
+    public const string PdfFileNotFound = "PDF_FILE_NOT_FOUND";
+    public const string PdfAccessDenied = "PDF_ACCESS_DENIED";
+    public const string PdfInvalidFormat = "PDF_INVALID_FORMAT";
+    public const string PdfPasswordProtected = "PDF_PASSWORD_PROTECTED";
+    public const string PdfUnsupportedSecurity = "PDF_UNSUPPORTED_SECURITY";
+    public const string PdfPageOutOfRange = "PDF_PAGE_OUT_OF_RANGE";
+    public const string PdfInvalidRenderOptions = "PDF_INVALID_RENDER_OPTIONS";
+    public const string PdfRenderCanceled = "PDF_RENDER_CANCELED";
+    public const string PdfRasterizationFailed = "PDF_RASTERIZATION_FAILED";
 }

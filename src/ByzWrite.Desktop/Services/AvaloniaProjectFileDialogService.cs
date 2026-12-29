@@ -181,6 +181,36 @@ public sealed class AvaloniaProjectFileDialogService : IProjectFileDialogService
         return path;
     }
 
+    public async Task<string?> PickOpenPdfFileAsync(
+        ProjectFileDialogRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var storageProvider = ResolveStorageProvider();
+        if (storageProvider is null || !storageProvider.CanOpen)
+        {
+            return null;
+        }
+
+        var startLocation = await TryResolveFolderAsync(storageProvider, request.InitialDirectory).ConfigureAwait(true);
+        var files = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = request.Title,
+            AllowMultiple = false,
+            FileTypeFilter = [PdfFileType],
+            SuggestedStartLocation = startLocation,
+        }).ConfigureAwait(true);
+
+        if (files.Count == 0)
+        {
+            return null;
+        }
+
+        return files[0].TryGetLocalPath();
+    }
+
     private IStorageProvider? ResolveStorageProvider()
     {
         if (_attachedTopLevel is not null)

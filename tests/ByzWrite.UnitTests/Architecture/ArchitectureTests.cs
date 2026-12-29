@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Reflection;
 using ByzWrite.Application;
+using ByzWrite.Application.Contracts;
+using ByzWrite.Application.Pdf;
 using ByzWrite.Core.Fonts;
 using ByzWrite.Core.Results;
 using ByzWrite.Desktop;
@@ -208,6 +210,12 @@ public sealed class ArchitectureTests
             typeof(TimelineSampleSpan),
             typeof(PlaybackPositionSnapshot),
             typeof(TimelineSampleMap),
+            typeof(PdfBoxPt),
+            typeof(PdfPageMetrics),
+            typeof(PdfDocumentInfo),
+            typeof(RasterizedPageResult),
+            typeof(PdfPageCacheKey),
+            typeof(PdfPageCacheMetrics),
         ];
 
         AssertTypesAreStrictlyImmutable(derivedModelTypes);

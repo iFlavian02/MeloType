@@ -6,6 +6,7 @@
         xmlns:docs="using:ByzWrite.Core.Documents"
         xmlns:pb="using:ByzWrite.Playback.Contracts"
         xmlns:controls="using:ByzWrite.Desktop.Controls"
+        xmlns:views="using:ByzWrite.Desktop.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="820"
@@ -246,8 +247,8 @@
                             IsEnabled="{Binding HasOpenDocument}"
                             Command="{Binding StartNewChantCommand}" />
                   <Separator />
-                  <MenuItem Header="{x:Static res:UiStrings.MenuToolsImportPdfImage}"
-                            IsEnabled="{Binding HasOpenDocument}"
+                  <MenuItem Name="MenuToolsImportPdfImageItem"
+                            Header="{x:Static res:UiStrings.MenuToolsImportPdfImage}"
                             Command="{Binding ScanManuscriptPdfCommand}" />
                   <MenuItem Name="MenuToolsValidateBookItem"
                             Header="{x:Static res:UiStrings.MenuToolsValidateBook}"
@@ -1358,8 +1359,22 @@
     </Border>
 
     <!-- 3. MAIN WORKSPACE + COLLAPSIBLE INSPECTOR -->
-    <Grid ColumnDefinitions="*,Auto">
-      <DockPanel Grid.Column="0" LastChildFill="True" Background="{StaticResource BrushDesk}">
+    <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+      <views:PdfPreviewPanel Name="PdfPreviewPane"
+                             Grid.Column="0"
+                             Width="420"
+                             MinWidth="280"
+                             MaxWidth="720"
+                             DataContext="{Binding PdfPreview}"
+                             IsVisible="{Binding IsOpen}" />
+
+      <GridSplitter Grid.Column="1"
+                    Width="4"
+                    Background="{StaticResource BrushDivider}"
+                    ResizeDirection="Columns"
+                    IsVisible="{Binding PdfPreview.IsOpen}" />
+
+      <DockPanel Grid.Column="2" LastChildFill="True" Background="{StaticResource BrushDesk}">
 
         <!-- Subtle Word-style Page Ruler (20px) -->
         <Border Name="PageRulerBar"
@@ -1623,7 +1638,7 @@
 
       <!-- Collapsible Inspector Side Panel -->
       <Border Name="SidePanel"
-              Grid.Column="1"
+              Grid.Column="3"
               Width="276"
               IsVisible="{Binding IsSidePanelDisplayed}"
               BorderThickness="1,0,0,0"

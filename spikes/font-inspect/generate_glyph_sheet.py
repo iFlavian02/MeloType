@@ -39,25 +39,42 @@ for sf in profile["subFonts"]:
         f'@font-face {{ font-family: "{sf["subFontId"]}"; src: url("{rel_path}") format("truetype"); }}'
     )
 
-# Section 1: Current mappings table
+# Section 1: All catalog signs in exact catalog-v1.json order (1-113)
 current_rows = []
-for sign_id, sign_data in sorted(profile["signs"].items()):
-    g = sign_data.get("defaultGlyph", {})
+for idx, entry in enumerate(catalog.get("signs", []), 1):
+    sign_id = entry.get("signId") or entry.get("id") or ""
+    tier = entry.get("tier", "")
+    name = sign_names.get(sign_id, sign_id)
+    sign_data = profile["signs"].get(sign_id)
+    g = sign_data.get("defaultGlyph", {}) if sign_data else {}
     sf_id = g.get("subFontId", "")
-    code = int(g.get("charCode", 0))
+    code = int(g.get("charCode", 0)) if g else 0
     ch = chr(code) if 32 <= code <= 126 else ""
-    hex_str = g.get("charHex", f"U+{code:04X}")
-    name = sign_names.get(sign_id, "")
-    copy_text = f"{sign_id} -> {sf_id} {hex_str} ({code})"
-    glyph_html = f"&#x{code:X};" if code > 0 else ""
-    search_text = f"{sign_id} {name} {sf_id} {hex_str} {code} {ch}".lower()
+    hex_str = g.get("charHex", f"U+{code:04X}") if code > 0 else ""
+    if code > 0:
+        copy_text = f"{idx}. {sign_id} -> {sf_id} {hex_str} ({code})"
+        glyph_html = f'<span class="glyph" style="font-family: \'{sf_id}\', serif;">&#x{code:X};</span>'
+        sf_html = f'<code>{html.escape(sf_id)}</code>'
+        uni_html = f'<code class="uni">{html.escape(hex_str)}</code> <span class="dec">({code})</span>'
+        ch_html = f'<code>{html.escape(ch)}</code>' if ch else ''
+        cls = "is-mapped"
+    else:
+        copy_text = f"{idx}. {sign_id} -> "
+        glyph_html = '<span class="unmapped">—</span>'
+        sf_html = '<span class="unmapped">—</span>'
+        uni_html = '<span class="unmapped">—</span>'
+        ch_html = ''
+        cls = ""
+    search_text = f"{idx} {sign_id} {name} {tier} {sf_id} {hex_str} {code} {ch}".lower()
     current_rows.append(
-        f'<tr data-search="{html.escape(search_text)}">'
-        f'<td class="glyph-cell"><span class="glyph" style="font-family: \'{sf_id}\', serif;">{glyph_html}</span></td>'
-        f'<td><div class="sign-name">{html.escape(name or sign_id)}</div><div class="sign-id">{html.escape(sign_id)}</div></td>'
-        f'<td><code>{html.escape(sf_id)}</code></td>'
-        f'<td><code class="uni">{html.escape(hex_str)}</code> <span class="dec">({code})</span></td>'
-        f'<td>' + (f'<code>{html.escape(ch)}</code>' if ch else '') + '</td>'
+        f'<tr class="{cls}" data-search="{html.escape(search_text)}">'
+        f'<td class="dec">{idx}</td>'
+        f'<td class="glyph-cell">{glyph_html}</td>'
+        f'<td><div class="sign-name">{html.escape(name)}</div><div class="sign-id">{html.escape(sign_id)}</div></td>'
+        f'<td><span class="dec">{html.escape(tier)}</span></td>'
+        f'<td>{sf_html}</td>'
+        f'<td>{uni_html}</td>'
+        f'<td>{ch_html}</td>'
         f'<td><button class="copy-btn" data-copy="{html.escape(copy_text)}">Copy</button></td>'
         f'</tr>'
     )
@@ -141,9 +158,9 @@ doc = f"""<!doctype html>
     <input id="q" type="search" placeholder="Filter by name, signId, font, U+XXXX, or char..." />
     <span class="sub">Click <b>Copy</b> on any row to copy its exact mapping string</span>
   </div>
-  <h2>Current Mappings ({len(current_rows)} signs)</h2>
+  <h2>All Catalog Signs in Order ({len(current_rows)} signs: 1–49 MinimalVertical, 50–113 ExtendedPlanned)</h2>
   <table>
-    <thead><tr><th>Sign</th><th>Name / signId</th><th>Sub-font</th><th>Unicode</th><th>Char</th><th>Copy</th></tr></thead>
+    <thead><tr><th>#</th><th>Sign</th><th>Name / signId</th><th>Tier</th><th>Sub-font</th><th>Unicode</th><th>Char</th><th>Copy</th></tr></thead>
     <tbody>{"".join(current_rows)}</tbody>
   </table>
   {"".join(font_sections)}

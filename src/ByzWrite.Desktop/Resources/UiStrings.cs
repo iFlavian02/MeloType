@@ -290,6 +290,19 @@ public static class UiStrings
     public static string ReplaceMissingFontsButton => Get(nameof(ReplaceMissingFontsButton));
     public static string ReplaceMissingFontsTooltip => Get(nameof(ReplaceMissingFontsTooltip));
     public static string ReplaceMissingFontsAppliedFormat => Get(nameof(ReplaceMissingFontsAppliedFormat));
+    public static string DialogOpenPdfTitle => Get(nameof(DialogOpenPdfTitle));
+    public static string PdfRasterizerUnavailableMessage => Get(nameof(PdfRasterizerUnavailableMessage));
+    public static string PdfPreviewTitle => Get(nameof(PdfPreviewTitle));
+    public static string PdfPreviewOpenButton => Get(nameof(PdfPreviewOpenButton));
+    public static string PdfPreviewCloseTooltip => Get(nameof(PdfPreviewCloseTooltip));
+    public static string PdfPreviewGoButton => Get(nameof(PdfPreviewGoButton));
+    public static string PdfPreviewRotateButton => Get(nameof(PdfPreviewRotateButton));
+    public static string PdfPreviewCancelButton => Get(nameof(PdfPreviewCancelButton));
+    public static string PdfPreviewLoadingText => Get(nameof(PdfPreviewLoadingText));
+    public static string PdfPreviewEmptyHint => Get(nameof(PdfPreviewEmptyHint));
+    public static string PdfPreviewPasswordPrompt => Get(nameof(PdfPreviewPasswordPrompt));
+    public static string PdfPreviewUnlockButton => Get(nameof(PdfPreviewUnlockButton));
+    public static string PdfPreviewInvalidPageFormat => Get(nameof(PdfPreviewInvalidPageFormat));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

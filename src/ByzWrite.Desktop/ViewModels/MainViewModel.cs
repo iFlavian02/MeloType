@@ -85,7 +85,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         IScoreInterpreter? scoreInterpreter = null,
         ITimelineSynthesizer? timelineSynthesizer = null,
         IAudioOutput? audioOutput = null,
-        IKoronaDurationPromptService? koronaPromptService = null)
+        IKoronaDurationPromptService? koronaPromptService = null,
+        IPdfRasterizer? pdfRasterizer = null)
     {
         ArgumentNullException.ThrowIfNull(shellController);
         ArgumentNullException.ThrowIfNull(backendRegistry);
@@ -140,6 +141,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         SelectedPlaybackScale = PlaybackScaleChoices[0]; // Diatonic (72-moria) default
         InitializePlaybackCoverage();
 
+        PdfPreview = new PdfPreviewViewModel(
+            pdfRasterizer,
+            _fileDialogService,
+            _logger,
+            resolvedUiDispatcher);
+
         _shellController.StateChanged += OnShellStateChanged;
         ApplyShellState(_shellController.CurrentState);
         RegisteredBackends = _backendRegistry.GetAllBackends();
@@ -151,6 +158,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public ILinePreviewPainter? LinePreviewPainter { get; }
 
     public IPagedSurfacePainter? PagedSurfacePainter { get; }
+
+    public PdfPreviewViewModel PdfPreview { get; }
 
     public PagedLayoutCoordinator? ActivePagedLayoutCoordinator => _pagedLayoutCoordinator;
 
@@ -536,6 +545,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             case "cmd.playback.stop":
                 _ = StopChantAsync();
                 break;
+            case "cmd.import.pdf":
+                _ = ScanManuscriptPdfAsync();
+                break;
         }
     }
 
@@ -579,6 +591,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             new("cmd.playback.play", "Play Chant", "Playback"),
             new("cmd.playback.pause", "Pause Playback", "Playback"),
             new("cmd.playback.stop", "Stop Playback", "Playback"),
+            new("cmd.import.pdf", "Open PDF Preview...", "Import"),
         };
 
         if (HasOpenDocument)
@@ -1338,7 +1351,14 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private void ImportAudioRecording() => SetInfoFeedback(UiStrings.AiTranscribeStageNotice);
 
     [RelayCommand]
-    private void ScanManuscriptPdf() => SetInfoFeedback(UiStrings.AiTranscribeStageNotice);
+    private async Task ScanManuscriptPdfAsync()
+    {
+        PdfPreview.IsOpen = true;
+        if (!PdfPreview.HasDocument)
+        {
+            await PdfPreview.OpenPdfAsync().ConfigureAwait(true);
+        }
+    }
 
     private void InitializeMusicFontOptions()
     {
@@ -4129,6 +4149,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             _pagedLayoutCoordinator.StateChanged -= OnPagedLayoutStateChanged;
             _pagedLayoutCoordinator.Dispose();
         }
+
+        PdfPreview.Dispose();
 
         _ = _logger;
     }

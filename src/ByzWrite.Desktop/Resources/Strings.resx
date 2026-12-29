@@ -823,4 +823,43 @@
   <data name="ReplaceMissingFontsAppliedFormat" xml:space="preserve">
     <value>Replaced missing text fonts with {0}.</value>
   </data>
+  <data name="DialogOpenPdfTitle" xml:space="preserve">
+    <value>Open PDF Document</value>
+  </data>
+  <data name="PdfRasterizerUnavailableMessage" xml:space="preserve">
+    <value>PDF rasterizer service is unavailable.</value>
+  </data>
+  <data name="PdfPreviewTitle" xml:space="preserve">
+    <value>PDF Preview</value>
+  </data>
+  <data name="PdfPreviewOpenButton" xml:space="preserve">
+    <value>Open PDF</value>
+  </data>
+  <data name="PdfPreviewCloseTooltip" xml:space="preserve">
+    <value>Close PDF preview</value>
+  </data>
+  <data name="PdfPreviewGoButton" xml:space="preserve">
+    <value>Go</value>
+  </data>
+  <data name="PdfPreviewRotateButton" xml:space="preserve">
+    <value>Rotate 90°</value>
+  </data>
+  <data name="PdfPreviewCancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="PdfPreviewLoadingText" xml:space="preserve">
+    <value>Rendering page…</value>
+  </data>
+  <data name="PdfPreviewEmptyHint" xml:space="preserve">
+    <value>Open a PDF file to preview pages on demand.</value>
+  </data>
+  <data name="PdfPreviewPasswordPrompt" xml:space="preserve">
+    <value>Password required:</value>
+  </data>
+  <data name="PdfPreviewUnlockButton" xml:space="preserve">
+    <value>Unlock</value>
+  </data>
+  <data name="PdfPreviewInvalidPageFormat" xml:space="preserve">
+    <value>Enter a page number between 1 and {0}.</value>
+  </data>
 </root>

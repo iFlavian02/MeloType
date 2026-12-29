@@ -108,8 +108,8 @@
     "semantic_hash": ""
   },
   "docs/fixtures.md": {
-    "mtime": 1798572271.51023,
-    "seen": 1798572284.948313,
+    "mtime": 1798574186.7345896,
+    "seen": 1798580989.2288694,
     "ast_hash": "b370976815714ab13599465f01b9a439",
     "semantic_hash": ""
   },
@@ -372,20 +372,20 @@
     "semantic_hash": ""
   },
   "Assets/notation/catalog-v1.json": {
-    "mtime": 1798573093.034099,
-    "seen": 1798573842.6623657,
+    "mtime": 1798574186.7345896,
+    "seen": 1798580989.2276564,
     "ast_hash": "cd84434a023605c7cc3e174a54696d10",
     "semantic_hash": ""
   },
   "Assets/notation/profiles/ez-psaltica-v1.json": {
-    "mtime": 1796249996.932124,
-    "seen": 1796250193.827752,
-    "ast_hash": "1b7f7d18d53e9f76aa60a24098c4d60b",
+    "mtime": 1798576750.0761058,
+    "seen": 1798580989.227666,
+    "ast_hash": "e13903893ec33897012c57463fa03c33",
     "semantic_hash": ""
   },
   "docs/contracts/notation-catalog.schema.json": {
-    "mtime": 1798571987.841098,
-    "seen": 1798572284.9479215,
+    "mtime": 1798574186.7345896,
+    "seen": 1798580989.2276816,
     "ast_hash": "5a7470046f2b649ccdc95326847ed3f7",
     "semantic_hash": ""
   },
@@ -438,8 +438,8 @@
     "semantic_hash": ""
   },
   "docs/notation-catalog.md": {
-    "mtime": 1798572271.481438,
-    "seen": 1798572284.9483159,
+    "mtime": 1798574186.7345896,
+    "seen": 1798580989.2288778,
     "ast_hash": "a6636678fc2b67fd6c07a5c606ad9af1",
     "semantic_hash": ""
   },
@@ -534,8 +534,8 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/ByzWrite.Desktop.csproj": {
-    "mtime": 1798573617.5883825,
-    "seen": 1798573842.662512,
+    "mtime": 1798574186.8563235,
+    "seen": 1798580989.2281294,
     "ast_hash": "07d736a0e6a26202cd691e87c2eebee3",
     "semantic_hash": ""
   },
@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/ViewModels/MainViewModel.cs": {
-    "mtime": 1798573707.8296764,
-    "seen": 1798573842.6625316,
-    "ast_hash": "f05c5a3e79d2ad54da8a1891843a0128",
+    "mtime": 1798580679.0938344,
+    "seen": 1798580989.2281895,
+    "ast_hash": "9c7c4e9cd687c86be03016f7582b680c",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/ViewModels/ViewModelBase.cs": {
@@ -564,8 +564,8 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Views/MainWindow.axaml.cs": {
-    "mtime": 1798570606.600503,
-    "seen": 1798570843.2135987,
+    "mtime": 1798574186.864548,
+    "seen": 1798580989.228201,
     "ast_hash": "224d80a5a97db771c9f8b741eaaf0add",
     "semantic_hash": ""
   },
@@ -624,8 +624,8 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/ByzWrite.IntegrationTests.csproj": {
-    "mtime": 1798573617.6850934,
-    "seen": 1798573842.6626258,
+    "mtime": 1798574186.874746,
+    "seen": 1798580989.2284954,
     "ast_hash": "4603fed23285e44da5832988704b542c",
     "semantic_hash": ""
   },
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Architecture/ArchitectureTests.cs": {
-    "mtime": 1798572049.00088,
-    "seen": 1798572284.9482243,
-    "ast_hash": "5730f75a2468e3161525b44d12b4528d",
+    "mtime": 1798580719.5818477,
+    "seen": 1798580989.2286043,
+    "ast_hash": "3b29d67d4ed91cc3b24b94a2351f1c9f",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/ByzWrite.UnitTests.csproj": {
@@ -690,9 +690,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Resources/UiStrings.cs": {
-    "mtime": 1798573660.865107,
-    "seen": 1798573842.6625245,
-    "ast_hash": "1b728480919dcc0f921ddd2f4bd4ba4c",
+    "mtime": 1798580665.1605182,
+    "seen": 1798580989.2281666,
+    "ast_hash": "060d334a9ca8f6da796dbd47f1fb9d40",
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/MainWindowShellTests.cs": {
@@ -786,8 +786,8 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Composition/CompositionRoot.cs": {
-    "mtime": 1798570606.0633342,
-    "seen": 1798570843.213526,
+    "mtime": 1798574186.8563235,
+    "seen": 1798580989.2281315,
     "ast_hash": "cd7ebd2a1f01d2a0e517a0b2ba755639",
     "semantic_hash": ""
   },
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/DependencyInjection/InfrastructureServiceCollectionExtensions.cs": {
-    "mtime": 1798564682.4069967,
-    "seen": 1798565062.6291137,
-    "ast_hash": "364cd2bad861e6aa821ebb4d980dfee3",
+    "mtime": 1798580626.0331273,
+    "seen": 1798580989.2282205,
+    "ast_hash": "74eb1b8be43da9ad9fb4d8d6dfa73f1a",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Fonts/HarfBuzzFontAssetDiscoveryService.cs": {
@@ -906,9 +906,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Contracts/IPdfRasterizer.cs": {
-    "mtime": 1796254847.3841531,
-    "seen": 1796254873.348012,
-    "ast_hash": "93959aedafa50c16c30048866d3adcd2",
+    "mtime": 1798580586.789483,
+    "seen": 1798580989.2278538,
+    "ast_hash": "41c8ad81b3c79ef74b4cdb02e6285f71",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Contracts/IProjectStore.cs": {
@@ -936,8 +936,8 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/EditorSession.cs": {
-    "mtime": 1798573676.8453636,
-    "seen": 1798573842.6624339,
+    "mtime": 1798574186.8545506,
+    "seen": 1798580989.2278876,
     "ast_hash": "17ffc762814a6034130d324abf280670",
     "semantic_hash": ""
   },
@@ -960,8 +960,8 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Catalog/CatalogTypes.cs": {
-    "mtime": 1798571987.7995038,
-    "seen": 1798572284.9480197,
+    "mtime": 1798574186.8545506,
+    "seen": 1798580989.2279882,
     "ast_hash": "44d544b4b80e6ff039d0ecaa3ac244ff",
     "semantic_hash": ""
   },
@@ -972,8 +972,8 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Contracts/BookDocumentJsonCodec.cs": {
-    "mtime": 1798570522.7234633,
-    "seen": 1798570843.2133503,
+    "mtime": 1798574186.8563235,
+    "seen": 1798580989.227993,
     "ast_hash": "9e2da23c439f3636b8459c2935368dc8",
     "semantic_hash": ""
   },
@@ -1074,14 +1074,14 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Documents/InlineNodes.cs": {
-    "mtime": 1798570522.5295186,
-    "seen": 1798570843.213438,
+    "mtime": 1798574186.8563235,
+    "seen": 1798580989.2280757,
     "ast_hash": "b322b75e49c5e385312ed208e6c6abc6",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Documents/MusicSection.cs": {
-    "mtime": 1798568650.8795776,
-    "seen": 1798568782.586477,
+    "mtime": 1798574186.8563235,
+    "seen": 1798580989.2280784,
     "ast_hash": "67e7aca5be1c856a938cf37540437bd9",
     "semantic_hash": ""
   },
@@ -1140,14 +1140,14 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Validation/DiagnosticCodes.cs": {
-    "mtime": 1798569700.0171888,
-    "seen": 1798569959.9270983,
-    "ast_hash": "aac856cd6e3b5c5d018d7f80397987d1",
+    "mtime": 1798580586.5878296,
+    "seen": 1798580989.228121,
+    "ast_hash": "6cca9a79d4676725cbbc82c9201ecd34",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Validation/DocumentValidator.cs": {
-    "mtime": 1798570522.8827562,
-    "seen": 1798570843.213517,
+    "mtime": 1798574186.8563235,
+    "seen": 1798580989.2281237,
     "ast_hash": "601a676eb0d8fe9cf4f0e637c88d11d8",
     "semantic_hash": ""
   },
@@ -1188,8 +1188,8 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/IScoreInterpreter.cs": {
-    "mtime": 1798572010.4540982,
-    "seen": 1798572284.9481442,
+    "mtime": 1798574186.864548,
+    "seen": 1798580989.2283695,
     "ast_hash": "1a93be222738a4eabda1045d3eb6ed2f",
     "semantic_hash": ""
   },
@@ -1368,8 +1368,8 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Fonts/DefaultFontResolver.cs": {
-    "mtime": 1798573818.0758882,
-    "seen": 1798573842.6625419,
+    "mtime": 1798574186.864548,
+    "seen": 1798580989.228223,
     "ast_hash": "aadd10fb9d298201cecacfcc5463041f",
     "semantic_hash": ""
   },
@@ -1398,14 +1398,14 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Layout/Contracts/IFontResolver.cs": {
-    "mtime": 1798573617.3114648,
-    "seen": 1798573842.662568,
+    "mtime": 1798574186.864548,
+    "seen": 1798580989.2283065,
     "ast_hash": "9e9eea43e6cd01f2c8de04da80bcab29",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Fonts/FontResolverTests.cs": {
-    "mtime": 1798573721.675326,
-    "seen": 1798573842.6626482,
+    "mtime": 1798574186.874746,
+    "seen": 1798580989.228538,
     "ast_hash": "1fd34824b44d74a642668c0b1adfb616",
     "semantic_hash": ""
   },
@@ -1686,8 +1686,8 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/EditorInputController.cs": {
-    "mtime": 1798570605.3570764,
-    "seen": 1798570843.213227,
+    "mtime": 1798574186.8514822,
+    "seen": 1798580989.2278783,
     "ast_hash": "48f26fd2c3c9384ead0f280d7394e190",
     "semantic_hash": ""
   },
@@ -1794,8 +1794,8 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/IsonPaletteModel.cs": {
-    "mtime": 1798572010.6025255,
-    "seen": 1798572284.9479926,
+    "mtime": 1798574186.8545506,
+    "seen": 1798580989.227911,
     "ast_hash": "29551d01de48db2a5db172b1351b48be",
     "semantic_hash": ""
   },
@@ -1932,8 +1932,8 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Storage/PsbookProjectStoreTests.cs": {
-    "mtime": 1796859059.27847,
-    "seen": 1796859905.1158748,
+    "mtime": 1798574109.829106,
+    "seen": 1798580989.2285995,
     "ast_hash": "1b760d62512744b8442c3274a61dba26",
     "semantic_hash": ""
   },
@@ -1962,15 +1962,15 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Services/IProjectFileDialogService.cs": {
-    "mtime": 1798385338.6167116,
-    "seen": 1798386436.2986324,
-    "ast_hash": "6ad39f8d7554f868b669c9b5b8cdc090",
+    "mtime": 1798580586.988814,
+    "seen": 1798580989.2279804,
+    "ast_hash": "432fe105162dc1714233ee7d68167a92",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Services/AvaloniaProjectFileDialogService.cs": {
-    "mtime": 1798385338.6261675,
-    "seen": 1798386436.2986944,
-    "ast_hash": "63e995e0cd5494f8e560c6ecce86bb77",
+    "mtime": 1798580664.2180355,
+    "seen": 1798580989.2281718,
+    "ast_hash": "e7c4c12f2659a73200515e747001bf4c",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Storage/IAtomicFileCommitter.cs": {
@@ -2214,9 +2214,9 @@
     "semantic_hash": ""
   },
   "docs/planning/decisions.md": {
-    "mtime": 1798567538.7889044,
-    "seen": 1798567590.2653728,
-    "ast_hash": "07b7b0c004b48bf315f6e4c867db91cf",
+    "mtime": 1798574186.7345896,
+    "seen": 1798580989.2288918,
+    "ast_hash": "5aa9fd03fab6bac271c9dfdb6321417a",
     "semantic_hash": ""
   },
   "docs/planning/domain-model.md": {
@@ -3096,9 +3096,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/PdfExportDesktopTests.cs": {
-    "mtime": 1798573749.1518989,
-    "seen": 1798573842.662618,
-    "ast_hash": "2f0e7ea7effeb8e31ab3993627038be1",
+    "mtime": 1798574186.873194,
+    "seen": 1798580989.2284682,
+    "ast_hash": "78b3c2f7734d53ef537ed3012eca7ab4",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Pdf/LicensedFixtureFontHarness.cs": {
@@ -3114,9 +3114,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Pdf/VectorPdfExportIntegrationTests.cs": {
-    "mtime": 1798385338.6403575,
-    "seen": 1798386436.298805,
-    "ast_hash": "875236c836395368a2242a26d32332ef",
+    "mtime": 1798574186.874746,
+    "seen": 1798580989.2285793,
+    "ast_hash": "64c77d78aa9af229edaa190959e149ed",
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/BookAuthoringAndM2GateDesktopTests.cs": {
@@ -3138,14 +3138,14 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Storage/BookReopenAndPdfFidelityTests.cs": {
-    "mtime": 1798385338.6417787,
-    "seen": 1798386436.2988067,
-    "ast_hash": "a9ddc98aae8c855a397bb96e1e022ba4",
+    "mtime": 1798574186.874746,
+    "seen": 1798580989.2285848,
+    "ast_hash": "9a239f20836a409ed9208d2dcb571ba7",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/ViewModels/RibbonModels.cs": {
-    "mtime": 1798572059.6384993,
-    "seen": 1798572284.9480867,
+    "mtime": 1798574186.863485,
+    "seen": 1798580989.2281954,
     "ast_hash": "9d7c990f05f4d795a5dd3392871d1caf",
     "semantic_hash": ""
   },
@@ -3168,8 +3168,8 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Interpretation/MinimalScoreInterpreter.cs": {
-    "mtime": 1798572010.540991,
-    "seen": 1798572284.9481552,
+    "mtime": 1798574186.8721697,
+    "seen": 1798580989.2283998,
     "ast_hash": "889bb14f920905475ae3a00b540cc1e1",
     "semantic_hash": ""
   },
@@ -3234,26 +3234,26 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Services/PlaybackCoordinator.cs": {
-    "mtime": 1798572059.7004113,
-    "seen": 1798572284.9480836,
+    "mtime": 1798574186.8626845,
+    "seen": 1798580989.228184,
     "ast_hash": "e5ca754a0a1309929f3e3d620b4e57bf",
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Audio/CatalogBackedScoreInterpreter.cs": {
-    "mtime": 1798568673.5380323,
-    "seen": 1798568782.5865486,
+    "mtime": 1798574186.864548,
+    "seen": 1798580989.228206,
     "ast_hash": "8198a0fe811003eb29f3c763c8e592b7",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/PlaybackTransportContracts.cs": {
-    "mtime": 1798570532.3526177,
-    "seen": 1798570843.2138066,
+    "mtime": 1798574186.8696296,
+    "seen": 1798580989.2283869,
     "ast_hash": "eead5db7a53f5d375626ef2aeaef2cd0",
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/PlaybackDesktopTests.cs": {
-    "mtime": 1798573100.8663616,
-    "seen": 1798573842.6626189,
+    "mtime": 1798574186.873194,
+    "seen": 1798580989.2284734,
     "ast_hash": "5dfbf47ade186953d3129e622c4e4d6b",
     "semantic_hash": ""
   },
@@ -3282,15 +3282,15 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/MusicSemanticsContracts.cs": {
-    "mtime": 1798567538.0745678,
-    "seen": 1798567590.2650125,
-    "ast_hash": "81f96fab192cf4a48cd6eef6bd3150c8",
+    "mtime": 1798574186.864548,
+    "seen": 1798580989.228376,
+    "ast_hash": "959b822fdb5bbfa35ae74f78261725b0",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Playback/MusicSemanticsContractsTests.cs": {
-    "mtime": 1798567573.1919572,
-    "seen": 1798567590.265324,
-    "ast_hash": "5e5739a0261187cd534d216d694cdd59",
+    "mtime": 1798574186.874746,
+    "seen": 1798580989.228771,
+    "ast_hash": "fb459cdfe63503a5c18ca317c4555c6d",
     "semantic_hash": ""
   },
   "SCALES_AND_MARTYRIAS.md": {
@@ -3300,177 +3300,243 @@
     "semantic_hash": ""
   },
   "docs/adr/002-extended-musical-semantics.md": {
-    "mtime": 1798567538.2487605,
-    "seen": 1798567590.2653623,
-    "ast_hash": "ba1bcebae16f8c113a46bdef619d2086",
+    "mtime": 1798574186.7345896,
+    "seen": 1798580989.2288563,
+    "ast_hash": "96680081b782617b9e361c97b082c073",
     "semantic_hash": ""
   },
   "docs/music-semantics.md": {
-    "mtime": 1798573088.0741248,
-    "seen": 1798573842.6627533,
-    "ast_hash": "25e4eb6e128422012521130cfcf87ac6",
+    "mtime": 1798574186.7345896,
+    "seen": 1798580989.228875,
+    "ast_hash": "0e2203736d3825943556096ea08bdc7d",
     "semantic_hash": ""
   },
   "docs/tasks/S09.1.md": {
-    "mtime": 1798567538.4415054,
-    "seen": 1798567590.2654088,
-    "ast_hash": "1d6be17f8769fd521780bc7fac8cb2b3",
+    "mtime": 1798574186.7406454,
+    "seen": 1798580989.2289965,
+    "ast_hash": "78702ba449ae62e68d742d7d2a624a0e",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/MusicalInterpretationState.cs": {
-    "mtime": 1798569700.514633,
-    "seen": 1798569959.9271836,
-    "ast_hash": "f1f1f528cb1632440ec72a7776cabcad",
+    "mtime": 1798574186.864548,
+    "seen": 1798580989.2283788,
+    "ast_hash": "3f632fd2f453fbb32063b470f921f5c0",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/ScaleDefinition.cs": {
-    "mtime": 1798568651.2018824,
-    "seen": 1798568782.5866547,
-    "ast_hash": "76b6b1f0a8f85a7e3c437ae21c29130f",
+    "mtime": 1798574186.8696296,
+    "seen": 1798580989.2283893,
+    "ast_hash": "b8e37302312c604e1d3360fcaf129c30",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/ScaleProfileRegistry.cs": {
-    "mtime": 1798568711.9644713,
-    "seen": 1798568782.5866566,
-    "ast_hash": "be57b3eb6fd836a25cf5bb15e37d5cb7",
+    "mtime": 1798574186.8696296,
+    "seen": 1798580989.2283921,
+    "ast_hash": "d88f92a3430f16e4f90f9820feec0847",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Interpretation/ExtendedScoreInterpreter.cs": {
-    "mtime": 1798573081.4385908,
-    "seen": 1798573842.662596,
-    "ast_hash": "8815414c723023eedc18b1da45b9c6ca",
+    "mtime": 1798574186.8696296,
+    "seen": 1798580989.2283947,
+    "ast_hash": "b8d9ff2ff56b33a4499894091a4d9063",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Playback/ScaleProfileInterpreterTests.cs": {
-    "mtime": 1798568731.1535664,
-    "seen": 1798568782.5868704,
-    "ast_hash": "07df2d3177289cfc8cf1c023c965407f",
+    "mtime": 1798574186.874746,
+    "seen": 1798580989.2287881,
+    "ast_hash": "c542bbae346dcec76157295cef6286f5",
     "semantic_hash": ""
   },
   "docs/adr/003-scale-profiles-and-interpretation-state.md": {
-    "mtime": 1798568771.8340561,
-    "seen": 1798568782.586911,
-    "ast_hash": "5fbb101733fc80db36aee2d66ab1d349",
+    "mtime": 1798574186.7345896,
+    "seen": 1798580989.228859,
+    "ast_hash": "80cfdd7cc2553bac9d769fc3ba84e83a",
     "semantic_hash": ""
   },
   "docs/tasks/S09.2.md": {
-    "mtime": 1798568787.0601127,
-    "seen": 1798569959.9273758,
-    "ast_hash": "9f25488ff0bdb230fe6d26a88cb35824",
+    "mtime": 1798574186.741263,
+    "seen": 1798580989.2289991,
+    "ast_hash": "05ecbaa08f3d94b35ca07a9d6bf42d26",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/ExtendedContextRules.cs": {
-    "mtime": 1798572010.4983308,
-    "seen": 1798572284.9481413,
-    "ast_hash": "29baf46b5164e88d8bad352f27cdade0",
+    "mtime": 1798574186.864548,
+    "seen": 1798580989.2283618,
+    "ast_hash": "88f03d01a4cfeffc554e96aecb6d4ff0",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Playback/MartyriaAndFthoraInterpreterTests.cs": {
-    "mtime": 1798569826.3678646,
-    "seen": 1798569959.9273074,
-    "ast_hash": "66d9c32730b7a20857b9f320fd608f9f",
+    "mtime": 1798574186.874746,
+    "seen": 1798580989.2287652,
+    "ast_hash": "a8604e3e157861ca96b11cdf6b9bea24",
     "semantic_hash": ""
   },
   "docs/adr/004-martyria-fthora-context-rules.md": {
-    "mtime": 1798569949.3217146,
-    "seen": 1798569959.9273372,
-    "ast_hash": "d718def3a0f90dd948e77632d4c4792c",
+    "mtime": 1798574186.7345896,
+    "seen": 1798580989.2288613,
+    "ast_hash": "8c8c120cdb32daaf2c2cb27752419f94",
     "semantic_hash": ""
   },
   "docs/tasks/S09.3.md": {
-    "mtime": 1798569949.5867815,
-    "seen": 1798569959.9273767,
-    "ast_hash": "58f31ab6d03d29ed9fb46ba92112c22f",
+    "mtime": 1798574186.741263,
+    "seen": 1798580989.229002,
+    "ast_hash": "d0c676c7e827b92393da97f4f86660b5",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Services/IKoronaDurationPromptService.cs": {
-    "mtime": 1798570604.8983457,
-    "seen": 1798570843.2133253,
-    "ast_hash": "ecf49b71e993621840b0eea9c51d60fd",
+    "mtime": 1798574186.8545506,
+    "seen": 1798580989.2279716,
+    "ast_hash": "122f67c0fad1d4eff628021f5cb36c42",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Services/AvaloniaKoronaDurationPromptService.cs": {
-    "mtime": 1798570605.9017975,
-    "seen": 1798570843.2135675,
-    "ast_hash": "be52f3a039f39c703ec95f9d483b62af",
+    "mtime": 1798574186.8563235,
+    "seen": 1798580989.2281692,
+    "ast_hash": "15a1566967113bd3fc61c4a54ea65e46",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/ExtendedTemporalRules.cs": {
-    "mtime": 1798573081.3637545,
-    "seen": 1798573842.6625862,
-    "ast_hash": "28d9b5894ca758bc282c116f44125dac",
+    "mtime": 1798574186.864548,
+    "seen": 1798580989.228364,
+    "ast_hash": "a973deafb3ece12c8023534d5e32f1e9",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Editing/KoronaDurationPromptTests.cs": {
-    "mtime": 1798570744.5379093,
-    "seen": 1798570843.2212317,
-    "ast_hash": "0a554b835aa359e1473f9ad4cc4ea91b",
+    "mtime": 1798574186.874746,
+    "seen": 1798580989.2286582,
+    "ast_hash": "6fe2185042776888891dd760a196b463",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Playback/RhythmAndCompoundInterpreterTests.cs": {
-    "mtime": 1798570773.8099253,
-    "seen": 1798570843.2213411,
-    "ast_hash": "d2bc6433e784f6ec8792cf9e447d9919",
+    "mtime": 1798574186.874746,
+    "seen": 1798580989.2287848,
+    "ast_hash": "c88bb66461d482255d5b9b3b33182a8a",
     "semantic_hash": ""
   },
   "docs/adr/005-rhythm-and-compound-note-groups.md": {
-    "mtime": 1798570662.5505314,
-    "seen": 1798570843.221408,
-    "ast_hash": "7f702546f462c5802cea13325a98656c",
+    "mtime": 1798574186.7345896,
+    "seen": 1798580989.228864,
+    "ast_hash": "552dac0e735af5fd64242bf28d7160f9",
     "semantic_hash": ""
   },
   "docs/tasks/S09.4.md": {
-    "mtime": 1798570827.1591299,
-    "seen": 1798570843.2215233,
-    "ast_hash": "479d283209525ce8a77004ec886feba0",
+    "mtime": 1798574186.741263,
+    "seen": 1798580989.2290046,
+    "ast_hash": "97519b19be3676f490231b6e951f62ff",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/PlaybackCoverageReport.cs": {
-    "mtime": 1798572048.8951592,
-    "seen": 1798572284.9481494,
-    "ast_hash": "36383ec026ecbe3eaedb6eb2621344c5",
+    "mtime": 1798574186.8696296,
+    "seen": 1798580989.2283843,
+    "ast_hash": "908ef7f62536322900323d037e7e6b48",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Interpretation/PlaybackCoverageReporter.cs": {
-    "mtime": 1798572048.9491553,
-    "seen": 1798572284.9481559,
-    "ast_hash": "be97a068c5ee36815e091fc3daad0f28",
+    "mtime": 1798574186.8721697,
+    "seen": 1798580989.2284021,
+    "ast_hash": "bfff39efbac8e23fb8b2445ce4dcf680",
     "semantic_hash": ""
   },
   "tests/ByzWrite.IntegrationTests/Audio/PlaybackCoverageAndM3GateIntegrationTests.cs": {
-    "mtime": 1798573100.7942615,
-    "seen": 1798573842.662624,
-    "ast_hash": "37b42c709874968e2651683f61918d3f",
+    "mtime": 1798574186.874746,
+    "seen": 1798580989.2284904,
+    "ast_hash": "1279dbf1e50dfb42664912cc7f98bbc1",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Playback/PlaybackCoverageAndSeekTests.cs": {
-    "mtime": 1798573100.73261,
-    "seen": 1798573842.662719,
-    "ast_hash": "a2e624a0afc40c33c6496ee24d73ea2f",
+    "mtime": 1798574186.874746,
+    "seen": 1798580989.2287767,
+    "ast_hash": "dccb65e8e1858b292f25b80fb33a32c8",
     "semantic_hash": ""
   },
   "docs/adr/006-playback-coverage-and-seek-verification.md": {
-    "mtime": 1798572271.387144,
-    "seen": 1798572284.9483123,
-    "ast_hash": "6e56f1a1ae0d7e59b73dc83ab16a1e4d",
+    "mtime": 1798574186.7345896,
+    "seen": 1798580989.2288666,
+    "ast_hash": "d412d12720ce574503a5b284499c9c76",
     "semantic_hash": ""
   },
   "docs/playback-coverage.md": {
-    "mtime": 1798573128.0746121,
-    "seen": 1798573842.6627614,
+    "mtime": 1798574186.7406454,
+    "seen": 1798580989.2289028,
     "ast_hash": "fab94af960121f267d0aa7db4ad1f328",
     "semantic_hash": ""
   },
   "docs/tasks/S09.5.md": {
-    "mtime": 1798572271.4406748,
-    "seen": 1798572284.948355,
-    "ast_hash": "46e52d6a9e8b18829050d73f8727b4f6",
+    "mtime": 1798574186.741263,
+    "seen": 1798580989.2290077,
+    "ast_hash": "a25e2160b53704c10bfed4f3403760f4",
     "semantic_hash": ""
   },
   "Assets/fonts/text/OFL.txt": {
-    "mtime": 1798573557.5069218,
-    "seen": 1798573842.6627295,
-    "ast_hash": "ead60c8cdf357c455cf69725c35c3b2d",
+    "mtime": 1798574186.7345896,
+    "seen": 1798580989.228808,
+    "ast_hash": "d2271365c526264eeb857ce32988a521",
+    "semantic_hash": ""
+  },
+  "spikes/font-inspect/generate_glyph_sheet.py": {
+    "mtime": 1798580547.8320825,
+    "seen": 1798580989.2277327,
+    "ast_hash": "1f6f3ec65fc52ea289cd304e40c59be2",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Pdf/PdfPreviewPageCache.cs": {
+    "mtime": 1798580587.1711462,
+    "seen": 1798580989.227948,
+    "ast_hash": "90847c3c62379ce9a64508eff50cb0eb",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Desktop/Services/PdfPreviewCoordinator.cs": {
+    "mtime": 1798580664.5095234,
+    "seen": 1798580989.2281804,
+    "ast_hash": "3851d6b6bc11e6a35d774f14c218edeb",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Desktop/ViewModels/PdfPreviewViewModel.cs": {
+    "mtime": 1798580784.3735511,
+    "seen": 1798580989.2281923,
+    "ast_hash": "e4bd69a13bb7ac22203d1114a98897cc",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Desktop/Views/PdfPreviewPanel.axaml.cs": {
+    "mtime": 1798580678.8746285,
+    "seen": 1798580989.2282035,
+    "ast_hash": "c14c20032dc72c676ac13930498b7d8b",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Infrastructure/Pdf/PdfPageGeometryParser.cs": {
+    "mtime": 1798580625.5959184,
+    "seen": 1798580989.228256,
+    "ast_hash": "e3b115b3dac49392a81cc3ae32a8d107",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Infrastructure/Pdf/PdfToImageRasterizer.cs": {
+    "mtime": 1798580760.075883,
+    "seen": 1798580989.2282584,
+    "ast_hash": "980c86c566278650e990f70cb699c32c",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.DesktopTests/PdfPreviewDesktopTests.cs": {
+    "mtime": 1798580849.1105702,
+    "seen": 1798580989.228471,
+    "ast_hash": "8dfa702394436dbbe61c6e26c91b8735",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.IntegrationTests/Pdf/PdfRasterizerIntegrationTests.cs": {
+    "mtime": 1798580848.8992052,
+    "seen": 1798580989.2285743,
+    "ast_hash": "68c90c53e63967a1fdc56522a3b314d2",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Pdf/PdfPageGeometryAndCacheTests.cs": {
+    "mtime": 1798580719.8957655,
+    "seen": 1798580989.2287595,
+    "ast_hash": "11f6270d92e989fadb47c6ceb5071f86",
+    "semantic_hash": ""
+  },
+  "spikes/font-inspect/ez-glyph-sheet.html": {
+    "mtime": 1798580550.8196425,
+    "seen": 1798580989.229058,
+    "ast_hash": "bf95972c68c45c6e4acf9b8a6228113e",
     "semantic_hash": ""
   }
 }
