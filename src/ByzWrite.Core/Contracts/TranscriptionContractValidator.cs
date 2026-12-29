@@ -9,7 +9,146 @@ namespace ByzWrite.Core.Contracts;
 public static class TranscriptionContractValidator
 {
     public static Result<TranscriptionRequest, ImmutableArray<Diagnostic>> ParseAndValidateRequest(string json)
-        => TranscriptionJsonCodec.DeserializeRequest(json);
+    {
+        var parsed = TranscriptionJsonCodec.DeserializeRequest(json);
+        if (parsed.IsFailure)
+        {
+            return parsed;
+        }
+
+        var diagnostics = ValidateRequest(parsed.Value);
+        if (diagnostics.Length > 0)
+        {
+            return Result.FailMulti<TranscriptionRequest>(diagnostics);
+        }
+
+        return Result.OkMulti(parsed.Value);
+    }
+
+    public static ImmutableArray<Diagnostic> ValidateRequest(TranscriptionRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var diagnostics = ImmutableArray.CreateBuilder<Diagnostic>();
+
+        if (string.IsNullOrWhiteSpace(request.RequestId))
+        {
+            diagnostics.Add(Diagnostic.Error(
+                DiagnosticCodes.ContractInvalidFieldValue,
+                "TranscriptionRequest requestId cannot be empty."));
+        }
+
+        if (!ContractVersions.IsMajorSupported(request.ContractVersion, 1))
+        {
+            diagnostics.Add(Diagnostic.Error(
+                DiagnosticCodes.ContractUnsupportedVersion,
+                $"Unsupported TranscriptionRequest contractVersion '{request.ContractVersion}'. Expected 1.x.y."));
+        }
+
+        if (!SemanticVersion.TryParse(request.NotationCatalogVersion, out _))
+        {
+            diagnostics.Add(Diagnostic.Error(
+                DiagnosticCodes.ContractInvalidFieldValue,
+                $"Invalid TranscriptionRequest notationCatalogVersion '{request.NotationCatalogVersion}'. Expected major.minor.patch."));
+        }
+
+        if (request.SourcePage < 0)
+        {
+            diagnostics.Add(Diagnostic.Error(
+                DiagnosticCodes.ContractInvalidFieldValue,
+                $"TranscriptionRequest sourcePage ({request.SourcePage}) cannot be negative."));
+        }
+
+        if (request.Region is null)
+        {
+            diagnostics.Add(Diagnostic.Error(
+                DiagnosticCodes.ContractMissingRequiredField,
+                "TranscriptionRequest region is required."));
+        }
+        else if (!double.IsFinite(request.Region.X)
+                 || !double.IsFinite(request.Region.Y)
+                 || !double.IsFinite(request.Region.Width)
+                 || !double.IsFinite(request.Region.Height)
+                 || !double.IsFinite(request.Region.RotationDegrees))
+        {
+            diagnostics.Add(Diagnostic.Error(
+                DiagnosticCodes.ContractInvalidFieldValue,
+                "TranscriptionRequest region coordinates and rotation must be finite numbers."));
+        }
+        else if (request.Region.Width <= 0.0 || request.Region.Height <= 0.0)
+        {
+            diagnostics.Add(Diagnostic.Error(
+                DiagnosticCodes.ContractInvalidFieldValue,
+                "TranscriptionRequest region width and height must be positive."));
+        }
+
+        if (string.IsNullOrWhiteSpace(request.ImageMediaType))
+        {
+            diagnostics.Add(Diagnostic.Error(
+                DiagnosticCodes.ContractInvalidFieldValue,
+                "TranscriptionRequest imageMediaType cannot be empty."));
+        }
+        else
+        {
+            var trimmedMedia = request.ImageMediaType.Trim();
+            if (!trimmedMedia.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
+                || trimmedMedia.Length <= "image/".Length
+                || trimmedMedia.Any(char.IsWhiteSpace))
+            {
+                diagnostics.Add(Diagnostic.Error(
+                    DiagnosticCodes.ContractInvalidFieldValue,
+                    $"Invalid TranscriptionRequest imageMediaType '{request.ImageMediaType}'. Expected 'image/<subtype>'."));
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(request.ImageBase64))
+        {
+            diagnostics.Add(Diagnostic.Error(
+                DiagnosticCodes.ContractInvalidFieldValue,
+                "TranscriptionRequest imageBase64 cannot be empty."));
+        }
+        else
+        {
+            try
+            {
+                var decoded = Convert.FromBase64String(request.ImageBase64);
+                if (decoded.Length == 0)
+                {
+                    diagnostics.Add(Diagnostic.Error(
+                        DiagnosticCodes.ContractInvalidFieldValue,
+                        "TranscriptionRequest imageBase64 must decode to at least one byte."));
+                }
+            }
+            catch (FormatException)
+            {
+                diagnostics.Add(Diagnostic.Error(
+                    DiagnosticCodes.ContractInvalidFieldValue,
+                    "TranscriptionRequest imageBase64 is not valid base64 data."));
+            }
+        }
+
+        if (request.Languages.IsDefaultOrEmpty)
+        {
+            diagnostics.Add(Diagnostic.Error(
+                DiagnosticCodes.ContractMissingRequiredField,
+                "TranscriptionRequest languages array cannot be empty."));
+        }
+        else
+        {
+            foreach (var lang in request.Languages)
+            {
+                if (string.IsNullOrWhiteSpace(lang))
+                {
+                    diagnostics.Add(Diagnostic.Error(
+                        DiagnosticCodes.ContractInvalidFieldValue,
+                        "TranscriptionRequest languages entries must be non-empty strings."));
+                    break;
+                }
+            }
+        }
+
+        return diagnostics.ToImmutable();
+    }
 
     public static Result<TranscriptionProposal, ImmutableArray<Diagnostic>> ParseAndValidateProposal(
         string json,

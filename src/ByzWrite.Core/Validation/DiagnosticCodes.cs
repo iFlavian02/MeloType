@@ -174,4 +174,8 @@ public static class DiagnosticCodes
     public const string CropInvalidParameters = "CROP_INVALID_PARAMETERS";
     public const string CropInvalidPerspective = "CROP_INVALID_PERSPECTIVE";
     public const string CropPreparationFailed = "CROP_PREPARATION_FAILED";
+
+    // Transcription request & bookmark capture
+    public const string TranscriptionSessionUnavailable = "TRANSCRIPTION_SESSION_UNAVAILABLE";
+    public const string TranscriptionBookmarkUnresolved = "TRANSCRIPTION_BOOKMARK_UNRESOLVED";
 }

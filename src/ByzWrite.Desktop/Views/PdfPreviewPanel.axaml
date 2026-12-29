@@ -190,11 +190,20 @@
                     Classes="ribbon-btn"
                     Height="22"
                     Padding="8,0"
-                    Margin="0,0,6,0"
+                    Margin="0,0,4,0"
                     Focusable="False"
                     Content="{x:Static res:UiStrings.PreviewRevertCorrectionsButton}"
                     IsEnabled="{Binding HasActiveCorrections}"
                     Command="{Binding RevertCorrectionsCommand}" />
+            <Button Name="PdfPreviewCaptureRequestButton"
+                    Classes="ribbon-primary-btn"
+                    Height="22"
+                    Padding="8,0"
+                    Margin="0,0,6,0"
+                    Focusable="False"
+                    Content="{x:Static res:UiStrings.PreviewCaptureRequestButton}"
+                    IsEnabled="{Binding HasSelection}"
+                    Command="{Binding CaptureRequestCommand}" />
             <Button Name="PdfPreviewCancelButton"
                     Classes="ribbon-btn"
                     Height="22"
@@ -315,6 +324,13 @@
                    Stretch="Uniform"
                    HorizontalAlignment="Center" />
           </Border>
+          <TextBlock Name="PdfPreviewCapturedRequestSummaryText"
+                     Text="{Binding CapturedSubmissionSummaryText}"
+                     IsVisible="{Binding HasCapturedSubmission}"
+                     FontFamily="{StaticResource FontMono}"
+                     FontSize="9.5"
+                     Foreground="{StaticResource BrushOnSurfaceVariant}"
+                     TextTrimming="CharacterEllipsis" />
         </StackPanel>
       </Border>
 

@@ -150,17 +150,21 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             _fileDialogService,
             _logger,
             resolvedUiDispatcher,
-            sourceCropPreparer: sourceCropPreparer);
+            sourceCropPreparer: sourceCropPreparer,
+            getActiveSession: () => ActiveSession);
 
         ImagePreview = new ImagePreviewViewModel(
             imageSourceDecoder,
             _fileDialogService,
             clipboardImageService,
             _logger,
-            sourceCropPreparer);
+            sourceCropPreparer,
+            getActiveSession: () => ActiveSession);
 
         PdfPreview.PropertyChanged += OnPdfPreviewPropertyChanged;
         ImagePreview.PropertyChanged += OnImagePreviewPropertyChanged;
+        PdfPreview.SubmissionCaptured += OnTranscriptionSubmissionCaptured;
+        ImagePreview.SubmissionCaptured += OnTranscriptionSubmissionCaptured;
 
         _shellController.StateChanged += OnShellStateChanged;
         ApplyShellState(_shellController.CurrentState);
@@ -179,6 +183,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public ImagePreviewViewModel ImagePreview { get; }
 
     public bool IsImportPreviewOpen => PdfPreview.IsOpen || ImagePreview.IsOpen;
+
+    [ObservableProperty]
+    public partial TranscriptionRequestSubmission? LastCapturedTranscriptionSubmission { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasCapturedTranscriptionSubmission { get; private set; }
+
+    [ObservableProperty]
+    public partial string CapturedTranscriptionSummaryText { get; private set; } = string.Empty;
 
     public PagedLayoutCoordinator? ActivePagedLayoutCoordinator => _pagedLayoutCoordinator;
 
@@ -1432,6 +1445,36 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
 
         OnPropertyChanged(nameof(IsImportPreviewOpen));
+    }
+
+    public Task<Result<TranscriptionRequestSubmission, ImmutableArray<Diagnostic>>> CapturePdfTranscriptionRequestAsync(
+        TranscriptionRequestCaptureOptions? options = null,
+        CancellationToken cancellationToken = default)
+        => PdfPreview.CaptureTranscriptionRequestAsync(options, cancellationToken);
+
+    public Result<TranscriptionRequestSubmission, ImmutableArray<Diagnostic>> CaptureImageTranscriptionRequest(
+        TranscriptionRequestCaptureOptions? options = null)
+        => ImagePreview.CaptureTranscriptionRequest(options);
+
+    public BookmarkResolutionResult? ResolveCapturedSubmissionBookmark()
+        => ActiveSession is not null && LastCapturedTranscriptionSubmission is { } sub
+            ? ActiveSession.ResolveInsertionBookmark(sub.InsertionBookmark)
+            : null;
+
+    public void ClearCapturedTranscriptionSubmission()
+    {
+        LastCapturedTranscriptionSubmission = null;
+        HasCapturedTranscriptionSubmission = false;
+        CapturedTranscriptionSummaryText = string.Empty;
+    }
+
+    private void OnTranscriptionSubmissionCaptured(object? sender, TranscriptionRequestSubmission submission)
+    {
+        LastCapturedTranscriptionSubmission = submission;
+        HasCapturedTranscriptionSubmission = true;
+        CapturedTranscriptionSummaryText =
+            $"{submission.Request.RequestId} · {submission.SourceKind} · {submission.CropPixelWidth}×{submission.CropPixelHeight} px · anchor {submission.InsertionBookmark.BlockId.Value}";
+        SetInfoFeedback($"{UiStrings.PreviewCapturedRequestLabel}: {submission.Request.RequestId}");
     }
 
     private void InitializeMusicFontOptions()
@@ -4226,6 +4269,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         PdfPreview.PropertyChanged -= OnPdfPreviewPropertyChanged;
         ImagePreview.PropertyChanged -= OnImagePreviewPropertyChanged;
+        PdfPreview.SubmissionCaptured -= OnTranscriptionSubmissionCaptured;
+        ImagePreview.SubmissionCaptured -= OnTranscriptionSubmissionCaptured;
         PdfPreview.Dispose();
         ImagePreview.Dispose();
 

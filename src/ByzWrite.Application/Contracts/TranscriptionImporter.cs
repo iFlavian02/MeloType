@@ -111,11 +111,15 @@ public sealed class TranscriptionImporter : ITranscriptionImporter
             return Result.Fail<TranscriptionImportTransactionResult>(prepared.Error);
         }
 
-        var caret = bookmark.LeftInlineId is { } leftId
-            ? CaretPosition.AfterInline(bookmark.BlockId, leftId)
-            : bookmark.RightInlineId is { } rightId
-                ? CaretPosition.BeforeInline(bookmark.BlockId, rightId)
-                : CaretPosition.AtBlockStart(bookmark.BlockId);
+        var caret = bookmark.LeftInlineId is { } leftId && bookmark.TextGraphemeOffset is { } off
+            ? CaretPosition.InText(bookmark.BlockId, leftId, off, bookmark.Affinity)
+            : bookmark.LeftInlineId is not null && bookmark.RightInlineId is { } bothRightId && bookmark.Affinity == TextAffinity.Leading
+                ? CaretPosition.BeforeInline(bookmark.BlockId, bothRightId)
+                : bookmark.LeftInlineId is { } leftOnlyId
+                    ? CaretPosition.AfterInline(bookmark.BlockId, leftOnlyId)
+                    : bookmark.RightInlineId is { } rightId
+                        ? CaretPosition.BeforeInline(bookmark.BlockId, rightId)
+                        : CaretPosition.AtBlockStart(bookmark.BlockId);
 
         var transaction = new EditTransaction(
             "Import AI Transcription",

@@ -325,6 +325,9 @@ public static class UiStrings
     public static string PreviewRevertCorrectionsButton => Get(nameof(PreviewRevertCorrectionsButton));
     public static string PreviewPreparedCropLabel => Get(nameof(PreviewPreparedCropLabel));
     public static string CropPreparerUnavailableMessage => Get(nameof(CropPreparerUnavailableMessage));
+    public static string PreviewCaptureRequestButton => Get(nameof(PreviewCaptureRequestButton));
+    public static string PreviewCapturedRequestLabel => Get(nameof(PreviewCapturedRequestLabel));
+    public static string TranscriptionSessionUnavailableMessage => Get(nameof(TranscriptionSessionUnavailableMessage));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

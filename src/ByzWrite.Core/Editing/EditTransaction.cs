@@ -144,11 +144,29 @@ public sealed record SelectionRemap
             }
         }
 
+        int? remappedOffset = null;
+        if (left is { } preservedLeftId
+            && bookmark.TextGraphemeOffset is { } origOffset
+            && !(bookmark.LeftInlineId is { } oLeft && SplitRightInlineIds.ContainsKey(oLeft)))
+        {
+            var leftInline = paragraph.Inlines.FirstOrDefault(i => i.Id == preservedLeftId);
+            if (leftInline is TextRun tr)
+            {
+                var len = GraphemeHelper.GetGraphemeLength(tr.Text);
+                var clamped = Math.Clamp(origOffset, 0, len);
+                if (clamped > 0 && clamped < len)
+                {
+                    remappedOffset = clamped;
+                }
+            }
+        }
+
         return bookmark with
         {
             InitialRevision = newRevision,
             LeftInlineId = left,
             RightInlineId = right,
+            TextGraphemeOffset = remappedOffset,
         };
     }
 }

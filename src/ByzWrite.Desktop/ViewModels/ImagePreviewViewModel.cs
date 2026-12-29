@@ -1,7 +1,9 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media.Imaging;
 using ByzWrite.Application.Contracts;
+using ByzWrite.Application.Editing;
 using ByzWrite.Application.Logging;
 using ByzWrite.Application.Selection;
 using ByzWrite.Application.Services;
@@ -29,6 +31,7 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
     private readonly IClipboardImageService? _clipboardImageService;
     private readonly ISourceCropPreparer? _sourceCropPreparer;
     private readonly IOperationLogger _logger;
+    private readonly Func<EditorSession?>? _getActiveSession;
     private SelectionRectD? _selectedExifOrientedRectPx;
     private PixelRoundingPolicy _selectionRoundingPolicy = PixelRoundingPolicy.Outward;
     private double _lastViewportRenderScale = 1.0;
@@ -39,7 +42,8 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
         IProjectFileDialogService? fileDialogService,
         IClipboardImageService? clipboardImageService,
         IOperationLogger logger,
-        ISourceCropPreparer? sourceCropPreparer = null)
+        ISourceCropPreparer? sourceCropPreparer = null,
+        Func<EditorSession?>? getActiveSession = null)
     {
         ArgumentNullException.ThrowIfNull(logger);
         _imageSourceDecoder = imageSourceDecoder;
@@ -47,6 +51,7 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
         _clipboardImageService = clipboardImageService;
         _logger = logger;
         _sourceCropPreparer = sourceCropPreparer;
+        _getActiveSession = getActiveSession;
 
         UpdateDerivedDisplayText();
     }
@@ -151,6 +156,17 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial bool HasActiveCorrections { get; private set; }
+
+    [ObservableProperty]
+    public partial TranscriptionRequestSubmission? LastCapturedSubmission { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasCapturedSubmission { get; private set; }
+
+    [ObservableProperty]
+    public partial string CapturedSubmissionSummaryText { get; private set; } = string.Empty;
+
+    public event EventHandler<TranscriptionRequestSubmission>? SubmissionCaptured;
 
     partial void OnDeskewAngleDegreesChanged(double value)
     {
@@ -567,6 +583,91 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand]
+    public void CaptureRequest() => _ = CaptureTranscriptionRequest();
+
+    public Result<TranscriptionRequestSubmission, ImmutableArray<Diagnostic>> CaptureTranscriptionRequest(
+        TranscriptionRequestCaptureOptions? options = null)
+    {
+        if (OriginalPayload is not { } original || BuildCurrentCropRecipe() is not { } recipe)
+        {
+            var error = Diagnostic.Error(
+                DiagnosticCodes.SelectionEmpty,
+                "Select an image region before capturing a transcription request.");
+            SetError(error);
+            return Result.FailMulti<TranscriptionRequestSubmission>([error]);
+        }
+
+        var session = _getActiveSession?.Invoke();
+        if (session is null || session.IsDisposed)
+        {
+            var error = Diagnostic.Error(
+                DiagnosticCodes.TranscriptionSessionUnavailable,
+                UiStrings.TranscriptionSessionUnavailableMessage);
+            SetError(error);
+            return Result.FailMulti<TranscriptionRequestSubmission>([error]);
+        }
+
+        PreparedCropResult preparedCrop;
+        if (CurrentPreparedCrop is not null && Equals(CurrentCropRecipe, recipe))
+        {
+            preparedCrop = CurrentPreparedCrop;
+        }
+        else
+        {
+            if (_sourceCropPreparer is null)
+            {
+                var error = Diagnostic.Error(
+                    DiagnosticCodes.CropPreparationFailed,
+                    UiStrings.CropPreparerUnavailableMessage);
+                SetError(error);
+                return Result.FailMulti<TranscriptionRequestSubmission>([error]);
+            }
+
+            var cropResult = _sourceCropPreparer.PrepareImageCrop(original, recipe);
+            if (cropResult.IsFailure)
+            {
+                SetError(cropResult.Error);
+                return Result.FailMulti<TranscriptionRequestSubmission>([cropResult.Error]);
+            }
+
+            ApplyPreparedCrop(cropResult.Value, recipe);
+            preparedCrop = cropResult.Value;
+        }
+
+        var sourceKind = original.Origin == SourceImageOrigin.Clipboard
+            ? TranscriptionSourceKind.ClipboardImage
+            : TranscriptionSourceKind.ImageFile;
+
+        var opId = _logger.BeginOperation("Transcription.CaptureImageRequest");
+        var submissionResult = TranscriptionRequestBuilder.CaptureSubmission(
+            preparedCrop,
+            session,
+            sourceKind,
+            options: options);
+
+        if (submissionResult.IsFailure)
+        {
+            foreach (var diag in submissionResult.Error)
+            {
+                _logger.LogDiagnostic(opId, "Transcription.CaptureImageRequest", diag);
+            }
+
+            SetError(submissionResult.Error[0]);
+            return submissionResult;
+        }
+
+        var submission = submissionResult.Value;
+        LastCapturedSubmission = submission;
+        HasCapturedSubmission = true;
+        CapturedSubmissionSummaryText =
+            $"{submission.Request.RequestId} · {submission.CropPixelWidth}×{submission.CropPixelHeight} px · anchor {submission.InsertionBookmark.BlockId.Value}";
+        ClearError();
+        _logger.CompleteOperation(opId, "Transcription.CaptureImageRequest");
+        SubmissionCaptured?.Invoke(this, submission);
+        return submissionResult;
+    }
+
+    [RelayCommand]
     public void RotateClockwise()
     {
         if (OriginalPayload is null)
@@ -757,6 +858,9 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
         CurrentCropRecipe = null;
         HasPreparedCrop = false;
         PreparedCropSummaryText = string.Empty;
+        LastCapturedSubmission = null;
+        HasCapturedSubmission = false;
+        CapturedSubmissionSummaryText = string.Empty;
     }
 
     private void UpdateHasActiveCorrections()

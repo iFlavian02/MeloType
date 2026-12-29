@@ -5,6 +5,7 @@ using ByzWrite.Application.Contracts;
 using ByzWrite.Application.Pdf;
 using ByzWrite.Application.Selection;
 using ByzWrite.Application.Services;
+using ByzWrite.Core.Contracts;
 using ByzWrite.Core.Fonts;
 using ByzWrite.Core.Results;
 using ByzWrite.Desktop;
@@ -236,6 +237,9 @@ public sealed class ArchitectureTests
             typeof(PreparedCropResult),
             typeof(DeskewEstimateResult),
             typeof(ProjectiveHomography2D),
+            typeof(TranscriptionRequestCaptureOptions),
+            typeof(TranscriptionRequestSubmission),
+            typeof(BookmarkResolutionResult),
         ];
 
         AssertTypesAreStrictlyImmutable(derivedModelTypes);

@@ -67,6 +67,8 @@ public sealed record TranscriptionRequest
 
     public TranscriptionOptions? Hints { get; init; }
 
+    public static string CreateRequestId() => $"req_{Guid.NewGuid():N}";
+
     public bool Equals(TranscriptionRequest? other)
     {
         if (other is null)

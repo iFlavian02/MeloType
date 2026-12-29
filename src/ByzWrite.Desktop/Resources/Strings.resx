@@ -928,4 +928,13 @@
   <data name="CropPreparerUnavailableMessage" xml:space="preserve">
     <value>Crop preparation service is unavailable.</value>
   </data>
+  <data name="PreviewCaptureRequestButton" xml:space="preserve">
+    <value>Capture Request</value>
+  </data>
+  <data name="PreviewCapturedRequestLabel" xml:space="preserve">
+    <value>Captured Request</value>
+  </data>
+  <data name="TranscriptionSessionUnavailableMessage" xml:space="preserve">
+    <value>An active document session is required to capture an insertion bookmark.</value>
+  </data>
 </root>

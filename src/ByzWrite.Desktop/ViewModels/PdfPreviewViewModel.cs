@@ -1,7 +1,9 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media.Imaging;
 using ByzWrite.Application.Contracts;
+using ByzWrite.Application.Editing;
 using ByzWrite.Application.Logging;
 using ByzWrite.Application.Pdf;
 using ByzWrite.Application.Selection;
@@ -34,6 +36,8 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
     private readonly IProjectFileDialogService? _fileDialogService;
     private readonly PdfPreviewCoordinator? _coordinator;
     private readonly ISourceCropPreparer? _sourceCropPreparer;
+    private readonly IOperationLogger _logger;
+    private readonly Func<EditorSession?>? _getActiveSession;
     private string? _pendingPasswordFilePath;
     private PdfBoxPt? _selectedPageBoxPt;
     private int? _selectedPageIndex;
@@ -47,11 +51,14 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
         IOperationLogger logger,
         IUiThreadDispatcher? uiDispatcher = null,
         int maxCachedPages = PdfPreviewCoordinator.DefaultMaxCachedPages,
-        ISourceCropPreparer? sourceCropPreparer = null)
+        ISourceCropPreparer? sourceCropPreparer = null,
+        Func<EditorSession?>? getActiveSession = null)
     {
         ArgumentNullException.ThrowIfNull(logger);
         _fileDialogService = fileDialogService;
         _sourceCropPreparer = sourceCropPreparer;
+        _logger = logger;
+        _getActiveSession = getActiveSession;
 
         if (pdfRasterizer is not null)
         {
@@ -190,6 +197,17 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial bool HasActiveCorrections { get; private set; }
+
+    [ObservableProperty]
+    public partial TranscriptionRequestSubmission? LastCapturedSubmission { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasCapturedSubmission { get; private set; }
+
+    [ObservableProperty]
+    public partial string CapturedSubmissionSummaryText { get; private set; } = string.Empty;
+
+    public event EventHandler<TranscriptionRequestSubmission>? SubmissionCaptured;
 
     partial void OnTargetCropDpiChanged(int value)
     {
@@ -682,6 +700,92 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand]
+    public Task CaptureRequestAsync() => CaptureTranscriptionRequestAsync();
+
+    public async Task<Result<TranscriptionRequestSubmission, ImmutableArray<Diagnostic>>> CaptureTranscriptionRequestAsync(
+        TranscriptionRequestCaptureOptions? options = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(CurrentFilePath) || BuildCurrentCropRecipe() is not { } recipe)
+        {
+            var error = Diagnostic.Error(
+                DiagnosticCodes.SelectionEmpty,
+                "Select a PDF region before capturing a transcription request.");
+            SetLocalError(error);
+            return Result.FailMulti<TranscriptionRequestSubmission>([error]);
+        }
+
+        var session = _getActiveSession?.Invoke();
+        if (session is null || session.IsDisposed)
+        {
+            var error = Diagnostic.Error(
+                DiagnosticCodes.TranscriptionSessionUnavailable,
+                UiStrings.TranscriptionSessionUnavailableMessage);
+            SetLocalError(error);
+            return Result.FailMulti<TranscriptionRequestSubmission>([error]);
+        }
+
+        PreparedCropResult preparedCrop;
+        if (CurrentPreparedCrop is not null && Equals(CurrentCropRecipe, recipe))
+        {
+            preparedCrop = CurrentPreparedCrop;
+        }
+        else
+        {
+            if (_sourceCropPreparer is null)
+            {
+                var error = Diagnostic.Error(
+                    DiagnosticCodes.CropPreparationFailed,
+                    UiStrings.CropPreparerUnavailableMessage);
+                SetLocalError(error);
+                return Result.FailMulti<TranscriptionRequestSubmission>([error]);
+            }
+
+            var cropResult = await _sourceCropPreparer
+                .PreparePdfCropAsync(CurrentFilePath, recipe, _coordinator?.ActivePassword, cancellationToken)
+                .ConfigureAwait(true);
+
+            if (cropResult.IsFailure)
+            {
+                SetLocalError(cropResult.Error);
+                return Result.FailMulti<TranscriptionRequestSubmission>([cropResult.Error]);
+            }
+
+            ApplyPreparedCrop(cropResult.Value, recipe);
+            preparedCrop = cropResult.Value;
+        }
+
+        var opId = _logger.BeginOperation("Transcription.CapturePdfRequest");
+        var submissionResult = TranscriptionRequestBuilder.CaptureSubmission(
+            preparedCrop,
+            session,
+            TranscriptionSourceKind.PdfPage,
+            CurrentPageMetrics,
+            options);
+
+        if (submissionResult.IsFailure)
+        {
+            foreach (var diag in submissionResult.Error)
+            {
+                _logger.LogDiagnostic(opId, "Transcription.CapturePdfRequest", diag);
+            }
+
+            SetLocalError(submissionResult.Error[0]);
+            return submissionResult;
+        }
+
+        var submission = submissionResult.Value;
+        LastCapturedSubmission = submission;
+        HasCapturedSubmission = true;
+        CapturedSubmissionSummaryText =
+            $"{submission.Request.RequestId} · p.{submission.Request.SourcePage + 1} · {submission.CropPixelWidth}×{submission.CropPixelHeight} px · anchor {submission.InsertionBookmark.BlockId.Value}";
+        ClearError();
+        _logger.CompleteOperation(opId, "Transcription.CapturePdfRequest");
+        SubmissionCaptured?.Invoke(this, submission);
+        return submissionResult;
+    }
+
+    [RelayCommand]
     public void CancelLoading()
     {
         _coordinator?.CancelPendingWork();
@@ -925,6 +1029,9 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
         CurrentCropRecipe = null;
         HasPreparedCrop = false;
         PreparedCropSummaryText = string.Empty;
+        LastCapturedSubmission = null;
+        HasCapturedSubmission = false;
+        CapturedSubmissionSummaryText = string.Empty;
     }
 
     private void UpdateHasActiveCorrections()

@@ -618,6 +618,26 @@ public sealed class EditorSession : IDisposable
 
     public void HandleClick(CaretPosition caret) => MoveCaret(caret);
 
+    /// <summary>
+    /// Captures a stable semantic <see cref="InsertionBookmark"/> at the specified (or current) caret position.
+    /// Subsequent caret motion does not alter the returned bookmark.
+    /// </summary>
+    public InsertionBookmark CaptureInsertionBookmark(CaretPosition? caret = null)
+    {
+        var targetCaret = CaretNavigator.Normalize(CurrentSnapshot.Document, caret ?? Caret);
+        var sectionId = ResolveActiveSectionId(CurrentSnapshot.Document, targetCaret);
+        return InsertionBookmarkResolver.Capture(CurrentSnapshot, targetCaret, sectionId);
+    }
+
+    /// <summary>
+    /// Resolves a previously captured <see cref="InsertionBookmark"/> against the current document snapshot.
+    /// </summary>
+    public BookmarkResolutionResult ResolveInsertionBookmark(InsertionBookmark bookmark)
+    {
+        ArgumentNullException.ThrowIfNull(bookmark);
+        return InsertionBookmarkResolver.Resolve(CurrentSnapshot.Document, bookmark);
+    }
+
     public void MoveCaretLeft(bool extendSelection = false)
     {
         ClearPreeditCore();
