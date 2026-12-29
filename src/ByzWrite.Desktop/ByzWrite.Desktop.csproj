@@ -8,6 +8,12 @@
 
   <ItemGroup>
     <AvaloniaResource Include="..\..\Assets\avalonia-logo.ico" Link="Assets\avalonia-logo.ico" />
+    <Content Include="..\..\Assets\fonts\text\*.ttf" Link="Assets\fonts\text\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\Assets\fonts\text\OFL.txt" Link="Assets\fonts\text\OFL.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

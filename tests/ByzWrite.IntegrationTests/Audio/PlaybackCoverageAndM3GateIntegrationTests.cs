@@ -33,9 +33,9 @@ public sealed class PlaybackCoverageAndM3GateIntegrationTests
             var catalog = catalogResult.Value;
 
             var report = PlaybackCoverageReporter.Build(catalog);
-            Assert.Equal(90, report.ExtendedSupportedCount);
+            Assert.Equal(91, report.ExtendedSupportedCount);
             Assert.Equal(10, report.OrnamentalNoOpCount);
-            Assert.Equal(6, report.PendingAuthorEvidenceCount);
+            Assert.Equal(5, report.PendingAuthorEvidenceCount);
 
             var section = new MusicSection(
                 SecId,
@@ -116,8 +116,7 @@ public sealed class PlaybackCoverageAndM3GateIntegrationTests
             var unsupportedDiags = timeline.Diagnostics
                 .Where(static d => d.Code == DiagnosticCodes.PlaybackUnsupportedSign)
                 .ToArray();
-            Assert.Equal(6, unsupportedDiags.Length);
-            Assert.Contains(unsupportedDiags, d => d.SourceId == "p1");
+            Assert.Equal(5, unsupportedDiags.Length);
             Assert.Contains(unsupportedDiags, d => d.SourceId == "p2");
             Assert.Contains(unsupportedDiags, d => d.SourceId == "p3");
             Assert.Contains(unsupportedDiags, d => d.SourceId == "p4");

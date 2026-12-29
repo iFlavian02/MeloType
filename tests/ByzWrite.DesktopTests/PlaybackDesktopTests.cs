@@ -755,9 +755,9 @@ public sealed class PlaybackDesktopTests
         Assert.NotNull(scaleCombo);
         Assert.NotNull(coverageBtn);
         Assert.NotNull(vm.PlaybackCoverage);
-        Assert.Equal(90, vm.PlaybackCoverage!.ExtendedSupportedCount);
+        Assert.Equal(91, vm.PlaybackCoverage!.ExtendedSupportedCount);
         Assert.Equal(10, vm.PlaybackCoverage.OrnamentalNoOpCount);
-        Assert.Equal(6, vm.PlaybackCoverage.PendingAuthorEvidenceCount);
+        Assert.Equal(5, vm.PlaybackCoverage.PendingAuthorEvidenceCount);
         Assert.Equal(49, vm.PlaybackCoverage.EditableCount);
 
         window.Show();

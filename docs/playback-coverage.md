@@ -11,10 +11,10 @@
 | Total catalog signs | 113 |
 | Editable in UI (`MinimalVertical`) | 49 |
 | Minimal profile supported (`12-TET`) | 28 |
-| Extended profile supported (`72-moria`) | 90 |
+| Extended profile supported (`72-moria`) | 91 |
 | Ornamental (no playback effect) | 10 |
 | Not applicable (non-sounding marks) | 7 |
-| Pending author evidence | 6 |
+| Pending author evidence | 5 |
 | Unsupported | 0 |
 | Editable signs uninterpreted in minimal profile | 19 |
 | Editable signs uninterpreted in extended profile | 0 |
@@ -24,7 +24,7 @@
 | Category | Total | Editable | Minimal | Extended | Ornamental | N/A | Pending | Unsupported |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `IntervalBase` | 10 | 10 | 10 | 10 | 0 | 0 | 0 | 0 |
-| `IntervalCompound` | 21 | 6 | 6 | 20 | 0 | 0 | 1 | 0 |
+| `IntervalCompound` | 21 | 6 | 6 | 21 | 0 | 0 | 0 | 0 |
 | `TimeSign` | 12 | 7 | 4 | 11 | 0 | 0 | 1 | 0 |
 | `QualitySign` | 10 | 5 | 0 | 0 | 10 | 0 | 0 | 0 |
 | `Fthora` | 15 | 4 | 0 | 12 | 0 | 0 | 3 | 0 |
@@ -55,7 +55,6 @@ These signs emit `PLAYBACK_UNSUPPORTED_SIGN` during compilation until author-app
 
 | `SignId` | Name | Category | Tier | Editable | Savable |
 | --- | --- | --- | --- | --- | --- |
-| `neume.oligon_kentemata_hypsili` | Oligon with Kentemata and Hypsili | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
 | `time.diargon` | Diargon / Hemiolion | `TimeSign` | `ExtendedPlanned` | Planned | Yes |
 | `fthora.zygos` | Zygos Fthora | `Fthora` | `ExtendedPlanned` | Planned | Yes |
 | `fthora.kliton` | Kliton Fthora | `Fthora` | `ExtendedPlanned` | Planned | Yes |

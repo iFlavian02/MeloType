@@ -192,6 +192,8 @@ public interface IFontResolver
 
     ImmutableArray<NotationFontPickerEntry> GetAvailableMusicFontProfiles();
 
+    ImmutableArray<string> GetAvailableTextFontFamilies() => ImmutableArray<string>.Empty;
+
     Result<NotationFontPickerEntry, Diagnostic> ValidateMusicFontCandidate(string candidateIdOrFamilyName);
 
     ResolvedNotationProfile ResolveNotationProfile(FontProfileId profileId);

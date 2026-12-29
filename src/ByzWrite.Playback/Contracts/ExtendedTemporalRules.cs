@@ -141,10 +141,10 @@ public static class ExtendedTemporalRules
         new(new SignId("neume.chamilis_elafron_apostrophos"), [-7]),
         new(new SignId("neume.double_chamilis"), [-8]),
         new(new SignId("neume.apostrophos_double"), [-1, -1]),
+        new(new SignId("neume.oligon_kentemata_hypsili"), [4, 1]),
     ];
 
-    public static ImmutableHashSet<SignId> PendingCompoundSignIds { get; } = ImmutableHashSet.Create(
-        new SignId("neume.oligon_kentemata_hypsili"));
+    public static ImmutableHashSet<SignId> PendingCompoundSignIds { get; } = ImmutableHashSet<SignId>.Empty;
 
     private static readonly ImmutableDictionary<SignId, ProlongationRule> ProlongationsBySignId =
         ApprovedProlongations.ToImmutableDictionary(static r => r.SignId);

@@ -482,21 +482,22 @@ public sealed class BookReopenAndPdfFidelityTests
     }
 
     [Fact]
-    public async Task Default_ez_profile_remains_explicitly_blocked_from_book_pdf_export_until_font_clearance()
+    public async Task Forbidden_profile_remains_explicitly_blocked_from_book_pdf_export_under_ADR_003()
     {
         var ct = TestContext.Current.CancellationToken;
-        using var resolver = new DefaultFontResolver();
+        using var harness = LicensedFixtureFontHarness.Create();
+        using var resolver = harness.CreateResolver(LicensedFixtureFontHarness.ForbiddenProfileId);
         var (engine, _, _, exporter, _) = CreatePipeline(resolver);
 
         var tempDir = CreateTempDir();
         try
         {
-            var pdfPath = Path.Combine(tempDir, "ez-blocked.pdf");
-            var sentinel = "%PDF-1.4\n%PRIOR-EZ-BOOK\n%%EOF\n"u8.ToArray();
+            var pdfPath = Path.Combine(tempDir, "forbidden-blocked.pdf");
+            var sentinel = "%PDF-1.4\n%PRIOR-FORBIDDEN-BOOK\n%%EOF\n"u8.ToArray();
             await File.WriteAllBytesAsync(pdfPath, sentinel, ct);
 
             var fixture = BookAuthoringFixtureBuilder.BuildRepresentativeAuthorBook(
-                FontProfileId.DefaultEzPsaltica,
+                LicensedFixtureFontHarness.ForbiddenProfileId,
                 "Times New Roman");
 
             var layoutRes = engine.Layout(DocumentSnapshot.CreateInitial(fixture.Document), fixture.Document.PageSettings, ct);
@@ -515,7 +516,7 @@ public sealed class BookReopenAndPdfFidelityTests
 
             Assert.True(exportResult.IsFailure);
             Assert.Equal(DiagnosticCodes.ExportBlockedForbiddenFont, exportResult.Error.Code);
-            Assert.Contains("ez-psaltica", exportResult.Error.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains(LicensedFixtureFontHarness.ForbiddenProfileId.Value, exportResult.Error.Message, StringComparison.OrdinalIgnoreCase);
             Assert.Equal(sentinel, await File.ReadAllBytesAsync(pdfPath, ct));
             Assert.Empty(Directory.GetFiles(tempDir, "*.tmp"));
         }

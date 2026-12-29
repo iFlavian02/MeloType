@@ -814,4 +814,13 @@
   <data name="PlaybackCoverageSavableNote" xml:space="preserve">
     <value>All editable and pending signs remain savable in .psbook packages.</value>
   </data>
+  <data name="ReplaceMissingFontsButton" xml:space="preserve">
+    <value>Replace Missing Fonts</value>
+  </data>
+  <data name="ReplaceMissingFontsTooltip" xml:space="preserve">
+    <value>Replace missing text fonts across document styles with the selected available font</value>
+  </data>
+  <data name="ReplaceMissingFontsAppliedFormat" xml:space="preserve">
+    <value>Replaced missing text fonts with {0}.</value>
+  </data>
 </root>

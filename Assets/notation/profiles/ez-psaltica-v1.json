@@ -5,11 +5,12 @@
   "displayName": "EZ Psaltica Family (v1.0.0 Minimal Vertical Catalog)",
   "compositionStrategy": "GeometricAnchors",
   "licensing": {
-    "licenseName": "EZ Font Package — Unverified (Pending Author Confirmation, ISS-CAT-006)",
-    "allowRedistribution": false,
+    "licenseName": "EZ Font Package — Open Source / Open Licensed (Author Confirmed, REM.7 / ISS-CAT-006)",
+    "allowRedistribution": true,
     "allowDocumentEmbedding": false,
-    "allowPdfEmbedding": false,
-    "notes": "Frozen v1.0.0 profile for Stage 00/M0. Redistribution and embedding stay disabled until license terms are confirmed (ADR 001 §6, ISS-CAT-006)."
+    "allowPdfEmbedding": true,
+    "allowPdfOutlines": true,
+    "notes": "Open-licensed Byzantine notation font package confirmed by author (REM.7 / ISS-CAT-006). PDF embedding and outlines are enabled; all sub-font binaries have unrestricted OS/2 fsType."
   },
   "subFonts": [
     {

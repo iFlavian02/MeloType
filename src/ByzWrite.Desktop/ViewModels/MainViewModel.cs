@@ -846,10 +846,18 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     // --- Text Formatting Ribbon Controls ---
 
-    public ImmutableArray<string> TextFontFamilyChoices { get; } = ["Noto Serif", "Georgia", "Palatino Linotype", "Inter"];
+    public ImmutableArray<string> TextFontFamilyChoices { get; private set; } = ["Noto Serif", "Times New Roman", "Georgia", "Palatino Linotype"];
 
     [ObservableProperty]
     public partial string? SelectedTextFontFamily { get; set; } = "Noto Serif";
+
+    [ObservableProperty]
+    public partial string? SelectedReplacementTextFont { get; set; } = "Noto Serif";
+
+    [ObservableProperty]
+    public partial bool HasMissingTextFonts { get; private set; }
+
+    public ImmutableArray<string> MissingTextFontFamilies { get; private set; } = ImmutableArray<string>.Empty;
 
     partial void OnSelectedTextFontFamilyChanged(string? value)
     {
@@ -1349,10 +1357,19 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
 
         AvailableMusicFonts = [.. options];
+
+        var textFamilies = _fontResolver?.GetAvailableTextFontFamilies() ?? ImmutableArray<string>.Empty;
+        if (!textFamilies.IsDefaultOrEmpty)
+        {
+            TextFontFamilyChoices = textFamilies;
+        }
+
         _refreshingStyleSelections = true;
         try
         {
             SelectedMusicFontOption = AvailableMusicFonts[0];
+            SelectedTextFontFamily = TextFontFamilyChoices[0];
+            SelectedReplacementTextFont = TextFontFamilyChoices[0];
             SelectedNeumeTracking = NeumeTrackingChoices[1];
             SelectedPageSizePreset = PageSizePresets[0];
             SelectedMarginPreset = MarginPresets[0];
@@ -3394,6 +3411,32 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         RefreshResourceReport();
     }
 
+    [RelayCommand]
+    public void ReplaceMissingTextFonts()
+    {
+        if (ActiveSession is null || MissingTextFontFamilies.IsEmpty)
+        {
+            return;
+        }
+
+        var replacement = SelectedReplacementTextFont ?? TextFontFamilyChoices.FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(replacement))
+        {
+            return;
+        }
+
+        var missingSet = new HashSet<string>(MissingTextFontFamilies, StringComparer.OrdinalIgnoreCase);
+        var result = ActiveSession.ReplaceTextFontFamilies(missingSet, replacement);
+        if (result.IsFailure)
+        {
+            SetFeedback(result.Error);
+            return;
+        }
+
+        RefreshResourceReport();
+        SetInfoFeedback(UiStrings.ReplaceMissingFontsAppliedFormat.Replace("{0}", replacement, StringComparison.Ordinal));
+    }
+
     private void RefreshResourceReport()
     {
         if (_workspace is null)
@@ -3401,6 +3444,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             ActiveResourceReport = null;
             HasResourceWarnings = false;
             HasMissingFonts = false;
+        HasMissingTextFonts = false;
+        MissingTextFontFamilies = ImmutableArray<string>.Empty;
+            HasMissingTextFonts = false;
+            MissingTextFontFamilies = ImmutableArray<string>.Empty;
             ResourceWarningSummary = string.Empty;
             EmbeddedImageCount = 0;
             EmbeddedImagesStatusText = string.Empty;
@@ -3421,6 +3468,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             ActiveResourceReport = null;
             HasResourceWarnings = false;
             HasMissingFonts = false;
+        HasMissingTextFonts = false;
+        MissingTextFontFamilies = ImmutableArray<string>.Empty;
+            HasMissingTextFonts = false;
+            MissingTextFontFamilies = ImmutableArray<string>.Empty;
             ResourceWarningSummary = string.Empty;
             return;
         }
@@ -3428,6 +3479,14 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         var report = _resourcePreflightService.Inspect(doc, payloads, _workspace.LastManifest);
         ActiveResourceReport = report;
         HasMissingFonts = report.HasMissingFonts || report.HasFontHashOrVersionMismatch;
+        MissingTextFontFamilies =
+        [
+            .. report.Fonts
+                .Where(static f => !f.IsMusicFont && f.Status != ResourceAvailabilityStatus.Available)
+                .Select(static f => f.Identifier)
+                .Distinct(StringComparer.OrdinalIgnoreCase),
+        ];
+        HasMissingTextFonts = !MissingTextFontFamilies.IsEmpty;
         HasResourceWarnings = report.HasWarnings;
 
         if (!report.HasWarnings)
@@ -4017,6 +4076,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         ActiveResourceReport = null;
         HasResourceWarnings = false;
         HasMissingFonts = false;
+        HasMissingTextFonts = false;
+        MissingTextFontFamilies = ImmutableArray<string>.Empty;
         ResourceWarningSummary = string.Empty;
         EmbeddedImageCount = 0;
         EmbeddedImagesStatusText = string.Empty;

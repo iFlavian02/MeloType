@@ -1202,6 +1202,53 @@ public sealed class EditorSession : IDisposable
             Selection));
     }
 
+    public Result<DocumentEditResult, Diagnostic> ReplaceTextFontFamilies(
+        IReadOnlySet<string> sourceFamilies,
+        string replacementFamily)
+    {
+        ArgumentNullException.ThrowIfNull(sourceFamilies);
+        if (string.IsNullOrWhiteSpace(replacementFamily))
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.ContractInvalidFieldValue,
+                "Replacement font family cannot be empty.");
+        }
+
+        ClearPreeditCore();
+
+        var normalizedReplacement = replacementFamily.Trim();
+        var baseStyles = CurrentSnapshot.Document.Styles;
+        var updatedTextStyles = System.Collections.Immutable.ImmutableArray.CreateBuilder<TextStyle>(baseStyles.TextStyles.Length);
+        var changedCount = 0;
+
+        foreach (var style in baseStyles.TextStyles)
+        {
+            if (sourceFamilies.Contains(style.FontFamily)
+                && !string.Equals(style.FontFamily, normalizedReplacement, StringComparison.Ordinal))
+            {
+                updatedTextStyles.Add(style with { FontFamily = normalizedReplacement });
+                changedCount++;
+            }
+            else
+            {
+                updatedTextStyles.Add(style);
+            }
+        }
+
+        if (changedCount == 0)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "No text styles matched the missing font families.");
+        }
+
+        var updatedStyles = baseStyles with { TextStyles = updatedTextStyles.MoveToImmutable() };
+        return ApplyTransaction(new EditTransaction(
+            $"Replace Missing Fonts ({normalizedReplacement})",
+            [new UpdateDocumentStylesOperation(updatedStyles)],
+            Selection));
+    }
+
     public Result<DocumentEditResult, Diagnostic> UpdateMusicStyleDefinition(
         StyleId styleId,
         FontProfileId? fontProfileId = null,

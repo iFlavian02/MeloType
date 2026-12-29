@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using ByzWrite.Application.Editing;
 using ByzWrite.Application.Services;
@@ -57,9 +58,11 @@ public sealed class PdfExportDesktopTests
 
                 Assert.False(vm.IsPdfExportInProgress);
                 Assert.True(vm.HasFeedback);
-                Assert.Contains(DiagnosticCodes.ExportBlockedForbiddenFont, vm.FeedbackMessage, StringComparison.Ordinal);
-                Assert.Contains("ez-psaltica", vm.FeedbackMessage, StringComparison.OrdinalIgnoreCase);
-                Assert.Equal(sentinel, await File.ReadAllBytesAsync(pdfPath, TestContext.Current.CancellationToken));
+                Assert.DoesNotContain(DiagnosticCodes.ExportBlockedForbiddenFont, vm.FeedbackMessage, StringComparison.Ordinal);
+                Assert.DoesNotContain(DiagnosticCodes.ExportBlockedMissingFont, vm.FeedbackMessage, StringComparison.Ordinal);
+                var exportedBytes = await File.ReadAllBytesAsync(pdfPath, TestContext.Current.CancellationToken);
+                Assert.True(exportedBytes.Length > sentinel.Length);
+                Assert.Equal("%PDF-"u8.ToArray(), exportedBytes[..5]);
             }
             finally
             {
@@ -266,6 +269,52 @@ public sealed class PdfExportDesktopTests
         finally
         {
             DeleteTempDir(tempDir);
+        }
+    }
+
+    [AvaloniaFact]
+    public void ReplaceMissingTextFonts_replaces_missing_font_across_styles_with_single_Undo()
+    {
+        using var provider = CompositionRoot.BuildServiceProvider(StubServiceOverrides.ApplyAll);
+        var window = provider.GetRequiredService<MainWindow>();
+        var vm = Assert.IsType<MainViewModel>(window.DataContext);
+        var replaceBtn = window.FindControl<Button>("ReplaceMissingFontsButton");
+        var replaceCombo = window.FindControl<ComboBox>("ReplacementTextFontComboBox");
+        Assert.NotNull(replaceBtn);
+        Assert.NotNull(replaceCombo);
+        Assert.Contains("Noto Serif", vm.TextFontFamilyChoices, StringComparer.OrdinalIgnoreCase);
+
+        window.Show();
+        try
+        {
+            vm.NewDocumentCommand.Execute(null);
+            var session = vm.ActiveSession!;
+            Assert.False(vm.HasMissingTextFonts);
+
+            // Apply a style referencing a nonexistent font family.
+            var missingStyle = new TextStyle(new StyleId("text.missing_face"), "Missing Face", "__NonExistentChantSerif__", 11.0);
+            Assert.True(session.ApplyTextStyle(missingStyle).IsSuccess);
+            Assert.True(session.InsertText("Sample text").IsSuccess);
+
+            Assert.True(vm.HasMissingTextFonts);
+            Assert.Contains("__NonExistentChantSerif__", vm.MissingTextFontFamilies);
+
+            vm.SelectedReplacementTextFont = "Noto Serif";
+            vm.ReplaceMissingTextFontsCommand.Execute(null);
+
+            Assert.False(vm.HasMissingTextFonts);
+            Assert.Empty(vm.MissingTextFontFamilies);
+            Assert.All(
+                session.CurrentSnapshot.Document.Styles.TextStyles,
+                static s => Assert.NotEqual("__NonExistentChantSerif__", s.FontFamily));
+
+            // Single Undo restores the missing font style.
+            vm.UndoCommand.Execute(null);
+            Assert.True(vm.HasMissingTextFonts);
+        }
+        finally
+        {
+            window.Close();
         }
     }
 

@@ -23,7 +23,7 @@ This document records the author-approved reference rules for extended musical i
 | `SEM-RHY` | Prolongations, `gorgon`, `hyporrhoe` + `gorgon`, `digorgon`, `trigorgon`, dotted gorgons, `argon`, `korona` dialog | **Approved** | A4 (2026-12-29) | S09.4 | `time.diargon` remains pending (`PLAYBACK_UNSUPPORTED_SIGN`) |
 | `SEM-QUAL` | 10 quality signs as ornamental-only no-ops in playback | **Approved** | A5 (2026-12-29) | S09.5 | Preserved visually/semantically; reported transparently in coverage |
 | `SEM-CHROA` | Chroai: `fthora.zygos`, `fthora.kliton`, `fthora.spathi` | **Pending Author Evidence** | — | Blocked | Emit `PLAYBACK_UNSUPPORTED_SIGN` |
-| `SEM-TEMPO` | `time.diargon`, `tempo.agogi`, `neume.oligon_kentemata_hypsili` | **Pending Author Evidence** | — | Blocked | Emit `PLAYBACK_UNSUPPORTED_SIGN` |
+| `SEM-TEMPO` | `time.diargon`, `tempo.agogi` | **Pending Author Evidence** | — | Blocked | Emit `PLAYBACK_UNSUPPORTED_SIGN` |
 
 **Gating rule:** No consumer task (`S09.2`–`S09.5`) may implement a rule listed as `Pending Author Evidence` without updating this specification and recording explicit author approval.
 
@@ -334,7 +334,7 @@ All beat positions and durations use exact `RationalBeat` (`numerator / denomina
 
 All `MinimalVertical` compound neumes (`oligon_kentima_below (+2)`, `oligon_kentima_above (+3)`, `oligon_hypsili (+4)`, `oligon_kentemata_below ([+1, +1])`, `oligon_kentemata_above ([+1, +1])`, `elafron_apostrophos (-3)`) and unambiguous `ExtendedPlanned` interval leaps (`oligon_hypsili_left (+5)`, `oligon_kentima_hypsili_right (+6)`, `oligon_kentima_hypsili_left (+7)`, `oligon_double_hypsili (+8)`, `oligon_kentima_double_hypsili (+9)`, `petaste_kentima_below (+2)`, `petaste_kentima_above (+3)`, `petaste_hypsili_right (+4)`, `petaste_hypsili_left (+5)`, `chamilis_apostrophos (-5)`, `chamilis_elafron (-6)`, `chamilis_elafron_apostrophos (-7)`, `double_chamilis (-8)`, `apostrophos_double ([-1, -1])`) preserve their step deltas/sequences and emit all sub-notes with the host cluster's `SourceNodeId`.
 
-- **Pending compound sign:** `neume.oligon_kentemata_hypsili` sub-note rhythmic order remains **Pending Author Evidence**.
+- **Approved compound sign `neume.oligon_kentemata_hypsili`:** Always sings **hypsili first**, then **kentemata** (`+1`, single step). Right-side (default): `[+4, +1]`; left-side: `[+5, +1]`. Default duration is `1` beat for hypsili + `1` beat for kentemata (`2` beats total). With `time.gorgon` on kentemata: `1/2` beat for hypsili + `1/2` beat for kentemata (`1` beat total; does not steal from the preceding note).
 
 ### 6.5 Variants vs Conventions
 

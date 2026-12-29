@@ -143,10 +143,10 @@ public sealed class PlaybackCoverageAndSeekTests
         Assert.Equal(113, report.TotalSigns);
         Assert.Equal(49, report.EditableCount);
         Assert.Equal(28, report.MinimalSupportedCount);
-        Assert.Equal(90, report.ExtendedSupportedCount);
+        Assert.Equal(91, report.ExtendedSupportedCount);
         Assert.Equal(10, report.OrnamentalNoOpCount);
         Assert.Equal(7, report.NotApplicableCount);
-        Assert.Equal(6, report.PendingAuthorEvidenceCount);
+        Assert.Equal(5, report.PendingAuthorEvidenceCount);
         Assert.Equal(0, report.UnsupportedCount);
         Assert.Equal(19, report.EditableUninterpretedInMinimalCount);
         Assert.Equal(0, report.EditableUninterpretedInExtendedCount);
@@ -158,7 +158,7 @@ public sealed class PlaybackCoverageAndSeekTests
         var byCat = report.Categories.ToDictionary(static c => c.Category);
 
         Assert.Equal((10, 10, 10, 10, 0, 0, 0), ToTuple(byCat[SignCategory.IntervalBase]));
-        Assert.Equal((21, 6, 6, 20, 0, 0, 1), ToTuple(byCat[SignCategory.IntervalCompound]));
+        Assert.Equal((21, 6, 6, 21, 0, 0, 0), ToTuple(byCat[SignCategory.IntervalCompound]));
         Assert.Equal((12, 7, 4, 11, 0, 0, 1), ToTuple(byCat[SignCategory.TimeSign]));
         Assert.Equal((10, 5, 0, 0, 10, 0, 0), ToTuple(byCat[SignCategory.QualitySign]));
         Assert.Equal((15, 4, 0, 12, 0, 0, 3), ToTuple(byCat[SignCategory.Fthora]));
@@ -170,6 +170,59 @@ public sealed class PlaybackCoverageAndSeekTests
 
         static (int Total, int Editable, int Minimal, int Extended, int Ornamental, int Na, int Pending) ToTuple(CategoryCoverageSummary s)
             => (s.TotalSigns, s.EditableCount, s.MinimalSupportedCount, s.ExtendedSupportedCount, s.OrnamentalNoOpCount, s.NotApplicableCount, s.PendingAuthorEvidenceCount);
+    }
+
+    [Fact]
+    public void Oligon_kentemata_hypsili_sings_hypsili_then_kentemata_with_plain_and_gorgon_splits()
+    {
+        var interpreter = new ExtendedScoreInterpreter(Catalog);
+
+        // Plain: prev (1), hypsili +4 (1), kentemata +1 (1).
+        var (plainDoc, secId) = CreateDoc(
+            initialPitch: PitchDescriptor.Pa,
+            inlines:
+            [
+                Cluster("c_prev", "neume.ison"),
+                Cluster("c_kh", "neume.oligon_kentemata_hypsili"),
+            ]);
+        var plainRes = interpreter.Compile(
+            DocumentSnapshot.CreateInitial(plainDoc),
+            secId,
+            new ScoreInterpretationOptions(UseMinimalProfile: false));
+        Assert.True(plainRes.IsSuccess);
+        Assert.Empty(plainRes.Value.Diagnostics);
+        Assert.Equal(3, plainRes.Value.Events.Length);
+        Assert.Equal(RationalBeat.One, plainRes.Value.Events[0].DurationBeats);
+        Assert.Equal(RationalBeat.One, plainRes.Value.Events[1].DurationBeats);
+        Assert.Equal(RationalBeat.One, plainRes.Value.Events[2].DurationBeats);
+
+        var scale = ScaleProfileRegistry.DiatonicByz72;
+        Assert.True(scale.TryGetFrequencyHz(new PitchDescriptor("Pa", 0), 440.0, out var paHz));
+        Assert.True(scale.TryGetFrequencyHz(new PitchDescriptor("Ke", 0), 440.0, out var keHz)); // Pa + 4
+        Assert.True(scale.TryGetFrequencyHz(new PitchDescriptor("Zo", 0), 440.0, out var zoHz)); // Ke + 1
+        Assert.Equal(paHz, plainRes.Value.Events[0].FrequencyHz, 6);
+        Assert.Equal(keHz, plainRes.Value.Events[1].FrequencyHz, 6);
+        Assert.Equal(zoHz, plainRes.Value.Events[2].FrequencyHz, 6);
+
+        // With gorgon: prev stays 1 beat, hypsili = 1/2 beat, kentemata = 1/2 beat.
+        var (gorgonDoc, _) = CreateDoc(
+            initialPitch: PitchDescriptor.Pa,
+            inlines:
+            [
+                Cluster("c_prev", "neume.ison"),
+                Cluster("c_kh", "neume.oligon_kentemata_hypsili", components: Comp("g1", "time.gorgon", AnchorRole.Above)),
+            ]);
+        var gorgonRes = interpreter.Compile(
+            DocumentSnapshot.CreateInitial(gorgonDoc),
+            secId,
+            new ScoreInterpretationOptions(UseMinimalProfile: false));
+        Assert.True(gorgonRes.IsSuccess);
+        Assert.Empty(gorgonRes.Value.Diagnostics);
+        Assert.Equal(3, gorgonRes.Value.Events.Length);
+        Assert.Equal(RationalBeat.One, gorgonRes.Value.Events[0].DurationBeats);
+        Assert.Equal(new RationalBeat(1, 2), gorgonRes.Value.Events[1].DurationBeats);
+        Assert.Equal(new RationalBeat(1, 2), gorgonRes.Value.Events[2].DurationBeats);
+        Assert.Equal(new RationalBeat(2, 1), gorgonRes.Value.TotalDurationBeats);
     }
 
     [Fact]

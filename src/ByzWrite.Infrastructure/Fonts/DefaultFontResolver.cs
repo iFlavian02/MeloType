@@ -35,6 +35,21 @@ public sealed class DefaultFontResolver : IFontResolver, ILoadedFontProvider, ID
 
     public ImmutableArray<Diagnostic> LoadDiagnostics { get; }
 
+    private static readonly string[] WellKnownSystemTextFamilies =
+    [
+        "Times New Roman",
+        "Georgia",
+        "Palatino Linotype",
+        "Palatino",
+        "Cambria",
+        "Garamond",
+        "DejaVu Serif",
+        "Liberation Serif",
+        "Segoe UI",
+        "Arial",
+        "Helvetica",
+    ];
+
     public ImmutableArray<NotationFontPickerEntry> GetAvailableMusicFontProfiles()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -45,6 +60,42 @@ public sealed class DefaultFontResolver : IFontResolver, ILoadedFontProvider, ID
                 .OrderBy(static p => p.Profile.DisplayName, StringComparer.OrdinalIgnoreCase)
                 .Select(static p => p.ToPickerEntry()),
         ];
+    }
+
+    public ImmutableArray<string> GetAvailableTextFontFamilies()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var families = ImmutableArray.CreateBuilder<string>();
+
+        // 1. Bundled/explicit text fonts first (e.g. bundled Noto Serif).
+        foreach (var handle in _explicitTextFonts.Values)
+        {
+            var name = handle.Identity.FamilyName.Trim();
+            if (!string.IsNullOrWhiteSpace(name) && seen.Add(name))
+            {
+                families.Add(name);
+            }
+        }
+
+        // 2. Installed system Unicode text fonts that resolve cleanly without fallback.
+        var normalStyle = BuildFontStyle(isBold: false, isItalic: false);
+        foreach (var candidate in WellKnownSystemTextFamilies)
+        {
+            if (seen.Contains(candidate))
+            {
+                continue;
+            }
+
+            using var handle = TryLoadExactFamily(candidate, normalStyle);
+            if (handle is not null && seen.Add(handle.Identity.FamilyName.Trim()))
+            {
+                families.Add(handle.Identity.FamilyName.Trim());
+            }
+        }
+
+        return families.ToImmutable();
     }
 
     public Result<NotationFontPickerEntry, Diagnostic> ValidateMusicFontCandidate(string candidateIdOrFamilyName)
@@ -250,12 +301,32 @@ public sealed class DefaultFontResolver : IFontResolver, ILoadedFontProvider, ID
 
     private void InitializeExplicitTextFonts()
     {
-        if (_options.ExplicitTextFontFiles.IsDefaultOrEmpty)
+        var paths = new List<string>();
+
+        if (!string.IsNullOrWhiteSpace(_options.FontsDirectory))
         {
-            return;
+            var bundledTextDir = Path.Combine(_options.FontsDirectory, "text");
+            if (Directory.Exists(bundledTextDir))
+            {
+                foreach (var file in Directory.EnumerateFiles(bundledTextDir, "*.*", SearchOption.TopDirectoryOnly)
+                    .OrderBy(static f => f, StringComparer.OrdinalIgnoreCase))
+                {
+                    var ext = Path.GetExtension(file);
+                    if (string.Equals(ext, ".ttf", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(ext, ".otf", StringComparison.OrdinalIgnoreCase))
+                    {
+                        paths.Add(file);
+                    }
+                }
+            }
         }
 
-        foreach (var path in _options.ExplicitTextFontFiles)
+        if (!_options.ExplicitTextFontFiles.IsDefaultOrEmpty)
+        {
+            paths.AddRange(_options.ExplicitTextFontFiles);
+        }
+
+        foreach (var path in paths)
         {
             if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
             {
@@ -269,8 +340,12 @@ public sealed class DefaultFontResolver : IFontResolver, ILoadedFontProvider, ID
             }
 
             var style = handle.SkTypeface.FontStyle;
-            var isBold = style.Weight >= (int)SKFontStyleWeight.SemiBold;
-            var isItalic = style.Slant != SKFontStyleSlant.Upright;
+            var fileStem = Path.GetFileNameWithoutExtension(path);
+            var isBold = style.Weight >= (int)SKFontStyleWeight.SemiBold
+                || fileStem.Contains("Bold", StringComparison.OrdinalIgnoreCase);
+            var isItalic = style.Slant != SKFontStyleSlant.Upright
+                || fileStem.Contains("Italic", StringComparison.OrdinalIgnoreCase)
+                || fileStem.Contains("Oblique", StringComparison.OrdinalIgnoreCase);
             var key = new TextFontCacheKey(handle.Identity.FamilyName.Trim(), isBold, isItalic);
 
             _ownedHandles.Add(handle);

@@ -13,7 +13,7 @@
 <a id="adr-003"></a>
 ## ADR-003 Restricted fonts in exported PDF
 
-**Accepted.** User decision. Block export with a diagnostic identifying affected fonts when embedding is disallowed and outline permission is unverified. An explicit profile switch and new preview remains a user action through ordinary editing. Outlines may be used only with verified permission and matching geometry. A failed gate leaves any prior PDF untouched. EZ permission remains open. See [REM.7](../../tasks/REM.7.md).
+**Accepted.** User decision. Block export with a diagnostic identifying affected fonts when embedding is disallowed and outline permission is unverified. An explicit profile switch and new preview remains a user action through ordinary editing. Outlines may be used only with verified permission and matching geometry. A failed gate leaves any prior PDF untouched. Author confirmed open-licensed rights for `ez-psaltica` (`allowRedistribution`, `allowDocumentEmbedding`, `allowPdfEmbedding`, `allowPdfOutlines` enabled in `ez-psaltica-v1.json`). See [REM.7](../../tasks/REM.7.md).
 
 <a id="adr-004"></a>
 ## ADR-004 Recognition experiment data

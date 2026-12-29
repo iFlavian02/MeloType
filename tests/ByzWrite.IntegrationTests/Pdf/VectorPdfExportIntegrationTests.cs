@@ -230,23 +230,22 @@ public sealed class VectorPdfExportIntegrationTests
             var sentinel = "%PDF-1.4\n%SENTINEL-PRIOR-OUTPUT\n%%EOF\n"u8.ToArray();
             await File.WriteAllBytesAsync(outputPath, sentinel, TestContext.Current.CancellationToken);
 
-            // 1. Default EZ Psaltica profile (allowPdfEmbedding=false, allowPdfOutlines=false)
+            // 1. Default EZ Psaltica profile (open-licensed, allowPdfEmbedding=true) exports cleanly
+            var ezOutputPath = Path.Combine(tempDir, "ez-allowed.pdf");
             using (var ezResolver = new DefaultFontResolver())
             {
                 var (ezEngine, _, ezExporter) = CreatePipeline(ezResolver);
-                var osTextFont = FindAnyNonFallbackTextFont(ezResolver) ?? "Times New Roman";
+                var osTextFont = FindAnyNonFallbackTextFont(ezResolver) ?? "Noto Serif";
                 var ezDoc = BuildSinglePageMixedDocument(FontProfileId.DefaultEzPsaltica, osTextFont);
                 var ezLayout = ezEngine.Layout(new DocumentSnapshot(ezDoc, new DocumentRevision(1)), ezDoc.PageSettings, TestContext.Current.CancellationToken).Value;
 
                 var ezResult = await ezExporter.ExportAsync(
                     ezLayout,
-                    new PdfExportOptions(outputPath, document: ezDoc),
+                    new PdfExportOptions(ezOutputPath, document: ezDoc),
                     TestContext.Current.CancellationToken);
 
-                Assert.True(ezResult.IsFailure);
-                Assert.Equal(DiagnosticCodes.ExportBlockedForbiddenFont, ezResult.Error.Code);
-                Assert.Contains("ez-psaltica", ezResult.Error.Message, StringComparison.OrdinalIgnoreCase);
-                Assert.Equal(sentinel, await File.ReadAllBytesAsync(outputPath, TestContext.Current.CancellationToken));
+                Assert.True(ezResult.IsSuccess, ezResult.IsFailure ? ezResult.Error.Message : null);
+                Assert.True(File.Exists(ezOutputPath));
                 Assert.Empty(Directory.GetFiles(tempDir, "*.tmp"));
             }
 

@@ -173,6 +173,23 @@ public sealed class FontResolverTests
     }
 
     [Fact]
+    public void Bundled_Noto_Serif_resolves_all_four_styles_without_fallback_and_appears_in_available_families()
+    {
+        using var resolver = new DefaultFontResolver(FontResolverOptions.CreateDefault());
+
+        foreach (var (isBold, isItalic) in new[] { (false, false), (true, false), (false, true), (true, true) })
+        {
+            var resolved = resolver.ResolveTextFont("Noto Serif", 11.0, isBold, isItalic);
+            Assert.True(resolved.IsSuccess, resolved.IsFailure ? resolved.Error.Message : string.Empty);
+            Assert.False(resolved.Value.IsFallback, $"Expected bundled Noto Serif (bold={isBold}, italic={isItalic}) to resolve without fallback.");
+            Assert.False(resolved.Value.Identity.IsPdfEmbeddingRestrictedByOs2);
+        }
+
+        var available = resolver.GetAvailableTextFontFamilies();
+        Assert.Contains("Noto Serif", available, StringComparer.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void Composition_root_resolves_IFontResolver_and_ILoadedFontProvider()
     {
         using var provider = CompositionRoot.BuildServiceProvider();

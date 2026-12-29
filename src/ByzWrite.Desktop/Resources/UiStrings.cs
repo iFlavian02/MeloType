@@ -287,6 +287,9 @@ public static class UiStrings
     public static string PlaybackCoverageFlyoutTitle => Get(nameof(PlaybackCoverageFlyoutTitle));
     public static string PlaybackCoveragePendingHeader => Get(nameof(PlaybackCoveragePendingHeader));
     public static string PlaybackCoverageSavableNote => Get(nameof(PlaybackCoverageSavableNote));
+    public static string ReplaceMissingFontsButton => Get(nameof(ReplaceMissingFontsButton));
+    public static string ReplaceMissingFontsTooltip => Get(nameof(ReplaceMissingFontsTooltip));
+    public static string ReplaceMissingFontsAppliedFormat => Get(nameof(ReplaceMissingFontsAppliedFormat));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

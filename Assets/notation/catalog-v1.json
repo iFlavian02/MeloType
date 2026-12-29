@@ -1018,7 +1018,7 @@
       "visualExample": "Special compound ascending neume [EZ Special-I '0']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PendingSpec", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_special1", "char": "0", "charCode": 48, "verifiedInProbe": false }
     },

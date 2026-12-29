@@ -2177,9 +2177,18 @@ public sealed class ExtendedScoreInterpreter : IScoreInterpreter
         {
             var isFirst = i == 0;
             var isLast = i == steps.Length - 1;
+            var isOligonKentemataHypsiliWithGorgon =
+                cluster.BaseSignId == new SignId("neume.oligon_kentemata_hypsili")
+                && temporalModifier == TemporalModifierKind.Gorgon
+                && steps.Length == 2;
+            var noteBaseDuration = isOligonKentemataHypsiliWithGorgon
+                ? new RationalBeat(1, 2)
+                : baseStepDuration;
             var noteProlongation = isLast ? prolongationBeats : RationalBeat.Zero;
-            var noteModifier = isFirst ? temporalModifier : TemporalModifierKind.None;
-            var stepDuration = baseStepDuration + noteProlongation;
+            var noteModifier = isFirst && !isOligonKentemataHypsiliWithGorgon
+                ? temporalModifier
+                : TemporalModifierKind.None;
+            var stepDuration = noteBaseDuration + noteProlongation;
 
             if (stepDuration <= RationalBeat.Zero)
             {

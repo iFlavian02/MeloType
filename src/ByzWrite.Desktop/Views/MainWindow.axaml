@@ -1551,12 +1551,36 @@
                       BorderBrush="#D97706"
                       BorderThickness="1"
                       IsVisible="{Binding HasResourceWarnings}">
-                <TextBlock Name="ResourceWarningText"
-                           Text="{Binding ResourceWarningSummary}"
-                           Foreground="#92400E"
-                           FontWeight="SemiBold"
-                           TextWrapping="Wrap"
-                           FontSize="12" />
+                <DockPanel LastChildFill="True">
+                  <StackPanel DockPanel.Dock="Right"
+                              Orientation="Horizontal"
+                              Spacing="6"
+                              Margin="10,0,0,0"
+                              VerticalAlignment="Center"
+                              IsVisible="{Binding HasMissingTextFonts}">
+                    <ComboBox Name="ReplacementTextFontComboBox"
+                              Classes="ribbon-combo"
+                              Width="148"
+                              Focusable="False"
+                              ItemsSource="{Binding TextFontFamilyChoices}"
+                              SelectedItem="{Binding SelectedReplacementTextFont, Mode=TwoWay}" />
+                    <Button Name="ReplaceMissingFontsButton"
+                            Classes="ribbon-btn"
+                            Height="24"
+                            Padding="8,0"
+                            Focusable="False"
+                            ToolTip.Tip="{x:Static res:UiStrings.ReplaceMissingFontsTooltip}"
+                            Content="{x:Static res:UiStrings.ReplaceMissingFontsButton}"
+                            Command="{Binding ReplaceMissingTextFontsCommand}" />
+                  </StackPanel>
+                  <TextBlock Name="ResourceWarningText"
+                             Text="{Binding ResourceWarningSummary}"
+                             Foreground="#92400E"
+                             FontWeight="SemiBold"
+                             TextWrapping="Wrap"
+                             VerticalAlignment="Center"
+                             FontSize="12" />
+                </DockPanel>
               </Border>
 
               <Border Name="LyricsEndOfSectionBanner"
