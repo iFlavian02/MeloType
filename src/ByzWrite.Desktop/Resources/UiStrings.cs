@@ -320,6 +320,11 @@ public static class UiStrings
     public static string RibbonOpenSourceImageButton => Get(nameof(RibbonOpenSourceImageButton));
     public static string RibbonPasteSourceImageButton => Get(nameof(RibbonPasteSourceImageButton));
     public static string PreviewClearSelectionButton => Get(nameof(PreviewClearSelectionButton));
+    public static string PreviewPrepareCropButton => Get(nameof(PreviewPrepareCropButton));
+    public static string PreviewAutoDeskewButton => Get(nameof(PreviewAutoDeskewButton));
+    public static string PreviewRevertCorrectionsButton => Get(nameof(PreviewRevertCorrectionsButton));
+    public static string PreviewPreparedCropLabel => Get(nameof(PreviewPreparedCropLabel));
+    public static string CropPreparerUnavailableMessage => Get(nameof(CropPreparerUnavailableMessage));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

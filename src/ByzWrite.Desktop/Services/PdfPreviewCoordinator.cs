@@ -62,6 +62,17 @@ public sealed class PdfPreviewCoordinator : IDisposable
 
     public PdfPageCacheMetrics CacheMetrics => _pageCache.GetMetrics();
 
+    internal string? ActivePassword
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _activePassword;
+            }
+        }
+    }
+
     public event EventHandler<PdfDocumentInfo>? DocumentOpened;
 
     public event EventHandler<RasterizedPageResult>? PageRendered;

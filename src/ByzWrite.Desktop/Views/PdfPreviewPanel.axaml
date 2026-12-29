@@ -163,11 +163,38 @@
                     Classes="ribbon-btn"
                     Height="22"
                     Padding="8,0"
-                    Margin="0,0,6,0"
+                    Margin="0,0,4,0"
                     Focusable="False"
                     Content="{x:Static res:UiStrings.PreviewClearSelectionButton}"
                     IsEnabled="{Binding HasSelection}"
                     Command="{Binding ClearSelectionCommand}" />
+            <Button Name="PdfPreviewPrepareCropButton"
+                    Classes="ribbon-primary-btn"
+                    Height="22"
+                    Padding="8,0"
+                    Margin="0,0,4,0"
+                    Focusable="False"
+                    Content="{x:Static res:UiStrings.PreviewPrepareCropButton}"
+                    IsEnabled="{Binding HasSelection}"
+                    Command="{Binding PrepareCropCommand}" />
+            <Button Name="PdfPreviewAutoDeskewButton"
+                    Classes="ribbon-btn"
+                    Height="22"
+                    Padding="8,0"
+                    Margin="0,0,4,0"
+                    Focusable="False"
+                    Content="{x:Static res:UiStrings.PreviewAutoDeskewButton}"
+                    IsEnabled="{Binding HasSelection}"
+                    Command="{Binding AutoDeskewCommand}" />
+            <Button Name="PdfPreviewRevertCorrectionsButton"
+                    Classes="ribbon-btn"
+                    Height="22"
+                    Padding="8,0"
+                    Margin="0,0,6,0"
+                    Focusable="False"
+                    Content="{x:Static res:UiStrings.PreviewRevertCorrectionsButton}"
+                    IsEnabled="{Binding HasActiveCorrections}"
+                    Command="{Binding RevertCorrectionsCommand}" />
             <Button Name="PdfPreviewCancelButton"
                     Classes="ribbon-btn"
                     Height="22"
@@ -254,6 +281,40 @@
                      FontSize="10"
                      Foreground="{StaticResource BrushPrimary}"
                      TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </Border>
+
+      <!-- Prepared Crop Preview Card -->
+      <Border Name="PdfPreviewPreparedCropCard"
+              DockPanel.Dock="Bottom"
+              Padding="8,6"
+              Background="{StaticResource BrushRibbonBar}"
+              BorderBrush="{StaticResource BrushDivider}"
+              BorderThickness="0,1,0,0"
+              IsVisible="{Binding HasPreparedCrop}">
+        <StackPanel Spacing="4">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0"
+                       Text="{x:Static res:UiStrings.PreviewPreparedCropLabel}"
+                       FontSize="10.5"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource BrushOnSurface}" />
+            <TextBlock Name="PdfPreviewPreparedCropSummaryText"
+                       Grid.Column="1"
+                       Text="{Binding PreparedCropSummaryText}"
+                       FontFamily="{StaticResource FontMono}"
+                       FontSize="9.5"
+                       Foreground="{StaticResource BrushPrimary}" />
+          </Grid>
+          <Border Background="#FFFFFF"
+                  BorderBrush="{StaticResource BrushDivider}"
+                  BorderThickness="1"
+                  Padding="4">
+            <Image Source="{Binding PreparedCropBitmap}"
+                   MaxHeight="120"
+                   Stretch="Uniform"
+                   HorizontalAlignment="Center" />
+          </Border>
         </StackPanel>
       </Border>
 

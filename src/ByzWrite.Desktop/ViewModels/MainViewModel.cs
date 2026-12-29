@@ -89,7 +89,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         IKoronaDurationPromptService? koronaPromptService = null,
         IPdfRasterizer? pdfRasterizer = null,
         IImageSourceDecoder? imageSourceDecoder = null,
-        IClipboardImageService? clipboardImageService = null)
+        IClipboardImageService? clipboardImageService = null,
+        ISourceCropPreparer? sourceCropPreparer = null)
     {
         ArgumentNullException.ThrowIfNull(shellController);
         ArgumentNullException.ThrowIfNull(backendRegistry);
@@ -148,13 +149,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             pdfRasterizer,
             _fileDialogService,
             _logger,
-            resolvedUiDispatcher);
+            resolvedUiDispatcher,
+            sourceCropPreparer: sourceCropPreparer);
 
         ImagePreview = new ImagePreviewViewModel(
             imageSourceDecoder,
             _fileDialogService,
             clipboardImageService,
-            _logger);
+            _logger,
+            sourceCropPreparer);
 
         PdfPreview.PropertyChanged += OnPdfPreviewPropertyChanged;
         ImagePreview.PropertyChanged += OnImagePreviewPropertyChanged;

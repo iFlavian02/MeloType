@@ -293,7 +293,7 @@ public sealed class SkiaImageSourceDecoder : IImageSourceDecoder
             displayHeight));
     }
 
-    private static string? MapSupportedMediaType(SKEncodedImageFormat format)
+    internal static string? MapSupportedMediaType(SKEncodedImageFormat format)
         => format switch
         {
             SKEncodedImageFormat.Png => "image/png",
@@ -315,7 +315,7 @@ public sealed class SkiaImageSourceDecoder : IImageSourceDecoder
             _ => ImageExifOrientation.TopLeft,
         };
 
-    private static SKMatrix BuildExifMatrix(ImageExifOrientation orientation, int width, int height)
+    internal static SKMatrix BuildExifMatrix(ImageExifOrientation orientation, int width, int height)
         => orientation switch
         {
             ImageExifOrientation.TopLeft => new SKMatrix(1, 0, 0, 0, 1, 0, 0, 0, 1),
@@ -329,7 +329,7 @@ public sealed class SkiaImageSourceDecoder : IImageSourceDecoder
             _ => throw new ArgumentOutOfRangeException(nameof(orientation), orientation, null),
         };
 
-    private static SKMatrix BuildViewRotationMatrix(int viewRotationDegrees, int exifWidth, int exifHeight)
+    internal static SKMatrix BuildViewRotationMatrix(int viewRotationDegrees, int exifWidth, int exifHeight)
         => viewRotationDegrees switch
         {
             0 => new SKMatrix(1, 0, 0, 0, 1, 0, 0, 0, 1),

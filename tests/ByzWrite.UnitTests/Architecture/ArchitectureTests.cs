@@ -3,6 +3,7 @@ using System.Reflection;
 using ByzWrite.Application;
 using ByzWrite.Application.Contracts;
 using ByzWrite.Application.Pdf;
+using ByzWrite.Application.Selection;
 using ByzWrite.Application.Services;
 using ByzWrite.Core.Fonts;
 using ByzWrite.Core.Results;
@@ -227,6 +228,14 @@ public sealed class ArchitectureTests
             typeof(PdfPixelProjection),
             typeof(PdfSelectionMapping),
             typeof(ImageSelectionMapping),
+            typeof(NormalizedPointD),
+            typeof(PerspectiveQuad),
+            typeof(CropCorrectionParameters),
+            typeof(PdfCropPreparationRecipe),
+            typeof(ImageCropPreparationRecipe),
+            typeof(PreparedCropResult),
+            typeof(DeskewEstimateResult),
+            typeof(ProjectiveHomography2D),
         ];
 
         AssertTypesAreStrictlyImmutable(derivedModelTypes);

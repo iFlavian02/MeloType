@@ -169,4 +169,9 @@ public static class DiagnosticCodes
     public const string SelectionEmpty = "SEL_EMPTY";
     public const string SelectionOutOfBounds = "SEL_OUT_OF_BOUNDS";
     public const string SelectionInvalidGeometry = "SEL_INVALID_GEOMETRY";
+
+    // Source crop preparation & photo correction
+    public const string CropInvalidParameters = "CROP_INVALID_PARAMETERS";
+    public const string CropInvalidPerspective = "CROP_INVALID_PERSPECTIVE";
+    public const string CropPreparationFailed = "CROP_PREPARATION_FAILED";
 }

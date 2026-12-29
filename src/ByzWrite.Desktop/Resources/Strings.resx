@@ -913,4 +913,19 @@
   <data name="PreviewClearSelectionButton" xml:space="preserve">
     <value>Clear selection</value>
   </data>
+  <data name="PreviewPrepareCropButton" xml:space="preserve">
+    <value>Prepare Crop</value>
+  </data>
+  <data name="PreviewAutoDeskewButton" xml:space="preserve">
+    <value>Auto Deskew</value>
+  </data>
+  <data name="PreviewRevertCorrectionsButton" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="PreviewPreparedCropLabel" xml:space="preserve">
+    <value>Prepared Crop</value>
+  </data>
+  <data name="CropPreparerUnavailableMessage" xml:space="preserve">
+    <value>Crop preparation service is unavailable.</value>
+  </data>
 </root>

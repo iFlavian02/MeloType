@@ -27,6 +27,7 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
     private readonly IImageSourceDecoder? _imageSourceDecoder;
     private readonly IProjectFileDialogService? _fileDialogService;
     private readonly IClipboardImageService? _clipboardImageService;
+    private readonly ISourceCropPreparer? _sourceCropPreparer;
     private readonly IOperationLogger _logger;
     private SelectionRectD? _selectedExifOrientedRectPx;
     private PixelRoundingPolicy _selectionRoundingPolicy = PixelRoundingPolicy.Outward;
@@ -37,13 +38,15 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
         IImageSourceDecoder? imageSourceDecoder,
         IProjectFileDialogService? fileDialogService,
         IClipboardImageService? clipboardImageService,
-        IOperationLogger logger)
+        IOperationLogger logger,
+        ISourceCropPreparer? sourceCropPreparer = null)
     {
         ArgumentNullException.ThrowIfNull(logger);
         _imageSourceDecoder = imageSourceDecoder;
         _fileDialogService = fileDialogService;
         _clipboardImageService = clipboardImageService;
         _logger = logger;
+        _sourceCropPreparer = sourceCropPreparer;
 
         UpdateDerivedDisplayText();
     }
@@ -121,6 +124,58 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial string SelectionSummaryText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial double DeskewAngleDegrees { get; set; }
+
+    [ObservableProperty]
+    public partial PerspectiveQuad? ActivePerspectiveQuad { get; set; }
+
+    [ObservableProperty]
+    public partial int MaxOutputEdgePixels { get; set; } = CropCorrectionParameters.DefaultMaxOutputEdgePixels;
+
+    [ObservableProperty]
+    public partial bool HasPreparedCrop { get; private set; }
+
+    [ObservableProperty]
+    public partial Bitmap? PreparedCropBitmap { get; private set; }
+
+    [ObservableProperty]
+    public partial PreparedCropResult? CurrentPreparedCrop { get; private set; }
+
+    [ObservableProperty]
+    public partial ImageCropPreparationRecipe? CurrentCropRecipe { get; private set; }
+
+    [ObservableProperty]
+    public partial string PreparedCropSummaryText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool HasActiveCorrections { get; private set; }
+
+    partial void OnDeskewAngleDegreesChanged(double value)
+    {
+        var clamped = double.IsFinite(value)
+            ? Math.Clamp(value, CropCorrectionParameters.MinDeskewAngleDegrees, CropCorrectionParameters.MaxDeskewAngleDegrees)
+            : 0.0;
+        if (Math.Abs(clamped - value) > 1e-6 || (!double.IsFinite(value) && value != clamped))
+        {
+            DeskewAngleDegrees = clamped;
+            return;
+        }
+
+        UpdateHasActiveCorrections();
+    }
+
+    partial void OnActivePerspectiveQuadChanged(PerspectiveQuad? value) => UpdateHasActiveCorrections();
+
+    partial void OnMaxOutputEdgePixelsChanged(int value)
+    {
+        var clamped = Math.Clamp(value, CropCorrectionParameters.MinMaxOutputEdgePixels, CropCorrectionParameters.MaxAllowedOutputEdgePixels);
+        if (clamped != value)
+        {
+            MaxOutputEdgePixels = clamped;
+        }
+    }
 
     partial void OnZoomPercentChanged(double value)
     {
@@ -379,6 +434,136 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
         SelectionOverlayRectDip = null;
         HasSelection = false;
         SelectionSummaryText = string.Empty;
+        ClearPreparedCrop();
+    }
+
+    public ImageCropPreparationRecipe? BuildCurrentCropRecipe()
+    {
+        if (OriginalPayload is not { } original || CurrentSelectionMapping is not { } mapping)
+        {
+            return null;
+        }
+
+        var parameters = new CropCorrectionParameters(
+            MaxOutputEdgePixels: MaxOutputEdgePixels,
+            DeskewAngleDegrees: DeskewAngleDegrees,
+            PerspectiveQuad: ActivePerspectiveQuad,
+            ColorPolicy: CropColorPolicy.PreserveColor,
+            RoundingPolicy: _selectionRoundingPolicy);
+
+        return ImageCropPreparationRecipe.FromSelectionMapping(original, mapping, parameters);
+    }
+
+    [RelayCommand]
+    public void PrepareCrop()
+    {
+        if (_sourceCropPreparer is null)
+        {
+            SetError(Diagnostic.Error(
+                DiagnosticCodes.CropPreparationFailed,
+                UiStrings.CropPreparerUnavailableMessage));
+            return;
+        }
+
+        if (OriginalPayload is not { } original || BuildCurrentCropRecipe() is not { } recipe)
+        {
+            SetError(Diagnostic.Error(
+                DiagnosticCodes.SelectionEmpty,
+                "Select a region before preparing a crop."));
+            return;
+        }
+
+        var result = _sourceCropPreparer.PrepareImageCrop(original, recipe);
+        if (result.IsFailure)
+        {
+            SetError(result.Error);
+            return;
+        }
+
+        ApplyPreparedCrop(result.Value, recipe);
+    }
+
+    [RelayCommand]
+    public void AutoDeskew()
+    {
+        if (_sourceCropPreparer is null)
+        {
+            SetError(Diagnostic.Error(
+                DiagnosticCodes.CropPreparationFailed,
+                UiStrings.CropPreparerUnavailableMessage));
+            return;
+        }
+
+        if (OriginalPayload is not { } original || BuildCurrentCropRecipe() is not { } recipe)
+        {
+            SetError(Diagnostic.Error(
+                DiagnosticCodes.SelectionEmpty,
+                "Select a region before running auto-deskew."));
+            return;
+        }
+
+        var estimateResult = _sourceCropPreparer.EstimateImageCropDeskew(original, recipe);
+        if (estimateResult.IsFailure)
+        {
+            SetError(estimateResult.Error);
+            return;
+        }
+
+        DeskewAngleDegrees = estimateResult.Value.EstimatedAngleDegrees;
+        PrepareCrop();
+    }
+
+    [RelayCommand]
+    public void RevertCorrections()
+    {
+        DeskewAngleDegrees = 0.0;
+        ActivePerspectiveQuad = null;
+        UpdateHasActiveCorrections();
+
+        if (HasPreparedCrop && HasSelection && _sourceCropPreparer is not null)
+        {
+            PrepareCrop();
+        }
+    }
+
+    public Result<PreparedCropResult, Diagnostic> ReplayCropFromRecipe(ImageCropPreparationRecipe recipe)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+
+        if (_sourceCropPreparer is null)
+        {
+            var error = Diagnostic.Error(
+                DiagnosticCodes.CropPreparationFailed,
+                UiStrings.CropPreparerUnavailableMessage);
+            SetError(error);
+            return Result.Fail<PreparedCropResult>(error);
+        }
+
+        if (OriginalPayload is not { } original)
+        {
+            var error = Diagnostic.Error(
+                DiagnosticCodes.CropInvalidParameters,
+                "No original image is loaded to replay the crop recipe.");
+            SetError(error);
+            return Result.Fail<PreparedCropResult>(error);
+        }
+
+        var result = _sourceCropPreparer.PrepareImageCrop(original, recipe);
+        if (result.IsFailure)
+        {
+            SetError(result.Error);
+            return result;
+        }
+
+        DeskewAngleDegrees = recipe.Parameters.DeskewAngleDegrees;
+        ActivePerspectiveQuad = recipe.Parameters.PerspectiveQuad;
+        if (recipe.Parameters.MaxOutputEdgePixels is { } maxEdge)
+        {
+            MaxOutputEdgePixels = maxEdge;
+        }
+
+        ApplyPreparedCrop(result.Value, recipe);
+        return result;
     }
 
     [RelayCommand]
@@ -433,10 +618,13 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
         DisplayedPixelHeight = 0;
         RenderedDisplayWidthDip = 0;
         RenderedDisplayHeightDip = 0;
+        DeskewAngleDegrees = 0.0;
+        ActivePerspectiveQuad = null;
         ClearSelection();
         ClearError();
         IsOpen = false;
         UpdateDerivedDisplayText();
+        UpdateHasActiveCorrections();
     }
 
     private void ApplyDecodedImage(DecodedSourceImage decoded, bool preserveSelection = false)
@@ -468,6 +656,7 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
         else
         {
             ClearSelection();
+            ClearPreparedCrop();
         }
     }
 
@@ -535,6 +724,46 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
         previous?.Dispose();
     }
 
+    private void ReplacePreparedBitmap(Bitmap? next)
+    {
+        var previous = PreparedCropBitmap;
+        PreparedCropBitmap = next;
+        previous?.Dispose();
+    }
+
+    private void ApplyPreparedCrop(PreparedCropResult result, ImageCropPreparationRecipe recipe)
+    {
+        using var ms = new MemoryStream(result.PngBytes.ToArray(), writable: false);
+        var bitmap = new Bitmap(ms);
+
+        ReplacePreparedBitmap(bitmap);
+        CurrentPreparedCrop = result;
+        CurrentCropRecipe = recipe;
+        HasPreparedCrop = true;
+        ClearError();
+
+        var skewTag = result.AppliedDeskew
+            ? $" · skew {recipe.Parameters.DeskewAngleDegrees:0.0}°"
+            : string.Empty;
+        var perspTag = result.AppliedPerspectiveCorrection ? " · perspective" : string.Empty;
+        PreparedCropSummaryText =
+            $"{result.PixelWidth}×{result.PixelHeight} px · color{skewTag}{perspTag}";
+    }
+
+    private void ClearPreparedCrop()
+    {
+        ReplacePreparedBitmap(null);
+        CurrentPreparedCrop = null;
+        CurrentCropRecipe = null;
+        HasPreparedCrop = false;
+        PreparedCropSummaryText = string.Empty;
+    }
+
+    private void UpdateHasActiveCorrections()
+        => HasActiveCorrections =
+            Math.Abs(DeskewAngleDegrees) >= 1e-6 ||
+            ActivePerspectiveQuad is { IsIdentity: false };
+
     private void SetError(Diagnostic diagnostic)
     {
         LastDiagnostic = diagnostic;
@@ -586,5 +815,6 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
 
         _disposed = true;
         ReplaceBitmap(null);
+        ReplacePreparedBitmap(null);
     }
 }

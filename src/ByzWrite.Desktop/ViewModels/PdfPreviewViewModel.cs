@@ -33,6 +33,7 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
 
     private readonly IProjectFileDialogService? _fileDialogService;
     private readonly PdfPreviewCoordinator? _coordinator;
+    private readonly ISourceCropPreparer? _sourceCropPreparer;
     private string? _pendingPasswordFilePath;
     private PdfBoxPt? _selectedPageBoxPt;
     private int? _selectedPageIndex;
@@ -45,10 +46,12 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
         IProjectFileDialogService? fileDialogService,
         IOperationLogger logger,
         IUiThreadDispatcher? uiDispatcher = null,
-        int maxCachedPages = PdfPreviewCoordinator.DefaultMaxCachedPages)
+        int maxCachedPages = PdfPreviewCoordinator.DefaultMaxCachedPages,
+        ISourceCropPreparer? sourceCropPreparer = null)
     {
         ArgumentNullException.ThrowIfNull(logger);
         _fileDialogService = fileDialogService;
+        _sourceCropPreparer = sourceCropPreparer;
 
         if (pdfRasterizer is not null)
         {
@@ -157,6 +160,70 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial string SelectionSummaryText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial int TargetCropDpi { get; set; } = CropCorrectionParameters.DefaultPdfTargetDpi;
+
+    [ObservableProperty]
+    public partial int MaxOutputEdgePixels { get; set; } = CropCorrectionParameters.DefaultMaxOutputEdgePixels;
+
+    [ObservableProperty]
+    public partial double DeskewAngleDegrees { get; set; }
+
+    [ObservableProperty]
+    public partial PerspectiveQuad? ActivePerspectiveQuad { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasPreparedCrop { get; private set; }
+
+    [ObservableProperty]
+    public partial Bitmap? PreparedCropBitmap { get; private set; }
+
+    [ObservableProperty]
+    public partial PreparedCropResult? CurrentPreparedCrop { get; private set; }
+
+    [ObservableProperty]
+    public partial PdfCropPreparationRecipe? CurrentCropRecipe { get; private set; }
+
+    [ObservableProperty]
+    public partial string PreparedCropSummaryText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool HasActiveCorrections { get; private set; }
+
+    partial void OnTargetCropDpiChanged(int value)
+    {
+        var clamped = Math.Clamp(value, CropCorrectionParameters.MinPdfTargetDpi, CropCorrectionParameters.MaxPdfTargetDpi);
+        if (clamped != value)
+        {
+            TargetCropDpi = clamped;
+        }
+    }
+
+    partial void OnMaxOutputEdgePixelsChanged(int value)
+    {
+        var clamped = Math.Clamp(value, CropCorrectionParameters.MinMaxOutputEdgePixels, CropCorrectionParameters.MaxAllowedOutputEdgePixels);
+        if (clamped != value)
+        {
+            MaxOutputEdgePixels = clamped;
+        }
+    }
+
+    partial void OnDeskewAngleDegreesChanged(double value)
+    {
+        var clamped = double.IsFinite(value)
+            ? Math.Clamp(value, CropCorrectionParameters.MinDeskewAngleDegrees, CropCorrectionParameters.MaxDeskewAngleDegrees)
+            : 0.0;
+        if (Math.Abs(clamped - value) > 1e-6 || (!double.IsFinite(value) && value != clamped))
+        {
+            DeskewAngleDegrees = clamped;
+            return;
+        }
+
+        UpdateHasActiveCorrections();
+    }
+
+    partial void OnActivePerspectiveQuadChanged(PerspectiveQuad? value) => UpdateHasActiveCorrections();
 
     public int CurrentRasterDpi => ComputeRasterDpi(ZoomPercent);
 
@@ -465,6 +532,153 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
         SelectionOverlayRectDip = null;
         HasSelection = false;
         SelectionSummaryText = string.Empty;
+        ClearPreparedCrop();
+    }
+
+    public PdfCropPreparationRecipe? BuildCurrentCropRecipe()
+    {
+        if (_selectedPageBoxPt is not { } pageBoxPt || _selectedPageIndex is not { } pageIndex)
+        {
+            return null;
+        }
+
+        var parameters = new CropCorrectionParameters(
+            TargetPdfDpi: TargetCropDpi,
+            MaxOutputEdgePixels: MaxOutputEdgePixels,
+            DeskewAngleDegrees: DeskewAngleDegrees,
+            PerspectiveQuad: ActivePerspectiveQuad,
+            ColorPolicy: CropColorPolicy.PreserveColor,
+            RoundingPolicy: _selectionRoundingPolicy);
+
+        return new PdfCropPreparationRecipe(
+            pageIndex,
+            pageBoxPt,
+            ViewRotationDegrees,
+            parameters);
+    }
+
+    [RelayCommand]
+    public async Task PrepareCropAsync()
+    {
+        if (_sourceCropPreparer is null)
+        {
+            SetLocalError(Diagnostic.Error(
+                DiagnosticCodes.CropPreparationFailed,
+                UiStrings.CropPreparerUnavailableMessage));
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(CurrentFilePath) || BuildCurrentCropRecipe() is not { } recipe)
+        {
+            SetLocalError(Diagnostic.Error(
+                DiagnosticCodes.SelectionEmpty,
+                "Select a PDF region before preparing a crop."));
+            return;
+        }
+
+        var result = await _sourceCropPreparer
+            .PreparePdfCropAsync(CurrentFilePath, recipe, _coordinator?.ActivePassword)
+            .ConfigureAwait(true);
+
+        if (result.IsFailure)
+        {
+            SetLocalError(result.Error);
+            return;
+        }
+
+        ApplyPreparedCrop(result.Value, recipe);
+    }
+
+    [RelayCommand]
+    public async Task AutoDeskewAsync()
+    {
+        if (_sourceCropPreparer is null)
+        {
+            SetLocalError(Diagnostic.Error(
+                DiagnosticCodes.CropPreparationFailed,
+                UiStrings.CropPreparerUnavailableMessage));
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(CurrentFilePath) || BuildCurrentCropRecipe() is not { } recipe)
+        {
+            SetLocalError(Diagnostic.Error(
+                DiagnosticCodes.SelectionEmpty,
+                "Select a PDF region before running auto-deskew."));
+            return;
+        }
+
+        var estimateResult = await _sourceCropPreparer
+            .EstimatePdfCropDeskewAsync(CurrentFilePath, recipe, password: _coordinator?.ActivePassword)
+            .ConfigureAwait(true);
+
+        if (estimateResult.IsFailure)
+        {
+            SetLocalError(estimateResult.Error);
+            return;
+        }
+
+        DeskewAngleDegrees = estimateResult.Value.EstimatedAngleDegrees;
+        await PrepareCropAsync().ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    public async Task RevertCorrectionsAsync()
+    {
+        DeskewAngleDegrees = 0.0;
+        ActivePerspectiveQuad = null;
+        UpdateHasActiveCorrections();
+
+        if (HasPreparedCrop && HasSelection && _sourceCropPreparer is not null)
+        {
+            await PrepareCropAsync().ConfigureAwait(true);
+        }
+    }
+
+    public async Task<Result<PreparedCropResult, Diagnostic>> ReplayCropFromRecipeAsync(
+        PdfCropPreparationRecipe recipe,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+
+        if (_sourceCropPreparer is null)
+        {
+            var error = Diagnostic.Error(
+                DiagnosticCodes.CropPreparationFailed,
+                UiStrings.CropPreparerUnavailableMessage);
+            SetLocalError(error);
+            return Result.Fail<PreparedCropResult>(error);
+        }
+
+        if (string.IsNullOrWhiteSpace(CurrentFilePath))
+        {
+            var error = Diagnostic.Error(
+                DiagnosticCodes.CropInvalidParameters,
+                "No PDF document is open to replay the crop recipe.");
+            SetLocalError(error);
+            return Result.Fail<PreparedCropResult>(error);
+        }
+
+        var result = await _sourceCropPreparer
+            .PreparePdfCropAsync(CurrentFilePath, recipe, _coordinator?.ActivePassword, cancellationToken)
+            .ConfigureAwait(true);
+
+        if (result.IsFailure)
+        {
+            SetLocalError(result.Error);
+            return result;
+        }
+
+        TargetCropDpi = recipe.Parameters.TargetPdfDpi;
+        if (recipe.Parameters.MaxOutputEdgePixels is { } maxEdge)
+        {
+            MaxOutputEdgePixels = maxEdge;
+        }
+
+        DeskewAngleDegrees = recipe.Parameters.DeskewAngleDegrees;
+        ActivePerspectiveQuad = recipe.Parameters.PerspectiveQuad;
+        ApplyPreparedCrop(result.Value, recipe);
+        return result;
     }
 
     [RelayCommand]
@@ -491,11 +705,14 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
         CurrentPageMetrics = null;
         RenderedDisplayWidthDip = 0;
         RenderedDisplayHeightDip = 0;
+        DeskewAngleDegrees = 0.0;
+        ActivePerspectiveQuad = null;
         ClearSelection();
         ClearError();
         IsOpen = false;
         UpdateDerivedDisplayText();
         UpdateNavigationState();
+        UpdateHasActiveCorrections();
     }
 
     public Task WaitForIdleAsync(CancellationToken cancellationToken = default)
@@ -674,6 +891,47 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
         previous?.Dispose();
     }
 
+    private void ReplacePreparedBitmap(Bitmap? next)
+    {
+        var previous = PreparedCropBitmap;
+        PreparedCropBitmap = next;
+        previous?.Dispose();
+    }
+
+    private void ApplyPreparedCrop(PreparedCropResult result, PdfCropPreparationRecipe recipe)
+    {
+        using var ms = new MemoryStream(result.PngBytes.ToArray(), writable: false);
+        var bitmap = new Bitmap(ms);
+
+        ReplacePreparedBitmap(bitmap);
+        CurrentPreparedCrop = result;
+        CurrentCropRecipe = recipe;
+        HasPreparedCrop = true;
+        ClearError();
+
+        var dpiTag = result.EffectivePdfDpi is { } dpi ? $" @ {dpi} DPI" : string.Empty;
+        var skewTag = result.AppliedDeskew
+            ? $" · skew {recipe.Parameters.DeskewAngleDegrees:0.0}°"
+            : string.Empty;
+        var perspTag = result.AppliedPerspectiveCorrection ? " · perspective" : string.Empty;
+        PreparedCropSummaryText =
+            $"{result.PixelWidth}×{result.PixelHeight} px{dpiTag} · color{skewTag}{perspTag}";
+    }
+
+    private void ClearPreparedCrop()
+    {
+        ReplacePreparedBitmap(null);
+        CurrentPreparedCrop = null;
+        CurrentCropRecipe = null;
+        HasPreparedCrop = false;
+        PreparedCropSummaryText = string.Empty;
+    }
+
+    private void UpdateHasActiveCorrections()
+        => HasActiveCorrections =
+            Math.Abs(DeskewAngleDegrees) >= 1e-6 ||
+            ActivePerspectiveQuad is { IsIdentity: false };
+
     private void SetLocalError(Diagnostic diagnostic)
     {
         LastDiagnostic = diagnostic;
@@ -761,5 +1019,6 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
         }
 
         ReplaceBitmap(null);
+        ReplacePreparedBitmap(null);
     }
 }

@@ -37,6 +37,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IProjectStore, PsbookProjectStore>();
         services.AddSingleton<IImageAssetLoader, SkiaImageAssetLoader>();
         services.AddSingleton<IImageSourceDecoder, SkiaImageSourceDecoder>();
+        services.AddSingleton<ISourceCropPreparer, SkiaSourceCropPreparer>();
         services.AddSingleton(_ => new RecoveryStoreOptions());
         services.AddSingleton<IRecoveryStore, LocalRecoveryStore>();
         services.AddSingleton<IFontAssetDiscoveryService, HarfBuzzFontAssetDiscoveryService>();
