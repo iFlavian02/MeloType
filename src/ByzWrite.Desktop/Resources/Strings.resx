@@ -862,4 +862,52 @@
   <data name="PdfPreviewInvalidPageFormat" xml:space="preserve">
     <value>Enter a page number between 1 and {0}.</value>
   </data>
+  <data name="DialogOpenSourceImageTitle" xml:space="preserve">
+    <value>Open Photo or Image</value>
+  </data>
+  <data name="ImageSourceDecoderUnavailableMessage" xml:space="preserve">
+    <value>Image preview decoder service is unavailable.</value>
+  </data>
+  <data name="ImageClipboardServiceUnavailableMessage" xml:space="preserve">
+    <value>Image clipboard service is unavailable.</value>
+  </data>
+  <data name="ImagePreviewTitle" xml:space="preserve">
+    <value>Image Preview</value>
+  </data>
+  <data name="ImagePreviewOpenButton" xml:space="preserve">
+    <value>Open Image</value>
+  </data>
+  <data name="ImagePreviewPasteButton" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="ImagePreviewCloseTooltip" xml:space="preserve">
+    <value>Close image preview</value>
+  </data>
+  <data name="ImagePreviewRotateButton" xml:space="preserve">
+    <value>Rotate 90°</value>
+  </data>
+  <data name="ImagePreviewResetRotationButton" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="ImagePreviewEmptyHint" xml:space="preserve">
+    <value>Open a PNG/JPEG photo or paste an image snippet from the clipboard.</value>
+  </data>
+  <data name="ImagePreviewOriginFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="ImagePreviewOriginClipboard" xml:space="preserve">
+    <value>Clipboard</value>
+  </data>
+  <data name="MenuToolsImportSourceImage" xml:space="preserve">
+    <value>Open Photo / Image Preview...</value>
+  </data>
+  <data name="MenuToolsPasteSourceImage" xml:space="preserve">
+    <value>Paste Image Snippet...</value>
+  </data>
+  <data name="RibbonOpenSourceImageButton" xml:space="preserve">
+    <value>Open Photo / Image</value>
+  </data>
+  <data name="RibbonPasteSourceImageButton" xml:space="preserve">
+    <value>Paste Image</value>
+  </data>
 </root>

@@ -250,6 +250,12 @@
                   <MenuItem Name="MenuToolsImportPdfImageItem"
                             Header="{x:Static res:UiStrings.MenuToolsImportPdfImage}"
                             Command="{Binding ScanManuscriptPdfCommand}" />
+                  <MenuItem Name="MenuToolsImportSourceImageItem"
+                            Header="{x:Static res:UiStrings.MenuToolsImportSourceImage}"
+                            Command="{Binding OpenSourceImagePreviewCommand}" />
+                  <MenuItem Name="MenuToolsPasteSourceImageItem"
+                            Header="{x:Static res:UiStrings.MenuToolsPasteSourceImage}"
+                            Command="{Binding PasteSourceImagePreviewCommand}" />
                   <MenuItem Name="MenuToolsValidateBookItem"
                             Header="{x:Static res:UiStrings.MenuToolsValidateBook}"
                             IsEnabled="{Binding HasOpenDocument}"
@@ -1209,6 +1215,20 @@
                             Focusable="False"
                             Content="{x:Static res:UiStrings.RibbonScanManuscriptButton}"
                             Command="{Binding ScanManuscriptPdfCommand}" />
+                    <Button Name="RibbonOpenSourceImageButton"
+                            Classes="ribbon-btn"
+                            Height="28"
+                            Padding="12,0"
+                            Focusable="False"
+                            Content="{x:Static res:UiStrings.RibbonOpenSourceImageButton}"
+                            Command="{Binding OpenSourceImagePreviewCommand}" />
+                    <Button Name="RibbonPasteSourceImageButton"
+                            Classes="ribbon-btn"
+                            Height="28"
+                            Padding="12,0"
+                            Focusable="False"
+                            Content="{x:Static res:UiStrings.RibbonPasteSourceImageButton}"
+                            Command="{Binding PasteSourceImagePreviewCommand}" />
                   </StackPanel>
                   <TextBlock Grid.Row="1" Classes="ribbon-group-caption" Text="{x:Static res:UiStrings.RibbonGroupAiTranscription}" />
                 </Grid>
@@ -1360,19 +1380,24 @@
 
     <!-- 3. MAIN WORKSPACE + COLLAPSIBLE INSPECTOR -->
     <Grid ColumnDefinitions="Auto,Auto,*,Auto">
-      <views:PdfPreviewPanel Name="PdfPreviewPane"
-                             Grid.Column="0"
-                             Width="420"
-                             MinWidth="280"
-                             MaxWidth="720"
-                             DataContext="{Binding PdfPreview}"
-                             IsVisible="{Binding IsOpen}" />
+      <Grid Grid.Column="0"
+            Width="420"
+            MinWidth="280"
+            MaxWidth="720"
+            IsVisible="{Binding IsImportPreviewOpen}">
+        <views:PdfPreviewPanel Name="PdfPreviewPane"
+                               DataContext="{Binding PdfPreview}"
+                               IsVisible="{Binding IsOpen}" />
+        <views:ImagePreviewPanel Name="ImagePreviewPane"
+                                 DataContext="{Binding ImagePreview}"
+                                 IsVisible="{Binding IsOpen}" />
+      </Grid>
 
       <GridSplitter Grid.Column="1"
                     Width="4"
                     Background="{StaticResource BrushDivider}"
                     ResizeDirection="Columns"
-                    IsVisible="{Binding PdfPreview.IsOpen}" />
+                    IsVisible="{Binding IsImportPreviewOpen}" />
 
       <DockPanel Grid.Column="2" LastChildFill="True" Background="{StaticResource BrushDesk}">
 

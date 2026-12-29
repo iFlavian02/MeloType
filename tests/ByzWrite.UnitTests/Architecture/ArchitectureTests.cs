@@ -3,6 +3,7 @@ using System.Reflection;
 using ByzWrite.Application;
 using ByzWrite.Application.Contracts;
 using ByzWrite.Application.Pdf;
+using ByzWrite.Application.Services;
 using ByzWrite.Core.Fonts;
 using ByzWrite.Core.Results;
 using ByzWrite.Desktop;
@@ -216,6 +217,10 @@ public sealed class ArchitectureTests
             typeof(RasterizedPageResult),
             typeof(PdfPageCacheKey),
             typeof(PdfPageCacheMetrics),
+            typeof(ImageSourceTransform),
+            typeof(OriginalImagePayload),
+            typeof(DecodedSourceImage),
+            typeof(ClipboardImageData),
         ];
 
         AssertTypesAreStrictlyImmutable(derivedModelTypes);

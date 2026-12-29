@@ -13,6 +13,7 @@ namespace ByzWrite.Desktop.Views;
 public partial class MainWindow : Window
 {
     private readonly IProjectFileDialogService? _fileDialogService;
+    private readonly IClipboardImageService? _clipboardImageService;
     private readonly IKoronaDurationPromptService? _koronaPromptService;
     private MainViewModel? _subscribedViewModel;
 
@@ -27,7 +28,8 @@ public partial class MainWindow : Window
     public MainWindow(
         MainViewModel viewModel,
         IProjectFileDialogService? fileDialogService = null,
-        IKoronaDurationPromptService? koronaPromptService = null)
+        IKoronaDurationPromptService? koronaPromptService = null,
+        IClipboardImageService? clipboardImageService = null)
         : this()
     {
         ArgumentNullException.ThrowIfNull(viewModel);
@@ -35,6 +37,12 @@ public partial class MainWindow : Window
         if (_fileDialogService is AvaloniaProjectFileDialogService avaloniaDialogs)
         {
             avaloniaDialogs.AttachTopLevel(this);
+        }
+
+        _clipboardImageService = clipboardImageService;
+        if (_clipboardImageService is AvaloniaClipboardImageService avaloniaClipboard)
+        {
+            avaloniaClipboard.AttachTopLevel(this);
         }
 
         _koronaPromptService = koronaPromptService;
@@ -84,6 +92,11 @@ public partial class MainWindow : Window
         if (_fileDialogService is AvaloniaProjectFileDialogService avaloniaDialogs)
         {
             avaloniaDialogs.DetachTopLevel(this);
+        }
+
+        if (_clipboardImageService is AvaloniaClipboardImageService avaloniaClipboard)
+        {
+            avaloniaClipboard.DetachTopLevel(this);
         }
 
         if (_koronaPromptService is AvaloniaKoronaDurationPromptService avaloniaKorona)

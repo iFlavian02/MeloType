@@ -4,6 +4,7 @@ using ByzWrite.Application.Services;
 using ByzWrite.Infrastructure.Audio;
 using ByzWrite.Infrastructure.Catalog;
 using ByzWrite.Infrastructure.Fonts;
+using ByzWrite.Infrastructure.Images;
 using ByzWrite.Infrastructure.Logging;
 using ByzWrite.Infrastructure.Pdf;
 using ByzWrite.Infrastructure.Recognition;
@@ -35,6 +36,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IAtomicFileCommitter, LocalAtomicFileCommitter>();
         services.AddSingleton<IProjectStore, PsbookProjectStore>();
         services.AddSingleton<IImageAssetLoader, SkiaImageAssetLoader>();
+        services.AddSingleton<IImageSourceDecoder, SkiaImageSourceDecoder>();
         services.AddSingleton(_ => new RecoveryStoreOptions());
         services.AddSingleton<IRecoveryStore, LocalRecoveryStore>();
         services.AddSingleton<IFontAssetDiscoveryService, HarfBuzzFontAssetDiscoveryService>();

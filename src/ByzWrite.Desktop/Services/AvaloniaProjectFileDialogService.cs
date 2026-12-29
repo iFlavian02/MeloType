@@ -23,6 +23,12 @@ public sealed class AvaloniaProjectFileDialogService : IProjectFileDialogService
         MimeTypes = ["image/png", "image/jpeg", "image/webp", "image/bmp", "image/gif"],
     };
 
+    private static readonly FilePickerFileType SourceImageFileType = new("PNG and JPEG Images")
+    {
+        Patterns = ["*.png", "*.jpg", "*.jpeg"],
+        MimeTypes = ["image/png", "image/jpeg"],
+    };
+
     private static readonly FilePickerFileType PdfFileType = new("PDF Document")
     {
         Patterns = ["*.pdf"],
@@ -132,6 +138,36 @@ public sealed class AvaloniaProjectFileDialogService : IProjectFileDialogService
             Title = request.Title,
             AllowMultiple = false,
             FileTypeFilter = [ImageFileType],
+            SuggestedStartLocation = startLocation,
+        }).ConfigureAwait(true);
+
+        if (files.Count == 0)
+        {
+            return null;
+        }
+
+        return files[0].TryGetLocalPath();
+    }
+
+    public async Task<string?> PickOpenSourceImageFileAsync(
+        ProjectFileDialogRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var storageProvider = ResolveStorageProvider();
+        if (storageProvider is null || !storageProvider.CanOpen)
+        {
+            return null;
+        }
+
+        var startLocation = await TryResolveFolderAsync(storageProvider, request.InitialDirectory).ConfigureAwait(true);
+        var files = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = request.Title,
+            AllowMultiple = false,
+            FileTypeFilter = [SourceImageFileType],
             SuggestedStartLocation = startLocation,
         }).ConfigureAwait(true);
 

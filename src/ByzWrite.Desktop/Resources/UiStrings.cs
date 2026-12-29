@@ -303,6 +303,22 @@ public static class UiStrings
     public static string PdfPreviewPasswordPrompt => Get(nameof(PdfPreviewPasswordPrompt));
     public static string PdfPreviewUnlockButton => Get(nameof(PdfPreviewUnlockButton));
     public static string PdfPreviewInvalidPageFormat => Get(nameof(PdfPreviewInvalidPageFormat));
+    public static string DialogOpenSourceImageTitle => Get(nameof(DialogOpenSourceImageTitle));
+    public static string ImageSourceDecoderUnavailableMessage => Get(nameof(ImageSourceDecoderUnavailableMessage));
+    public static string ImageClipboardServiceUnavailableMessage => Get(nameof(ImageClipboardServiceUnavailableMessage));
+    public static string ImagePreviewTitle => Get(nameof(ImagePreviewTitle));
+    public static string ImagePreviewOpenButton => Get(nameof(ImagePreviewOpenButton));
+    public static string ImagePreviewPasteButton => Get(nameof(ImagePreviewPasteButton));
+    public static string ImagePreviewCloseTooltip => Get(nameof(ImagePreviewCloseTooltip));
+    public static string ImagePreviewRotateButton => Get(nameof(ImagePreviewRotateButton));
+    public static string ImagePreviewResetRotationButton => Get(nameof(ImagePreviewResetRotationButton));
+    public static string ImagePreviewEmptyHint => Get(nameof(ImagePreviewEmptyHint));
+    public static string ImagePreviewOriginFile => Get(nameof(ImagePreviewOriginFile));
+    public static string ImagePreviewOriginClipboard => Get(nameof(ImagePreviewOriginClipboard));
+    public static string MenuToolsImportSourceImage => Get(nameof(MenuToolsImportSourceImage));
+    public static string MenuToolsPasteSourceImage => Get(nameof(MenuToolsPasteSourceImage));
+    public static string RibbonOpenSourceImageButton => Get(nameof(RibbonOpenSourceImageButton));
+    public static string RibbonPasteSourceImageButton => Get(nameof(RibbonPasteSourceImageButton));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

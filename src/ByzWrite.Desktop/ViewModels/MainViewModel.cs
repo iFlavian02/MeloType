@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.ComponentModel;
 using System.Globalization;
 using ByzWrite.Application.Contracts;
 using ByzWrite.Application.Editing;
@@ -86,7 +87,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         ITimelineSynthesizer? timelineSynthesizer = null,
         IAudioOutput? audioOutput = null,
         IKoronaDurationPromptService? koronaPromptService = null,
-        IPdfRasterizer? pdfRasterizer = null)
+        IPdfRasterizer? pdfRasterizer = null,
+        IImageSourceDecoder? imageSourceDecoder = null,
+        IClipboardImageService? clipboardImageService = null)
     {
         ArgumentNullException.ThrowIfNull(shellController);
         ArgumentNullException.ThrowIfNull(backendRegistry);
@@ -147,6 +150,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             _logger,
             resolvedUiDispatcher);
 
+        ImagePreview = new ImagePreviewViewModel(
+            imageSourceDecoder,
+            _fileDialogService,
+            clipboardImageService,
+            _logger);
+
+        PdfPreview.PropertyChanged += OnPdfPreviewPropertyChanged;
+        ImagePreview.PropertyChanged += OnImagePreviewPropertyChanged;
+
         _shellController.StateChanged += OnShellStateChanged;
         ApplyShellState(_shellController.CurrentState);
         RegisteredBackends = _backendRegistry.GetAllBackends();
@@ -160,6 +172,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public IPagedSurfacePainter? PagedSurfacePainter { get; }
 
     public PdfPreviewViewModel PdfPreview { get; }
+
+    public ImagePreviewViewModel ImagePreview { get; }
+
+    public bool IsImportPreviewOpen => PdfPreview.IsOpen || ImagePreview.IsOpen;
 
     public PagedLayoutCoordinator? ActivePagedLayoutCoordinator => _pagedLayoutCoordinator;
 
@@ -548,6 +564,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             case "cmd.import.pdf":
                 _ = ScanManuscriptPdfAsync();
                 break;
+            case "cmd.import.image":
+                _ = OpenSourceImagePreviewAsync();
+                break;
+            case "cmd.import.clipboardimage":
+                _ = PasteSourceImagePreviewAsync();
+                break;
         }
     }
 
@@ -592,6 +614,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             new("cmd.playback.pause", "Pause Playback", "Playback"),
             new("cmd.playback.stop", "Stop Playback", "Playback"),
             new("cmd.import.pdf", "Open PDF Preview...", "Import"),
+            new("cmd.import.image", "Open Photo / Image Preview...", "Import"),
+            new("cmd.import.clipboardimage", "Paste Image Snippet...", "Import"),
         };
 
         if (HasOpenDocument)
@@ -1358,6 +1382,53 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         {
             await PdfPreview.OpenPdfAsync().ConfigureAwait(true);
         }
+    }
+
+    [RelayCommand]
+    private async Task OpenSourceImagePreviewAsync()
+    {
+        ImagePreview.IsOpen = true;
+        if (!ImagePreview.HasImage)
+        {
+            await ImagePreview.OpenImageAsync().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
+    private async Task PasteSourceImagePreviewAsync()
+    {
+        ImagePreview.IsOpen = true;
+        await ImagePreview.PasteFromClipboardAsync().ConfigureAwait(true);
+    }
+
+    private void OnPdfPreviewPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(PdfPreviewViewModel.IsOpen))
+        {
+            return;
+        }
+
+        if (PdfPreview.IsOpen && ImagePreview.IsOpen)
+        {
+            ImagePreview.IsOpen = false;
+        }
+
+        OnPropertyChanged(nameof(IsImportPreviewOpen));
+    }
+
+    private void OnImagePreviewPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(ImagePreviewViewModel.IsOpen))
+        {
+            return;
+        }
+
+        if (ImagePreview.IsOpen && PdfPreview.IsOpen)
+        {
+            PdfPreview.IsOpen = false;
+        }
+
+        OnPropertyChanged(nameof(IsImportPreviewOpen));
     }
 
     private void InitializeMusicFontOptions()
@@ -4150,7 +4221,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             _pagedLayoutCoordinator.Dispose();
         }
 
+        PdfPreview.PropertyChanged -= OnPdfPreviewPropertyChanged;
+        ImagePreview.PropertyChanged -= OnImagePreviewPropertyChanged;
         PdfPreview.Dispose();
+        ImagePreview.Dispose();
 
         _ = _logger;
     }

@@ -20,6 +20,11 @@ public interface IProjectFileDialogService
         CancellationToken cancellationToken = default)
         => Task.FromResult<string?>(null);
 
+    Task<string?> PickOpenSourceImageFileAsync(
+        ProjectFileDialogRequest request,
+        CancellationToken cancellationToken = default)
+        => PickOpenImageFileAsync(request, cancellationToken);
+
     Task<string?> PickExportPdfFileAsync(
         ProjectFileDialogRequest request,
         CancellationToken cancellationToken = default)

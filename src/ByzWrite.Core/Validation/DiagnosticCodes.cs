@@ -155,4 +155,13 @@ public static class DiagnosticCodes
     public const string PdfInvalidRenderOptions = "PDF_INVALID_RENDER_OPTIONS";
     public const string PdfRenderCanceled = "PDF_RENDER_CANCELED";
     public const string PdfRasterizationFailed = "PDF_RASTERIZATION_FAILED";
+
+    // Source image intake & clipboard preview
+    public const string ImageFileNotFound = "IMAGE_FILE_NOT_FOUND";
+    public const string ImageAccessDenied = "IMAGE_ACCESS_DENIED";
+    public const string ImageUnsupportedFormat = "IMAGE_UNSUPPORTED_FORMAT";
+    public const string ImageDecodeFailed = "IMAGE_DECODE_FAILED";
+    public const string ImageTooLarge = "IMAGE_TOO_LARGE";
+    public const string ImageClipboardEmpty = "IMAGE_CLIPBOARD_EMPTY";
+    public const string ImageClipboardUnavailable = "IMAGE_CLIPBOARD_UNAVAILABLE";
 }

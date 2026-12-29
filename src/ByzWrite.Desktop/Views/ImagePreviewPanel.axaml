@@ -1,0 +1,185 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByzWrite.Desktop.ViewModels"
+             xmlns:controls="using:ByzWrite.Desktop.Controls"
+             xmlns:res="using:ByzWrite.Desktop.Resources"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="640"
+             x:Class="ByzWrite.Desktop.Views.ImagePreviewPanel"
+             x:DataType="vm:ImagePreviewViewModel"
+             Background="{StaticResource BrushRibbonBar}">
+
+  <Border BorderBrush="{StaticResource BrushDivider}"
+          BorderThickness="0,0,1,0">
+    <DockPanel LastChildFill="True">
+
+      <!-- Header -->
+      <Border DockPanel.Dock="Top"
+              Padding="10,8"
+              Background="{StaticResource BrushSurface}"
+              BorderBrush="{StaticResource BrushDivider}"
+              BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+          <StackPanel Grid.Column="0" Spacing="1" VerticalAlignment="Center">
+            <TextBlock Text="{x:Static res:UiStrings.ImagePreviewTitle}"
+                       FontSize="12.5"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource BrushOnSurface}" />
+            <TextBlock Name="ImagePreviewFileNameText"
+                       Text="{Binding SourceName}"
+                       IsVisible="{Binding HasImage}"
+                       FontSize="10.5"
+                       Foreground="{StaticResource BrushOnSurfaceVariant}"
+                       TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+
+          <Button Name="ImagePreviewOpenButton"
+                  Grid.Column="1"
+                  Classes="ribbon-btn"
+                  Margin="6,0,4,0"
+                  Focusable="False"
+                  Content="{x:Static res:UiStrings.ImagePreviewOpenButton}"
+                  Command="{Binding OpenImageCommand}" />
+
+          <Button Name="ImagePreviewPasteButton"
+                  Grid.Column="2"
+                  Classes="ribbon-btn"
+                  Margin="0,0,4,0"
+                  Focusable="False"
+                  Content="{x:Static res:UiStrings.ImagePreviewPasteButton}"
+                  Command="{Binding PasteFromClipboardCommand}" />
+
+          <Button Name="ImagePreviewCloseButton"
+                  Grid.Column="3"
+                  Classes="icon-btn"
+                  Width="24"
+                  Height="24"
+                  Focusable="False"
+                  ToolTip.Tip="{x:Static res:UiStrings.ImagePreviewCloseTooltip}"
+                  Command="{Binding ClosePreviewCommand}">
+            <PathIcon Data="{StaticResource IconWindowClose}" Width="9" Height="9" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- Zoom & Rotation Toolbar -->
+      <Border DockPanel.Dock="Top"
+              Padding="8,6"
+              Background="{StaticResource BrushRibbonBar}"
+              BorderBrush="{StaticResource BrushDivider}"
+              BorderThickness="0,0,0,1">
+        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Name="ImagePreviewZoomOutButton"
+                  Classes="stepper-btn"
+                  Width="22" Height="22"
+                  Margin="0,0,2,0"
+                  Focusable="False"
+                  Content="−"
+                  Command="{Binding ZoomOutCommand}" />
+          <Button Name="ImagePreviewZoomResetButton"
+                  Classes="ribbon-btn"
+                  Height="22"
+                  MinWidth="46"
+                  Padding="4,0"
+                  Margin="0,0,2,0"
+                  Focusable="False"
+                  Command="{Binding ResetZoomCommand}">
+            <TextBlock Name="ImagePreviewZoomText"
+                       Text="{Binding ZoomPercentText}"
+                       FontFamily="{StaticResource FontMono}"
+                       FontSize="10.5" />
+          </Button>
+          <Button Name="ImagePreviewZoomInButton"
+                  Classes="stepper-btn"
+                  Width="22" Height="22"
+                  Margin="0,0,8,0"
+                  Focusable="False"
+                  Content="+"
+                  Command="{Binding ZoomInCommand}" />
+          <Button Name="ImagePreviewRotateButton"
+                  Classes="ribbon-btn"
+                  Height="22"
+                  Padding="8,0"
+                  Margin="0,0,4,0"
+                  Focusable="False"
+                  Content="{x:Static res:UiStrings.ImagePreviewRotateButton}"
+                  IsEnabled="{Binding HasImage}"
+                  Command="{Binding RotateClockwiseCommand}" />
+          <Button Name="ImagePreviewResetRotationButton"
+                  Classes="ribbon-btn"
+                  Height="22"
+                  Padding="8,0"
+                  Focusable="False"
+                  Content="{x:Static res:UiStrings.ImagePreviewResetRotationButton}"
+                  IsEnabled="{Binding HasImage}"
+                  Command="{Binding ResetRotationCommand}" />
+        </WrapPanel>
+      </Border>
+
+      <!-- Diagnostics / Error Banner -->
+      <Border Name="ImagePreviewErrorBanner"
+              DockPanel.Dock="Top"
+              Margin="8,6,8,0"
+              Padding="8,6"
+              CornerRadius="4"
+              Background="{StaticResource BrushCrimsonTint}"
+              BorderBrush="{StaticResource BrushCrimsonBorder}"
+              BorderThickness="1"
+              IsVisible="{Binding HasError}">
+        <TextBlock Name="ImagePreviewErrorText"
+                   Text="{Binding ErrorMessage}"
+                   FontSize="11"
+                   Foreground="{StaticResource BrushOnPrimaryContainer}"
+                   TextWrapping="Wrap" />
+      </Border>
+
+      <!-- Footer Metrics -->
+      <Border DockPanel.Dock="Bottom"
+              Padding="8,5"
+              Background="{StaticResource BrushSurface}"
+              BorderBrush="{StaticResource BrushDivider}"
+              BorderThickness="0,1,0,0">
+        <TextBlock Name="ImagePreviewMetricsText"
+                   Text="{Binding ImageMetricsSummaryText}"
+                   FontFamily="{StaticResource FontMono}"
+                   FontSize="10"
+                   Foreground="{StaticResource BrushOnSurfaceVariant}"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" />
+      </Border>
+
+      <!-- Preview Surface -->
+      <Grid Background="{StaticResource BrushDesk}">
+        <TextBlock Text="{x:Static res:UiStrings.ImagePreviewEmptyHint}"
+                   IsVisible="{Binding !HasImage}"
+                   FontSize="12"
+                   Foreground="{StaticResource BrushOutline}"
+                   TextWrapping="Wrap"
+                   TextAlignment="Center"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Margin="24" />
+
+        <ScrollViewer IsVisible="{Binding HasImage}"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto">
+          <Border Margin="12"
+                  Background="#FFFFFF"
+                  BorderBrush="{StaticResource BrushDivider}"
+                  BorderThickness="1"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Top"
+                  BoxShadow="0 2 8 0 #1A000000">
+            <controls:SourceImagePreviewControl Name="ImagePreviewSurface"
+                                                SourceBitmap="{Binding CurrentDisplayBitmap}"
+                                                ZoomFactor="{Binding ZoomFactor}"
+                                                DisplayedPixelWidth="{Binding DisplayedPixelWidth}"
+                                                DisplayedPixelHeight="{Binding DisplayedPixelHeight}"
+                                                SourceTransform="{Binding CurrentTransform}" />
+          </Border>
+        </ScrollViewer>
+      </Grid>
+    </DockPanel>
+  </Border>
+</UserControl>
