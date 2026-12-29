@@ -8,13 +8,13 @@ namespace ByzWrite.Infrastructure.Audio;
 
 /// <summary>
 /// Lazily loads the notation catalog via <see cref="INotationCatalogProvider"/> and delegates
-/// score compilation to <see cref="MinimalScoreInterpreter"/>.
+/// score compilation to <see cref="ExtendedScoreInterpreter"/>.
 /// </summary>
 public sealed class CatalogBackedScoreInterpreter : IScoreInterpreter
 {
     private readonly INotationCatalogProvider _catalogProvider;
     private readonly Lock _sync = new();
-    private MinimalScoreInterpreter? _interpreter;
+    private ExtendedScoreInterpreter? _interpreter;
 
     public CatalogBackedScoreInterpreter(INotationCatalogProvider catalogProvider)
     {
@@ -29,7 +29,7 @@ public sealed class CatalogBackedScoreInterpreter : IScoreInterpreter
     {
         ArgumentNullException.ThrowIfNull(snapshot);
 
-        MinimalScoreInterpreter? interpreter;
+        ExtendedScoreInterpreter? interpreter;
         lock (_sync)
         {
             interpreter = _interpreter;
@@ -41,7 +41,7 @@ public sealed class CatalogBackedScoreInterpreter : IScoreInterpreter
                     return Result.Fail<PerformanceTimeline>(catalogResult.Error);
                 }
 
-                interpreter = new MinimalScoreInterpreter(catalogResult.Value);
+                interpreter = new ExtendedScoreInterpreter(catalogResult.Value);
                 _interpreter = interpreter;
             }
         }

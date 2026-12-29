@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Architecture/ArchitectureTests.cs": {
-    "mtime": 1798564682.414108,
-    "seen": 1798565062.6294434,
-    "ast_hash": "174ea5d8a570bcfe3fd8758ebb8be0b3",
+    "mtime": 1798568697.0947394,
+    "seen": 1798568782.5867767,
+    "ast_hash": "c0ac08396994424b18fc30c11d2050ca",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/ByzWrite.UnitTests.csproj": {
@@ -1080,9 +1080,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Documents/MusicSection.cs": {
-    "mtime": 1798385338.6198754,
-    "seen": 1798386436.2986655,
-    "ast_hash": "b8d2d8f050f7fdb3ffbad65390acbbfb",
+    "mtime": 1798568650.8795776,
+    "seen": 1798568782.586477,
+    "ast_hash": "67e7aca5be1c856a938cf37540437bd9",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Documents/NeumeAttachments.cs": {
@@ -1188,9 +1188,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/IScoreInterpreter.cs": {
-    "mtime": 1798564682.4069967,
-    "seen": 1798565062.629245,
-    "ast_hash": "6f01b024eab47b27c504bb2149f2fc20",
+    "mtime": 1798568650.9834945,
+    "seen": 1798568782.5866432,
+    "ast_hash": "15054bf15e89a7c94b6c229213a5560c",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/PerformanceTimeline.cs": {
@@ -3240,9 +3240,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Infrastructure/Audio/CatalogBackedScoreInterpreter.cs": {
-    "mtime": 1798564682.405216,
-    "seen": 1798565062.6290987,
-    "ast_hash": "e908f6ba50fc50c7a1489536f05b7577",
+    "mtime": 1798568673.5380323,
+    "seen": 1798568782.5865486,
+    "ast_hash": "8198a0fe811003eb29f3c763c8e592b7",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/PlaybackTransportContracts.cs": {
@@ -3315,6 +3315,48 @@
     "mtime": 1798567538.4415054,
     "seen": 1798567590.2654088,
     "ast_hash": "1d6be17f8769fd521780bc7fac8cb2b3",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Playback/Contracts/MusicalInterpretationState.cs": {
+    "mtime": 1798568651.3974688,
+    "seen": 1798568782.5866494,
+    "ast_hash": "9848362de2ccddec661c6191d78c77ec",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Playback/Contracts/ScaleDefinition.cs": {
+    "mtime": 1798568651.2018824,
+    "seen": 1798568782.5866547,
+    "ast_hash": "76b6b1f0a8f85a7e3c437ae21c29130f",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Playback/Contracts/ScaleProfileRegistry.cs": {
+    "mtime": 1798568711.9644713,
+    "seen": 1798568782.5866566,
+    "ast_hash": "be57b3eb6fd836a25cf5bb15e37d5cb7",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Playback/Interpretation/ExtendedScoreInterpreter.cs": {
+    "mtime": 1798568712.0497441,
+    "seen": 1798568782.586658,
+    "ast_hash": "808762993c5bc3201351a1af50f6bfdd",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Playback/ScaleProfileInterpreterTests.cs": {
+    "mtime": 1798568731.1535664,
+    "seen": 1798568782.5868704,
+    "ast_hash": "07df2d3177289cfc8cf1c023c965407f",
+    "semantic_hash": ""
+  },
+  "docs/adr/003-scale-profiles-and-interpretation-state.md": {
+    "mtime": 1798568771.8340561,
+    "seen": 1798568782.586911,
+    "ast_hash": "5fbb101733fc80db36aee2d66ab1d349",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S09.2.md": {
+    "mtime": 1798568772.0168262,
+    "seen": 1798568782.5870006,
+    "ast_hash": "31476a0a779e15c66b45eb972a3d6323",
     "semantic_hash": ""
   }
 }

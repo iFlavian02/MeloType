@@ -50,6 +50,16 @@ public sealed record ScaleProfileRef
     public string? DisplayName { get; init; }
 
     public static ScaleProfileRef DiatonicDefault { get; } = new("scale.diatonic.default", "Diatonic");
+
+    public static ScaleProfileRef MinimalDiatonic12Tet { get; } = new("profile.minimal.diatonic.v1", "Diatonic (12-TET Minimal)");
+
+    public static ScaleProfileRef DiatonicByz72 { get; } = new("scale.diatonic.byz72", "Diatonic (72-moria)");
+
+    public static ScaleProfileRef SoftChromaticByz72 { get; } = new("scale.chromatic.soft.byz72", "Soft Chromatic (72-moria)");
+
+    public static ScaleProfileRef HardChromaticByz72 { get; } = new("scale.chromatic.hard.byz72", "Hard Chromatic (72-moria)");
+
+    public static ScaleProfileRef EnharmonicByz72 { get; } = new("scale.enharmonic.byz72", "Enharmonic (72-moria)");
 }
 
 public sealed record IsonPolicy

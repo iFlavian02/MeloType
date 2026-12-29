@@ -7,7 +7,8 @@ public sealed record ScoreInterpretationOptions(
     bool UseMinimalProfile = true,
     double ReferenceA4Hz = 440.0,
     PitchDescriptor? InitialPitchOverride = null,
-    double? TempoBpmOverride = null);
+    double? TempoBpmOverride = null,
+    ScaleProfileRef? ScaleProfileOverride = null);
 
 public interface IScoreInterpreter
 {
