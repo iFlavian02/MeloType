@@ -173,7 +173,7 @@ public sealed class MinimalScoreInterpreter : IScoreInterpreter
                         $"Unknown ison sign '{isonSignId.Value}' cannot be interpreted for playback.",
                         sourceNodeId.Value));
                 }
-                else if (isonEntry.Status.Playback is PlaybackSupportStatus.PlannedS09 or PlaybackSupportStatus.PendingSpec)
+                else if (isonEntry.Status.Playback is not (PlaybackSupportStatus.MinimalProfile or PlaybackSupportStatus.NotApplicable))
                 {
                     diagnostics.Add(Diagnostic.Warning(
                         DiagnosticCodes.PlaybackUnsupportedSign,
@@ -328,7 +328,7 @@ public sealed class MinimalScoreInterpreter : IScoreInterpreter
                     $"Unknown visible sign '{visibleSignId.Value}' in MusicContextNode '{ctx.Id.Value}'.",
                     ctx.Id.Value));
             }
-            else if (visibleEntry.Status.Playback is PlaybackSupportStatus.PlannedS09 or PlaybackSupportStatus.PendingSpec)
+            else if (visibleEntry.Status.Playback is not (PlaybackSupportStatus.MinimalProfile or PlaybackSupportStatus.NotApplicable))
             {
                 diagnostics.Add(Diagnostic.Warning(
                     DiagnosticCodes.PlaybackUnsupportedSign,

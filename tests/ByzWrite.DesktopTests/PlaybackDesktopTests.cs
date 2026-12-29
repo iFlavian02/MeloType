@@ -284,9 +284,27 @@ public sealed class PlaybackDesktopTests
             Assert.True(vm.HasFeedback);
             Assert.NotEmpty(vm.FeedbackMessage);
 
-            // Insert a minimal-profile base neume with a PlannedS09 quality sign.
+            // Insert a base neume with an approved ornamental quality sign.
             InsertCluster(vm.ActiveSession!, "neume.oligon");
             vm.ApplyNeumeSignCommand.Execute(new SignId("quality.psifiston"));
+
+            // Under default Extended profile (Diatonic 72-moria), quality.psifiston is an approved ornamental no-op.
+            await vm.PlayChantAsync();
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+            Assert.DoesNotContain(vm.LastPlaybackDiagnostics, static d => d.Code == DiagnosticCodes.PlaybackUnsupportedSign);
+            await vm.StopChantAsync();
+
+            // Switching to Minimal Diatonic (12-TET) preserves S08.1 unsupported-sign warning for quality.psifiston.
+            vm.SelectedPlaybackScale = vm.PlaybackScaleChoices.Single(s => s.UseMinimalProfile);
+            await vm.PlayChantAsync();
+            Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
+            Assert.Contains(vm.LastPlaybackDiagnostics, static d => d.Code == DiagnosticCodes.PlaybackUnsupportedSign);
+            Assert.Contains(DiagnosticCodes.PlaybackUnsupportedSign, vm.FeedbackMessage, StringComparison.Ordinal);
+            await vm.StopChantAsync();
+
+            // Back under Extended profile, pending-author-evidence fthora.zygos emits PLAYBACK_UNSUPPORTED_SIGN.
+            vm.SelectedPlaybackScale = vm.PlaybackScaleChoices[0];
+            Assert.True(vm.ActiveSession!.AddComponentToActiveCluster(new SignId("fthora.zygos")).IsSuccess);
             await vm.PlayChantAsync();
             Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
             Assert.Contains(vm.LastPlaybackDiagnostics, static d => d.Code == DiagnosticCodes.PlaybackUnsupportedSign);
@@ -354,26 +372,27 @@ public sealed class PlaybackDesktopTests
                 await vm.ActivePagedLayoutCoordinator.WaitForIdleAsync();
             }
 
-            // At 60 BPM, 1 beat = 48,000 frames; c1..c7 = 7 beats, c8 = 0.5 + 0.5 beats, c9 = 1 beat, c10 = 1 beat.
+            // At 60 BPM, 1 beat = 48,000 frames. Under Extended profile (SEM-RHY), hyporrhoe+gorgon
+            // steals 1/2 beat from c7: c1..c6 = 6 beats, c7 = 1/2 beat, c8 = 1/2 + 1 beats, c9 = 1 beat, c10 = 1 beat.
             vm.PlaybackTempoBpm = 60;
             vm.SelectedPlaybackInitialPitch = vm.PlaybackInitialPitchChoices.Single(p => p.Label == "Pa");
 
             // Full playback reference frequencies at c8 (first and second sub-events) and c9.
             await vm.PlayChantAsync();
             var coordinator = vm.ActivePlaybackCoordinator!;
-            fakeOutput.PumpFrames(7 * 48000);
+            fakeOutput.PumpFrames(312000); // 6.5 beats -> inside c8[0]
             coordinator.RequestClockSync();
             uiDispatcher.Flush();
             var fullC8FirstPos = coordinator.CurrentPosition;
             Assert.Equal(c8, fullC8FirstPos.ActiveSourceNodeId);
 
-            fakeOutput.PumpFrames(24000);
+            fakeOutput.PumpFrames(24000); // 7.0 beats -> inside c8[1] (duration 1 beat)
             coordinator.RequestClockSync();
             uiDispatcher.Flush();
             var fullC8SecondPos = coordinator.CurrentPosition;
             Assert.Equal(c8, fullC8SecondPos.ActiveSourceNodeId);
 
-            fakeOutput.PumpFrames(24000);
+            fakeOutput.PumpFrames(48000); // 8.0 beats -> inside c9
             coordinator.RequestClockSync();
             uiDispatcher.Flush();
             var fullC9Pos = coordinator.CurrentPosition;
@@ -411,8 +430,8 @@ public sealed class PlaybackDesktopTests
             Assert.Equal(fullC8SecondPos.ActiveMelodyFrequencyHz!.Value, coordinator.CurrentPosition.ActiveMelodyFrequencyHz!.Value, 6);
             Assert.Equal(fullC8SecondPos.ActiveIsonFrequencyHz!.Value, coordinator.CurrentPosition.ActiveIsonFrequencyHz!.Value, 6);
 
-            // Advance into c9.
-            fakeOutput.PumpFrames(24000); // Total 48,000 frames
+            // Advance into c9 (after 0.5 + 1.0 = 1.5 beats = 72,000 frames).
+            fakeOutput.PumpFrames(48000); // Total 72,000 frames
             coordinator.RequestClockSync();
             uiDispatcher.Flush();
             Assert.Equal(c9, vm.PlaybackHighlightNodeId);
@@ -421,12 +440,12 @@ public sealed class PlaybackDesktopTests
             // Pause mid-PlayFrom and resume via PlayChantAsync: must stay inside sliced stream on c9.
             await vm.PauseChantAsync();
             Assert.Equal(PlaybackState.Paused, vm.PlaybackState);
-            Assert.Equal(48000, vm.PlaybackSamplePosition);
+            Assert.Equal(72000, vm.PlaybackSamplePosition);
             Assert.Equal(c9, vm.PlaybackHighlightNodeId);
 
             await vm.PlayChantAsync();
             Assert.Equal(PlaybackState.Playing, vm.PlaybackState);
-            Assert.Equal(48000, vm.PlaybackSamplePosition);
+            Assert.Equal(72000, vm.PlaybackSamplePosition);
             Assert.Equal(c9, vm.PlaybackHighlightNodeId);
 
             await vm.StopChantAsync();
@@ -714,6 +733,84 @@ public sealed class PlaybackDesktopTests
         }
 
         Assert.True(fakeOutput.IsDisposed);
+    }
+
+    [AvaloniaFact]
+    public async Task Extended_scale_switch_fthora_PlayFrom_and_coverage_controls_work_in_desktop_ui()
+    {
+        var fakeOutput = new ControlledFakeAudioOutput();
+        var uiDispatcher = new DeferredUiThreadDispatcher();
+
+        using var provider = CompositionRoot.BuildServiceProvider(services =>
+        {
+            StubServiceOverrides.ApplyAll(services);
+            services.AddSingleton<IAudioOutput>(fakeOutput);
+            services.AddSingleton<IUiThreadDispatcher>(uiDispatcher);
+        });
+
+        var window = provider.GetRequiredService<MainWindow>();
+        var vm = Assert.IsType<MainViewModel>(window.DataContext);
+        var scaleCombo = window.FindControl<ComboBox>("PlaybackScaleComboBox");
+        var coverageBtn = window.FindControl<Button>("PlaybackCoverageButton");
+        Assert.NotNull(scaleCombo);
+        Assert.NotNull(coverageBtn);
+        Assert.NotNull(vm.PlaybackCoverage);
+        Assert.Equal(90, vm.PlaybackCoverage!.ExtendedSupportedCount);
+        Assert.Equal(10, vm.PlaybackCoverage.OrnamentalNoOpCount);
+        Assert.Equal(6, vm.PlaybackCoverage.PendingAuthorEvidenceCount);
+        Assert.Equal(49, vm.PlaybackCoverage.EditableCount);
+
+        window.Show();
+        try
+        {
+            vm.NewDocumentCommand.Execute(null);
+            var session = vm.ActiveSession!;
+            var blockId = session.Caret.BlockId;
+            InsertCluster(session, "neume.ison");
+            var revBeforeScaleSwitch = session.SemanticRevision;
+
+            // Default extended 72-moria Vu vs 12-TET Vu differ without mutating saved notation.
+            vm.PlaybackTempoBpm = 60;
+            vm.SelectedPlaybackInitialPitch = vm.PlaybackInitialPitchChoices.Single(p => p.Label == "Vu");
+            vm.SelectedPlaybackScale = vm.PlaybackScaleChoices.Single(s => !s.UseMinimalProfile && s.ScaleProfile.ProfileId == ApprovedScaleProfileIds.DiatonicByz72);
+            await vm.PlayChantAsync();
+            var hz72 = vm.ActivePlaybackCoordinator!.CurrentPosition.ActiveMelodyFrequencyHz!.Value;
+            await vm.StopChantAsync();
+
+            vm.SelectedPlaybackScale = vm.PlaybackScaleChoices.Single(s => s.UseMinimalProfile);
+            await vm.PlayChantAsync();
+            var hz12 = vm.ActivePlaybackCoordinator!.CurrentPosition.ActiveMelodyFrequencyHz!.Value;
+            await vm.StopChantAsync();
+
+            Assert.NotEqual(Math.Round(hz72, 2), Math.Round(hz12, 2));
+            Assert.Equal(revBeforeScaleSwitch, session.SemanticRevision);
+
+            // Switch back to Diatonic 72-moria, add fthora + ison, verify PlayFrom matches full playback Hz.
+            vm.SelectedPlaybackScale = vm.PlaybackScaleChoices[0];
+            vm.SelectedPlaybackInitialPitch = vm.PlaybackInitialPitchChoices.Single(p => p.Label == "Di");
+            Assert.True(session.SetIsonOnActiveCluster(PitchDescriptor.Vu).IsSuccess);
+            var c2 = InsertCluster(session, "neume.ison");
+            Assert.True(session.AddComponentToActiveCluster(new SignId("fthora.chromatic_hard_di")).IsSuccess);
+            var c3 = InsertCluster(session, "neume.apostrophos");
+
+            await vm.PlayChantAsync();
+            fakeOutput.PumpFrames(2 * 48000); // c3
+            vm.ActivePlaybackCoordinator!.RequestClockSync();
+            uiDispatcher.Flush();
+            var fullC3Melody = vm.ActivePlaybackCoordinator.CurrentPosition.ActiveMelodyFrequencyHz!.Value;
+            var fullC3Ison = vm.ActivePlaybackCoordinator.CurrentPosition.ActiveIsonFrequencyHz!.Value;
+            await vm.StopChantAsync();
+
+            session.MoveCaret(CaretPosition.AfterInline(blockId, c3));
+            await vm.PlayFromSelectedNeumeAsync();
+            Assert.Equal(fullC3Melody, vm.ActivePlaybackCoordinator.CurrentPosition.ActiveMelodyFrequencyHz!.Value, 6);
+            Assert.Equal(fullC3Ison, vm.ActivePlaybackCoordinator.CurrentPosition.ActiveIsonFrequencyHz!.Value, 6);
+            await vm.StopChantAsync();
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     private sealed class EmptyTimelineScoreInterpreter : IScoreInterpreter

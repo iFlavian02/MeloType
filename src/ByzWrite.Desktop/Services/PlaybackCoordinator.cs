@@ -139,12 +139,31 @@ public sealed class PlaybackCoordinator : IDisposable
         }
     }
 
+    public Task<Result<PlaybackStartOutcome, Diagnostic>> PlayOrResumeAsync(
+        DocumentSnapshot snapshot,
+        MusicSectionId sectionId,
+        double tempoBpm,
+        PitchDescriptor initialPitch,
+        VoiceMixSettings mixSettings,
+        CancellationToken cancellationToken = default)
+        => PlayOrResumeAsync(
+            snapshot,
+            sectionId,
+            tempoBpm,
+            initialPitch,
+            mixSettings,
+            scaleProfileOverride: null,
+            useMinimalProfile: true,
+            cancellationToken);
+
     public async Task<Result<PlaybackStartOutcome, Diagnostic>> PlayOrResumeAsync(
         DocumentSnapshot snapshot,
         MusicSectionId sectionId,
         double tempoBpm,
         PitchDescriptor initialPitch,
         VoiceMixSettings mixSettings,
+        ScaleProfileRef? scaleProfileOverride,
+        bool useMinimalProfile,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
@@ -190,14 +209,21 @@ public sealed class PlaybackCoordinator : IDisposable
                     WasEmptyTimeline: false));
             }
 
-            var requestedContext = new PlaybackContext(snapshot.Revision, sectionId, tempoBpm, initialPitch);
+            var requestedContext = new PlaybackContext(
+                snapshot.Revision,
+                sectionId,
+                tempoBpm,
+                initialPitch,
+                StartNodeId: null,
+                ScaleProfileOverride: scaleProfileOverride,
+                UseMinimalProfile: useMinimalProfile);
 
-            // Exact resume: same revision, section, tempo, and initial pitch while paused.
+            // Exact resume: same revision, section, tempo, initial pitch, and scale profile while paused.
             if (_state == PlaybackState.Paused
                 && _activeStream is not null
                 && _sampleMap is not null
                 && _activeContext is not null
-                && _activeContext.MatchesTransport(snapshot.Revision, sectionId, tempoBpm, initialPitch))
+                && _activeContext.MatchesTransport(snapshot.Revision, sectionId, tempoBpm, initialPitch, scaleProfileOverride, useMinimalProfile))
             {
                 if (IsSnapshotStaleForAttachedSession(snapshot))
                 {
@@ -290,6 +316,8 @@ public sealed class PlaybackCoordinator : IDisposable
                 initialPitch,
                 normalizedMix,
                 pausedBeat,
+                scaleProfileOverride,
+                useMinimalProfile,
                 cancellationToken);
         }
         catch (OperationCanceledException)
@@ -303,6 +331,25 @@ public sealed class PlaybackCoordinator : IDisposable
         }
     }
 
+    public Task<Result<PlaybackStartOutcome, Diagnostic>> PlayFromAsync(
+        DocumentSnapshot snapshot,
+        MusicSectionId sectionId,
+        InlineId startNodeId,
+        double tempoBpm,
+        PitchDescriptor initialPitch,
+        VoiceMixSettings mixSettings,
+        CancellationToken cancellationToken = default)
+        => PlayFromAsync(
+            snapshot,
+            sectionId,
+            startNodeId,
+            tempoBpm,
+            initialPitch,
+            mixSettings,
+            scaleProfileOverride: null,
+            useMinimalProfile: true,
+            cancellationToken);
+
     public async Task<Result<PlaybackStartOutcome, Diagnostic>> PlayFromAsync(
         DocumentSnapshot snapshot,
         MusicSectionId sectionId,
@@ -310,6 +357,8 @@ public sealed class PlaybackCoordinator : IDisposable
         double tempoBpm,
         PitchDescriptor initialPitch,
         VoiceMixSettings mixSettings,
+        ScaleProfileRef? scaleProfileOverride,
+        bool useMinimalProfile,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
@@ -354,6 +403,8 @@ public sealed class PlaybackCoordinator : IDisposable
                 initialPitch,
                 normalizedMix,
                 seekBeat: null,
+                scaleProfileOverride,
+                useMinimalProfile,
                 cancellationToken);
         }
         catch (OperationCanceledException)
@@ -377,6 +428,8 @@ public sealed class PlaybackCoordinator : IDisposable
         PitchDescriptor initialPitch,
         VoiceMixSettings normalizedMix,
         double? seekBeat,
+        ScaleProfileRef? scaleProfileOverride,
+        bool useMinimalProfile,
         CancellationToken cancellationToken)
     {
         StopPollTimer();
@@ -402,9 +455,10 @@ public sealed class PlaybackCoordinator : IDisposable
             snapshot,
             sectionId,
             new ScoreInterpretationOptions(
-                UseMinimalProfile: true,
+                UseMinimalProfile: useMinimalProfile,
                 InitialPitchOverride: initialPitch,
-                TempoBpmOverride: tempoBpm));
+                TempoBpmOverride: tempoBpm,
+                ScaleProfileOverride: scaleProfileOverride));
         if (compileResult.IsFailure)
         {
             ResetToStoppedState(disposeStream: true);
@@ -515,7 +569,7 @@ public sealed class PlaybackCoordinator : IDisposable
 
         Volatile.Write(ref _activeStream, stream);
         _sampleMap = sampleMap;
-        _activeContext = new PlaybackContext(snapshot.Revision, sectionId, tempoBpm, initialPitch, startNodeId);
+        _activeContext = new PlaybackContext(snapshot.Revision, sectionId, tempoBpm, initialPitch, startNodeId, scaleProfileOverride, useMinimalProfile);
         _baseFrameOffset = startFrame;
         _pausedFrame = startFrame;
         _state = PlaybackState.Playing;
@@ -1231,16 +1285,22 @@ public sealed class PlaybackCoordinator : IDisposable
         MusicSectionId MusicSectionId,
         double TempoBpm,
         PitchDescriptor InitialPitch,
-        InlineId? StartNodeId = null)
+        InlineId? StartNodeId = null,
+        ScaleProfileRef? ScaleProfileOverride = null,
+        bool UseMinimalProfile = true)
     {
         public bool MatchesTransport(
             DocumentRevision revision,
             MusicSectionId sectionId,
             double tempoBpm,
-            PitchDescriptor initialPitch)
+            PitchDescriptor initialPitch,
+            ScaleProfileRef? scaleProfileOverride,
+            bool useMinimalProfile)
             => Revision == revision
                 && MusicSectionId == sectionId
                 && TempoBpm.Equals(tempoBpm)
-                && Equals(InitialPitch, initialPitch);
+                && Equals(InitialPitch, initialPitch)
+                && Equals(ScaleProfileOverride, scaleProfileOverride)
+                && UseMinimalProfile == useMinimalProfile;
     }
 }

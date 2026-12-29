@@ -314,6 +314,9 @@ public sealed class IsonKeyMap
             "di" => PitchDescriptor.Di,
             "ke" => PitchDescriptor.Ke,
             "zo" => PitchDescriptor.Zo,
+            "low_di" => new PitchDescriptor("Di", -1),
+            "low_ke" => new PitchDescriptor("Ke", -1),
+            "high_zo" => new PitchDescriptor("Zo", +1),
             _ => null,
         };
 

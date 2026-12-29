@@ -61,7 +61,16 @@ public sealed record AccidentalRule
 }
 
 /// <summary>
-/// Author-approved fthora, accidental, and pending-chroa lookup tables for S09.3 extended interpretation.
+/// Strictly immutable definition of an approved extended ison indicator rule mapping a catalog
+/// sign to its logical pitch and octave (<c>docs/music-semantics.md</c> §5.1).
+/// </summary>
+public sealed record ExtendedIsonIndicatorRule(
+    SignId SignId,
+    PitchDescriptor Pitch);
+
+/// <summary>
+/// Author-approved fthora, accidental, quality-sign, extended-ison, and pending-chroa lookup
+/// tables for extended interpretation.
 /// </summary>
 public static class ExtendedContextRules
 {
@@ -96,11 +105,33 @@ public static class ExtendedContextRules
         new(new SignId("accidental.yfesis_triple"), -6),
     ];
 
+    public static ImmutableHashSet<SignId> ApprovedQualitySignIds { get; } = ImmutableHashSet.Create(
+        new SignId("quality.vareia"),
+        new SignId("quality.psifiston"),
+        new SignId("quality.omalon"),
+        new SignId("quality.antikenoma"),
+        new SignId("quality.heteron"),
+        new SignId("quality.endofonon"),
+        new SignId("quality.yfen_upper"),
+        new SignId("quality.yfen_lower"),
+        new SignId("quality.tromikon"),
+        new SignId("quality.strepton"));
+
+    public static ImmutableArray<ExtendedIsonIndicatorRule> ApprovedExtendedIsonIndicators { get; } =
+    [
+        new(new SignId("ison.low_di"), new PitchDescriptor("Di", -1)),
+        new(new SignId("ison.low_ke"), new PitchDescriptor("Ke", -1)),
+        new(new SignId("ison.high_zo"), new PitchDescriptor("Zo", +1)),
+    ];
+
     private static readonly ImmutableDictionary<SignId, FthoraRule> FthorasBySignId =
         ApprovedFthoras.ToImmutableDictionary(static r => r.SignId);
 
     private static readonly ImmutableDictionary<SignId, AccidentalRule> AccidentalsBySignId =
         ApprovedAccidentals.ToImmutableDictionary(static r => r.SignId);
+
+    private static readonly ImmutableDictionary<SignId, ExtendedIsonIndicatorRule> ExtendedIsonsBySignId =
+        ApprovedExtendedIsonIndicators.ToImmutableDictionary(static r => r.SignId);
 
     public static bool TryGetFthoraRule(SignId signId, out FthoraRule? rule)
         => FthorasBySignId.TryGetValue(signId, out rule);
@@ -110,6 +141,21 @@ public static class ExtendedContextRules
 
     public static bool IsPendingChroa(SignId signId)
         => PendingChroaSignIds.Contains(signId);
+
+    public static bool IsApprovedQualitySign(SignId signId)
+        => ApprovedQualitySignIds.Contains(signId);
+
+    public static bool TryGetExtendedIsonPitch(SignId signId, out PitchDescriptor? pitch)
+    {
+        if (ExtendedIsonsBySignId.TryGetValue(signId, out var rule))
+        {
+            pitch = rule.Pitch;
+            return true;
+        }
+
+        pitch = null;
+        return false;
+    }
 
     /// <summary>
     /// Resolves a scale profile ID associated with a martyria mode component sign, if any.

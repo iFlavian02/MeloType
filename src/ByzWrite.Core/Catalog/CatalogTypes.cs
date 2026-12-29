@@ -46,6 +46,8 @@ public enum PlaybackSupportStatus
     PlannedS09 = 1,
     NotApplicable = 2,
     PendingSpec = 3,
+    ExtendedProfile = 4,
+    OrnamentalNoOp = 5,
 }
 
 public enum AiSupportStatus

@@ -799,4 +799,19 @@
   <data name="KoronaEditTooltip" xml:space="preserve">
     <value>Edit Korona beats</value>
   </data>
+  <data name="RibbonPlaybackCoverageLabel" xml:space="preserve">
+    <value>Coverage</value>
+  </data>
+  <data name="RibbonPlaybackCoverageTooltip" xml:space="preserve">
+    <value>Inspect editing vs. playback coverage</value>
+  </data>
+  <data name="PlaybackCoverageFlyoutTitle" xml:space="preserve">
+    <value>Editing vs. Playback Coverage</value>
+  </data>
+  <data name="PlaybackCoveragePendingHeader" xml:space="preserve">
+    <value>Pending author evidence</value>
+  </data>
+  <data name="PlaybackCoverageSavableNote" xml:space="preserve">
+    <value>All editable and pending signs remain savable in .psbook packages.</value>
+  </data>
 </root>

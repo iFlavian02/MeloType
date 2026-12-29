@@ -17,6 +17,7 @@ using ByzWrite.Layout.Contracts;
 using ByzWrite.Layout.HitTesting;
 using ByzWrite.Layout.Lines;
 using ByzWrite.Playback.Contracts;
+using ByzWrite.Playback.Interpretation;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -136,6 +137,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
 
         SelectedPlaybackInitialPitch = PlaybackInitialPitchChoices[1]; // Pa default
+        SelectedPlaybackScale = PlaybackScaleChoices[0]; // Diatonic (72-moria) default
+        InitializePlaybackCoverage();
 
         _shellController.StateChanged += OnShellStateChanged;
         ApplyShellState(_shellController.CurrentState);
@@ -1072,16 +1075,49 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     partial void OnHasOpenDocumentChanged(bool value) => UpdatePlaybackActionFlags();
 
-    public ImmutableArray<string> ByzantineScaleChoices { get; } =
+    public ImmutableArray<PlaybackScaleOption> PlaybackScaleChoices { get; } =
     [
-        "Diatonic (Mode I)",
-        "Soft Chromatic (Mode II)",
-        "Hard Chromatic (Pl. II)",
-        "Enharmonic (Mode III)",
+        new("Diatonic (72-moria)", ScaleProfileRef.DiatonicByz72, UseMinimalProfile: false),
+        new("Soft Chromatic (72-moria)", ScaleProfileRef.SoftChromaticByz72, UseMinimalProfile: false),
+        new("Hard Chromatic (72-moria)", ScaleProfileRef.HardChromaticByz72, UseMinimalProfile: false),
+        new("Enharmonic (72-moria)", ScaleProfileRef.EnharmonicByz72, UseMinimalProfile: false),
+        new("Minimal Diatonic (12-TET)", ScaleProfileRef.DiatonicDefault, UseMinimalProfile: true),
     ];
 
     [ObservableProperty]
-    public partial string? SelectedByzantineScale { get; set; } = "Diatonic (Mode I)";
+    public partial PlaybackScaleOption? SelectedPlaybackScale { get; set; }
+
+    public PlaybackCoverageReport? PlaybackCoverage { get; private set; }
+
+    [ObservableProperty]
+    public partial string PlaybackCoverageSummaryText { get; private set; } = string.Empty;
+
+    public ImmutableArray<CategoryCoverageSummary> PlaybackCoverageCategories { get; private set; } = ImmutableArray<CategoryCoverageSummary>.Empty;
+
+    public ImmutableArray<SignCoverageEntry> PendingPlaybackSigns { get; private set; } = ImmutableArray<SignCoverageEntry>.Empty;
+
+    private void InitializePlaybackCoverage()
+    {
+        if (_catalogProvider is null)
+        {
+            return;
+        }
+
+        var catalogResult = _catalogProvider.LoadCatalog();
+        if (catalogResult.IsFailure)
+        {
+            return;
+        }
+
+        var report = PlaybackCoverageReporter.Build(catalogResult.Value);
+        PlaybackCoverage = report;
+        PlaybackCoverageSummaryText = PlaybackCoverageReporter.FormatShortSummary(report);
+        PlaybackCoverageCategories = report.Categories;
+        PendingPlaybackSigns =
+        [
+            .. report.Signs.Where(static s => s.ExtendedPlayback == PlaybackCoverageClassification.PendingAuthorEvidence),
+        ];
+    }
 
     [RelayCommand]
     public async Task PlayChantAsync()
@@ -1107,6 +1143,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
 
         var initialPitch = SelectedPlaybackInitialPitch?.Pitch ?? PitchDescriptor.Pa;
+        var selectedScale = SelectedPlaybackScale ?? PlaybackScaleChoices[0];
         var mix = new VoiceMixSettings(PlaybackMelodyVolume, PlaybackIsonVolume, MasterGain: 1.0);
         LastPlaybackError = null;
 
@@ -1115,7 +1152,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             resolvedSectionId,
             PlaybackTempoBpm,
             initialPitch,
-            mix);
+            mix,
+            selectedScale.ScaleProfile,
+            selectedScale.UseMinimalProfile);
         HandlePlaybackStartResult(result);
     }
 
@@ -1142,6 +1181,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         var snapshot = ActiveSession.CurrentSnapshot;
         var initialPitch = SelectedPlaybackInitialPitch?.Pitch ?? PitchDescriptor.Pa;
+        var selectedScale = SelectedPlaybackScale ?? PlaybackScaleChoices[0];
         var mix = new VoiceMixSettings(PlaybackMelodyVolume, PlaybackIsonVolume, MasterGain: 1.0);
         LastPlaybackError = null;
 
@@ -1151,7 +1191,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             targetCluster.Id,
             PlaybackTempoBpm,
             initialPitch,
-            mix);
+            mix,
+            selectedScale.ScaleProfile,
+            selectedScale.UseMinimalProfile);
         HandlePlaybackStartResult(result);
     }
 
@@ -2011,6 +2053,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             var matchedPitch = PlaybackInitialPitchChoices.FirstOrDefault(p =>
                 string.Equals(p.Pitch.StepName, initialSection.InitialPitch.StepName, StringComparison.OrdinalIgnoreCase));
             SelectedPlaybackInitialPitch = matchedPitch ?? PlaybackInitialPitchChoices[1];
+            var matchedScale = PlaybackScaleChoices.FirstOrDefault(s =>
+                !s.UseMinimalProfile
+                && string.Equals(s.ScaleProfile.ProfileId, initialSection.ScaleProfile.ProfileId, StringComparison.OrdinalIgnoreCase));
+            SelectedPlaybackScale = matchedScale ?? PlaybackScaleChoices[0];
         }
 
         HasOpenDocument = true;

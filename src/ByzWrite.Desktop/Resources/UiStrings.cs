@@ -282,6 +282,11 @@ public static class UiStrings
     public static string KoronaDialogConfirmButton => Get(nameof(KoronaDialogConfirmButton));
     public static string KoronaDialogCancelButton => Get(nameof(KoronaDialogCancelButton));
     public static string KoronaEditTooltip => Get(nameof(KoronaEditTooltip));
+    public static string RibbonPlaybackCoverageLabel => Get(nameof(RibbonPlaybackCoverageLabel));
+    public static string RibbonPlaybackCoverageTooltip => Get(nameof(RibbonPlaybackCoverageTooltip));
+    public static string PlaybackCoverageFlyoutTitle => Get(nameof(PlaybackCoverageFlyoutTitle));
+    public static string PlaybackCoveragePendingHeader => Get(nameof(PlaybackCoveragePendingHeader));
+    public static string PlaybackCoverageSavableNote => Get(nameof(PlaybackCoverageSavableNote));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

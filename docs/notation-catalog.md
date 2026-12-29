@@ -16,7 +16,7 @@ Fiecare semn din catalog are **4 statusuri independente**, conform `S00.6`:
 | --- | --- | --- |
 | **Editare** (`editing`) | `Supported` · `Planned` · `PendingSpec` · `Unsupported` | Poate fi inserat/șters/selectat în `DocumentSnapshot` și `EditorSession`. |
 | **Afișare** (`display`) | `Validated` · `MappedUnverified` · `Planned` · `Unsupported` | `Validated` = testat vizual în probă (`S00.2`); `MappedUnverified` = glyph rezolvat în TTF (`glyphId != 0`), calibrare fină de ancore/golden tests în `S03.3`. |
-| **Audiție** (`playback`) | `MinimalProfile` · `PlannedS09` · `NotApplicable` · `PendingSpec` | `MinimalProfile` = inclus în compilarea de bază (`S08.1`); `PlannedS09` = necesită specificația muzicală `S09.1` (`docs/music-semantics.md`). |
+| **Audiție** (`playback`) | `MinimalProfile` · `ExtendedProfile` · `OrnamentalNoOp` · `PlannedS09` · `NotApplicable` · `PendingSpec` | `MinimalProfile` = inclus în compilarea de bază (`S08.1`); `ExtendedProfile` = inclus în compilarea extinsă pe 72 moria (`S09.2`–`S09.5`); `OrnamentalNoOp` = semn calitativ aprobat fără efect la audiție (`SEM-QUAL`); `PendingSpec` = în așteptarea aprobării autorului. Vezi raportul complet în [`docs/playback-coverage.md`](playback-coverage.md). |
 | **AI** (`ai`) | `TargetV1` · `PlannedExtended` · `OutOfScopeV1` | Țintă pentru evaluarea de recunoaștere (`Stage 11–12`). |
 
 ---

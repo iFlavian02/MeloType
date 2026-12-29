@@ -104,3 +104,33 @@ Toate exemplele de mai jos sunt etichetate `[SYNTHETIC / AUTHOR-APPROVED]`; fixt
 | `FX-SEM-11` | `SEM-RHY` — `digorgon`, `trigorgon`, `gorgon_dotted_left`, `digorgon_dotted` | [`music-semantics.md` §6.6](music-semantics.md#66-worked-examples--fx-sem-09-fx-sem-10-fx-sem-11-fx-sem-12) | `S09.4` |
 | `FX-SEM-12` | `SEM-RHY` — `argon` (`1/2, 1/2, 2`) și `korona` (dialog `addedBeats >= 1`) | [`music-semantics.md` §6.6](music-semantics.md#66-worked-examples--fx-sem-09-fx-sem-10-fx-sem-11-fx-sem-12) | `S09.4` |
 | `FX-SEM-13` | `SEM-QUAL` — Semne calitative ornamentale (fără efect la audiție) | [`music-semantics.md` §7.1](music-semantics.md#71-worked-example--fx-sem-13) | `S09.5` |
+
+---
+
+## 6. Evidență Poartă M3 (`S09.5` — Windows Release)
+
+### 6.1 Acoperire editare vs. audiție (`docs/playback-coverage.md`)
+
+* **Total semne catalog:** `113` (`0` rămase `PlannedS09`).
+* **Editabile în UI (`MinimalVertical`):** `49` (`0` neinterpretate în profilul extins; `19` neinterpretate în profilul minim 12-TET).
+* **Profil minim (`12-TET`):** `28` suportate.
+* **Profil extins (`72-moria`):** `90` suportate + `10` ornamentale (`OrnamentalNoOp`, fără avertismente) + `7` `NotApplicable` + `6` `PendingSpec` (în așteptarea aprobării autorului: `neume.oligon_kentemata_hypsili`, `time.diargon`, `fthora.zygos`, `fthora.kliton`, `fthora.spathi`, `tempo.agogi`).
+* **Persistență `.psbook`:** toate cele `113` semne (inclusiv cele `6` `PendingSpec` și `time.korona.AddedBeats`) se validează și se salvează/redeschid fără blocare.
+
+### 6.2 Profiling seek & rezultate verificate pe Windows (Release)
+
+* **Build Release:** `dotnet build ByzWrite.sln -c Release --no-restore -p:UseSharedCompilation=false -m:1` — `0 Warning(s), 0 Error(s)`.
+* **Suite de teste:**
+  * `ByzWrite.UnitTests`: **456 / 456 passed** (inclusiv `PlaybackCoverageAndSeekTests`: toate cele 113 semne verificate împotriva `ExtendedScoreInterpreter`, `FX-SEM-01`–`FX-SEM-13` + secțiune combinată + secțiune de 2.500 clustere cu echivalență `PlayFrom`).
+  * `ByzWrite.DesktopTests`: **56 / 56 passed** (inclusiv schimbare scară `72-moria` vs `12-TET`, `PlayFrom` după `fthora.chromatic_hard_di` cu ison menținut fizic, și `PlaybackCoverageButton`).
+  * `ByzWrite.IntegrationTests`: **70 / 71 passed** (inclusiv `PlaybackCoverageAndM3GateIntegrationTests`: salvare/redeschidere `.psbook`, compilare `CatalogBackedScoreInterpreter`, seek, sinteză PCM 2 voci și smoke check `SoundFlowAudioOutput`; singurul eșec este regresia preexistentă `REM.3` `LocalRecoveryStoreTests.Forced_close_after_autosave_recovers_edits_and_assets_without_overwriting_original`).
+* **Benchmark `Compile` + `PlayFrom` (Release, 2.500 clustere / 2.702 evenimente, 30 rulări după warm-up):**
+  * `Compile`: median **`4.06 ms`**, p95 **`19.90 ms`**, max `39.40 ms`.
+  * `PlayFrom(n2490)`: median **`1.68 ms`**, p95 **`5.78 ms`**, max `6.89 ms`.
+  * Total: median **`6.16 ms`**, p95 **`25.68 ms`**, max `41.07 ms` (< `50 ms`, fără necesitatea unui cache de checkpoint-uri).
+
+### 6.3 Elemente externe / lacune deschise pentru M3
+
+1. **Verificare CI/hardware macOS (`REM.6` / `ISS-CAT-009`):** rulează suitele headless în GitHub Actions pe `macos-latest`; testarea audio pe hardware Mac real rămâne în așteptare.
+2. **Semne `PendingSpec` (6):** `neume.oligon_kentemata_hypsili`, `time.diargon`, `fthora.zygos`, `fthora.kliton`, `fthora.spathi`, `tempo.agogi` rămân neinterpretate explicit (`PLAYBACK_UNSUPPORTED_SIGN`) până la confirmarea autorului.
+3. **Fixtures reale de la autor (`S00.1` / `REM.1`):** încă în așteptare.

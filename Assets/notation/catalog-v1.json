@@ -349,7 +349,7 @@
       "visualExample": "Two-stepped hook; divides beat into 3 (/3) [EZ Psaltica 'd'/'D', Unicode U+1D068]",
       "allowedAnchorRoles": ["above"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": ["time.gorgon", "time.argon"], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-003", "ISS-CAT-007", "ISS-CAT-010"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "d", "charCode": 100, "contextualChars": ["D"], "verifiedInProbe": false }
     },
@@ -364,7 +364,7 @@
       "visualExample": "Right-facing hook on ascending pair; 1/2 + 1 + 1/2 rhythmic figure [EZ Psaltica 'g', Unicode U+1D06D]",
       "allowedAnchorRoles": ["above"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": ["time.gorgon", "time.digorgon"], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-003", "ISS-CAT-007", "ISS-CAT-010"],
       "defaultShortcut": { "mode": "Neume", "physicalKey": "R", "modifiers": [], "provisional": true },
       "ezReference": { "subFontId": "ez_psaltica", "char": "g", "charCode": 103, "verifiedInProbe": false }
@@ -380,7 +380,7 @@
       "visualExample": "Semicircular arc with center dot above neume; hold/fermata [EZ Special-I 'l', Unicode U+1D071]",
       "allowedAnchorRoles": ["above"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Supported", "display": "Validated", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "Validated", "playback": "ExtendedProfile", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-003", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_special1", "char": "l", "charCode": 108, "verifiedInProbe": true }
     },
@@ -395,7 +395,7 @@
       "visualExample": "Descending diagonal slash placed before neume; heavy accent [EZ Psaltica '\\', Unicode U+1D072]",
       "allowedAnchorRoles": ["left"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "OrnamentalNoOp", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-003", "ISS-CAT-007", "ISS-CAT-010"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "\\", "charCode": 92, "verifiedInProbe": false }
     },
@@ -410,7 +410,7 @@
       "visualExample": "Hooked bracket below neume; vocal emphasis on descending motion [EZ Psaltica '{' / '[', Unicode U+1D073]",
       "allowedAnchorRoles": ["below", "left"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": ["quality.omalon"], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Supported", "display": "Validated", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "Validated", "playback": "OrnamentalNoOp", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-003", "ISS-CAT-007"],
       "defaultShortcut": { "mode": "Neume", "physicalKey": "W", "modifiers": [], "provisional": true },
       "ezReference": { "subFontId": "ez_psaltica", "char": "{", "charCode": 123, "contextualChars": ["["], "verifiedInProbe": true },
@@ -427,7 +427,7 @@
       "visualExample": "Wavy stroke below neume; smooth undulation [EZ Psaltica ']', Unicode U+1D075]",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": ["quality.psifiston"], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "OrnamentalNoOp", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-003", "ISS-CAT-007", "ISS-CAT-010"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "]", "charCode": 93, "verifiedInProbe": false }
     },
@@ -442,7 +442,7 @@
       "visualExample": "Curved stroke below neume; vocal connection/anticipation [EZ Psaltica '\"', Unicode U+1D076]",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "OrnamentalNoOp", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-003", "ISS-CAT-007", "ISS-CAT-010"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "\"", "charCode": 34, "verifiedInProbe": false }
     },
@@ -457,7 +457,7 @@
       "visualExample": "Wide tie-like curve below two neumes; ligature/parakalesma-like connection [EZ Psaltica ''', Unicode U+1D077]",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "OrnamentalNoOp", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-003", "ISS-CAT-007", "ISS-CAT-010"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "'", "charCode": 39, "verifiedInProbe": false }
     },
@@ -472,7 +472,7 @@
       "visualExample": "Curved loop fthora (rubric red); sets diatonic Ni [EZ Fthora 'd'/'D'/'z'/'Z', Unicode U+1D096]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": ["fthora.diatonic_pa", "fthora.chromatic_soft_di", "fthora.chromatic_hard_di"], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Supported", "display": "Validated", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "Validated", "playback": "ExtendedProfile", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-003", "ISS-CAT-007"],
       "defaultShortcut": { "mode": "Neume", "physicalKey": "F", "modifiers": [], "provisional": true },
       "ezReference": { "subFontId": "ez_fthora", "char": "d", "charCode": 100, "contextualChars": ["D", "z", "Z"], "verifiedInProbe": true }
@@ -488,7 +488,7 @@
       "visualExample": "Circle-over-stem fthora (rubric red); sets diatonic Pa [EZ Fthora 'f'/'F'/'a'/'A', Unicode U+1D097]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": ["fthora.diatonic_ni", "fthora.chromatic_soft_di", "fthora.chromatic_hard_di"], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Supported", "display": "Validated", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "Validated", "playback": "ExtendedProfile", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-003", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "f", "charCode": 102, "contextualChars": ["F", "a", "A"], "verifiedInProbe": true }
     },
@@ -503,7 +503,7 @@
       "visualExample": "Crossed-loop soft chromatic fthora (rubric red) [EZ Fthora '5'/'%'/'t'/'T', Unicode U+1D09F]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": ["fthora.diatonic_ni", "fthora.diatonic_pa", "fthora.chromatic_hard_di"], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-003", "ISS-CAT-007", "ISS-CAT-010"],
       "ezReference": { "subFontId": "ez_fthora", "char": "5", "charCode": 53, "contextualChars": ["%", "t", "T"], "verifiedInProbe": false }
     },
@@ -518,7 +518,7 @@
       "visualExample": "Spiral/double-eye hard chromatic fthora (rubric red) [EZ Fthora '2'/'@'/'w'/'W', Unicode U+1D0A1]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": ["fthora.diatonic_ni", "fthora.diatonic_pa", "fthora.chromatic_soft_di"], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-003", "ISS-CAT-007", "ISS-CAT-010"],
       "ezReference": { "subFontId": "ez_fthora", "char": "2", "charCode": 50, "contextualChars": ["@", "w", "W"], "verifiedInProbe": true }
     },
@@ -533,7 +533,7 @@
       "visualExample": "Greek nu-like note letter for Ni (rubric red) [EZ Psaltica 'c']",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Supported", "display": "Validated", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "Validated", "playback": "ExtendedProfile", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-003", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "c", "charCode": 99, "verifiedInProbe": true }
     },
@@ -548,7 +548,7 @@
       "visualExample": "Diatonic martyria sign for Ni attached to Ni note (rubric red) [EZ Psaltica 'C']",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["Martyria"] },
-      "status": { "editing": "Supported", "display": "Validated", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "Validated", "playback": "ExtendedProfile", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "C", "charCode": 67, "verifiedInProbe": true }
     },
@@ -563,7 +563,7 @@
       "visualExample": "Greek pi-like note letter for Pa (rubric red) [EZ Psaltica 'v']",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-003", "ISS-CAT-007", "ISS-CAT-010"],
       "defaultShortcut": { "mode": "Neume", "physicalKey": "M", "modifiers": [], "provisional": true },
       "ezReference": { "subFontId": "ez_psaltica", "char": "v", "charCode": 118, "verifiedInProbe": false }
@@ -579,7 +579,7 @@
       "visualExample": "Diatonic martyria sign for Pa attached to Pa note (rubric red) [EZ Psaltica 'V']",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["Martyria"] },
-      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007", "ISS-CAT-010"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "V", "charCode": 86, "verifiedInProbe": false }
     },
@@ -594,7 +594,7 @@
       "visualExample": "Greek delta-like note letter for Di (rubric red) [EZ Psaltica 'm']",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-003", "ISS-CAT-007", "ISS-CAT-010"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "m", "charCode": 109, "verifiedInProbe": false }
     },
@@ -609,7 +609,7 @@
       "visualExample": "Diatonic martyria sign for Di attached to Di note (rubric red) [EZ Psaltica 'M']",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["Martyria"] },
-      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007", "ISS-CAT-010"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "M", "charCode": 77, "verifiedInProbe": false }
     },
@@ -624,7 +624,7 @@
       "visualExample": "Composite mode signature Pa (rubric red) [EZ Special-II 'g']",
       "allowedAnchorRoles": [],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Supported", "display": "Validated", "playback": "PlannedS09", "ai": "TargetV1" },
+      "status": { "editing": "Supported", "display": "Validated", "playback": "ExtendedProfile", "ai": "TargetV1" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-003", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_special2", "char": "g", "charCode": 103, "verifiedInProbe": true }
     },
@@ -808,7 +808,7 @@
       "visualExample": "Oligon with hypsili on left (+5 steps) [EZ Psaltica '5']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "5", "charCode": 53, "verifiedInProbe": false }
     },
@@ -823,7 +823,7 @@
       "visualExample": "Oligon + kentima + hypsili right (+6 steps) [EZ Psaltica '6']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "6", "charCode": 54, "verifiedInProbe": false }
     },
@@ -838,7 +838,7 @@
       "visualExample": "Oligon + kentima + hypsili left (+7 steps) [EZ Psaltica '7']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "7", "charCode": 55, "verifiedInProbe": false }
     },
@@ -853,7 +853,7 @@
       "visualExample": "Oligon + two hypsili (+8 steps) [EZ Psaltica '8']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "8", "charCode": 56, "verifiedInProbe": false }
     },
@@ -868,7 +868,7 @@
       "visualExample": "Oligon + kentima + two hypsili (+9 steps) [EZ Psaltica '9']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "9", "charCode": 57, "verifiedInProbe": false }
     },
@@ -883,7 +883,7 @@
       "visualExample": "Petaste + kentima below (+2 steps) [EZ Psaltica 'w']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "w", "charCode": 119, "verifiedInProbe": false }
     },
@@ -898,7 +898,7 @@
       "visualExample": "Petaste + kentima above (+3 steps) [EZ Psaltica 'e']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "e", "charCode": 101, "verifiedInProbe": false }
     },
@@ -913,7 +913,7 @@
       "visualExample": "Petaste + hypsili right (+4 steps) [EZ Psaltica 'r']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "r", "charCode": 114, "verifiedInProbe": false }
     },
@@ -928,7 +928,7 @@
       "visualExample": "Petaste + hypsili left (+5 steps) [EZ Psaltica 't']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "t", "charCode": 116, "verifiedInProbe": false }
     },
@@ -943,7 +943,7 @@
       "visualExample": "Chamilis + apostrophos (-5 steps) [EZ Psaltica '%']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "%", "charCode": 37, "verifiedInProbe": false }
     },
@@ -958,7 +958,7 @@
       "visualExample": "Chamilis + elafron (-6 steps) [EZ Psaltica '^']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "^", "charCode": 94, "verifiedInProbe": false }
     },
@@ -973,7 +973,7 @@
       "visualExample": "Chamilis + elafron + apostrophos (-7 steps) [EZ Psaltica '&']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "&", "charCode": 38, "verifiedInProbe": false }
     },
@@ -988,7 +988,7 @@
       "visualExample": "Double chamilis (-8 steps / octave down) [EZ Psaltica '*']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "*", "charCode": 42, "verifiedInProbe": false }
     },
@@ -1003,7 +1003,7 @@
       "visualExample": "Two connected apostrophoi [-1, -1] [EZ Psaltica '_']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "_", "charCode": 95, "verifiedInProbe": false }
     },
@@ -1018,7 +1018,7 @@
       "visualExample": "Special compound ascending neume [EZ Special-I '0']",
       "allowedAnchorRoles": ["above", "below", "ison", "lyrics"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PendingSpec", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-005"],
       "ezReference": { "subFontId": "ez_special1", "char": "0", "charCode": 48, "verifiedInProbe": false }
     },
@@ -1033,7 +1033,7 @@
       "visualExample": "Three-stepped gorgon (/4) [EZ Psaltica 'f'/'F', Unicode U+1D069]",
       "allowedAnchorRoles": ["above"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": ["time.gorgon", "time.digorgon", "time.argon"], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "f", "charCode": 102, "contextualChars": ["F"], "verifiedInProbe": false }
     },
@@ -1048,7 +1048,7 @@
       "visualExample": "Gorgon with dot on left (dotted division) [EZ Psaltica 'h'/'H']",
       "allowedAnchorRoles": ["above"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": ["time.gorgon", "time.digorgon"], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "h", "charCode": 104, "contextualChars": ["H"], "verifiedInProbe": false }
     },
@@ -1063,7 +1063,7 @@
       "visualExample": "Digorgon with dot [EZ Special-I 'd'/'D']",
       "allowedAnchorRoles": ["above"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": ["time.gorgon", "time.digorgon"], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_special1", "char": "d", "charCode": 100, "contextualChars": ["D"], "verifiedInProbe": false }
     },
@@ -1078,7 +1078,7 @@
       "visualExample": "Three dots below neume (+3 beats) [EZ Special-I ';' / ':', Unicode U+1D066]",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": ["time.klasma", "time.hapli", "time.dipli"], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_special1", "char": ";", "charCode": 59, "contextualChars": [":"], "verifiedInProbe": false }
     },
@@ -1093,7 +1093,7 @@
       "visualExample": "Double-stepped argon above ascending pair [EZ Psaltica 'G', Unicode U+1D06E]",
       "allowedAnchorRoles": ["above"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": ["time.argon", "time.gorgon"], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PendingSpec", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "G", "charCode": 71, "verifiedInProbe": false }
     },
@@ -1108,7 +1108,7 @@
       "visualExample": "Nasalized quality sign below neume [EZ Psaltica '}', Unicode U+1D078]",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "OrnamentalNoOp", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "}", "charCode": 125, "verifiedInProbe": false }
     },
@@ -1123,7 +1123,7 @@
       "visualExample": "Upper slur/tie arc over two neumes [EZ Special-II ':']",
       "allowedAnchorRoles": ["above"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "OrnamentalNoOp", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_special2", "char": ":", "charCode": 58, "verifiedInProbe": false }
     },
@@ -1138,7 +1138,7 @@
       "visualExample": "Lower slur/tie arc beneath two neumes [EZ Special-II ';', Unicode U+1D07B]",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "OrnamentalNoOp", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_special2", "char": ";", "charCode": 59, "verifiedInProbe": false }
     },
@@ -1153,7 +1153,7 @@
       "visualExample": "Vibrato/tremolo hook below neume [EZ Oxeia 'v', Unicode U+1D07E]",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "OrnamentalNoOp", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_oxeia", "char": "v", "charCode": 118, "verifiedInProbe": false }
     },
@@ -1168,7 +1168,7 @@
       "visualExample": "Ornamental turn sign below neume [EZ Oxeia 'b', Unicode U+1D081]",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "OrnamentalNoOp", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_oxeia", "char": "b", "charCode": 98, "verifiedInProbe": false }
     },
@@ -1183,7 +1183,7 @@
       "visualExample": "Diatonic Vu fthora (rubric red) [EZ Fthora 'g'/'G', Unicode U+1D098]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "g", "charCode": 103, "contextualChars": ["G"], "verifiedInProbe": false }
     },
@@ -1198,7 +1198,7 @@
       "visualExample": "Diatonic Ga fthora (rubric red) [EZ Fthora 'h'/'H', Unicode U+1D099]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "h", "charCode": 104, "contextualChars": ["H"], "verifiedInProbe": false }
     },
@@ -1213,7 +1213,7 @@
       "visualExample": "Diatonic Di fthora (rubric red) [EZ Fthora 'j'/'J', Unicode U+1D09A]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "j", "charCode": 106, "contextualChars": ["J"], "verifiedInProbe": false }
     },
@@ -1228,7 +1228,7 @@
       "visualExample": "Diatonic Ke fthora (rubric red) [EZ Fthora 's'/'S', Unicode U+1D09B]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "s", "charCode": 115, "contextualChars": ["S"], "verifiedInProbe": false }
     },
@@ -1243,7 +1243,7 @@
       "visualExample": "Diatonic Zo fthora (rubric red) [EZ Fthora 'k'/'K', Unicode U+1D09C]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "k", "charCode": 107, "contextualChars": ["K"], "verifiedInProbe": false }
     },
@@ -1258,7 +1258,7 @@
       "visualExample": "Soft chromatic Ni fthora (rubric red) [EZ Fthora 'u', Unicode U+1D09E]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "u", "charCode": 117, "verifiedInProbe": false }
     },
@@ -1273,7 +1273,7 @@
       "visualExample": "Hard chromatic Pa fthora (rubric red) [EZ Fthora '1', Unicode U+1D0A0]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "1", "charCode": 49, "verifiedInProbe": false }
     },
@@ -1288,7 +1288,7 @@
       "visualExample": "Enharmonic fthora (rubric red) [EZ Fthora '4', Unicode U+1D0A2]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "4", "charCode": 52, "verifiedInProbe": false }
     },
@@ -1303,7 +1303,7 @@
       "visualExample": "Zygos chroa/fthora (rubric red) [EZ Fthora '6', Unicode U+1D0A4]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PendingSpec", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "6", "charCode": 54, "verifiedInProbe": false }
     },
@@ -1318,7 +1318,7 @@
       "visualExample": "Kliton chroa/fthora (rubric red) [EZ Fthora 'y', Unicode U+1D0A5]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PendingSpec", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "y", "charCode": 121, "verifiedInProbe": false }
     },
@@ -1333,7 +1333,7 @@
       "visualExample": "Spathi chroa/fthora (rubric red) [EZ Fthora '0', Unicode U+1D0A6]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PendingSpec", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "0", "charCode": 48, "verifiedInProbe": false }
     },
@@ -1348,7 +1348,7 @@
       "visualExample": "Single sharp accidental [EZ Fthora '+', Unicode U+1D0AA]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "+", "charCode": 43, "verifiedInProbe": false }
     },
@@ -1363,7 +1363,7 @@
       "visualExample": "Double sharp accidental [EZ Fthora '}', Unicode U+1D0AC]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "}", "charCode": 125, "verifiedInProbe": false }
     },
@@ -1378,7 +1378,7 @@
       "visualExample": "Triple sharp accidental [EZ Fthora ':', Unicode U+1D0AD]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": ":", "charCode": 58, "verifiedInProbe": false }
     },
@@ -1393,7 +1393,7 @@
       "visualExample": "Single flat accidental [EZ Fthora '_', Unicode U+1D0AE]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "_", "charCode": 95, "verifiedInProbe": false }
     },
@@ -1408,7 +1408,7 @@
       "visualExample": "Double flat accidental [EZ Fthora '{', Unicode U+1D0B0]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "{", "charCode": 123, "verifiedInProbe": false }
     },
@@ -1423,7 +1423,7 @@
       "visualExample": "Triple flat accidental [EZ Fthora '\"', Unicode U+1D0B1]",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_fthora", "char": "\"", "charCode": 34, "verifiedInProbe": false }
     },
@@ -1438,7 +1438,7 @@
       "visualExample": "Greek beta-like note letter for Vu [EZ Psaltica 'b']",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "b", "charCode": 98, "verifiedInProbe": false }
     },
@@ -1453,7 +1453,7 @@
       "visualExample": "Diatonic martyria sign for Vu [EZ Psaltica 'B']",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["Martyria"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "B", "charCode": 66, "verifiedInProbe": false }
     },
@@ -1468,7 +1468,7 @@
       "visualExample": "Greek gamma-like note letter for Ga [EZ Psaltica 'n']",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "n", "charCode": 110, "verifiedInProbe": false }
     },
@@ -1483,7 +1483,7 @@
       "visualExample": "Diatonic martyria sign for Ga [EZ Psaltica 'N']",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["Martyria"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "N", "charCode": 78, "verifiedInProbe": false }
     },
@@ -1498,7 +1498,7 @@
       "visualExample": "Greek kappa-like note letter for Ke [EZ Psaltica ',']",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": ",", "charCode": 44, "verifiedInProbe": false }
     },
@@ -1513,7 +1513,7 @@
       "visualExample": "Diatonic martyria sign for Ke [EZ Psaltica '<']",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["Martyria"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "<", "charCode": 60, "verifiedInProbe": false }
     },
@@ -1528,7 +1528,7 @@
       "visualExample": "Greek zeta-like note letter for Zo [EZ Psaltica '.']",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": ".", "charCode": 46, "verifiedInProbe": false }
     },
@@ -1543,7 +1543,7 @@
       "visualExample": "Diatonic martyria sign for Zo [EZ Psaltica '>']",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["Martyria"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": ">", "charCode": 62, "verifiedInProbe": false }
     },
@@ -1558,7 +1558,7 @@
       "visualExample": "Acute tick above high-octave martyria [EZ Psaltica '/']",
       "allowedAnchorRoles": ["above"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["Martyria"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_psaltica", "char": "/", "charCode": 47, "verifiedInProbe": false }
     },
@@ -1573,7 +1573,7 @@
       "visualExample": "Low-register Di note letter [EZ Special-I 'm']",
       "allowedAnchorRoles": ["above", "below"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_special1", "char": "m", "charCode": 109, "verifiedInProbe": false }
     },
@@ -1588,7 +1588,7 @@
       "visualExample": "Low-register Di martyria sign [EZ Special-I 'M']",
       "allowedAnchorRoles": ["below"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["Martyria"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_special1", "char": "M", "charCode": 77, "verifiedInProbe": false }
     },
@@ -1633,7 +1633,7 @@
       "visualExample": "Composite mode signature Vu [EZ Special-II 'G']",
       "allowedAnchorRoles": [],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_special2", "char": "G", "charCode": 71, "verifiedInProbe": false }
     },
@@ -1648,7 +1648,7 @@
       "visualExample": "Composite mode signature Di [EZ Special-II 't']",
       "allowedAnchorRoles": [],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-002", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_special2", "char": "t", "charCode": 116, "verifiedInProbe": false }
     },
@@ -1663,7 +1663,7 @@
       "visualExample": "(ÃŽâ€Ã¢â€ â€œ) indicator above neume (rubric red) [EZ Special-II '~' / '`']",
       "allowedAnchorRoles": ["ison"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_special2", "char": "~", "charCode": 126, "verifiedInProbe": false }
     },
@@ -1678,7 +1678,7 @@
       "visualExample": "(ÃŽÅ¡Ã¢â€ â€œ) indicator above neume (rubric red) [EZ Special-II '!' / '1']",
       "allowedAnchorRoles": ["ison"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_special2", "char": "!", "charCode": 33, "verifiedInProbe": false }
     },
@@ -1693,7 +1693,7 @@
       "visualExample": "(ÃŽâ€“Ã¢â€ â€˜) indicator above neume (rubric red) [EZ-CharacterTables.pdf p.4 lists EZ Special-II 'Z', unmapped in TTF cmap]",
       "allowedAnchorRoles": ["ison"],
       "compatibility": { "canBeClusterBase": false, "canBeComponent": true, "maxPerCluster": 1, "mutuallyExclusiveWith": [], "requiredBaseCategories": ["IntervalBase", "IntervalCompound"] },
-      "status": { "editing": "Planned", "display": "Planned", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "Planned", "playback": "ExtendedProfile", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "notes": "EZ-CharacterTables.pdf p.4 lists 'Z' for (ZÃ¢â€ â€˜), but EZ Special-II.TTF has no cmap entry for charCode 90 (0xF05A)."
     },
@@ -1753,7 +1753,7 @@
       "visualExample": "Greek chi-like tempo mark combined with gorgon/argon modifiers [EZ Special-I 'x', Unicode U+1D0CE/Tempo]",
       "allowedAnchorRoles": ["above"],
       "compatibility": { "canBeClusterBase": true, "canBeComponent": false, "maxPerCluster": 1, "mutuallyExclusiveWith": [] },
-      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PlannedS09", "ai": "PlannedExtended" },
+      "status": { "editing": "Planned", "display": "MappedUnverified", "playback": "PendingSpec", "ai": "PlannedExtended" },
       "openIssueIds": ["ISS-CAT-001", "ISS-CAT-007"],
       "ezReference": { "subFontId": "ez_special1", "char": "x", "charCode": 120, "contextualChars": ["s", "S", "a", "A", "z", "X", "Z"], "verifiedInProbe": false }
     }

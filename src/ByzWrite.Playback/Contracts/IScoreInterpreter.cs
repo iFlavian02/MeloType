@@ -8,7 +8,8 @@ public sealed record ScoreInterpretationOptions(
     double ReferenceA4Hz = 440.0,
     PitchDescriptor? InitialPitchOverride = null,
     double? TempoBpmOverride = null,
-    ScaleProfileRef? ScaleProfileOverride = null);
+    ScaleProfileRef? ScaleProfileOverride = null,
+    QualityPlaybackPolicy QualityPolicy = QualityPlaybackPolicy.OrnamentalNoOp);
 
 public interface IScoreInterpreter
 {

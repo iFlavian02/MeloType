@@ -121,7 +121,9 @@
         "MinimalProfile",
         "PlannedS09",
         "NotApplicable",
-        "PendingSpec"
+        "PendingSpec",
+        "ExtendedProfile",
+        "OrnamentalNoOp"
       ]
     },
     "AiSupportStatus": {

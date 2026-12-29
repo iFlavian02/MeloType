@@ -205,7 +205,7 @@ public sealed class ExtendedScoreInterpreter : IScoreInterpreter
                         $"Unknown ison sign '{isonSignId.Value}' cannot be interpreted for playback.",
                         sourceNodeId.Value));
                 }
-                else if (isonEntry.Status.Playback is PlaybackSupportStatus.PlannedS09 or PlaybackSupportStatus.PendingSpec)
+                else if (isonEntry.Status.Playback is not (PlaybackSupportStatus.MinimalProfile or PlaybackSupportStatus.NotApplicable))
                 {
                     diagnostics.Add(Diagnostic.Warning(
                         DiagnosticCodes.PlaybackUnsupportedSign,
@@ -374,7 +374,7 @@ public sealed class ExtendedScoreInterpreter : IScoreInterpreter
                     $"Unknown visible sign '{visibleSignId.Value}' in MusicContextNode '{ctx.Id.Value}'.",
                     ctx.Id.Value));
             }
-            else if (visibleEntry.Status.Playback is PlaybackSupportStatus.PlannedS09 or PlaybackSupportStatus.PendingSpec)
+            else if (visibleEntry.Status.Playback is not (PlaybackSupportStatus.MinimalProfile or PlaybackSupportStatus.NotApplicable))
             {
                 var supportedInExtended = !opts.UseMinimalProfile
                     && ((visibleEntry.Category == SignCategory.Martyria && visibleEntry.Status.Playback != PlaybackSupportStatus.PendingSpec)
@@ -1308,11 +1308,13 @@ public sealed class ExtendedScoreInterpreter : IScoreInterpreter
                         $"Unknown ison sign '{isonSignId.Value}' cannot be interpreted for playback.",
                         sourceNodeId.Value));
                 }
-                else if (isonEntry.Status.Playback is PlaybackSupportStatus.PlannedS09 or PlaybackSupportStatus.PendingSpec)
+                else if (isonEntry.Status.Playback is PlaybackSupportStatus.PlannedS09 or PlaybackSupportStatus.PendingSpec
+                    || (isonEntry.Status.Playback is not (PlaybackSupportStatus.MinimalProfile or PlaybackSupportStatus.ExtendedProfile or PlaybackSupportStatus.NotApplicable)
+                        && !ExtendedContextRules.TryGetExtendedIsonPitch(isonSignId, out _)))
                 {
                     diagnostics.Add(Diagnostic.Warning(
                         DiagnosticCodes.PlaybackUnsupportedSign,
-                        $"Ison sign '{isonSignId.Value}' is not supported in the minimal playback profile ({isonEntry.Status.Playback}).",
+                        $"Ison sign '{isonSignId.Value}' is not supported in the extended playback profile ({isonEntry.Status.Playback}).",
                         sourceNodeId.Value));
                 }
             }
@@ -1378,6 +1380,7 @@ public sealed class ExtendedScoreInterpreter : IScoreInterpreter
                     case NeumeCluster cluster when cluster.MusicSectionId == sectionId:
                         ProcessExtendedNeumeCluster(
                             cluster,
+                            opts.QualityPolicy,
                             ref state,
                             RecordIsonChange,
                             ops,
@@ -1550,12 +1553,27 @@ public sealed class ExtendedScoreInterpreter : IScoreInterpreter
                     $"Unknown visible sign '{visibleSignId.Value}' in MusicContextNode '{ctx.Id.Value}'.",
                     ctx.Id.Value));
             }
-            else if (visibleEntry.Status.Playback is PlaybackSupportStatus.PlannedS09 or PlaybackSupportStatus.PendingSpec)
+            else if (visibleEntry.Status.Playback == PlaybackSupportStatus.OrnamentalNoOp)
+            {
+                if (opts.QualityPolicy != QualityPlaybackPolicy.OrnamentalNoOp)
+                {
+                    diagnostics.Add(Diagnostic.Warning(
+                        DiagnosticCodes.PlaybackUnsupportedSign,
+                        $"Ornamental quality sign '{visibleSignId.Value}' is reported as unsupported under QualityPlaybackPolicy.ReportUnsupported.",
+                        ctx.Id.Value));
+                }
+            }
+            else if (visibleEntry.Status.Playback is PlaybackSupportStatus.PlannedS09 or PlaybackSupportStatus.PendingSpec or PlaybackSupportStatus.ExtendedProfile)
             {
                 var supportedInExtended =
                     (visibleEntry.Category == SignCategory.Martyria && visibleEntry.Status.Playback != PlaybackSupportStatus.PendingSpec)
                     || ExtendedContextRules.TryGetFthoraRule(visibleSignId, out _)
-                    || ExtendedContextRules.TryGetAccidentalRule(visibleSignId, out _);
+                    || ExtendedContextRules.TryGetAccidentalRule(visibleSignId, out _)
+                    || ExtendedContextRules.TryGetExtendedIsonPitch(visibleSignId, out _)
+                    || ExtendedTemporalRules.TryGetProlongationRule(visibleSignId, out _)
+                    || ExtendedTemporalRules.IsKorona(visibleSignId)
+                    || ExtendedTemporalRules.TryGetTemporalModifierRule(visibleSignId, out _)
+                    || ExtendedTemporalRules.TryGetExtendedCompoundRule(visibleSignId, out _);
 
                 if (!supportedInExtended)
                 {
@@ -1763,6 +1781,7 @@ public sealed class ExtendedScoreInterpreter : IScoreInterpreter
 
     private void ProcessExtendedNeumeCluster(
         NeumeCluster cluster,
+        QualityPlaybackPolicy qualityPolicy,
         ref MusicalInterpretationState state,
         Action<IsonChange, InlineId> recordIsonChange,
         List<ExtendedTimelineOp> ops,
@@ -1940,6 +1959,77 @@ public sealed class ExtendedScoreInterpreter : IScoreInterpreter
                 continue;
             }
 
+            if (compEntry.Category == SignCategory.QualitySign)
+            {
+                if (ExtendedContextRules.IsApprovedQualitySign(component.SignId))
+                {
+                    if (qualityPolicy == QualityPlaybackPolicy.ReportUnsupported)
+                    {
+                        diagnostics.Add(Diagnostic.Warning(
+                            DiagnosticCodes.PlaybackUnsupportedSign,
+                            $"Quality sign '{component.SignId.Value}' is reported as unsupported under QualityPlaybackPolicy.ReportUnsupported.",
+                            cluster.Id.Value));
+                    }
+                }
+                else
+                {
+                    diagnostics.Add(Diagnostic.Warning(
+                        DiagnosticCodes.PlaybackUnsupportedSign,
+                        $"Quality sign '{component.SignId.Value}' is not supported in the extended playback profile ({compEntry.Status.Playback}).",
+                        cluster.Id.Value));
+                }
+
+                continue;
+            }
+
+            if (compEntry.Category == SignCategory.IsonIndicator)
+            {
+                if (ExtendedContextRules.TryGetExtendedIsonPitch(component.SignId, out var extIsonPitch)
+                    && extIsonPitch is not null)
+                {
+                    if (cluster.IsonChange is null)
+                    {
+                        componentIsonChanges ??= [];
+                        componentIsonChanges.Add(IsonChange.Set(extIsonPitch, component.SignId));
+                    }
+
+                    continue;
+                }
+
+                if (compEntry.Status.Playback == PlaybackSupportStatus.MinimalProfile
+                    && compEntry.MinimalPlaybackHint?.IsonPitch is { } isonPitchName)
+                {
+                    if (cluster.IsonChange is null)
+                    {
+                        if (string.Equals(isonPitchName, "Stop", StringComparison.OrdinalIgnoreCase))
+                        {
+                            componentIsonChanges ??= [];
+                            componentIsonChanges.Add(IsonChange.Stop(component.SignId));
+                        }
+                        else if (ScaleDefinition.TryParseStepIndex(isonPitchName, out _))
+                        {
+                            componentIsonChanges ??= [];
+                            componentIsonChanges.Add(IsonChange.Set(new PitchDescriptor(isonPitchName), component.SignId));
+                        }
+                        else
+                        {
+                            diagnostics.Add(Diagnostic.Warning(
+                                DiagnosticCodes.PlaybackInvalidPitch,
+                                $"Ison component '{component.SignId.Value}' specifies an unrecognized pitch '{isonPitchName}'.",
+                                cluster.Id.Value));
+                        }
+                    }
+
+                    continue;
+                }
+
+                diagnostics.Add(Diagnostic.Warning(
+                    DiagnosticCodes.PlaybackUnsupportedSign,
+                    $"Ison component '{component.SignId.Value}' is not supported in the extended playback profile ({compEntry.Status.Playback}).",
+                    cluster.Id.Value));
+                continue;
+            }
+
             if (compEntry.Status.Playback != PlaybackSupportStatus.MinimalProfile)
             {
                 diagnostics.Add(Diagnostic.Warning(
@@ -1947,29 +2037,6 @@ public sealed class ExtendedScoreInterpreter : IScoreInterpreter
                     $"Component sign '{component.SignId.Value}' is not supported in the extended playback profile ({compEntry.Status.Playback}).",
                     cluster.Id.Value));
                 continue;
-            }
-
-            if (compEntry.Category == SignCategory.IsonIndicator
-                && cluster.IsonChange is null
-                && compEntry.MinimalPlaybackHint?.IsonPitch is { } isonPitchName)
-            {
-                if (string.Equals(isonPitchName, "Stop", StringComparison.OrdinalIgnoreCase))
-                {
-                    componentIsonChanges ??= [];
-                    componentIsonChanges.Add(IsonChange.Stop(component.SignId));
-                }
-                else if (ScaleDefinition.TryParseStepIndex(isonPitchName, out _))
-                {
-                    componentIsonChanges ??= [];
-                    componentIsonChanges.Add(IsonChange.Set(new PitchDescriptor(isonPitchName), component.SignId));
-                }
-                else
-                {
-                    diagnostics.Add(Diagnostic.Warning(
-                        DiagnosticCodes.PlaybackInvalidPitch,
-                        $"Ison component '{component.SignId.Value}' specifies an unrecognized pitch '{isonPitchName}'.",
-                        cluster.Id.Value));
-                }
             }
         }
 
@@ -2004,7 +2071,8 @@ public sealed class ExtendedScoreInterpreter : IScoreInterpreter
             return;
         }
 
-        if (ExtendedTemporalRules.IsPendingCompoundSign(cluster.BaseSignId))
+        if (ExtendedTemporalRules.IsPendingCompoundSign(cluster.BaseSignId)
+            || ExtendedTemporalRules.IsPendingTemporalSign(cluster.BaseSignId))
         {
             RecordClusterIsonChanges();
             diagnostics.Add(Diagnostic.Warning(
