@@ -328,6 +328,11 @@ public static class BookDocumentJsonCodec
                     w.WriteString("signId", c.SignId.Value);
                     w.WriteString("semanticRole", c.SemanticRole.ToString());
                     w.WriteString("anchorRole", c.AnchorRole.ToString());
+                    if (c.AddedBeats is { } addedBeats)
+                    {
+                        w.WriteNumber("addedBeats", addedBeats);
+                    }
+
                     w.WriteEndObject();
                 }
 
@@ -930,9 +935,10 @@ public static class BookDocumentJsonCodec
                             var sid = ReadRequiredString(c, "signId", diagnostics);
                             var sRole = ReadRequiredEnum<SemanticRole>(c, "semanticRole", diagnostics);
                             var aRole = ReadRequiredEnum<AnchorRole>(c, "anchorRole", diagnostics);
+                            var addedBeats = ReadOptionalInt(c, "addedBeats", diagnostics);
                             if (cid is not null && sid is not null && sRole is not null && aRole is not null)
                             {
-                                components.Add(new SignComponent(new ComponentId(cid), new SignId(sid), sRole.Value, aRole.Value));
+                                components.Add(new SignComponent(new ComponentId(cid), new SignId(sid), sRole.Value, aRole.Value, addedBeats));
                             }
                         }
                     }
@@ -1303,4 +1309,23 @@ public static class BookDocumentJsonCodec
         => obj.TryGetProperty(propName, out var prop) && (prop.ValueKind == JsonValueKind.True || prop.ValueKind == JsonValueKind.False)
             ? prop.GetBoolean()
             : defaultValue;
+
+    private static int? ReadOptionalInt(JsonElement obj, string propName, ImmutableArray<Diagnostic>.Builder diagnostics)
+    {
+        if (!obj.TryGetProperty(propName, out var prop) || prop.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        if (prop.ValueKind == JsonValueKind.Number && prop.TryGetInt32(out var value))
+        {
+            return value;
+        }
+
+        diagnostics.Add(Diagnostic.Error(
+            DiagnosticCodes.ContractInvalidFieldValue,
+            $"Field '{propName}' must be an integer.",
+            propName));
+        return null;
+    }
 }

@@ -13,6 +13,7 @@ namespace ByzWrite.Desktop.Views;
 public partial class MainWindow : Window
 {
     private readonly IProjectFileDialogService? _fileDialogService;
+    private readonly IKoronaDurationPromptService? _koronaPromptService;
     private MainViewModel? _subscribedViewModel;
 
     public MainWindow()
@@ -23,7 +24,10 @@ public partial class MainWindow : Window
         Closed += OnWindowClosed;
     }
 
-    public MainWindow(MainViewModel viewModel, IProjectFileDialogService? fileDialogService = null)
+    public MainWindow(
+        MainViewModel viewModel,
+        IProjectFileDialogService? fileDialogService = null,
+        IKoronaDurationPromptService? koronaPromptService = null)
         : this()
     {
         ArgumentNullException.ThrowIfNull(viewModel);
@@ -31,6 +35,12 @@ public partial class MainWindow : Window
         if (_fileDialogService is AvaloniaProjectFileDialogService avaloniaDialogs)
         {
             avaloniaDialogs.AttachTopLevel(this);
+        }
+
+        _koronaPromptService = koronaPromptService;
+        if (_koronaPromptService is AvaloniaKoronaDurationPromptService avaloniaKorona)
+        {
+            avaloniaKorona.AttachTopLevel(this);
         }
 
         DataContext = viewModel;
@@ -74,6 +84,11 @@ public partial class MainWindow : Window
         if (_fileDialogService is AvaloniaProjectFileDialogService avaloniaDialogs)
         {
             avaloniaDialogs.DetachTopLevel(this);
+        }
+
+        if (_koronaPromptService is AvaloniaKoronaDurationPromptService avaloniaKorona)
+        {
+            avaloniaKorona.DetachTopLevel(this);
         }
 
         if (_subscribedViewModel is not null)
@@ -247,6 +262,14 @@ public partial class MainWindow : Window
         if (DataContext is MainViewModel vm && sender is Control { Tag: ComponentId componentId })
         {
             vm.RemoveComponentCommand.Execute(componentId);
+        }
+    }
+
+    private void OnEditKoronaDurationClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is Control { Tag: ComponentId componentId })
+        {
+            vm.EditKoronaDurationCommand.Execute(componentId);
         }
     }
 

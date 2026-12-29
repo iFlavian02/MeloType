@@ -3,12 +3,41 @@ using ByzWrite.Core.Results;
 
 namespace ByzWrite.Application.Editing;
 
+public sealed class KoronaPromptRequestEventArgs : EventArgs
+{
+    public KoronaPromptRequestEventArgs(
+        SignId signId,
+        bool replaceConflicting,
+        AnchorRole? anchorRole,
+        ComponentId? existingComponentId,
+        int initialAddedBeats)
+    {
+        SignId = signId;
+        ReplaceConflicting = replaceConflicting;
+        AnchorRole = anchorRole;
+        ExistingComponentId = existingComponentId;
+        InitialAddedBeats = initialAddedBeats;
+    }
+
+    public SignId SignId { get; }
+
+    public bool ReplaceConflicting { get; }
+
+    public AnchorRole? AnchorRole { get; }
+
+    public ComponentId? ExistingComponentId { get; }
+
+    public int InitialAddedBeats { get; }
+}
+
 /// <summary>
 /// Platform-agnostic input controller enforcing strict separation between
 /// <c>KeyDown</c> (commands, mode switches, navigation, deletion) and <c>TextInput</c> (composed text).
 /// </summary>
 public sealed class EditorInputController
 {
+    private static readonly SignId KoronaSignId = new("time.korona");
+
     private readonly IInternalClipboard? _clipboard;
     private readonly bool _isMacOs;
 
@@ -52,6 +81,8 @@ public sealed class EditorInputController
     public event EventHandler<EditorInputDispatchResult>? InputDispatched;
 
     public event EventHandler? NeumeMenuChanged;
+
+    public event EventHandler<KoronaPromptRequestEventArgs>? KoronaPromptRequested;
 
     public void DismissNeumeMenu()
     {
@@ -98,11 +129,41 @@ public sealed class EditorInputController
         SignId signId,
         bool replaceConflicting,
         AnchorRole? anchorRole)
+        => RecordAndReturn(ApplyNeumeSignCore(signId, replaceConflicting, anchorRole));
+
+    private EditorInputDispatchResult ApplyNeumeSignCore(
+        SignId signId,
+        bool replaceConflicting,
+        AnchorRole? anchorRole)
     {
+        if (signId == KoronaSignId
+            && KoronaPromptRequested is { } handler
+            && Session.ActiveCluster is { } activeCluster)
+        {
+            SignComponent? existingKorona = null;
+            foreach (var comp in activeCluster.Components)
+            {
+                if (comp.SignId == KoronaSignId)
+                {
+                    existingKorona = comp;
+                    break;
+                }
+            }
+
+            handler(this, new KoronaPromptRequestEventArgs(
+                signId,
+                replaceConflicting,
+                anchorRole,
+                existingKorona?.Id,
+                existingKorona?.AddedBeats ?? 1));
+
+            return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+        }
+
         var result = Session.ApplyNeumeSign(signId, replaceConflicting, anchorRole);
-        return RecordAndReturn(result.IsSuccess
+        return result.IsSuccess
             ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
-            : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, result.Error));
+            : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, result.Error);
     }
 
     public EditorInputDispatchResult InsertComputedMartyria()
@@ -812,20 +873,14 @@ public sealed class EditorInputController
                 if (current.ActiveSubItem is { SignId: { } subSignId } subItem)
                 {
                     DismissNeumeMenu();
-                    var applyRes = Session.ApplyNeumeSign(subSignId, hasShift, subItem.AnchorRole);
-                    result = applyRes.IsSuccess
-                        ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
-                        : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, applyRes.Error);
+                    result = ApplyNeumeSignCore(subSignId, hasShift, subItem.AnchorRole);
                     return true;
                 }
             }
             else if (current.ActiveTopItem is { SignId: { } topSignId } topItem)
             {
                 DismissNeumeMenu();
-                var applyRes = Session.ApplyNeumeSign(topSignId, hasShift, topItem.AnchorRole);
-                result = applyRes.IsSuccess
-                    ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
-                    : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, applyRes.Error);
+                result = ApplyNeumeSignCore(topSignId, hasShift, topItem.AnchorRole);
                 return true;
             }
             else if (current.ActiveTopItem.IsSubmenu && current.ActiveTopItem.HasSubItems)
@@ -847,10 +902,7 @@ public sealed class EditorInputController
             current.Menu.Items[0] is { SignId: { } firstSignId } firstItem)
         {
             DismissNeumeMenu();
-            var applyRes = Session.ApplyNeumeSign(firstSignId, hasShift, firstItem.AnchorRole);
-            result = applyRes.IsSuccess
-                ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
-                : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, applyRes.Error);
+            result = ApplyNeumeSignCore(firstSignId, hasShift, firstItem.AnchorRole);
             return true;
         }
 
@@ -869,10 +921,7 @@ public sealed class EditorInputController
                 if (item.QuickKey == effectivePhysical && item.SignId is { } quickSignId)
                 {
                     DismissNeumeMenu();
-                    var applyRes = Session.ApplyNeumeSign(quickSignId, hasShift, item.AnchorRole);
-                    result = applyRes.IsSuccess
-                        ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
-                        : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, applyRes.Error);
+                    result = ApplyNeumeSignCore(quickSignId, hasShift, item.AnchorRole);
                     return true;
                 }
             }

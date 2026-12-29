@@ -650,6 +650,14 @@ public static class DocumentValidator
                     $"Component '{component.SignId.Value}' exceeds maxPerCluster ({compEntry.Compatibility.MaxPerCluster}).",
                     component.Id.Value));
             }
+
+            if (component.AddedBeats is { } addedBeats && addedBeats < 1)
+            {
+                diagnostics.Add(Diagnostic.Error(
+                    DiagnosticCodes.ContractInvalidFieldValue,
+                    $"Component '{component.SignId.Value}' AddedBeats must be at least 1.",
+                    component.Id.Value));
+            }
         }
 
         foreach (var component in cluster.Components)

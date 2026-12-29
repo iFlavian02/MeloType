@@ -1875,13 +1875,15 @@ public sealed class EditorSession : IDisposable
 
     public Result<DocumentEditResult, Diagnostic> AddComponentToActiveCluster(
         SignId componentSignId,
-        AnchorRole? anchorRole = null)
-        => ApplyComponentToActiveCluster(componentSignId, anchorRole, replaceConflicting: false);
+        AnchorRole? anchorRole = null,
+        int? addedBeats = null)
+        => ApplyComponentToActiveCluster(componentSignId, anchorRole, replaceConflicting: false, addedBeats);
 
     public Result<DocumentEditResult, Diagnostic> ApplyComponentToActiveCluster(
         SignId componentSignId,
         AnchorRole? anchorRole = null,
-        bool replaceConflicting = false)
+        bool replaceConflicting = false,
+        int? addedBeats = null)
     {
         if (!TryResolveActiveCluster(out var blockId, out var cluster))
         {
@@ -1906,6 +1908,14 @@ public sealed class EditorSession : IDisposable
                 componentSignId.Value);
         }
 
+        if (addedBeats is { } requestedAddedBeats && requestedAddedBeats < 1)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.ContractInvalidFieldValue,
+                "AddedBeats must be at least 1.",
+                componentSignId.Value);
+        }
+
         ClearPreeditCore();
 
         var effectiveAnchor = anchorRole ?? (entry.AllowedAnchorRoles.Length > 0
@@ -1916,7 +1926,8 @@ public sealed class EditorSession : IDisposable
             ComponentId.New(),
             componentSignId,
             entry.SemanticRole,
-            effectiveAnchor);
+            effectiveAnchor,
+            addedBeats);
 
         if (replaceConflicting)
         {
@@ -1962,7 +1973,8 @@ public sealed class EditorSession : IDisposable
     public Result<DocumentEditResult, Diagnostic> ReplaceComponentOnActiveCluster(
         ComponentId targetComponentId,
         SignId newComponentSignId,
-        AnchorRole? anchorRole = null)
+        AnchorRole? anchorRole = null,
+        int? addedBeats = null)
     {
         if (!TryResolveActiveCluster(out var blockId, out var cluster))
         {
@@ -1987,6 +1999,14 @@ public sealed class EditorSession : IDisposable
                 newComponentSignId.Value);
         }
 
+        if (addedBeats is { } requestedAddedBeats && requestedAddedBeats < 1)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.ContractInvalidFieldValue,
+                "AddedBeats must be at least 1.",
+                newComponentSignId.Value);
+        }
+
         ClearPreeditCore();
 
         var effectiveAnchor = anchorRole ?? (entry.AllowedAnchorRoles.Length > 0
@@ -1997,7 +2017,8 @@ public sealed class EditorSession : IDisposable
             ComponentId.New(),
             newComponentSignId,
             entry.SemanticRole,
-            effectiveAnchor);
+            effectiveAnchor,
+            addedBeats);
 
         return ApplyTransaction(new EditTransaction(
             $"Replace component with {entry.NameEn}",
@@ -2008,6 +2029,59 @@ public sealed class EditorSession : IDisposable
                     ComponentUpdateKind.Replace,
                     replacement,
                     targetComponentId),
+            ],
+            Selection));
+    }
+
+    public Result<DocumentEditResult, Diagnostic> UpdateComponentAddedBeatsOnActiveCluster(
+        ComponentId componentId,
+        int addedBeats)
+    {
+        if (!TryResolveActiveCluster(out var blockId, out var cluster))
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                "Select a NeumeCluster before updating a component duration.");
+        }
+
+        if (addedBeats < 1)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.ContractInvalidFieldValue,
+                "AddedBeats must be at least 1.",
+                componentId.Value);
+        }
+
+        SignComponent? existing = null;
+        foreach (var candidate in cluster.Components)
+        {
+            if (candidate.Id == componentId)
+            {
+                existing = candidate;
+                break;
+            }
+        }
+
+        if (existing is null)
+        {
+            return Result.Fail<DocumentEditResult>(
+                DiagnosticCodes.EditTargetNotFound,
+                $"Component '{componentId.Value}' was not found on the active cluster.",
+                componentId.Value);
+        }
+
+        ClearPreeditCore();
+
+        var updated = existing with { AddedBeats = addedBeats };
+        return ApplyTransaction(new EditTransaction(
+            $"Update {existing.SignId.Value} duration (+{addedBeats})",
+            [
+                new UpdateComponentOperation(
+                    blockId,
+                    cluster.Id,
+                    ComponentUpdateKind.Replace,
+                    updated,
+                    componentId),
             ],
             Selection));
     }
@@ -2066,12 +2140,13 @@ public sealed class EditorSession : IDisposable
     }
 
     public Result<DocumentEditResult, Diagnostic> ApplyNeumeSign(SignId signId, bool replaceConflicting = false)
-        => ApplyNeumeSign(signId, replaceConflicting, anchorRole: null);
+        => ApplyNeumeSign(signId, replaceConflicting, anchorRole: null, addedBeats: null);
 
     public Result<DocumentEditResult, Diagnostic> ApplyNeumeSign(
         SignId signId,
         bool replaceConflicting,
-        AnchorRole? anchorRole)
+        AnchorRole? anchorRole,
+        int? addedBeats = null)
     {
         if (!_catalog.TryGetSign(signId, out var entry) || entry is null)
         {
@@ -2093,7 +2168,7 @@ public sealed class EditorSession : IDisposable
 
         if (entry.Compatibility.CanBeComponent && entry.Category != SignCategory.IsonIndicator)
         {
-            return ApplyComponentToActiveCluster(signId, anchorRole: anchorRole, replaceConflicting: replaceConflicting);
+            return ApplyComponentToActiveCluster(signId, anchorRole: anchorRole, replaceConflicting: replaceConflicting, addedBeats: addedBeats);
         }
 
         return Result.Fail<DocumentEditResult>(

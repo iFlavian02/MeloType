@@ -366,8 +366,8 @@ public sealed class TimelineSampleMap
                 continue;
             }
 
-            var deltaBeats = (ev.StartBeat - currentBeat).ToDouble();
-            currentSeconds += deltaBeats * (60.0 / currentTempo);
+            var delta = ev.StartBeat - currentBeat;
+            currentSeconds += ((double)delta.Numerator * 60.0) / ((double)delta.Denominator * currentTempo);
             currentBeat = ev.StartBeat;
             currentTempo = ev.TempoBpm;
             builder.Add(new TempoSegment(currentBeat, currentSeconds, currentTempo));
@@ -458,8 +458,10 @@ public sealed class TimelineSampleMap
             }
         }
 
-        var seconds = active.StartSeconds + ((beat - active.StartBeat).ToDouble() * (60.0 / active.TempoBpm));
-        return (long)Math.Round(seconds * sampleRateHz, MidpointRounding.AwayFromZero);
+        var delta = beat - active.StartBeat;
+        var exactFrames = (active.StartSeconds * sampleRateHz)
+            + (((double)delta.Numerator * 60.0 * sampleRateHz) / ((double)delta.Denominator * active.TempoBpm));
+        return (long)Math.Round(exactFrames, MidpointRounding.AwayFromZero);
     }
 
     private static long GetLastEndFrame(ImmutableArray<TimelineSampleSpan> spans)

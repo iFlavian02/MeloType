@@ -784,4 +784,19 @@
   <data name="AiTranscribeStageNotice" xml:space="preserve">
     <value>AI transcription and manuscript scanning are scheduled for Stages 10–12.</value>
   </data>
+  <data name="KoronaDialogTitle" xml:space="preserve">
+    <value>Korona Duration</value>
+  </data>
+  <data name="KoronaDialogPrompt" xml:space="preserve">
+    <value>Additional beats to hold (minimum 1):</value>
+  </data>
+  <data name="KoronaDialogConfirmButton" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="KoronaDialogCancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="KoronaEditTooltip" xml:space="preserve">
+    <value>Edit Korona beats</value>
+  </data>
 </root>

@@ -277,6 +277,11 @@ public static class UiStrings
     public static string RibbonPlayFromNeumeLabel => Get(nameof(RibbonPlayFromNeumeLabel));
     public static string RibbonPlayFromNeumeTooltip => Get(nameof(RibbonPlayFromNeumeTooltip));
     public static string AiTranscribeStageNotice => Get(nameof(AiTranscribeStageNotice));
+    public static string KoronaDialogTitle => Get(nameof(KoronaDialogTitle));
+    public static string KoronaDialogPrompt => Get(nameof(KoronaDialogPrompt));
+    public static string KoronaDialogConfirmButton => Get(nameof(KoronaDialogConfirmButton));
+    public static string KoronaDialogCancelButton => Get(nameof(KoronaDialogCancelButton));
+    public static string KoronaEditTooltip => Get(nameof(KoronaEditTooltip));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

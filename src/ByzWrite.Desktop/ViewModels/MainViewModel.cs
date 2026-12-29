@@ -26,7 +26,11 @@ public sealed record ActiveClusterComponentItem(
     ComponentId ComponentId,
     SignId SignId,
     string DisplayName,
-    AnchorRole AnchorRole);
+    AnchorRole AnchorRole,
+    int? AddedBeats = null)
+{
+    public bool IsKorona => SignId == new SignId("time.korona");
+}
 
 public sealed partial class MainViewModel : ViewModelBase, IDisposable
 {
@@ -38,6 +42,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private readonly IInternalClipboard _clipboard;
     private readonly IProjectStore? _projectStore;
     private readonly IProjectFileDialogService? _fileDialogService;
+    private readonly IKoronaDurationPromptService? _koronaPromptService;
     private readonly IRecoveryStore? _recoveryStore;
     private readonly AutosaveOptions _autosaveOptions;
     private readonly IDocumentResourcePreflightService? _resourcePreflightService;
@@ -78,7 +83,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         IFontResolver? fontResolver = null,
         IScoreInterpreter? scoreInterpreter = null,
         ITimelineSynthesizer? timelineSynthesizer = null,
-        IAudioOutput? audioOutput = null)
+        IAudioOutput? audioOutput = null,
+        IKoronaDurationPromptService? koronaPromptService = null)
     {
         ArgumentNullException.ThrowIfNull(shellController);
         ArgumentNullException.ThrowIfNull(backendRegistry);
@@ -94,6 +100,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _clipboard = clipboard ?? new InMemoryClipboard();
         _projectStore = projectStore;
         _fileDialogService = fileDialogService;
+        _koronaPromptService = koronaPromptService;
         _recoveryStore = recoveryStore;
         _autosaveOptions = autosaveOptions ?? new AutosaveOptions();
         _resourcePreflightService = resourcePreflightService;
@@ -1974,6 +1981,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         var controller = new EditorInputController(session, clipboard: _clipboard);
         session.StateChanged += OnSessionStateChanged;
         controller.InputDispatched += OnInputDispatched;
+        if (_koronaPromptService is not null)
+        {
+            controller.KoronaPromptRequested += OnKoronaPromptRequested;
+        }
 
         _workspace = workspace;
         ActiveSession = session;
@@ -3196,6 +3207,80 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         RefreshSessionState();
     }
 
+    [RelayCommand]
+    private async Task EditKoronaDurationAsync(ComponentId componentId)
+    {
+        if (ActiveSession?.ActiveCluster is not { } cluster || _koronaPromptService is null)
+        {
+            return;
+        }
+
+        SignComponent? existing = null;
+        foreach (var comp in cluster.Components)
+        {
+            if (comp.Id == componentId && comp.SignId == new SignId("time.korona"))
+            {
+                existing = comp;
+                break;
+            }
+        }
+
+        if (existing is null)
+        {
+            return;
+        }
+
+        var selectedBeats = await _koronaPromptService.PromptAddedBeatsAsync(
+            new KoronaDurationPromptRequest(existing.AddedBeats ?? 1, MinimumAddedBeats: 1, IsEditingExisting: true));
+        if (selectedBeats is { } beats && ActiveSession is not null)
+        {
+            var result = ActiveSession.UpdateComponentAddedBeatsOnActiveCluster(componentId, beats);
+            if (result.IsFailure)
+            {
+                SetFeedback(result.Error);
+            }
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private async void OnKoronaPromptRequested(object? sender, KoronaPromptRequestEventArgs e)
+    {
+        if (_koronaPromptService is null || ActiveSession is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var selectedBeats = await _koronaPromptService.PromptAddedBeatsAsync(
+                new KoronaDurationPromptRequest(
+                    e.InitialAddedBeats,
+                    MinimumAddedBeats: 1,
+                    IsEditingExisting: e.ExistingComponentId.HasValue));
+
+            if (selectedBeats is { } beats && ActiveSession is not null)
+            {
+                var result = e.ExistingComponentId is { } existingId
+                    ? ActiveSession.UpdateComponentAddedBeatsOnActiveCluster(existingId, beats)
+                    : ActiveSession.ApplyComponentToActiveCluster(e.SignId, e.AnchorRole, replaceConflicting: true, addedBeats: beats);
+
+                if (result.IsFailure)
+                {
+                    SetFeedback(result.Error);
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+
+        FocusEditorRequested?.Invoke(this, EventArgs.Empty);
+    }
+
     private void OnInputDispatched(object? sender, EditorInputDispatchResult result)
     {
         if (result.Outcome == EditorInputDispatchOutcome.RejectedWithDiagnostic && result.Diagnostic is not null)
@@ -3506,7 +3591,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             var compName = ActiveSession.Catalog.TryGetSign(comp.SignId, out var compEntry) && compEntry is not null
                 ? compEntry.NameEn
                 : comp.SignId.Value;
-            items.Add(new ActiveClusterComponentItem(comp.Id, comp.SignId, compName, comp.AnchorRole));
+            var displayName = comp.SignId == new SignId("time.korona")
+                ? $"{compName} (+{comp.AddedBeats ?? 1})"
+                : compName;
+            items.Add(new ActiveClusterComponentItem(comp.Id, comp.SignId, displayName, comp.AnchorRole, comp.AddedBeats));
         }
 
         ActiveClusterComponents = items.ToImmutable();
@@ -3856,6 +3944,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         if (ActiveInputController is not null)
         {
             ActiveInputController.InputDispatched -= OnInputDispatched;
+            ActiveInputController.KoronaPromptRequested -= OnKoronaPromptRequested;
             ActiveInputController = null;
         }
 

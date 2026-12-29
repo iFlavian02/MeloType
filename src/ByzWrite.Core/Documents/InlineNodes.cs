@@ -33,12 +33,14 @@ public sealed record SignComponent
         ComponentId id,
         SignId signId,
         SemanticRole semanticRole,
-        AnchorRole anchorRole)
+        AnchorRole anchorRole,
+        int? addedBeats = null)
     {
         Id = id;
         SignId = signId;
         SemanticRole = semanticRole;
         AnchorRole = anchorRole;
+        AddedBeats = addedBeats;
     }
 
     public ComponentId Id { get; init; }
@@ -48,6 +50,8 @@ public sealed record SignComponent
     public SemanticRole SemanticRole { get; init; }
 
     public AnchorRole AnchorRole { get; init; }
+
+    public int? AddedBeats { get; init; }
 }
 
 public sealed record NeumeCluster : InlineNode

@@ -32,6 +32,7 @@ public static class CompositionRoot
         services.AddSingleton<IBackendRuntimeRegistry, BackendRuntimeRegistry>();
         services.AddSingleton<IInternalClipboard, InMemoryClipboard>();
         services.AddSingleton<IProjectFileDialogService, AvaloniaProjectFileDialogService>();
+        services.AddSingleton<IKoronaDurationPromptService, AvaloniaKoronaDurationPromptService>();
         services.AddSingleton<IUiThreadDispatcher, AvaloniaUiThreadDispatcher>();
         services.AddSingleton(_ => new AutosaveOptions());
         services.AddSingleton<ILinePreviewPainter, SkiaLinePreviewPainter>();
