@@ -1,7 +1,9 @@
 using System.Globalization;
+using Avalonia;
 using Avalonia.Media.Imaging;
 using ByzWrite.Application.Contracts;
 using ByzWrite.Application.Logging;
+using ByzWrite.Application.Selection;
 using ByzWrite.Application.Services;
 using ByzWrite.Core.Results;
 using ByzWrite.Core.Validation;
@@ -26,6 +28,9 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
     private readonly IProjectFileDialogService? _fileDialogService;
     private readonly IClipboardImageService? _clipboardImageService;
     private readonly IOperationLogger _logger;
+    private SelectionRectD? _selectedExifOrientedRectPx;
+    private PixelRoundingPolicy _selectionRoundingPolicy = PixelRoundingPolicy.Outward;
+    private double _lastViewportRenderScale = 1.0;
     private bool _disposed;
 
     public ImagePreviewViewModel(
@@ -105,6 +110,18 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial Diagnostic? LastDiagnostic { get; private set; }
 
+    [ObservableProperty]
+    public partial Rect? SelectionOverlayRectDip { get; private set; }
+
+    [ObservableProperty]
+    public partial ImageSelectionMapping? CurrentSelectionMapping { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasSelection { get; private set; }
+
+    [ObservableProperty]
+    public partial string SelectionSummaryText { get; private set; } = string.Empty;
+
     partial void OnZoomPercentChanged(double value)
     {
         var clamped = Math.Clamp(value, MinZoomPercent, MaxZoomPercent);
@@ -117,6 +134,7 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(ZoomFactor));
         ZoomPercentText = $"{Math.Round(clamped).ToString(CultureInfo.InvariantCulture)}%";
         UpdateRenderedDimensions();
+        ReprojectCurrentSelection();
     }
 
     [RelayCommand]
@@ -286,7 +304,81 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        LoadFromOriginalAndTransform(OriginalPayload, transform);
+        if (_imageSourceDecoder is null)
+        {
+            SetError(Diagnostic.Error(
+                DiagnosticCodes.ImageDecodeFailed,
+                UiStrings.ImageSourceDecoderUnavailableMessage));
+            return;
+        }
+
+        var opId = _logger.BeginOperation("ImagePreview.RenderTransformed");
+        var result = _imageSourceDecoder.RenderTransformed(OriginalPayload, transform);
+        if (result.IsFailure)
+        {
+            _logger.LogDiagnostic(opId, "ImagePreview.RenderTransformed", result.Error);
+            SetError(result.Error);
+            return;
+        }
+
+        _logger.CompleteOperation(opId, "ImagePreview.RenderTransformed");
+        ApplyDecodedImage(result.Value, preserveSelection: true);
+    }
+
+    public Result<ImageSelectionMapping, Diagnostic> SetSelectionFromViewportRect(
+        SelectionRectD viewportRectDip,
+        double? renderScale = null,
+        PixelRoundingPolicy roundingPolicy = PixelRoundingPolicy.Outward)
+    {
+        if (OriginalPayload is not { } original || DisplayedPixelWidth <= 0 || DisplayedPixelHeight <= 0)
+        {
+            ClearSelection();
+            return Result.Fail<ImageSelectionMapping>(
+                DiagnosticCodes.SelectionInvalidGeometry,
+                "No image is loaded for selection mapping.");
+        }
+
+        var effectiveRenderScale = renderScale is { } rs && double.IsFinite(rs) && rs > 0.0
+            ? rs
+            : _lastViewportRenderScale;
+
+        var context = ViewportMappingContext.ForSourceImage(
+            DisplayedPixelWidth,
+            DisplayedPixelHeight,
+            ZoomFactor,
+            renderScale: effectiveRenderScale,
+            roundingPolicy: roundingPolicy);
+
+        var mapResult = SourceSelectionCoordinateMapper.MapImageViewportSelection(
+            viewportRectDip,
+            original.RawPixelWidth,
+            original.RawPixelHeight,
+            CurrentTransform,
+            context);
+
+        if (mapResult.IsFailure)
+        {
+            ClearSelection();
+            return mapResult;
+        }
+
+        var mapping = mapResult.Value;
+        _selectedExifOrientedRectPx = mapping.FractionalExifOrientedPixels;
+        _selectionRoundingPolicy = roundingPolicy;
+        _lastViewportRenderScale = effectiveRenderScale;
+
+        ApplySelectionMapping(mapping);
+        return mapResult;
+    }
+
+    [RelayCommand]
+    public void ClearSelection()
+    {
+        _selectedExifOrientedRectPx = null;
+        CurrentSelectionMapping = null;
+        SelectionOverlayRectDip = null;
+        HasSelection = false;
+        SelectionSummaryText = string.Empty;
     }
 
     [RelayCommand]
@@ -341,12 +433,13 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
         DisplayedPixelHeight = 0;
         RenderedDisplayWidthDip = 0;
         RenderedDisplayHeightDip = 0;
+        ClearSelection();
         ClearError();
         IsOpen = false;
         UpdateDerivedDisplayText();
     }
 
-    private void ApplyDecodedImage(DecodedSourceImage decoded)
+    private void ApplyDecodedImage(DecodedSourceImage decoded, bool preserveSelection = false)
     {
         using var ms = new MemoryStream(decoded.DisplayPngBytes.ToArray(), writable: false);
         var bitmap = new Bitmap(ms);
@@ -367,6 +460,72 @@ public sealed partial class ImagePreviewViewModel : ViewModelBase, IDisposable
         ClearError();
         UpdateRenderedDimensions();
         UpdateDerivedDisplayText();
+
+        if (preserveSelection)
+        {
+            ReprojectCurrentSelection();
+        }
+        else
+        {
+            ClearSelection();
+        }
+    }
+
+    private void ReprojectCurrentSelection()
+    {
+        if (_selectedExifOrientedRectPx is not { } canonicalExifRect ||
+            OriginalPayload is not { } original ||
+            DisplayedPixelWidth <= 0 ||
+            DisplayedPixelHeight <= 0)
+        {
+            return;
+        }
+
+        var context = ViewportMappingContext.ForSourceImage(
+            DisplayedPixelWidth,
+            DisplayedPixelHeight,
+            ZoomFactor,
+            renderScale: _lastViewportRenderScale,
+            roundingPolicy: _selectionRoundingPolicy);
+
+        var viewportResult = SourceSelectionCoordinateMapper.MapImageExifRectToViewportDip(
+            canonicalExifRect,
+            original.RawPixelWidth,
+            original.RawPixelHeight,
+            CurrentTransform,
+            context);
+
+        if (viewportResult.IsFailure)
+        {
+            return;
+        }
+
+        var mapResult = SourceSelectionCoordinateMapper.MapImageViewportSelection(
+            viewportResult.Value,
+            original.RawPixelWidth,
+            original.RawPixelHeight,
+            CurrentTransform,
+            context);
+
+        if (mapResult.IsFailure)
+        {
+            return;
+        }
+
+        ApplySelectionMapping(mapResult.Value);
+    }
+
+    private void ApplySelectionMapping(ImageSelectionMapping mapping)
+    {
+        CurrentSelectionMapping = mapping;
+        SelectionOverlayRectDip = new Rect(
+            mapping.ClippedViewportRectDip.X,
+            mapping.ClippedViewportRectDip.Y,
+            mapping.ClippedViewportRectDip.Width,
+            mapping.ClippedViewportRectDip.Height);
+        HasSelection = true;
+        SelectionSummaryText =
+            $"Sel {mapping.ExifOrientedCropPixels.Width}×{mapping.ExifOrientedCropPixels.Height} px (raw {mapping.RawCropPixels.X},{mapping.RawCropPixels.Y} {mapping.RawCropPixels.Width}×{mapping.RawCropPixels.Height})";
     }
 
     private void ReplaceBitmap(Bitmap? next)

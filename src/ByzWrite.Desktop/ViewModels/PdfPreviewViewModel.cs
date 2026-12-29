@@ -1,8 +1,10 @@
 using System.Globalization;
+using Avalonia;
 using Avalonia.Media.Imaging;
 using ByzWrite.Application.Contracts;
 using ByzWrite.Application.Logging;
 using ByzWrite.Application.Pdf;
+using ByzWrite.Application.Selection;
 using ByzWrite.Application.Services;
 using ByzWrite.Core.Results;
 using ByzWrite.Core.Validation;
@@ -32,6 +34,10 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
     private readonly IProjectFileDialogService? _fileDialogService;
     private readonly PdfPreviewCoordinator? _coordinator;
     private string? _pendingPasswordFilePath;
+    private PdfBoxPt? _selectedPageBoxPt;
+    private int? _selectedPageIndex;
+    private PixelRoundingPolicy _selectionRoundingPolicy = PixelRoundingPolicy.Outward;
+    private double _lastViewportRenderScale = 1.0;
     private bool _disposed;
 
     public PdfPreviewViewModel(
@@ -140,6 +146,18 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial bool CanNavigateLast { get; private set; }
 
+    [ObservableProperty]
+    public partial Rect? SelectionOverlayRectDip { get; private set; }
+
+    [ObservableProperty]
+    public partial PdfSelectionMapping? CurrentSelectionMapping { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasSelection { get; private set; }
+
+    [ObservableProperty]
+    public partial string SelectionSummaryText { get; private set; } = string.Empty;
+
     public int CurrentRasterDpi => ComputeRasterDpi(ZoomPercent);
 
     public static int ComputeRasterDpi(double zoomPercent)
@@ -158,8 +176,10 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        OnPropertyChanged(nameof(ZoomFactor));
         ZoomPercentText = $"{Math.Round(clamped).ToString(CultureInfo.InvariantCulture)}%";
         UpdateRenderedDimensions();
+        ReprojectCurrentSelection();
     }
 
     [RelayCommand]
@@ -205,6 +225,7 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
         }
 
         ClearError();
+        ClearSelection();
         _pendingPasswordFilePath = pdfFilePath;
         CurrentFilePath = pdfFilePath;
         DocumentFileName = Path.GetFileName(pdfFilePath);
@@ -271,6 +292,11 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
 
         var clamped = Math.Clamp(pageIndex, 0, PageCount - 1);
         ClearError();
+        if (clamped != CurrentPageIndex)
+        {
+            ClearSelection();
+        }
+
         CurrentPageIndex = clamped;
         PageIndexInputText = (clamped + 1).ToString(CultureInfo.InvariantCulture);
         UpdateNavigationState();
@@ -318,6 +344,7 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
         ViewRotationDegrees = (ViewRotationDegrees + 90) % 360;
         UpdateRenderedDimensions();
         UpdateDerivedDisplayText();
+        ReprojectCurrentSelection();
 
         if (_coordinator is null || !HasDocument || PageCount <= 0)
         {
@@ -335,6 +362,7 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
         ViewRotationDegrees = 0;
         UpdateRenderedDimensions();
         UpdateDerivedDisplayText();
+        ReprojectCurrentSelection();
 
         if (_coordinator is null || !HasDocument || PageCount <= 0)
         {
@@ -344,6 +372,99 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
         await _coordinator
             .RequestPageAsync(CurrentPageIndex, CurrentRasterDpi, 0)
             .ConfigureAwait(true);
+    }
+
+    public Result<PdfSelectionMapping, Diagnostic> SetSelectionFromViewportRect(
+        SelectionRectD viewportRectDip,
+        double? renderScale = null,
+        int? targetDpi = null,
+        int? targetRotationDegrees = null,
+        PixelRoundingPolicy roundingPolicy = PixelRoundingPolicy.Outward)
+    {
+        if (CurrentPageMetrics is not { } metrics)
+        {
+            ClearSelection();
+            return Result.Fail<PdfSelectionMapping>(
+                DiagnosticCodes.SelectionInvalidGeometry,
+                "No PDF page is loaded for selection mapping.");
+        }
+
+        var effectiveRenderScale = renderScale is { } rs && double.IsFinite(rs) && rs > 0.0
+            ? rs
+            : _lastViewportRenderScale;
+        var effectiveTargetDpi = targetDpi ?? CurrentRasterDpi;
+        var effectiveTargetRot = targetRotationDegrees ?? ViewRotationDegrees;
+
+        var context = ViewportMappingContext.ForPdfPage(
+            metrics,
+            ViewRotationDegrees,
+            ZoomFactor,
+            renderScale: effectiveRenderScale,
+            roundingPolicy: roundingPolicy);
+
+        var (targetPixelWidth, targetPixelHeight) = GetExplicitTargetPixelSizeIfMatching(
+            effectiveTargetDpi,
+            effectiveTargetRot);
+
+        var mapResult = SourceSelectionCoordinateMapper.MapPdfViewportSelection(
+            viewportRectDip,
+            metrics,
+            context,
+            ViewRotationDegrees,
+            effectiveTargetDpi,
+            effectiveTargetRot,
+            targetPixelWidth,
+            targetPixelHeight);
+
+        if (mapResult.IsFailure)
+        {
+            ClearSelection();
+            return mapResult;
+        }
+
+        var mapping = mapResult.Value;
+        _selectedPageBoxPt = mapping.PageBoxPt;
+        _selectedPageIndex = CurrentPageIndex;
+        _selectionRoundingPolicy = roundingPolicy;
+        _lastViewportRenderScale = effectiveRenderScale;
+
+        ApplySelectionMapping(mapping);
+        return mapResult;
+    }
+
+    public Result<PdfPixelProjection, Diagnostic> ProjectCurrentSelectionToTarget(
+        int targetDpi,
+        int targetRotationDegrees = 0,
+        int? targetPixelWidth = null,
+        int? targetPixelHeight = null,
+        PixelRoundingPolicy roundingPolicy = PixelRoundingPolicy.Outward)
+    {
+        if (CurrentPageMetrics is not { } metrics || _selectedPageBoxPt is not { } pageBoxPt)
+        {
+            return Result.Fail<PdfPixelProjection>(
+                DiagnosticCodes.SelectionEmpty,
+                "No PDF selection is active.");
+        }
+
+        return SourceSelectionCoordinateMapper.MapPdfPageBoxToCropPixels(
+            pageBoxPt,
+            metrics,
+            targetDpi,
+            targetRotationDegrees,
+            targetPixelWidth,
+            targetPixelHeight,
+            roundingPolicy);
+    }
+
+    [RelayCommand]
+    public void ClearSelection()
+    {
+        _selectedPageBoxPt = null;
+        _selectedPageIndex = null;
+        CurrentSelectionMapping = null;
+        SelectionOverlayRectDip = null;
+        HasSelection = false;
+        SelectionSummaryText = string.Empty;
     }
 
     [RelayCommand]
@@ -370,6 +491,7 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
         CurrentPageMetrics = null;
         RenderedDisplayWidthDip = 0;
         RenderedDisplayHeightDip = 0;
+        ClearSelection();
         ClearError();
         IsOpen = false;
         UpdateDerivedDisplayText();
@@ -388,6 +510,7 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
         CurrentPageIndex = _coordinator?.CurrentPageIndex ?? 0;
         PageIndexInputText = (CurrentPageIndex + 1).ToString(CultureInfo.InvariantCulture);
         CurrentPageMetrics = _coordinator?.CurrentPageMetrics;
+        ClearSelection();
         ClearError();
         UpdateRenderedDimensions();
         UpdateDerivedDisplayText();
@@ -412,6 +535,121 @@ public sealed partial class PdfPreviewViewModel : ViewModelBase, IDisposable
         UpdateRenderedDimensions();
         UpdateDerivedDisplayText();
         UpdateNavigationState();
+        if (_selectedPageIndex == CurrentPageIndex)
+        {
+            ReprojectCurrentSelection();
+        }
+        else if (_selectedPageIndex.HasValue)
+        {
+            ClearSelection();
+        }
+    }
+
+    private (int? Width, int? Height) GetExplicitTargetPixelSizeIfMatching(int targetDpi, int targetRotationDegrees)
+    {
+        var normalizedTargetRot = ((targetRotationDegrees % 360) + 360) % 360;
+        if (_coordinator?.CurrentPageResult is { } rendered &&
+            rendered.Dpi == targetDpi &&
+            rendered.RotationDegrees == normalizedTargetRot &&
+            rendered.PixelWidth > 0 &&
+            rendered.PixelHeight > 0 &&
+            _coordinator.CurrentPageIndex == CurrentPageIndex)
+        {
+            return (rendered.PixelWidth, rendered.PixelHeight);
+        }
+
+        return (null, null);
+    }
+
+    private void ReprojectCurrentSelection()
+    {
+        if (_selectedPageBoxPt is not { } pageBoxPt ||
+            _selectedPageIndex != CurrentPageIndex ||
+            CurrentPageMetrics is not { } metrics)
+        {
+            return;
+        }
+
+        var context = ViewportMappingContext.ForPdfPage(
+            metrics,
+            ViewRotationDegrees,
+            ZoomFactor,
+            renderScale: _lastViewportRenderScale,
+            roundingPolicy: _selectionRoundingPolicy);
+
+        var viewportResult = SourceSelectionCoordinateMapper.MapPdfPageBoxToViewportDip(
+            pageBoxPt,
+            metrics,
+            ViewRotationDegrees,
+            context);
+
+        if (viewportResult.IsFailure)
+        {
+            return;
+        }
+
+        var (targetPixelWidth, targetPixelHeight) = GetExplicitTargetPixelSizeIfMatching(
+            CurrentRasterDpi,
+            ViewRotationDegrees);
+
+        var projectionResult = SourceSelectionCoordinateMapper.MapPdfPageBoxToCropPixels(
+            pageBoxPt,
+            metrics,
+            CurrentRasterDpi,
+            ViewRotationDegrees,
+            targetPixelWidth,
+            targetPixelHeight,
+            _selectionRoundingPolicy);
+
+        if (projectionResult.IsFailure)
+        {
+            return;
+        }
+
+        var viewedRect = projectionResult.Value.ViewedPageRectPt;
+        var effectiveRot = metrics.GetEffectiveRotationDegrees(ViewRotationDegrees);
+        var effectiveCrop = metrics.EffectiveCropBoxPt;
+        var cropBoxLocal = new SelectionRectD(
+            pageBoxPt.LeftPt - effectiveCrop.LeftPt,
+            effectiveCrop.TopPt - pageBoxPt.TopPt,
+            pageBoxPt.WidthPt,
+            pageBoxPt.HeightPt);
+
+        var intrinsicDisplayed = CurrentSelectionMapping is { PageIndex: var p } existing && p == CurrentPageIndex
+            ? existing.IntrinsicDisplayedRectPt
+            : cropBoxLocal;
+
+        var mapping = new PdfSelectionMapping(
+            CurrentPageIndex,
+            metrics,
+            ((ViewRotationDegrees % 360) + 360) % 360,
+            effectiveRot,
+            ZoomFactor,
+            _lastViewportRenderScale,
+            viewportResult.Value,
+            viewportResult.Value,
+            context.ContentBoundsDip,
+            WasClipped: CurrentSelectionMapping?.WasClipped ?? false,
+            viewedRect,
+            intrinsicDisplayed,
+            cropBoxLocal,
+            pageBoxPt,
+            projectionResult.Value);
+
+        ApplySelectionMapping(mapping);
+    }
+
+    private void ApplySelectionMapping(PdfSelectionMapping mapping)
+    {
+        CurrentSelectionMapping = mapping;
+        SelectionOverlayRectDip = new Rect(
+            mapping.ClippedViewportRectDip.X,
+            mapping.ClippedViewportRectDip.Y,
+            mapping.ClippedViewportRectDip.Width,
+            mapping.ClippedViewportRectDip.Height);
+        HasSelection = true;
+        SelectionSummaryText =
+            $"Sel {mapping.CropPixels.Width}×{mapping.CropPixels.Height} px ({mapping.CropPixels.X},{mapping.CropPixels.Y}) @ {mapping.TargetDpi} DPI";
     }
 
     private void OnOperationFailed(object? sender, Diagnostic error)

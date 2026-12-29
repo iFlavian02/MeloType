@@ -110,10 +110,19 @@
                   Classes="ribbon-btn"
                   Height="22"
                   Padding="8,0"
+                  Margin="0,0,4,0"
                   Focusable="False"
                   Content="{x:Static res:UiStrings.ImagePreviewResetRotationButton}"
                   IsEnabled="{Binding HasImage}"
                   Command="{Binding ResetRotationCommand}" />
+          <Button Name="ImagePreviewClearSelectionButton"
+                  Classes="ribbon-btn"
+                  Height="22"
+                  Padding="8,0"
+                  Focusable="False"
+                  Content="{x:Static res:UiStrings.PreviewClearSelectionButton}"
+                  IsEnabled="{Binding HasSelection}"
+                  Command="{Binding ClearSelectionCommand}" />
         </WrapPanel>
       </Border>
 
@@ -140,13 +149,22 @@
               Background="{StaticResource BrushSurface}"
               BorderBrush="{StaticResource BrushDivider}"
               BorderThickness="0,1,0,0">
-        <TextBlock Name="ImagePreviewMetricsText"
-                   Text="{Binding ImageMetricsSummaryText}"
-                   FontFamily="{StaticResource FontMono}"
-                   FontSize="10"
-                   Foreground="{StaticResource BrushOnSurfaceVariant}"
-                   VerticalAlignment="Center"
-                   TextTrimming="CharacterEllipsis" />
+        <StackPanel Spacing="2">
+          <TextBlock Name="ImagePreviewMetricsText"
+                     Text="{Binding ImageMetricsSummaryText}"
+                     FontFamily="{StaticResource FontMono}"
+                     FontSize="10"
+                     Foreground="{StaticResource BrushOnSurfaceVariant}"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+          <TextBlock Name="ImagePreviewSelectionSummaryText"
+                     Text="{Binding SelectionSummaryText}"
+                     IsVisible="{Binding HasSelection}"
+                     FontFamily="{StaticResource FontMono}"
+                     FontSize="10"
+                     Foreground="{StaticResource BrushPrimary}"
+                     TextTrimming="CharacterEllipsis" />
+        </StackPanel>
       </Border>
 
       <!-- Preview Surface -->
@@ -176,7 +194,10 @@
                                                 ZoomFactor="{Binding ZoomFactor}"
                                                 DisplayedPixelWidth="{Binding DisplayedPixelWidth}"
                                                 DisplayedPixelHeight="{Binding DisplayedPixelHeight}"
-                                                SourceTransform="{Binding CurrentTransform}" />
+                                                SourceTransform="{Binding CurrentTransform}"
+                                                SelectionRectDip="{Binding SelectionOverlayRectDip}"
+                                                SelectionCompleted="OnSelectionCompleted"
+                                                SelectionCleared="OnSelectionCleared" />
           </Border>
         </ScrollViewer>
       </Grid>

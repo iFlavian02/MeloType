@@ -910,4 +910,7 @@
   <data name="RibbonPasteSourceImageButton" xml:space="preserve">
     <value>Paste Image</value>
   </data>
+  <data name="PreviewClearSelectionButton" xml:space="preserve">
+    <value>Clear selection</value>
+  </data>
 </root>

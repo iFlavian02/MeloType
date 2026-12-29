@@ -221,6 +221,12 @@ public sealed class ArchitectureTests
             typeof(OriginalImagePayload),
             typeof(DecodedSourceImage),
             typeof(ClipboardImageData),
+            typeof(SelectionRectD),
+            typeof(PixelCropRect),
+            typeof(ViewportMappingContext),
+            typeof(PdfPixelProjection),
+            typeof(PdfSelectionMapping),
+            typeof(ImageSelectionMapping),
         ];
 
         AssertTypesAreStrictlyImmutable(derivedModelTypes);

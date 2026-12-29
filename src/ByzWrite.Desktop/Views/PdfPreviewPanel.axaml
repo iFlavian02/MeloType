@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:ByzWrite.Desktop.ViewModels"
+             xmlns:controls="using:ByzWrite.Desktop.Controls"
              xmlns:res="using:ByzWrite.Desktop.Resources"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -158,6 +159,15 @@
                     Content="{x:Static res:UiStrings.PdfPreviewRotateButton}"
                     IsEnabled="{Binding HasDocument}"
                     Command="{Binding RotateClockwiseCommand}" />
+            <Button Name="PdfPreviewClearSelectionButton"
+                    Classes="ribbon-btn"
+                    Height="22"
+                    Padding="8,0"
+                    Margin="0,0,6,0"
+                    Focusable="False"
+                    Content="{x:Static res:UiStrings.PreviewClearSelectionButton}"
+                    IsEnabled="{Binding HasSelection}"
+                    Command="{Binding ClearSelectionCommand}" />
             <Button Name="PdfPreviewCancelButton"
                     Classes="ribbon-btn"
                     Height="22"
@@ -219,23 +229,32 @@
               Background="{StaticResource BrushSurface}"
               BorderBrush="{StaticResource BrushDivider}"
               BorderThickness="0,1,0,0">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Name="PdfPreviewMetricsText"
-                     Grid.Column="0"
-                     Text="{Binding PageMetricsSummaryText}"
+        <StackPanel Spacing="2">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Name="PdfPreviewMetricsText"
+                       Grid.Column="0"
+                       Text="{Binding PageMetricsSummaryText}"
+                       FontFamily="{StaticResource FontMono}"
+                       FontSize="10"
+                       Foreground="{StaticResource BrushOnSurfaceVariant}"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="1"
+                       Text="{x:Static res:UiStrings.PdfPreviewLoadingText}"
+                       IsVisible="{Binding IsLoading}"
+                       FontSize="10"
+                       Foreground="{StaticResource BrushPrimary}"
+                       VerticalAlignment="Center"
+                       Margin="6,0,0,0" />
+          </Grid>
+          <TextBlock Name="PdfPreviewSelectionSummaryText"
+                     Text="{Binding SelectionSummaryText}"
+                     IsVisible="{Binding HasSelection}"
                      FontFamily="{StaticResource FontMono}"
                      FontSize="10"
-                     Foreground="{StaticResource BrushOnSurfaceVariant}"
-                     VerticalAlignment="Center"
-                     TextTrimming="CharacterEllipsis" />
-          <TextBlock Grid.Column="1"
-                     Text="{x:Static res:UiStrings.PdfPreviewLoadingText}"
-                     IsVisible="{Binding IsLoading}"
-                     FontSize="10"
                      Foreground="{StaticResource BrushPrimary}"
-                     VerticalAlignment="Center"
-                     Margin="6,0,0,0" />
-        </Grid>
+                     TextTrimming="CharacterEllipsis" />
+        </StackPanel>
       </Border>
 
       <!-- Preview Surface -->
@@ -260,11 +279,16 @@
                   HorizontalAlignment="Center"
                   VerticalAlignment="Top"
                   BoxShadow="0 2 8 0 #1A000000">
-            <Image Name="PdfPreviewImage"
-                   Source="{Binding CurrentPageBitmap}"
-                   Width="{Binding RenderedDisplayWidthDip}"
-                   Height="{Binding RenderedDisplayHeightDip}"
-                   Stretch="Uniform" />
+            <controls:PdfPagePreviewControl Name="PdfPreviewSurface"
+                                            SourceBitmap="{Binding CurrentPageBitmap}"
+                                            PageMetrics="{Binding CurrentPageMetrics}"
+                                            ZoomFactor="{Binding ZoomFactor}"
+                                            ViewRotationDegrees="{Binding ViewRotationDegrees}"
+                                            FallbackDisplayWidthDip="{Binding RenderedDisplayWidthDip}"
+                                            FallbackDisplayHeightDip="{Binding RenderedDisplayHeightDip}"
+                                            SelectionRectDip="{Binding SelectionOverlayRectDip}"
+                                            SelectionCompleted="OnSelectionCompleted"
+                                            SelectionCleared="OnSelectionCleared" />
           </Border>
         </ScrollViewer>
       </Grid>

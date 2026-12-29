@@ -319,6 +319,7 @@ public static class UiStrings
     public static string MenuToolsPasteSourceImage => Get(nameof(MenuToolsPasteSourceImage));
     public static string RibbonOpenSourceImageButton => Get(nameof(RibbonOpenSourceImageButton));
     public static string RibbonPasteSourceImageButton => Get(nameof(RibbonPasteSourceImageButton));
+    public static string PreviewClearSelectionButton => Get(nameof(PreviewClearSelectionButton));
 
     public static string GetModeLabel(EditorMode mode) => mode switch
     {

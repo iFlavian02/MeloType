@@ -164,4 +164,9 @@ public static class DiagnosticCodes
     public const string ImageTooLarge = "IMAGE_TOO_LARGE";
     public const string ImageClipboardEmpty = "IMAGE_CLIPBOARD_EMPTY";
     public const string ImageClipboardUnavailable = "IMAGE_CLIPBOARD_UNAVAILABLE";
+
+    // Source selection & coordinate mapping
+    public const string SelectionEmpty = "SEL_EMPTY";
+    public const string SelectionOutOfBounds = "SEL_OUT_OF_BOUNDS";
+    public const string SelectionInvalidGeometry = "SEL_INVALID_GEOMETRY";
 }

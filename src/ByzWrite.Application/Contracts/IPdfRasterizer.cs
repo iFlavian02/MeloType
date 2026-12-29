@@ -59,7 +59,51 @@ public sealed record PdfPageMetrics(
     int IntrinsicRotationDegrees,
     double DisplayedWidthPt,
     double DisplayedHeightPt,
-    bool HasExplicitCropBox);
+    bool HasExplicitCropBox)
+{
+    public PdfBoxPt EffectiveCropBoxPt
+    {
+        get
+        {
+            var media = MediaBoxPt.Normalized();
+            var clipped = CropBoxPt.Normalized().Intersect(media);
+            return clipped.WidthPt > 0.0 && clipped.HeightPt > 0.0 ? clipped : media;
+        }
+    }
+
+    public int GetEffectiveRotationDegrees(int viewRotationDegrees = 0)
+    {
+        if (viewRotationDegrees % 90 != 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(viewRotationDegrees),
+                viewRotationDegrees,
+                "View rotation must be a multiple of 90 degrees.");
+        }
+
+        return (((IntrinsicRotationDegrees + viewRotationDegrees) % 360) + 360) % 360;
+    }
+
+    public (double WidthPt, double HeightPt) GetViewedSizePt(int viewRotationDegrees = 0)
+    {
+        var effectiveCrop = EffectiveCropBoxPt;
+        var effectiveRot = GetEffectiveRotationDegrees(viewRotationDegrees);
+        return effectiveRot is 90 or 270
+            ? (effectiveCrop.HeightPt, effectiveCrop.WidthPt)
+            : (effectiveCrop.WidthPt, effectiveCrop.HeightPt);
+    }
+
+    public (int WidthPx, int HeightPx) GetExpectedPixelSize(int dpi, int viewRotationDegrees = 0)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(dpi);
+
+        var (widthPt, heightPt) = GetViewedSizePt(viewRotationDegrees);
+        var scale = dpi / 72.0;
+        var widthPx = Math.Max(1, (int)Math.Round(widthPt * scale, MidpointRounding.AwayFromZero));
+        var heightPx = Math.Max(1, (int)Math.Round(heightPt * scale, MidpointRounding.AwayFromZero));
+        return (widthPx, heightPx);
+    }
+}
 
 /// <summary>
 /// Lightweight PDF document metadata returned without rasterizing page bitmaps.

@@ -10,7 +10,7 @@ namespace ByzWrite.Desktop.Controls;
 /// Renders an EXIF-oriented source photo or clipboard snippet at controlled zoom while keeping
 /// the displayed dimensions and transform metadata explicit for S10.3 selection mapping.
 /// </summary>
-public sealed class SourceImagePreviewControl : Control
+public sealed class SourceImagePreviewControl : SelectablePreviewControlBase
 {
     public static readonly StyledProperty<Bitmap?> SourceBitmapProperty =
         AvaloniaProperty.Register<SourceImagePreviewControl, Bitmap?>(nameof(SourceBitmap));
@@ -96,6 +96,20 @@ public sealed class SourceImagePreviewControl : Control
 
     public Rect DisplayedImageRectDip => new(default, DisplayedSizeDip);
 
+    public override Rect DisplayedContentRectDip => DisplayedImageRectDip;
+
+    public ViewportMappingContext BuildViewportMappingContext(
+        PixelRoundingPolicy roundingPolicy = PixelRoundingPolicy.Outward)
+    {
+        var rect = DisplayedImageRectDip;
+        var effectiveZoom = double.IsFinite(ZoomFactor) && ZoomFactor > 0.0 ? ZoomFactor : 1.0;
+        return new ViewportMappingContext(
+            new SelectionRectD(rect.X, rect.Y, rect.Width, rect.Height),
+            effectiveZoom,
+            EffectiveRenderScale,
+            roundingPolicy);
+    }
+
     protected override Size MeasureOverride(Size availableSize)
         => DisplayedSizeDip;
 
@@ -105,12 +119,12 @@ public sealed class SourceImagePreviewControl : Control
 
         var bitmap = SourceBitmap;
         var destRect = DisplayedImageRectDip;
-        if (bitmap is null || destRect.Width <= 0.0 || destRect.Height <= 0.0)
+        if (bitmap is not null && destRect.Width > 0.0 && destRect.Height > 0.0)
         {
-            return;
+            var sourceRect = new Rect(0.0, 0.0, bitmap.PixelSize.Width, bitmap.PixelSize.Height);
+            context.DrawImage(bitmap, sourceRect, destRect);
         }
 
-        var sourceRect = new Rect(0.0, 0.0, bitmap.PixelSize.Width, bitmap.PixelSize.Height);
-        context.DrawImage(bitmap, sourceRect, destRect);
+        RenderSelectionOverlay(context, destRect);
     }
 }
