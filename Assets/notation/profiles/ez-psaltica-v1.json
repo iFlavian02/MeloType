@@ -137,7 +137,7 @@
       "widthClass": "Narrow"
     },
     "neume.hyporrhoe": {
-      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 81, "charHex": "U+0051" },
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 126, "charHex": "U+007E" },
       "placementMode": "Advance",
       "advancePolicy": "UseFontAdvance",
       "widthClass": "Medium"
@@ -309,7 +309,7 @@
       "widthClass": "Narrow"
     },
     "quality.psifiston": {
-      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 123, "charHex": "U+007B" },
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 39, "charHex": "U+0027" },
       "placementMode": "BackstrikeFromBaseEnd",
       "advancePolicy": "ZeroAdvance",
       "contextualVariants": [
@@ -328,7 +328,7 @@
       ]
     },
     "quality.omalon": {
-      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 93, "charHex": "U+005D" },
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 123, "charHex": "U+007B" },
       "placementMode": "BackstrikeFromBaseEnd",
       "advancePolicy": "ZeroAdvance"
     },
@@ -338,7 +338,7 @@
       "advancePolicy": "ZeroAdvance"
     },
     "quality.heteron": {
-      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 39, "charHex": "U+0027" },
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 92, "charHex": "U+005C" },
       "placementMode": "BackstrikeFromBaseEnd",
       "advancePolicy": "ZeroAdvance"
     },
@@ -395,7 +395,7 @@
       ]
     },
     "fthora.chromatic_soft_di": {
-      "defaultGlyph": { "subFontId": "ez_fthora", "charCode": 53, "charHex": "U+0035" },
+      "defaultGlyph": { "subFontId": "ez_fthora", "charCode": 50, "charHex": "U+0032" },
       "placementMode": "BackstrikeFromBaseEnd",
       "advancePolicy": "ZeroAdvance",
       "defaultColorRole": "RubricRed",
@@ -421,7 +421,7 @@
       ]
     },
     "fthora.chromatic_hard_di": {
-      "defaultGlyph": { "subFontId": "ez_fthora", "charCode": 50, "charHex": "U+0032" },
+      "defaultGlyph": { "subFontId": "ez_fthora", "charCode": 54, "charHex": "U+0036" },
       "placementMode": "BackstrikeFromBaseEnd",
       "advancePolicy": "ZeroAdvance",
       "defaultColorRole": "RubricRed",
@@ -480,13 +480,13 @@
       "defaultColorRole": "RubricRed"
     },
     "martyria.di_sign": {
-      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 77, "charHex": "U+004D" },
+      "defaultGlyph": { "subFontId": "ez_psaltica", "charCode": 114, "charHex": "U+0072" },
       "placementMode": "BackstrikeFromBaseEnd",
       "advancePolicy": "ZeroAdvance",
       "defaultColorRole": "RubricRed"
     },
     "martyria.mode_pa": {
-      "defaultGlyph": { "subFontId": "ez_special2", "charCode": 103, "charHex": "U+0067" },
+      "defaultGlyph": { "subFontId": "ez_special2", "charCode": 81, "charHex": "U+0051" },
       "placementMode": "Advance",
       "advancePolicy": "UseFontAdvance",
       "widthClass": "Medium",
