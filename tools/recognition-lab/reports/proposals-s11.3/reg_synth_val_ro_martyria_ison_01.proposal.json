@@ -1,0 +1,192 @@
+{
+  "requestId": "req_reg_synth_val_ro_martyria_ison_01",
+  "contractVersion": "1.0.0",
+  "notationCatalogVersion": "1.0.0",
+  "providerId": "google-gemini-baseline",
+  "modelId": "gemini-helium",
+  "hasLeadingContext": true,
+  "lines": [
+    {
+      "lineIndex": 0,
+      "clusters": [
+        {
+          "orderIndex": 1,
+          "baseSignId": "neume.ison",
+          "components": [],
+          "lyrics": "M\u0103-",
+          "isonChange": {
+            "kind": "Set",
+            "pitch": {
+              "stepName": "Pa",
+              "octaveOffset": 0
+            },
+            "signId": "ison.pa"
+          },
+          "bounds": {
+            "x": 65,
+            "y": 32,
+            "width": 68,
+            "height": 100
+          },
+          "confidence": 0.95
+        },
+        {
+          "orderIndex": 2,
+          "baseSignId": "neume.oligon",
+          "components": [
+            {
+              "signId": "time.klasma",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above",
+              "bounds": {
+                "x": 166,
+                "y": 44,
+                "width": 20,
+                "height": 16
+              }
+            }
+          ],
+          "lyrics": "ri-",
+          "isonChange": null,
+          "bounds": {
+            "x": 144,
+            "y": 44,
+            "width": 64,
+            "height": 88
+          },
+          "confidence": 0.95
+        },
+        {
+          "orderIndex": 3,
+          "baseSignId": "neume.apostrophos",
+          "components": [
+            {
+              "signId": "time.gorgon",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above",
+              "bounds": {
+                "x": 240,
+                "y": 38,
+                "width": 16,
+                "height": 14
+              }
+            }
+          ],
+          "lyrics": "re\u0219-",
+          "isonChange": null,
+          "bounds": {
+            "x": 222,
+            "y": 38,
+            "width": 48,
+            "height": 96
+          },
+          "confidence": 0.94
+        },
+        {
+          "orderIndex": 4,
+          "baseSignId": "neume.elafron",
+          "components": [],
+          "lyrics": "te",
+          "isonChange": null,
+          "bounds": {
+            "x": 288,
+            "y": 68,
+            "width": 60,
+            "height": 64
+          },
+          "confidence": 0.95
+        },
+        {
+          "orderIndex": 6,
+          "baseSignId": "neume.ison",
+          "components": [],
+          "lyrics": "suf-",
+          "isonChange": {
+            "kind": "Set",
+            "pitch": {
+              "stepName": "Di",
+              "octaveOffset": 0
+            },
+            "signId": "ison.di"
+          },
+          "bounds": {
+            "x": 444,
+            "y": 32,
+            "width": 62,
+            "height": 100
+          },
+          "confidence": 0.95
+        },
+        {
+          "orderIndex": 7,
+          "baseSignId": "neume.oligon",
+          "components": [],
+          "lyrics": "le-",
+          "isonChange": null,
+          "bounds": {
+            "x": 524,
+            "y": 72,
+            "width": 60,
+            "height": 60
+          },
+          "confidence": 0.96
+        },
+        {
+          "orderIndex": 8,
+          "baseSignId": "neume.ison",
+          "components": [],
+          "lyrics": "te",
+          "isonChange": {
+            "kind": "Stop",
+            "pitch": null,
+            "signId": "ison.stop"
+          },
+          "bounds": {
+            "x": 600,
+            "y": 32,
+            "width": 64,
+            "height": 100
+          },
+          "confidence": 0.95
+        }
+      ],
+      "martyrias": [
+        {
+          "orderIndex": 0,
+          "noteSignId": "martyria.pa_note",
+          "modeSignId": "martyria.pa_sign",
+          "targetPitch": {
+            "stepName": "Pa",
+            "octaveOffset": 0
+          },
+          "musicalRole": "SectionOpening",
+          "bounds": {
+            "x": 35,
+            "y": 72,
+            "width": 16,
+            "height": 44
+          }
+        },
+        {
+          "orderIndex": 5,
+          "noteSignId": "martyria.di_note",
+          "modeSignId": "martyria.di_sign",
+          "targetPitch": {
+            "stepName": "Di",
+            "octaveOffset": 0
+          },
+          "musicalRole": "Verification",
+          "bounds": {
+            "x": 382,
+            "y": 48,
+            "width": 46,
+            "height": 44
+          }
+        }
+      ]
+    }
+  ],
+  "unknowns": [],
+  "diagnostics": [],
+  "confidence": 0.95
+}

@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "docs/fixtures.md": {
-    "mtime": 1798758417.4599144,
-    "seen": 1798758489.4974878,
-    "ast_hash": "99898ab191f6fd3b0567c387be1b849a",
+    "mtime": 1798759830.0185971,
+    "seen": 1798760024.947893,
+    "ast_hash": "2efe14c32184fa450325bd987ab35636",
     "semantic_hash": ""
   },
   "docs/tasks/S00.2.md": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Architecture/ArchitectureTests.cs": {
-    "mtime": 1798588406.5961823,
-    "seen": 1798750067.305216,
-    "ast_hash": "146ccf69d916924457e5975638beb7cf",
+    "mtime": 1798759850.906916,
+    "seen": 1798760024.9477696,
+    "ast_hash": "fa9aa441bc5660b8659352d5e03699c2",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/ByzWrite.UnitTests.csproj": {
@@ -924,9 +924,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Contracts/ITranscriptionProvider.cs": {
-    "mtime": 1796254847.385157,
-    "seen": 1796254873.3480155,
-    "ast_hash": "68091ff0ab0114d62c4c6a4ad8a8bc1f",
+    "mtime": 1798759759.309818,
+    "seen": 1798760024.9474945,
+    "ast_hash": "7693e2afe22447a350da3399bf844ff6",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Contracts/TranscriptionImporter.cs": {
@@ -984,9 +984,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Contracts/ContractVersions.cs": {
-    "mtime": 1798758096.9429104,
-    "seen": 1798758489.4971352,
-    "ast_hash": "84660777dcc65e5979a0eb36f06a83ae",
+    "mtime": 1798759712.045235,
+    "seen": 1798760024.947547,
+    "ast_hash": "19d648ea7fe94cd5f0655734753eaa27",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Contracts/DocumentContractValidator.cs": {
@@ -1008,9 +1008,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Contracts/TranscriptionContracts.cs": {
-    "mtime": 1798756675.8119788,
-    "seen": 1798756949.9889548,
-    "ast_hash": "335b52c3bbc77d7e8c482e7354dc8759",
+    "mtime": 1798759725.0265253,
+    "seen": 1798760024.9475698,
+    "ast_hash": "142301ece2066dc2eff5a7c4eec488f8",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Contracts/TranscriptionJsonCodec.cs": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Validation/DiagnosticCodes.cs": {
-    "mtime": 1798758096.9986746,
-    "seen": 1798758489.4971833,
-    "ast_hash": "44a976bde51c0d5cafb5514a590afa34",
+    "mtime": 1798759712.2377524,
+    "seen": 1798760024.9475958,
+    "ast_hash": "eaa73c61e475a8cc25002b190d2b6974",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Validation/DocumentValidator.cs": {
@@ -3876,27 +3876,27 @@
     "semantic_hash": ""
   },
   "tools/recognition-lab/ByzWrite.RecognitionLab.csproj": {
-    "mtime": 1798758224.2178268,
-    "seen": 1798758489.4974415,
-    "ast_hash": "b3cbc227aa57fd6a4d5f15329e58d07e",
+    "mtime": 1798759785.2452877,
+    "seen": 1798760024.9478407,
+    "ast_hash": "52260a21a41de1ba738e3ac8fe77989a",
     "semantic_hash": ""
   },
   "tools/recognition-lab/Program.cs": {
-    "mtime": 1798758224.3462944,
-    "seen": 1798758489.4974437,
-    "ast_hash": "07d5a4874d0b59f5be2cf69a2069c29d",
+    "mtime": 1798759829.4353366,
+    "seen": 1798760024.9478445,
+    "ast_hash": "7b175eb11c34193cc2213e9f8c74a111",
     "semantic_hash": ""
   },
   "tools/recognition-lab/corpus/manifest.json": {
-    "mtime": 1798758348.8019474,
-    "seen": 1798758489.4974525,
-    "ast_hash": "93cbf0ebe6776c6d3305ddb197572362",
+    "mtime": 1798759119.5530093,
+    "seen": 1798760024.9478564,
+    "ast_hash": "0b28f664290e93feeccd18fc5558f982",
     "semantic_hash": ""
   },
   "tools/recognition-lab/reports/s11.1-corpus-audit.json": {
-    "mtime": 1798758389.6908343,
-    "seen": 1798758489.4974535,
-    "ast_hash": "b60308dc8212c3212e7ffed4a00cab0f",
+    "mtime": 1798759123.7519622,
+    "seen": 1798760024.9478574,
+    "ast_hash": "f1b67317111da0f242f5ade2b3fcece9",
     "semantic_hash": ""
   },
   "docs/tasks/S11.1.md": {
@@ -3906,9 +3906,9 @@
     "semantic_hash": ""
   },
   "tools/recognition-lab/PROTOCOL.md": {
-    "mtime": 1798758417.4355595,
-    "seen": 1798758489.4976366,
-    "ast_hash": "ac261bf92f32b22e8b6660642a2dbe7d",
+    "mtime": 1798759829.839788,
+    "seen": 1798760024.9480362,
+    "ast_hash": "6a0e833dcaa77d8df8b5e5b5f4c09f71",
     "semantic_hash": ""
   },
   "tools/recognition-lab/private-local/README.md": {
@@ -3918,9 +3918,9 @@
     "semantic_hash": ""
   },
   "tools/recognition-lab/reports/s11.1-corpus-audit.md": {
-    "mtime": 1798758389.678784,
-    "seen": 1798758489.4976387,
-    "ast_hash": "f25c6155c187d63fbdd1dec1c2235847",
+    "mtime": 1798759123.7477078,
+    "seen": 1798760024.9480383,
+    "ast_hash": "bc298a4c86253258f9cdebdd170734da",
     "semantic_hash": ""
   },
   "docs/contracts/recognition-ground-truth.schema.json": {
@@ -4089,6 +4089,96 @@
     "mtime": 1798758309.9483168,
     "seen": 1798758489.4976559,
     "ast_hash": "1448a090f23a0ccc2b4ab5ff7416127c",
+    "semantic_hash": ""
+  },
+  "docs/contracts/recognition-baseline-run.schema.json": {
+    "mtime": 1798759713.1042216,
+    "seen": 1798760024.9474154,
+    "ast_hash": "9236ef3322656048c35e26b06fb7708c",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Application/Contracts/OnlineTranscriptionContracts.cs": {
+    "mtime": 1798759759.5399868,
+    "seen": 1798760024.9474955,
+    "ast_hash": "9a0300e47f808ea25c3ff9f45dccbaa6",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/RecognitionBaselineContracts.cs": {
+    "mtime": 1798759712.5933301,
+    "seen": 1798760024.9475574,
+    "ast_hash": "0c663bbf5ab3760bb833cba0e909effb",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/RecognitionBaselineRunJsonCodec.cs": {
+    "mtime": 1798759981.0613816,
+    "seen": 1798760024.9475584,
+    "ast_hash": "b4bc2b567e1fcda2cec269570a8440a3",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/RecognitionProposalEvaluator.cs": {
+    "mtime": 1798759712.7681005,
+    "seen": 1798760024.9475646,
+    "ast_hash": "6fcfcf7dcba726b679ddad77b95b5a80",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Infrastructure/Recognition/OnlineMultimodalTranscriptionProvider.cs": {
+    "mtime": 1798759933.5210693,
+    "seen": 1798760024.9476511,
+    "ast_hash": "f55ff55155cf7f6490e6048187a1f1b4",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Infrastructure/Recognition/TranscriptionStructuredOutputBuilder.cs": {
+    "mtime": 1798759918.5233665,
+    "seen": 1798760024.9476523,
+    "ast_hash": "03da653838175870feae9da6c0c8d97b",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Recognition/OnlineMultimodalProviderTests.cs": {
+    "mtime": 1798759959.753899,
+    "seen": 1798760024.947834,
+    "ast_hash": "dae70db0a7f34c9670c87905615e818a",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Recognition/RecognitionProposalEvaluatorTests.cs": {
+    "mtime": 1798759959.5000906,
+    "seen": 1798760024.947835,
+    "ast_hash": "be4822023ab5b90b275424e43e6b6a85",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/DotEnvLoader.cs": {
+    "mtime": 1798759814.0451684,
+    "seen": 1798760024.947842,
+    "ast_hash": "4168443d218993e8f18467196a1a7788",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/OnlineBaselineRunner.cs": {
+    "mtime": 1798759959.300451,
+    "seen": 1798760024.9478436,
+    "ast_hash": "bb98057b7035b07ea506b4a04c86ac18",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/reports/s11.3-online-baseline.json": {
+    "mtime": 1798760003.8967555,
+    "seen": 1798760024.9478598,
+    "ast_hash": "ecd9518aed8b93e59ae1b060451b53d2",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S11.3.md": {
+    "mtime": 1798760014.5426865,
+    "seen": 1798760024.9479375,
+    "ast_hash": "0b47d4fb83368989a59799356ef6a3ff",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/ONLINE_BASELINE_PROTOCOL.md": {
+    "mtime": 1798759829.638897,
+    "seen": 1798760024.9480352,
+    "ast_hash": "7313c406fbfc8255e5fa67940cd028d0",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/reports/s11.3-online-baseline.md": {
+    "mtime": 1798760003.901403,
+    "seen": 1798760024.9480402,
+    "ast_hash": "9bb3664710e3161cb34f76d756795ca1",
     "semantic_hash": ""
   }
 }

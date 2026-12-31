@@ -1,0 +1,269 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "s11.3_20261231_233631",
+  "startedAtUtc": "2026-12-31T23:36:31.1627047\u002B00:00",
+  "completedAtUtc": "2026-12-31T23:41:20.7613714\u002B00:00",
+  "corpusId": "byzwrite-recognition-corpus",
+  "corpusVersion": "0.2.0",
+  "targetSplit": "Validation",
+  "status": "CompletedWithFailures",
+  "providerConfig": {
+    "providerId": "google-gemini-baseline",
+    "apiProtocol": "GeminiGenerateContent",
+    "endpointHost": "generativelanguage.googleapis.com",
+    "modelId": "gemini-helium",
+    "promptVersion": "s11.3-v1.0.0",
+    "structuredOutputSchemaVersion": "1.0.0",
+    "contractVersion": "1.0.0",
+    "notationCatalogVersion": "1.0.0",
+    "temperature": 0,
+    "maxOutputTokens": 8192,
+    "timeoutSeconds": 60,
+    "maxRetries": 2,
+    "pricingRate": null,
+    "onlineTransferAuthorized": true,
+    "authorizationReference": "ADR-004:synthetic-eligible-validation-s11.3"
+  },
+  "summary": {
+    "targetRegionCount": 4,
+    "attemptedCount": 4,
+    "blockedCount": 0,
+    "failedCount": 4,
+    "transportSuccessCount": 0,
+    "schemaValidCount": 0,
+    "catalogValidCount": 0,
+    "groundTruthEvaluatedCount": 0,
+    "fragmentExactMatchCount": 0,
+    "schemaValidityRate": 0,
+    "catalogValidityRate": 0,
+    "fragmentExactMatchRate": 0,
+    "aggregateBaseNeumeSequence": null,
+    "aggregateComponentAttachments": null,
+    "aggregateFthoras": null,
+    "aggregateMartyrias": null,
+    "aggregateIsonChanges": null,
+    "aggregateLyrics": null,
+    "totalElapsedMs": 289593.2135,
+    "meanLatencyMs": 72336.326225,
+    "medianLatencyMs": 36433.27,
+    "p95LatencyMs": 112266.9803,
+    "totalPromptTokens": 22284,
+    "totalOutputTokens": 0,
+    "totalThinkingTokens": 32768,
+    "totalCachedInputTokens": 0,
+    "totalTokens": 55052,
+    "totalEstimatedCostUsd": null,
+    "meanEstimatedCostUsdPerAttempt": null
+  },
+  "samples": [
+    {
+      "regionId": "reg_synth_val_ro_martyria_ison_01",
+      "sourceId": "src_synth_s091_sem_val",
+      "split": "Validation",
+      "modality": "SyntheticRender",
+      "languages": [
+        "ro"
+      ],
+      "onlineEligibility": "EligibleSynthetic",
+      "status": "FailedResponseFormat",
+      "transferAttempted": true,
+      "isSchemaValid": false,
+      "isCatalogValid": false,
+      "schemaErrorCount": 1,
+      "catalogErrorCount": 0,
+      "attemptCount": 3,
+      "retryCount": 2,
+      "elapsedMs": 112266.9803,
+      "httpStatusCode": 200,
+      "resolvedModelVersion": "gemini-helium",
+      "tokenUsage": {
+        "promptTokens": 5598,
+        "outputTokens": null,
+        "thinkingTokens": 8192,
+        "cachedInputTokens": null,
+        "totalTokens": 13790
+      },
+      "estimatedCostUsd": null,
+      "predictedClusterCount": 0,
+      "predictedComponentCount": 0,
+      "predictedMartyriaCount": 0,
+      "predictedUnknownCount": 0,
+      "correctness": {
+        "groundTruthAvailable": false,
+        "baseNeumeSequence": null,
+        "componentAttachments": null,
+        "fthoras": null,
+        "martyrias": null,
+        "isonChanges": null,
+        "lyrics": null,
+        "fragmentExactMatch": null
+      },
+      "diagnostics": [
+        {
+          "code": "TRANSCRIPTION_RESPONSE_TRUNCATED",
+          "message": "Gemini response was truncated (finishReason: MAX_TOKENS).",
+          "severity": "Error",
+          "sourceId": "google-gemini-baseline"
+        }
+      ]
+    },
+    {
+      "regionId": "reg_synth_val_el_fthora_chromatic_01",
+      "sourceId": "src_synth_s091_sem_val",
+      "split": "Validation",
+      "modality": "SyntheticRender",
+      "languages": [
+        "el"
+      ],
+      "onlineEligibility": "EligibleSynthetic",
+      "status": "FailedResponseFormat",
+      "transferAttempted": true,
+      "isSchemaValid": false,
+      "isCatalogValid": false,
+      "schemaErrorCount": 1,
+      "catalogErrorCount": 0,
+      "attemptCount": 1,
+      "retryCount": 0,
+      "elapsedMs": 36433.27,
+      "httpStatusCode": 200,
+      "resolvedModelVersion": "gemini-helium",
+      "tokenUsage": {
+        "promptTokens": 5574,
+        "outputTokens": null,
+        "thinkingTokens": 8192,
+        "cachedInputTokens": null,
+        "totalTokens": 13766
+      },
+      "estimatedCostUsd": null,
+      "predictedClusterCount": 0,
+      "predictedComponentCount": 0,
+      "predictedMartyriaCount": 0,
+      "predictedUnknownCount": 0,
+      "correctness": {
+        "groundTruthAvailable": false,
+        "baseNeumeSequence": null,
+        "componentAttachments": null,
+        "fthoras": null,
+        "martyrias": null,
+        "isonChanges": null,
+        "lyrics": null,
+        "fragmentExactMatch": null
+      },
+      "diagnostics": [
+        {
+          "code": "TRANSCRIPTION_RESPONSE_TRUNCATED",
+          "message": "Gemini response was truncated (finishReason: MAX_TOKENS).",
+          "severity": "Error",
+          "sourceId": "google-gemini-baseline"
+        }
+      ]
+    },
+    {
+      "regionId": "reg_synth_val_mixed_ro_el_01",
+      "sourceId": "src_synth_s091_sem_val",
+      "split": "Validation",
+      "modality": "ClipboardSnippet",
+      "languages": [
+        "ro",
+        "el"
+      ],
+      "onlineEligibility": "EligibleSynthetic",
+      "status": "FailedResponseFormat",
+      "transferAttempted": true,
+      "isSchemaValid": false,
+      "isCatalogValid": false,
+      "schemaErrorCount": 1,
+      "catalogErrorCount": 0,
+      "attemptCount": 2,
+      "retryCount": 1,
+      "elapsedMs": 107788.8728,
+      "httpStatusCode": 200,
+      "resolvedModelVersion": "gemini-helium",
+      "tokenUsage": {
+        "promptTokens": 5565,
+        "outputTokens": null,
+        "thinkingTokens": 8192,
+        "cachedInputTokens": null,
+        "totalTokens": 13757
+      },
+      "estimatedCostUsd": null,
+      "predictedClusterCount": 0,
+      "predictedComponentCount": 0,
+      "predictedMartyriaCount": 0,
+      "predictedUnknownCount": 0,
+      "correctness": {
+        "groundTruthAvailable": false,
+        "baseNeumeSequence": null,
+        "componentAttachments": null,
+        "fthoras": null,
+        "martyrias": null,
+        "isonChanges": null,
+        "lyrics": null,
+        "fragmentExactMatch": null
+      },
+      "diagnostics": [
+        {
+          "code": "TRANSCRIPTION_RESPONSE_TRUNCATED",
+          "message": "Gemini response was truncated (finishReason: MAX_TOKENS).",
+          "severity": "Error",
+          "sourceId": "google-gemini-baseline"
+        }
+      ]
+    },
+    {
+      "regionId": "reg_synth_val_ro_rhythm_compound_01",
+      "sourceId": "src_synth_s091_sem_val",
+      "split": "Validation",
+      "modality": "SyntheticRender",
+      "languages": [
+        "ro"
+      ],
+      "onlineEligibility": "EligibleSynthetic",
+      "status": "FailedResponseFormat",
+      "transferAttempted": true,
+      "isSchemaValid": false,
+      "isCatalogValid": false,
+      "schemaErrorCount": 1,
+      "catalogErrorCount": 0,
+      "attemptCount": 1,
+      "retryCount": 0,
+      "elapsedMs": 32856.1818,
+      "httpStatusCode": 200,
+      "resolvedModelVersion": "gemini-helium",
+      "tokenUsage": {
+        "promptTokens": 5547,
+        "outputTokens": null,
+        "thinkingTokens": 8192,
+        "cachedInputTokens": null,
+        "totalTokens": 13739
+      },
+      "estimatedCostUsd": null,
+      "predictedClusterCount": 0,
+      "predictedComponentCount": 0,
+      "predictedMartyriaCount": 0,
+      "predictedUnknownCount": 0,
+      "correctness": {
+        "groundTruthAvailable": false,
+        "baseNeumeSequence": null,
+        "componentAttachments": null,
+        "fthoras": null,
+        "martyrias": null,
+        "isonChanges": null,
+        "lyrics": null,
+        "fragmentExactMatch": null
+      },
+      "diagnostics": [
+        {
+          "code": "TRANSCRIPTION_RESPONSE_TRUNCATED",
+          "message": "Gemini response was truncated (finishReason: MAX_TOKENS).",
+          "severity": "Error",
+          "sourceId": "google-gemini-baseline"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "0 real author/published score regions were sent; baseline covers synthetic eligible samples only (REM.1 pending)."
+  ],
+  "diagnostics": []
+}

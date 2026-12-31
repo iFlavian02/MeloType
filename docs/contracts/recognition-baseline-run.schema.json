@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byzwrite.dev/schemas/recognition-baseline-run.schema.json",
+  "title": "ByzWrite RecognitionBaselineRunManifest",
+  "description": "Sanitized online multimodal baseline run manifest separating wire schema validity, catalog validity, and musical/textual correctness (S11.3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runId",
+    "startedAtUtc",
+    "completedAtUtc",
+    "corpusId",
+    "corpusVersion",
+    "status",
+    "providerConfig",
+    "summary",
+    "samples",
+    "limitations",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.0\\.[0-9]+$"
+    },
+    "runId": { "type": "string", "minLength": 1 },
+    "startedAtUtc": { "type": "string", "format": "date-time" },
+    "completedAtUtc": { "type": "string", "format": "date-time" },
+    "corpusId": { "type": "string", "minLength": 1 },
+    "corpusVersion": { "type": "string", "minLength": 1 },
+    "targetSplit": { "type": ["string", "null"] },
+    "status": {
+      "type": "string",
+      "enum": ["Completed", "CompletedWithFailures", "BlockedFailClosed", "Cancelled"]
+    },
+    "providerConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providerId",
+        "apiProtocol",
+        "endpointHost",
+        "modelId",
+        "promptVersion",
+        "structuredOutputSchemaVersion",
+        "contractVersion",
+        "notationCatalogVersion",
+        "temperature",
+        "maxOutputTokens",
+        "timeoutSeconds",
+        "maxRetries",
+        "onlineTransferAuthorized"
+      ],
+      "properties": {
+        "providerId": { "type": "string", "minLength": 1 },
+        "apiProtocol": {
+          "type": "string",
+          "enum": ["GeminiGenerateContent", "OpenAiCompatibleChatCompletions"]
+        },
+        "endpointHost": { "type": "string", "minLength": 1 },
+        "modelId": { "type": "string", "minLength": 1 },
+        "promptVersion": { "type": "string", "minLength": 1 },
+        "structuredOutputSchemaVersion": { "type": "string", "minLength": 1 },
+        "contractVersion": { "type": "string", "minLength": 1 },
+        "notationCatalogVersion": { "type": "string", "minLength": 1 },
+        "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
+        "maxOutputTokens": { "type": "integer", "minimum": 1 },
+        "timeoutSeconds": { "type": "number", "exclusiveMinimum": 0 },
+        "maxRetries": { "type": "integer", "minimum": 0 },
+        "pricingRate": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "inputUsdPerMillionTokens": { "type": "number", "minimum": 0 },
+            "outputUsdPerMillionTokens": { "type": "number", "minimum": 0 },
+            "cachedInputUsdPerMillionTokens": { "type": ["number", "null"], "minimum": 0 },
+            "pricingSource": { "type": "string" }
+          }
+        },
+        "onlineTransferAuthorized": { "type": "boolean" },
+        "authorizationReference": { "type": ["string", "null"] }
+      }
+    },
+    "summary": { "type": "object" },
+    "samples": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "message", "severity"],
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" },
+          "severity": { "type": "string", "enum": ["Info", "Warning", "Error"] },
+          "sourceId": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

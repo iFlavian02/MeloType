@@ -222,4 +222,26 @@ public static class DiagnosticCodes
     public const string GroundTruthReviewCountMismatch = "GT_REVIEW_COUNT_MISMATCH";
     public const string GroundTruthManifestMismatch = "GT_MANIFEST_MISMATCH";
     public const string GroundTruthUnknownRegionRef = "GT_UNKNOWN_REGION_REF";
+
+    // Online transcription & baseline execution (S11.3)
+    public const string TranscriptionNotEligibleOnline = "TRANSCRIPTION_NOT_ELIGIBLE_ONLINE";
+    public const string TranscriptionMissingAuthorization = "TRANSCRIPTION_MISSING_AUTHORIZATION";
+    public const string TranscriptionMissingCredentials = "TRANSCRIPTION_MISSING_CREDENTIALS";
+    public const string TranscriptionBudgetExceeded = "TRANSCRIPTION_BUDGET_EXCEEDED";
+    public const string TranscriptionInvalidConfig = "TRANSCRIPTION_INVALID_CONFIG";
+    public const string TranscriptionTimeout = "TRANSCRIPTION_TIMEOUT";
+    public const string TranscriptionCancelled = "TRANSCRIPTION_CANCELLED";
+    public const string TranscriptionHttpError = "TRANSCRIPTION_HTTP_ERROR";
+    public const string TranscriptionRateLimited = "TRANSCRIPTION_RATE_LIMITED";
+    public const string TranscriptionTransportError = "TRANSCRIPTION_TRANSPORT_ERROR";
+    public const string TranscriptionBlockedBySafety = "TRANSCRIPTION_BLOCKED_BY_SAFETY";
+    public const string TranscriptionResponseTruncated = "TRANSCRIPTION_RESPONSE_TRUNCATED";
+    public const string TranscriptionInvalidStructuredOutput = "TRANSCRIPTION_INVALID_STRUCTURED_OUTPUT";
+    public const string TranscriptionRequestMetadataMismatch = "TRANSCRIPTION_REQUEST_METADATA_MISMATCH";
+
+    // Recognition baseline run manifest (S11.3)
+    public const string BaselineRunInvalidJson = "BASELINE_RUN_INVALID_JSON";
+    public const string BaselineRunUnsupportedVersion = "BASELINE_RUN_UNSUPPORTED_VERSION";
+    public const string BaselineRunMissingRequiredField = "BASELINE_RUN_MISSING_REQUIRED_FIELD";
+    public const string BaselineRunInvalidFieldValue = "BASELINE_RUN_INVALID_FIELD_VALUE";
 }

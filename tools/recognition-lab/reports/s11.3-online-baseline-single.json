@@ -1,0 +1,202 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "s11.3_20261231_234550",
+  "startedAtUtc": "2026-12-31T23:45:50.3996442\u002B00:00",
+  "completedAtUtc": "2026-12-31T23:45:58.1368622\u002B00:00",
+  "corpusId": "byzwrite-recognition-corpus",
+  "corpusVersion": "0.2.0",
+  "targetSplit": null,
+  "status": "Completed",
+  "providerConfig": {
+    "providerId": "google-gemini-baseline",
+    "apiProtocol": "GeminiGenerateContent",
+    "endpointHost": "generativelanguage.googleapis.com",
+    "modelId": "gemini-helium",
+    "promptVersion": "s11.3-v1.0.0",
+    "structuredOutputSchemaVersion": "1.0.0",
+    "contractVersion": "1.0.0",
+    "notationCatalogVersion": "1.0.0",
+    "temperature": 0,
+    "maxOutputTokens": 8192,
+    "timeoutSeconds": 60,
+    "maxRetries": 2,
+    "pricingRate": null,
+    "onlineTransferAuthorized": true,
+    "authorizationReference": "ADR-004:synthetic-eligible-validation-s11.3"
+  },
+  "summary": {
+    "targetRegionCount": 1,
+    "attemptedCount": 1,
+    "blockedCount": 0,
+    "failedCount": 0,
+    "transportSuccessCount": 1,
+    "schemaValidCount": 1,
+    "catalogValidCount": 1,
+    "groundTruthEvaluatedCount": 1,
+    "fragmentExactMatchCount": 0,
+    "schemaValidityRate": 1,
+    "catalogValidityRate": 1,
+    "fragmentExactMatchRate": 0,
+    "aggregateBaseNeumeSequence": {
+      "referenceCount": 7,
+      "hypothesisCount": 7,
+      "substitutions": 2,
+      "insertions": 0,
+      "deletions": 0,
+      "errorRate": 0.2857142857142857,
+      "exactMatch": false
+    },
+    "aggregateComponentAttachments": {
+      "referenceCount": 3,
+      "hypothesisCount": 2,
+      "truePositives": 2,
+      "precision": 1,
+      "recall": 0.6666666666666666,
+      "f1": 0.8
+    },
+    "aggregateFthoras": {
+      "referenceCount": 0,
+      "hypothesisCount": 0,
+      "truePositives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "aggregateMartyrias": {
+      "referenceCount": 2,
+      "hypothesisCount": 2,
+      "truePositives": 2,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "aggregateIsonChanges": {
+      "referenceCount": 3,
+      "hypothesisCount": 3,
+      "truePositives": 3,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "aggregateLyrics": {
+      "referenceCharCount": 27,
+      "hypothesisCharCount": 27,
+      "primaryEditDistance": 0,
+      "primaryCer": 0,
+      "diagnosticFoldedEditDistance": 0,
+      "diagnosticFoldedCer": 0,
+      "referenceSyllableCount": 7,
+      "hypothesisSyllableCount": 7,
+      "exactPrimarySyllableMatches": 7,
+      "diacriticOrCaseOnlySyllableDiffs": 0
+    },
+    "totalElapsedMs": 7722.0246,
+    "meanLatencyMs": 7518.302,
+    "medianLatencyMs": 7518.302,
+    "p95LatencyMs": 7518.302,
+    "totalPromptTokens": 5598,
+    "totalOutputTokens": 787,
+    "totalThinkingTokens": 1251,
+    "totalCachedInputTokens": 0,
+    "totalTokens": 7636,
+    "totalEstimatedCostUsd": null,
+    "meanEstimatedCostUsdPerAttempt": null
+  },
+  "samples": [
+    {
+      "regionId": "reg_synth_val_ro_martyria_ison_01",
+      "sourceId": "src_synth_s091_sem_val",
+      "split": "Validation",
+      "modality": "SyntheticRender",
+      "languages": [
+        "ro"
+      ],
+      "onlineEligibility": "EligibleSynthetic",
+      "status": "Succeeded",
+      "transferAttempted": true,
+      "isSchemaValid": true,
+      "isCatalogValid": true,
+      "schemaErrorCount": 0,
+      "catalogErrorCount": 0,
+      "attemptCount": 1,
+      "retryCount": 0,
+      "elapsedMs": 7518.302,
+      "httpStatusCode": 200,
+      "resolvedModelVersion": "gemini-helium",
+      "tokenUsage": {
+        "promptTokens": 5598,
+        "outputTokens": 787,
+        "thinkingTokens": 1251,
+        "cachedInputTokens": null,
+        "totalTokens": 7636
+      },
+      "estimatedCostUsd": null,
+      "predictedClusterCount": 7,
+      "predictedComponentCount": 2,
+      "predictedMartyriaCount": 2,
+      "predictedUnknownCount": 0,
+      "correctness": {
+        "groundTruthAvailable": true,
+        "baseNeumeSequence": {
+          "referenceCount": 7,
+          "hypothesisCount": 7,
+          "substitutions": 2,
+          "insertions": 0,
+          "deletions": 0,
+          "errorRate": 0.2857142857142857,
+          "exactMatch": false
+        },
+        "componentAttachments": {
+          "referenceCount": 3,
+          "hypothesisCount": 2,
+          "truePositives": 2,
+          "precision": 1,
+          "recall": 0.6666666666666666,
+          "f1": 0.8
+        },
+        "fthoras": {
+          "referenceCount": 0,
+          "hypothesisCount": 0,
+          "truePositives": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "martyrias": {
+          "referenceCount": 2,
+          "hypothesisCount": 2,
+          "truePositives": 2,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "isonChanges": {
+          "referenceCount": 3,
+          "hypothesisCount": 3,
+          "truePositives": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "lyrics": {
+          "referenceCharCount": 27,
+          "hypothesisCharCount": 27,
+          "primaryEditDistance": 0,
+          "primaryCer": 0,
+          "diagnosticFoldedEditDistance": 0,
+          "diagnosticFoldedCer": 0,
+          "referenceSyllableCount": 7,
+          "hypothesisSyllableCount": 7,
+          "exactPrimarySyllableMatches": 7,
+          "diacriticOrCaseOnlySyllableDiffs": 0
+        },
+        "fragmentExactMatch": false
+      },
+      "diagnostics": []
+    }
+  ],
+  "limitations": [
+    "0 real author/published score regions were sent; baseline covers synthetic eligible samples only (REM.1 pending)."
+  ],
+  "diagnostics": []
+}

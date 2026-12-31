@@ -174,3 +174,13 @@ Toate exemplele de mai jos sunt etichetate `[SYNTHETIC / AUTHOR-APPROVED]`; fixt
 * **Elemente structurate verificate:** `137` clustere, `76` componente atașate (`14` ftorale), `11` mărturii, `14` tranziții de ison, `137` silabe (`lyrics`), `151` cutii auxiliare (lyrics, ison indicators, inline rubrics).
 * **Dezacorduri și corecții din revizuirea manuală pe overlay-uri:** `12` dezacorduri înregistrate (`8` corecții aplicate — 4 ajustări bounding box pe suprapunerea `C4.4`/`C4.5` în rândul mixt `probe.png` & PDF raster și 4 reclasificări `martyria` (`C13`, `MX1`) — și `4` observații păstrate `KeptOriginal`).
 * **Limitări explicite:** `0` partituri reale de la autor sau fotografii/scanări reale adnotate încă (`REM.1` în așteptare).
+
+---
+
+## 9. Baseline multimodal online (`S11.3`)
+
+* **Schema manifestului de rulare:** [`docs/contracts/recognition-baseline-run.schema.json`](contracts/recognition-baseline-run.schema.json) (`schemaVersion: "1.0.0"`).
+* **Protocol și configurare `.env`:** [`tools/recognition-lab/ONLINE_BASELINE_PROTOCOL.md`](../tools/recognition-lab/ONLINE_BASELINE_PROTOCOL.md) (template `.env.example`; `.env` local este gitignored).
+* **Rapoarte validate:** [`tools/recognition-lab/reports/s11.3-online-baseline.md`](../tools/recognition-lab/reports/s11.3-online-baseline.md) · [`tools/recognition-lab/reports/s11.3-online-baseline.json`](../tools/recognition-lab/reports/s11.3-online-baseline.json).
+* **Control ADR-004 fail-closed:** `LocalOnlyPrivate` / `LocalOnlyRestricted`, split-urile `Test` / `FrozenFinalS14`, lipsa autorizării explicite sau lipsa cheii API (`GEMINI_API_KEY` / `OPENAI_API_KEY`) blochează execuția înainte de orice apel HTTP și produc manifeste sanitizate fără secrete.
+* **Separarea validității de corectitudine:** validarea wire schema (`TranscriptionProposal` v1.0.0), validarea catalogului (`catalog-v1.json`) și corectitudinea muzicală/textuală (SER, F1 atașamente/ftorale/mărturii/ison, CER primar RO/EL cu accente păstrate și CER diagnostic pliat separat) sunt raportate distinct.

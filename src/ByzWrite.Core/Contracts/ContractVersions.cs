@@ -24,6 +24,7 @@ public static class ContractVersions
     public const string RecoveryMetadataSchemaVersion = "1.0.0";
     public const string RecognitionCorpusSchemaVersion = "1.0.0";
     public const string RecognitionGroundTruthSchemaVersion = "1.0.0";
+    public const string RecognitionBaselineRunSchemaVersion = "1.0.0";
 
     public static readonly SemanticVersion CurrentProjectPackageVersion = new(1, 0, 0);
     public static readonly SemanticVersion CurrentBookDocumentVersion = new(1, 0, 0);
@@ -47,6 +48,9 @@ public static class ContractVersions
         => ClassifyV1ContractVersion(rawVersion);
 
     public static SchemaVersionClassification ClassifyRecognitionGroundTruthVersion(string? rawVersion)
+        => ClassifyV1ContractVersion(rawVersion);
+
+    public static SchemaVersionClassification ClassifyRecognitionBaselineRunVersion(string? rawVersion)
         => ClassifyV1ContractVersion(rawVersion);
 
     private static SchemaVersionClassification ClassifyV1ContractVersion(string? rawVersion)

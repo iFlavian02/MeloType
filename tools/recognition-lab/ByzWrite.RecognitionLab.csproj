@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ByzWrite.Core\ByzWrite.Core.csproj" />
+    <ProjectReference Include="..\..\src\ByzWrite.Application\ByzWrite.Application.csproj" />
     <ProjectReference Include="..\..\src\ByzWrite.Layout\ByzWrite.Layout.csproj" />
     <ProjectReference Include="..\..\src\ByzWrite.Infrastructure\ByzWrite.Infrastructure.csproj" />
   </ItemGroup>

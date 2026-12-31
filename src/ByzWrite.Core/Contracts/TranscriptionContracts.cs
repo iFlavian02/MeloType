@@ -360,3 +360,191 @@ public sealed record TranscriptionProposal
         return hash.ToHashCode();
     }
 }
+
+public enum OnlineApiProtocol
+{
+    GeminiGenerateContent = 0,
+    OpenAiCompatibleChatCompletions = 1,
+}
+
+public sealed record TokenUsageMetrics(
+    int? PromptTokens,
+    int? OutputTokens,
+    int? ThinkingTokens,
+    int? CachedInputTokens,
+    int? TotalTokens);
+
+public sealed record TokenPricingRate(
+    decimal InputUsdPerMillionTokens,
+    decimal OutputUsdPerMillionTokens,
+    decimal? CachedInputUsdPerMillionTokens = null,
+    string PricingSource = "configured");
+
+public sealed record TranscriptionExecutionMetadata
+{
+    public TranscriptionExecutionMetadata(
+        string providerId,
+        string modelId,
+        string? resolvedModelVersion,
+        string? providerResponseId,
+        string promptVersion,
+        string structuredOutputSchemaVersion,
+        int attemptCount,
+        int retryCount,
+        double elapsedMs,
+        int? httpStatusCode,
+        TokenUsageMetrics? tokenUsage,
+        decimal? estimatedCostUsd,
+        bool isSchemaValid,
+        bool isCatalogValid,
+        ImmutableArray<Diagnostic> catalogValidationDiagnostics = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(modelId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(promptVersion);
+        ArgumentException.ThrowIfNullOrWhiteSpace(structuredOutputSchemaVersion);
+
+        ProviderId = providerId;
+        ModelId = modelId;
+        ResolvedModelVersion = resolvedModelVersion;
+        ProviderResponseId = providerResponseId;
+        PromptVersion = promptVersion;
+        StructuredOutputSchemaVersion = structuredOutputSchemaVersion;
+        AttemptCount = attemptCount;
+        RetryCount = retryCount;
+        ElapsedMs = elapsedMs;
+        HttpStatusCode = httpStatusCode;
+        TokenUsage = tokenUsage;
+        EstimatedCostUsd = estimatedCostUsd;
+        IsSchemaValid = isSchemaValid;
+        IsCatalogValid = isCatalogValid;
+        CatalogValidationDiagnostics = ImmutableArrayEquality.Normalize(catalogValidationDiagnostics);
+    }
+
+    public string ProviderId { get; init; }
+
+    public string ModelId { get; init; }
+
+    public string? ResolvedModelVersion { get; init; }
+
+    public string? ProviderResponseId { get; init; }
+
+    public string PromptVersion { get; init; }
+
+    public string StructuredOutputSchemaVersion { get; init; }
+
+    public int AttemptCount { get; init; }
+
+    public int RetryCount { get; init; }
+
+    public double ElapsedMs { get; init; }
+
+    public int? HttpStatusCode { get; init; }
+
+    public TokenUsageMetrics? TokenUsage { get; init; }
+
+    public decimal? EstimatedCostUsd { get; init; }
+
+    public bool IsSchemaValid { get; init; }
+
+    public bool IsCatalogValid { get; init; }
+
+    public ImmutableArray<Diagnostic> CatalogValidationDiagnostics { get; init; }
+
+    public bool Equals(TranscriptionExecutionMetadata? other)
+    {
+        if (other is null)
+        {
+            return false;
+        }
+
+        if (ReferenceEquals(this, other))
+        {
+            return true;
+        }
+
+        return string.Equals(ProviderId, other.ProviderId, StringComparison.Ordinal)
+            && string.Equals(ModelId, other.ModelId, StringComparison.Ordinal)
+            && string.Equals(ResolvedModelVersion, other.ResolvedModelVersion, StringComparison.Ordinal)
+            && string.Equals(ProviderResponseId, other.ProviderResponseId, StringComparison.Ordinal)
+            && string.Equals(PromptVersion, other.PromptVersion, StringComparison.Ordinal)
+            && string.Equals(StructuredOutputSchemaVersion, other.StructuredOutputSchemaVersion, StringComparison.Ordinal)
+            && AttemptCount == other.AttemptCount
+            && RetryCount == other.RetryCount
+            && ElapsedMs.Equals(other.ElapsedMs)
+            && HttpStatusCode == other.HttpStatusCode
+            && Equals(TokenUsage, other.TokenUsage)
+            && EstimatedCostUsd == other.EstimatedCostUsd
+            && IsSchemaValid == other.IsSchemaValid
+            && IsCatalogValid == other.IsCatalogValid
+            && ImmutableArrayEquality.SequenceEqual(CatalogValidationDiagnostics, other.CatalogValidationDiagnostics);
+    }
+
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(ProviderId, StringComparer.Ordinal);
+        hash.Add(ModelId, StringComparer.Ordinal);
+        hash.Add(ResolvedModelVersion, StringComparer.Ordinal);
+        hash.Add(ProviderResponseId, StringComparer.Ordinal);
+        hash.Add(PromptVersion, StringComparer.Ordinal);
+        hash.Add(StructuredOutputSchemaVersion, StringComparer.Ordinal);
+        hash.Add(AttemptCount);
+        hash.Add(RetryCount);
+        hash.Add(ElapsedMs);
+        hash.Add(HttpStatusCode);
+        hash.Add(TokenUsage);
+        hash.Add(EstimatedCostUsd);
+        hash.Add(IsSchemaValid);
+        hash.Add(IsCatalogValid);
+        hash.Add(ImmutableArrayEquality.GetHashCode(CatalogValidationDiagnostics));
+        return hash.ToHashCode();
+    }
+}
+
+public sealed record TranscriptionExecutionResult
+{
+    public TranscriptionExecutionResult(
+        TranscriptionProposal? proposal,
+        TranscriptionExecutionMetadata metadata,
+        ImmutableArray<Diagnostic> diagnostics = default)
+    {
+        ArgumentNullException.ThrowIfNull(metadata);
+
+        Proposal = proposal;
+        Metadata = metadata;
+        Diagnostics = ImmutableArrayEquality.Normalize(diagnostics);
+    }
+
+    public TranscriptionProposal? Proposal { get; init; }
+
+    public TranscriptionExecutionMetadata Metadata { get; init; }
+
+    public ImmutableArray<Diagnostic> Diagnostics { get; init; }
+
+    public bool IsSuccess
+        => Proposal is not null
+           && Metadata.IsSchemaValid
+           && Metadata.IsCatalogValid
+           && !Diagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error);
+
+    public bool Equals(TranscriptionExecutionResult? other)
+    {
+        if (other is null)
+        {
+            return false;
+        }
+
+        if (ReferenceEquals(this, other))
+        {
+            return true;
+        }
+
+        return Equals(Proposal, other.Proposal)
+            && Equals(Metadata, other.Metadata)
+            && ImmutableArrayEquality.SequenceEqual(Diagnostics, other.Diagnostics);
+    }
+
+    public override int GetHashCode()
+        => HashCode.Combine(Proposal, Metadata, ImmutableArrayEquality.GetHashCode(Diagnostics));
+}

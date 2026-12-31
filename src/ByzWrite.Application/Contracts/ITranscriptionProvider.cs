@@ -9,3 +9,11 @@ public interface ITranscriptionProvider
         TranscriptionRequest request,
         CancellationToken cancellationToken = default);
 }
+
+public interface IInstrumentedTranscriptionProvider : ITranscriptionProvider
+{
+    Task<TranscriptionExecutionResult> RecognizeWithTelemetryAsync(
+        TranscriptionRequest request,
+        OnlineTransferEligibility transferEligibility,
+        CancellationToken cancellationToken = default);
+}

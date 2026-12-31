@@ -6,6 +6,7 @@ This protocol governs how ByzWrite grows, splits, labels, audits, and freezes it
 
 - **Canonical manifest schema:** [`docs/contracts/recognition-corpus-manifest.schema.json`](../../docs/contracts/recognition-corpus-manifest.schema.json)
 - **Ground truth protocol:** [`GROUND_TRUTH_PROTOCOL.md`](GROUND_TRUTH_PROTOCOL.md)
+- **Online baseline protocol:** [`ONLINE_BASELINE_PROTOCOL.md`](ONLINE_BASELINE_PROTOCOL.md)
 - **Canonical auditor & contracts:** `ByzWrite.Core.Contracts.RecognitionCorpusAuditor` / `RecognitionCorpusManifest`
 - **Working manifest:** [`corpus/manifest.json`](corpus/manifest.json)
 - **Latest audit report:** [`reports/s11.1-corpus-audit.md`](reports/s11.1-corpus-audit.md) · [`reports/s11.1-corpus-audit.json`](reports/s11.1-corpus-audit.json)
@@ -96,4 +97,14 @@ dotnet run --project tools/recognition-lab/ByzWrite.RecognitionLab.csproj -c Rel
   --verify-ink `
   --out-md tools/recognition-lab/reports/s11.2-ground-truth-report.md `
   --out-json tools/recognition-lab/reports/s11.2-ground-truth-report.json
+
+# Run online multimodal baseline on eligible Validation samples (S11.3; fail-closed without auth/key)
+dotnet run --project tools/recognition-lab/ByzWrite.RecognitionLab.csproj -c Release -- run-online-baseline `
+  --manifest tools/recognition-lab/corpus/manifest.json `
+  --catalog Assets/notation/catalog-v1.json `
+  --repo-root . `
+  --split Validation `
+  --authorize-online-transfer `
+  --out-md tools/recognition-lab/reports/s11.3-online-baseline.md `
+  --out-json tools/recognition-lab/reports/s11.3-online-baseline.json
 ```

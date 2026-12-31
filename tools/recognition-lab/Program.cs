@@ -27,6 +27,8 @@ internal static class Program
             "generate-synthetic-passages" => RunGenerateSyntheticPassages(args[1..]),
             "render-overlays" => RunRenderOverlays(args[1..]),
             "validate-ground-truth" => RunValidateGroundTruth(args[1..]),
+            "run-online-baseline" => RunOnlineBaseline(args[1..]),
+            "evaluate-proposals" => RunEvaluateProposals(args[1..]),
             _ => PrintUnknownCommand(command),
         };
     }
@@ -509,6 +511,234 @@ internal static class Program
         return allPassed ? 0 : 1;
     }
 
+    private static int RunOnlineBaseline(string[] args)
+    {
+        string? manifestPath = null;
+        string? catalogPath = null;
+        string? repoRoot = null;
+        CorpusSplit? targetSplit = CorpusSplit.Validation;
+        var regionIds = ImmutableArray.CreateBuilder<string>();
+        var eligibleOnly = false;
+        var authorize = false;
+        string? authRef = null;
+        string? provider = null;
+        string? model = null;
+        string? envFile = null;
+        double? timeoutSec = null;
+        int? maxRetries = null;
+        int? maxRequests = null;
+        decimal? maxCostUsd = null;
+        string? outMd = null;
+        string? outJson = null;
+        string? proposalsDir = null;
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--manifest":
+                    manifestPath = ReadOptionValue(args, ref i, "--manifest");
+                    break;
+                case "--catalog":
+                    catalogPath = ReadOptionValue(args, ref i, "--catalog");
+                    break;
+                case "--repo-root":
+                    repoRoot = ReadOptionValue(args, ref i, "--repo-root");
+                    break;
+                case "--split":
+                    var rawSplit = ReadOptionValue(args, ref i, "--split");
+                    if (!Enum.TryParse<CorpusSplit>(rawSplit, ignoreCase: true, out var parsedSplit) || !Enum.IsDefined(parsedSplit))
+                    {
+                        Console.Error.WriteLine($"Invalid split value: '{rawSplit}'.");
+                        return 2;
+                    }
+
+                    targetSplit = parsedSplit;
+                    break;
+                case "--region-id":
+                    regionIds.Add(ReadOptionValue(args, ref i, "--region-id"));
+                    break;
+                case "--eligible-only":
+                    eligibleOnly = true;
+                    break;
+                case "--authorize-online-transfer":
+                    authorize = true;
+                    break;
+                case "--authorization-ref":
+                    authRef = ReadOptionValue(args, ref i, "--authorization-ref");
+                    break;
+                case "--provider":
+                    provider = ReadOptionValue(args, ref i, "--provider");
+                    break;
+                case "--model":
+                    model = ReadOptionValue(args, ref i, "--model");
+                    break;
+                case "--env-file":
+                    envFile = ReadOptionValue(args, ref i, "--env-file");
+                    break;
+                case "--timeout-seconds":
+                    if (!double.TryParse(ReadOptionValue(args, ref i, "--timeout-seconds"), NumberStyles.Float, CultureInfo.InvariantCulture, out var ts))
+                    {
+                        Console.Error.WriteLine("Invalid numeric value for --timeout-seconds.");
+                        return 2;
+                    }
+
+                    timeoutSec = ts;
+                    break;
+                case "--max-retries":
+                    if (!int.TryParse(ReadOptionValue(args, ref i, "--max-retries"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var mr))
+                    {
+                        Console.Error.WriteLine("Invalid integer value for --max-retries.");
+                        return 2;
+                    }
+
+                    maxRetries = mr;
+                    break;
+                case "--max-requests":
+                    if (!int.TryParse(ReadOptionValue(args, ref i, "--max-requests"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var mreq))
+                    {
+                        Console.Error.WriteLine("Invalid integer value for --max-requests.");
+                        return 2;
+                    }
+
+                    maxRequests = mreq;
+                    break;
+                case "--max-cost-usd":
+                    if (!decimal.TryParse(ReadOptionValue(args, ref i, "--max-cost-usd"), NumberStyles.Number, CultureInfo.InvariantCulture, out var mcost))
+                    {
+                        Console.Error.WriteLine("Invalid decimal value for --max-cost-usd.");
+                        return 2;
+                    }
+
+                    maxCostUsd = mcost;
+                    break;
+                case "--out-md":
+                    outMd = ReadOptionValue(args, ref i, "--out-md");
+                    break;
+                case "--out-json":
+                    outJson = ReadOptionValue(args, ref i, "--out-json");
+                    break;
+                case "--proposals-dir":
+                    proposalsDir = ReadOptionValue(args, ref i, "--proposals-dir");
+                    break;
+                default:
+                    Console.Error.WriteLine($"Unknown option for run-online-baseline: '{args[i]}'.");
+                    return 2;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(manifestPath) || string.IsNullOrWhiteSpace(catalogPath))
+        {
+            Console.Error.WriteLine("run-online-baseline requires --manifest <path> and --catalog <path>.");
+            return 2;
+        }
+
+        if (regionIds.Count > 0 && !args.Contains("--split", StringComparer.Ordinal))
+        {
+            targetSplit = null;
+        }
+
+        using var cts = new CancellationTokenSource();
+        ConsoleCancelEventHandler handler = (_, e) =>
+        {
+            e.Cancel = true;
+            cts.Cancel();
+        };
+        Console.CancelKeyPress += handler;
+        try
+        {
+            var req = new OnlineBaselineRunRequest(
+                manifestPath,
+                catalogPath,
+                repoRoot ?? Directory.GetCurrentDirectory(),
+                targetSplit,
+                regionIds.ToImmutable(),
+                eligibleOnly,
+                authorize,
+                authRef,
+                provider,
+                model,
+                envFile,
+                timeoutSec,
+                maxRetries,
+                maxRequests,
+                maxCostUsd,
+                outMd,
+                outJson,
+                proposalsDir);
+
+            return OnlineBaselineRunner.RunAsync(req, cts.Token).GetAwaiter().GetResult();
+        }
+        finally
+        {
+            Console.CancelKeyPress -= handler;
+        }
+    }
+
+    private static int RunEvaluateProposals(string[] args)
+    {
+        string? manifestPath = null;
+        string? catalogPath = null;
+        string? proposalsDir = null;
+        string? repoRoot = null;
+        CorpusSplit? targetSplit = null;
+        string? outMd = null;
+        string? outJson = null;
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--manifest":
+                    manifestPath = ReadOptionValue(args, ref i, "--manifest");
+                    break;
+                case "--catalog":
+                    catalogPath = ReadOptionValue(args, ref i, "--catalog");
+                    break;
+                case "--proposals-dir":
+                    proposalsDir = ReadOptionValue(args, ref i, "--proposals-dir");
+                    break;
+                case "--repo-root":
+                    repoRoot = ReadOptionValue(args, ref i, "--repo-root");
+                    break;
+                case "--split":
+                    var rawSplit = ReadOptionValue(args, ref i, "--split");
+                    if (!Enum.TryParse<CorpusSplit>(rawSplit, ignoreCase: true, out var parsedSplit) || !Enum.IsDefined(parsedSplit))
+                    {
+                        Console.Error.WriteLine($"Invalid split value: '{rawSplit}'.");
+                        return 2;
+                    }
+
+                    targetSplit = parsedSplit;
+                    break;
+                case "--out-md":
+                    outMd = ReadOptionValue(args, ref i, "--out-md");
+                    break;
+                case "--out-json":
+                    outJson = ReadOptionValue(args, ref i, "--out-json");
+                    break;
+                default:
+                    Console.Error.WriteLine($"Unknown option for evaluate-proposals: '{args[i]}'.");
+                    return 2;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(manifestPath) || string.IsNullOrWhiteSpace(catalogPath) || string.IsNullOrWhiteSpace(proposalsDir))
+        {
+            Console.Error.WriteLine("evaluate-proposals requires --manifest <path> --catalog <path> --proposals-dir <path>.");
+            return 2;
+        }
+
+        return OnlineBaselineRunner.EvaluateSavedProposals(
+            manifestPath,
+            catalogPath,
+            proposalsDir,
+            repoRoot ?? Directory.GetCurrentDirectory(),
+            targetSplit,
+            outMd,
+            outJson);
+    }
+
     private static void PrintUsage()
     {
         Console.Error.WriteLine("Usage:");
@@ -518,5 +748,7 @@ internal static class Program
         Console.Error.WriteLine("  generate-synthetic-passages --repo-root <path> --drafts-dir <path>");
         Console.Error.WriteLine("  render-overlays --manifest <path> --out-dir <path> [--repo-root <path>] [--drafts-dir <path>]");
         Console.Error.WriteLine("  validate-ground-truth --manifest <path> --catalog <path> [--repo-root <path>] [--verify-ink] [--out-md <path>] [--out-json <path>]");
+        Console.Error.WriteLine("  run-online-baseline --manifest <path> --catalog <path> [--repo-root <path>] [--split <Validation|Dev|Quarantined>] [--region-id <id>...] [--eligible-only] [--authorize-online-transfer] [--authorization-ref <ref>] [--provider <gemini|openai-compatible>] [--model <id>] [--env-file <path>] [--timeout-seconds <n>] [--max-retries <n>] [--max-requests <n>] [--max-cost-usd <n>] [--proposals-dir <dir>] [--out-md <path>] [--out-json <path>]");
+        Console.Error.WriteLine("  evaluate-proposals --manifest <path> --catalog <path> --proposals-dir <dir> [--repo-root <path>] [--split <split>] [--out-md <path>] [--out-json <path>]");
     }
 }
