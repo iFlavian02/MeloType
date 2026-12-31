@@ -1,0 +1,200 @@
+{
+  "subFontId": "ez_fthora",
+  "fileName": "EZ Fthora.TTF",
+  "mappedCount": 24,
+  "missingGlyphIds": [],
+  "glyphs": [
+    {
+      "glyphId": 1,
+      "label": "martyria sign soft chromatic pa ga ke ni'",
+      "codepoint": "U+0000",
+      "codepointInt": 0,
+      "charHex": "0x0000",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 4,
+      "label": "ifes",
+      "codepoint": "U+005F",
+      "codepointInt": 95,
+      "charHex": "0x005F",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 6,
+      "label": "diez",
+      "codepoint": "U+003D",
+      "codepointInt": 61,
+      "charHex": "0x003D",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 8,
+      "label": "double ifes",
+      "codepoint": "U+0022",
+      "codepointInt": 34,
+      "charHex": "0x0022",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 10,
+      "label": "fthora diatonic ni",
+      "codepoint": "U+0044",
+      "codepointInt": 68,
+      "charHex": "0x0044",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 14,
+      "label": "fthora diatonic ke",
+      "codepoint": "U+006B",
+      "codepointInt": 107,
+      "charHex": "0x006B",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 18,
+      "label": "fthora diatonic pa, pa'",
+      "codepoint": "U+0046",
+      "codepointInt": 70,
+      "charHex": "0x0046",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 22,
+      "label": "fthora diatonic vu, vu'",
+      "codepoint": "U+0047",
+      "codepointInt": 71,
+      "charHex": "0x0047",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 26,
+      "label": "fthora diatonic zo, zo'",
+      "codepoint": "U+004C",
+      "codepointInt": 76,
+      "charHex": "0x004C",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 30,
+      "label": "fthora diatonic ga, ga'",
+      "codepoint": "U+0048",
+      "codepointInt": 72,
+      "charHex": "0x0048",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 36,
+      "label": "fthora diatonic di, di'",
+      "codepoint": "U+006A",
+      "codepointInt": 106,
+      "charHex": "0x006A",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 38,
+      "label": "micro ifes",
+      "codepoint": "U+007B",
+      "codepointInt": 123,
+      "charHex": "0x007B",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 40,
+      "label": "micro diez",
+      "codepoint": "U+005D",
+      "codepointInt": 93,
+      "charHex": "0x005D",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 42,
+      "label": "hisar",
+      "codepoint": "U+0060",
+      "codepointInt": 96,
+      "charHex": "0x0060",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 44,
+      "label": "fthora soft chromatic ni vu di zo'",
+      "codepoint": "U+0032",
+      "codepointInt": 50,
+      "charHex": "0x0032",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 48,
+      "label": "fthora hard chromatic pa ke",
+      "codepoint": "U+0021",
+      "codepointInt": 33,
+      "charHex": "0x0021",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 52,
+      "label": "agem",
+      "codepoint": "U+0029",
+      "codepointInt": 41,
+      "charHex": "0x0029",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 56,
+      "label": "nisabur",
+      "codepoint": "U+0028",
+      "codepointInt": 40,
+      "charHex": "0x0028",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 60,
+      "label": "mustaar",
+      "codepoint": "U+002A",
+      "codepointInt": 42,
+      "charHex": "0x002A",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 64,
+      "label": "fthora diatonic ni'",
+      "codepoint": "U+0026",
+      "codepointInt": 38,
+      "charHex": "0x0026",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 66,
+      "label": "fthora soft chromatic pa ga ke ni'",
+      "codepoint": "U+0024",
+      "codepointInt": 36,
+      "charHex": "0x0024",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 76,
+      "label": "general diez",
+      "codepoint": "U+0033",
+      "codepointInt": 51,
+      "charHex": "0x0033",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 80,
+      "label": "general ifes",
+      "codepoint": "U+0035",
+      "codepointInt": 53,
+      "charHex": "0x0035",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 88,
+      "label": "fthora hard chromatic di pa'",
+      "codepoint": "U+0036",
+      "codepointInt": 54,
+      "charHex": "0x0036",
+      "isBackstrike": true
+    }
+  ]
+}

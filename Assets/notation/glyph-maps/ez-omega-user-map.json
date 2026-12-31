@@ -1,0 +1,16 @@
+{
+  "subFontId": "ez_omega",
+  "fileName": "EZ Omega.ttf",
+  "mappedCount": 1,
+  "missingGlyphIds": [],
+  "glyphs": [
+    {
+      "glyphId": 384,
+      "label": "ison mark lower ga",
+      "codepoint": "U+FB02",
+      "codepointInt": 64258,
+      "charHex": "0xFB02",
+      "isBackstrike": true
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "subFontId": "ez_special1",
+  "fileName": "EZ Special-I.TTF",
+  "mappedCount": 29,
+  "missingGlyphIds": [],
+  "glyphs": [
+    {
+      "glyphId": 5,
+      "label": "trigorgon",
+      "codepoint": "U+007C",
+      "codepointInt": 124,
+      "charHex": "0x007C",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 13,
+      "label": "digorgon with apli first note",
+      "codepoint": "U+0064",
+      "codepointInt": 100,
+      "charHex": "0x0064",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 15,
+      "label": "trigorgon with apli first note",
+      "codepoint": "U+0046",
+      "codepointInt": 70,
+      "charHex": "0x0046",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 17,
+      "label": "trigorgon with apli 4th note",
+      "codepoint": "U+0076",
+      "codepointInt": 118,
+      "charHex": "0x0076",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 19,
+      "label": "digorgon with apli 3rd note",
+      "codepoint": "U+0043",
+      "codepointInt": 67,
+      "charHex": "0x0043",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 23,
+      "label": "tripli",
+      "codepoint": "U+003B",
+      "codepointInt": 59,
+      "charHex": "0x003B",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 31,
+      "label": "korona",
+      "codepoint": "U+0027",
+      "codepointInt": 39,
+      "charHex": "0x0027",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 44,
+      "label": "speed modifier troparesc",
+      "codepoint": "U+0078",
+      "codepointInt": 120,
+      "charHex": "0x0078",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 45,
+      "label": "speed modifier stihiraric",
+      "codepoint": "U+0073",
+      "codepointInt": 115,
+      "charHex": "0x0073",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 46,
+      "label": "speed modifier recitativ",
+      "codepoint": "U+0058",
+      "codepointInt": 88,
+      "charHex": "0x0058",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 47,
+      "label": "speed modifier super papadic",
+      "codepoint": "U+0053",
+      "codepointInt": 83,
+      "charHex": "0x0053",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 52,
+      "label": "hamili over petasti (-4)",
+      "codepoint": "U+0051",
+      "codepointInt": 81,
+      "charHex": "0x0051",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 53,
+      "label": "hamili plus apostrof over petasti (-5)",
+      "codepoint": "U+0057",
+      "codepointInt": 87,
+      "charHex": "0x0057",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 54,
+      "label": "hamili plus elafron over petasti (-6)",
+      "codepoint": "U+0045",
+      "codepointInt": 69,
+      "charHex": "0x0045",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 55,
+      "label": "hamili with elafron plus apostrof over petasti (-7)",
+      "codepoint": "U+0052",
+      "codepointInt": 82,
+      "charHex": "0x0052",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 56,
+      "label": "double apostrof",
+      "codepoint": "U+004F",
+      "codepointInt": 79,
+      "charHex": "0x004F",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 57,
+      "label": "ison plus apostrof",
+      "codepoint": "U+0050",
+      "codepointInt": 80,
+      "charHex": "0x0050",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 70,
+      "label": "apostrof linked with elafron plus kentemata over oligon",
+      "codepoint": "U+0079",
+      "codepointInt": 121,
+      "charHex": "0x0079",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 71,
+      "label": "iporoi plus kentemata over oligon",
+      "codepoint": "U+0074",
+      "codepointInt": 116,
+      "charHex": "0x0074",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 74,
+      "label": "ipsili right plus kentemata over oligon",
+      "codepoint": "U+0075",
+      "codepointInt": 117,
+      "charHex": "0x0075",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 75,
+      "label": "ipsili left plus kentemata over oligon",
+      "codepoint": "U+0069",
+      "codepointInt": 105,
+      "charHex": "0x0069",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 76,
+      "label": "digorgon with apli on 2nd note",
+      "codepoint": "U+006B",
+      "codepointInt": 107,
+      "charHex": "0x006B",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 82,
+      "label": "petasti with double ipsili plus kentemata (+9)",
+      "codepoint": "U+0028",
+      "codepointInt": 40,
+      "charHex": "0x0028",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 83,
+      "label": "double hamili over petasti",
+      "codepoint": "U+0025",
+      "codepointInt": 37,
+      "charHex": "0x0025",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 84,
+      "label": "diargon",
+      "codepoint": "U+004A",
+      "codepointInt": 74,
+      "charHex": "0x004A",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 85,
+      "label": "double hamili plus apostrof over petasti",
+      "codepoint": "U+005E",
+      "codepointInt": 94,
+      "charHex": "0x005E",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 89,
+      "label": "speed modifier medium",
+      "codepoint": "U+007A",
+      "codepointInt": 122,
+      "charHex": "0x007A",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 92,
+      "label": "speed modifier papadic",
+      "codepoint": "U+0061",
+      "codepointInt": 97,
+      "charHex": "0x0061",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 94,
+      "label": "iporoi over oligon",
+      "codepoint": "U+005C",
+      "codepointInt": 92,
+      "charHex": "0x005C",
+      "isBackstrike": false
+    }
+  ]
+}

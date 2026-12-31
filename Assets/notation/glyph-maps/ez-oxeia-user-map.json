@@ -1,0 +1,104 @@
+{
+  "subFontId": "ez_oxeia",
+  "fileName": "EZ Oxeia.ttf",
+  "mappedCount": 12,
+  "missingGlyphIds": [],
+  "glyphs": [
+    {
+      "glyphId": 5,
+      "label": "oxeia",
+      "codepoint": "U+0031",
+      "codepointInt": 49,
+      "charHex": "0x0031",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 24,
+      "label": "tsakisma",
+      "codepoint": "U+0061",
+      "codepointInt": 97,
+      "charHex": "0x0061",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 50,
+      "label": "micro ison",
+      "codepoint": "U+002B",
+      "codepointInt": 43,
+      "charHex": "0x002B",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 57,
+      "label": "lighisma",
+      "codepoint": "U+007D",
+      "codepointInt": 125,
+      "charHex": "0x007D",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 78,
+      "label": "initial martyria diatonic start note ga",
+      "codepoint": "U+004E",
+      "codepointInt": 78,
+      "charHex": "0x004E",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 80,
+      "label": "initial martyria diatonic start note di",
+      "codepoint": "U+004D",
+      "codepointInt": 77,
+      "charHex": "0x004D",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 83,
+      "label": "initial martyria diatonic start note vu",
+      "codepoint": "U+0042",
+      "codepointInt": 66,
+      "charHex": "0x0042",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 84,
+      "label": "initial martyria diatonic start note zo",
+      "codepoint": "U+003E",
+      "codepointInt": 62,
+      "charHex": "0x003E",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 85,
+      "label": "incline psifiston",
+      "codepoint": "U+002F",
+      "codepointInt": 47,
+      "charHex": "0x002F",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 87,
+      "label": "initial martyria diatonic start note ni",
+      "codepoint": "U+0043",
+      "codepointInt": 67,
+      "charHex": "0x0043",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 89,
+      "label": "initial martyria diatonic start note ke",
+      "codepoint": "U+003C",
+      "codepointInt": 60,
+      "charHex": "0x003C",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 96,
+      "label": "initial martyria diatonic start note pa",
+      "codepoint": "U+0056",
+      "codepointInt": 86,
+      "charHex": "0x0056",
+      "isBackstrike": false
+    }
+  ]
+}

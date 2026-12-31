@@ -1,0 +1,624 @@
+{
+  "subFontId": "ez_psaltica",
+  "fileName": "EZ Psaltica.TTF",
+  "mappedCount": 77,
+  "missingGlyphIds": [],
+  "glyphs": [
+    {
+      "glyphId": 4,
+      "label": "oligon with double ipsili and kentema (+9)",
+      "codepoint": "U+0039",
+      "codepointInt": 57,
+      "charHex": "0x0039",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 5,
+      "label": "oligon",
+      "codepoint": "U+0031",
+      "codepointInt": 49,
+      "charHex": "0x0031",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 6,
+      "label": "kentemata",
+      "codepoint": "U+0060",
+      "codepointInt": 96,
+      "charHex": "0x0060",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 8,
+      "label": "gorgon",
+      "codepoint": "U+00F8",
+      "codepointInt": 248,
+      "charHex": "0x00F8",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 10,
+      "label": "oligon with kentemata above (sing oligon first)",
+      "codepoint": "U+00D7",
+      "codepointInt": 215,
+      "charHex": "0x00D7",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 11,
+      "label": "oligon with kentima above (+3)",
+      "codepoint": "U+0033",
+      "codepointInt": 51,
+      "charHex": "0x0033",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 12,
+      "label": "oligon with kentima below (+2)",
+      "codepoint": "U+0032",
+      "codepointInt": 50,
+      "charHex": "0x0032",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 13,
+      "label": "oligon with kentemata below (sing kentemata first)",
+      "codepoint": "U+00CE",
+      "codepointInt": 206,
+      "charHex": "0x00CE",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 14,
+      "label": "oligon with ipsili right (+4)",
+      "codepoint": "U+0034",
+      "codepointInt": 52,
+      "charHex": "0x0034",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 15,
+      "label": "oligon with ipsili left (+5)",
+      "codepoint": "U+0035",
+      "codepointInt": 53,
+      "charHex": "0x0035",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 16,
+      "label": "oligon with double ipsili (+8)",
+      "codepoint": "U+0038",
+      "codepointInt": 56,
+      "charHex": "0x0038",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 17,
+      "label": "oligon with ipsili over kentima (+7)",
+      "codepoint": "U+0037",
+      "codepointInt": 55,
+      "charHex": "0x0037",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 18,
+      "label": "oligon with ipsili plus kentima (+6)",
+      "codepoint": "U+0036",
+      "codepointInt": 54,
+      "charHex": "0x0036",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 19,
+      "label": "apostrof over oligon",
+      "codepoint": "U+0049",
+      "codepointInt": 73,
+      "charHex": "0x0049",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 20,
+      "label": "elafron",
+      "codepoint": "U+0040",
+      "codepointInt": 64,
+      "charHex": "0x0040",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 21,
+      "label": "elafron with apostrof (-3)",
+      "codepoint": "U+0023",
+      "codepointInt": 35,
+      "charHex": "0x0023",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 22,
+      "label": "apostrof linked with elafron (both do -1; apostrof has gorgon)",
+      "codepoint": "U+005F",
+      "codepointInt": 95,
+      "charHex": "0x005F",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 23,
+      "label": "elafron with apostrof plus kentemata over oligon",
+      "codepoint": "U+0054",
+      "codepointInt": 84,
+      "charHex": "0x0054",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 24,
+      "label": "klasma",
+      "codepoint": "U+0061",
+      "codepointInt": 97,
+      "charHex": "0x0061",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 27,
+      "label": "1 bar pause",
+      "codepoint": "U+007C",
+      "codepointInt": 124,
+      "charHex": "0x007C",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 28,
+      "label": "varia",
+      "codepoint": "U+005C",
+      "codepointInt": 92,
+      "charHex": "0x005C",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 29,
+      "label": "measure bar",
+      "codepoint": "U+006A",
+      "codepointInt": 106,
+      "charHex": "0x006A",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 31,
+      "label": "antichenoma",
+      "codepoint": "U+0022",
+      "codepointInt": 34,
+      "charHex": "0x0022",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 32,
+      "label": "eteron",
+      "codepoint": "U+005D",
+      "codepointInt": 93,
+      "charHex": "0x005D",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 33,
+      "label": "psifiston",
+      "codepoint": "U+0027",
+      "codepointInt": 39,
+      "charHex": "0x0027",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 35,
+      "label": "digorgon",
+      "codepoint": "U+00E4",
+      "codepointInt": 228,
+      "charHex": "0x00E4",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 36,
+      "label": "dipli",
+      "codepoint": "U+006B",
+      "codepointInt": 107,
+      "charHex": "0x006B",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 39,
+      "label": "hamili plus kentemata over oligon",
+      "codepoint": "U+0052",
+      "codepointInt": 82,
+      "charHex": "0x0052",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 40,
+      "label": "apostrof plus kentemata over oligon",
+      "codepoint": "U+0055",
+      "codepointInt": 85,
+      "charHex": "0x0055",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 41,
+      "label": "comma",
+      "codepoint": "U+00BA",
+      "codepointInt": 186,
+      "charHex": "0x00BA",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 42,
+      "label": "hamili over elafron (-6)",
+      "codepoint": "U+005E",
+      "codepointInt": 94,
+      "charHex": "0x005E",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 43,
+      "label": "hamili over elafron with apostrof (-7)",
+      "codepoint": "U+0026",
+      "codepointInt": 38,
+      "charHex": "0x0026",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 44,
+      "label": "double hamili (-8)",
+      "codepoint": "U+002A",
+      "codepointInt": 42,
+      "charHex": "0x002A",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 45,
+      "label": "double hamili plus apostrof (-9)",
+      "codepoint": "U+0028",
+      "codepointInt": 40,
+      "charHex": "0x0028",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 46,
+      "label": "hamili plus apostrof (-5)",
+      "codepoint": "U+0025",
+      "codepointInt": 37,
+      "charHex": "0x0025",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 47,
+      "label": "hamili",
+      "codepoint": "U+0024",
+      "codepointInt": 36,
+      "charHex": "0x0024",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 48,
+      "label": "elafron over petasti (-2)",
+      "codepoint": "U+0057",
+      "codepointInt": 87,
+      "charHex": "0x0057",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 49,
+      "label": "petasti",
+      "codepoint": "U+0071",
+      "codepointInt": 113,
+      "charHex": "0x0071",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 50,
+      "label": "stavros",
+      "codepoint": "U+002B",
+      "codepointInt": 43,
+      "charHex": "0x002B",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 51,
+      "label": "oligon over petasti (+2)",
+      "codepoint": "U+0077",
+      "codepointInt": 119,
+      "charHex": "0x0077",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 52,
+      "label": "petasti with ipsili left (+5)",
+      "codepoint": "U+0074",
+      "codepointInt": 116,
+      "charHex": "0x0074",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 53,
+      "label": "apostrof over petasti (-1)",
+      "codepoint": "U+0051",
+      "codepointInt": 81,
+      "charHex": "0x0051",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 54,
+      "label": "petasti with ipsili and kentima (+6)",
+      "codepoint": "U+0079",
+      "codepointInt": 121,
+      "charHex": "0x0079",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 55,
+      "label": "petasti with kentima above (+3)",
+      "codepoint": "U+0065",
+      "codepointInt": 101,
+      "charHex": "0x0065",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 56,
+      "label": "petasti with ipsili right (+4)",
+      "codepoint": "U+0072",
+      "codepointInt": 114,
+      "charHex": "0x0072",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 57,
+      "label": "short antichenoma (for short length neumes)",
+      "codepoint": "U+007D",
+      "codepointInt": 125,
+      "charHex": "0x007D",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 58,
+      "label": "iporoi",
+      "codepoint": "U+0029",
+      "codepointInt": 41,
+      "charHex": "0x0029",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 64,
+      "label": "trigorgon",
+      "codepoint": "U+0066",
+      "codepointInt": 102,
+      "charHex": "0x0066",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 66,
+      "label": "elafron with apostrof over petasti (-3)",
+      "codepoint": "U+0045",
+      "codepointInt": 69,
+      "charHex": "0x0045",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 68,
+      "label": "apli",
+      "codepoint": "U+003A",
+      "codepointInt": 58,
+      "charHex": "0x003A",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 72,
+      "label": "ison plus kentemata over oligon",
+      "codepoint": "U+0050",
+      "codepointInt": 80,
+      "charHex": "0x0050",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 73,
+      "label": "ison over petasti",
+      "codepoint": "U+0070",
+      "codepointInt": 112,
+      "charHex": "0x0070",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 74,
+      "label": "argon",
+      "codepoint": "U+0067",
+      "codepointInt": 103,
+      "charHex": "0x0067",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 75,
+      "label": "trimargon",
+      "codepoint": "U+0047",
+      "codepointInt": 71,
+      "charHex": "0x0047",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 76,
+      "label": "ison",
+      "codepoint": "U+0030",
+      "codepointInt": 48,
+      "charHex": "0x0030",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 77,
+      "label": "martyria letter pa",
+      "codepoint": "U+0076",
+      "codepointInt": 118,
+      "charHex": "0x0076",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 78,
+      "label": "martyria sign diatonic ga, ni'",
+      "codepoint": "U+004E",
+      "codepointInt": 78,
+      "charHex": "0x004E",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 79,
+      "label": "martyria letter ga",
+      "codepoint": "U+006E",
+      "codepointInt": 110,
+      "charHex": "0x006E",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 80,
+      "label": "martyria sign hard chromatic di, vu, zo', pa', ni",
+      "codepoint": "U+004D",
+      "codepointInt": 77,
+      "charHex": "0x004D",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 81,
+      "label": "martyria letter ke",
+      "codepoint": "U+002C",
+      "codepointInt": 44,
+      "charHex": "0x002C",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 82,
+      "label": "martyria letter zo",
+      "codepoint": "U+002E",
+      "codepointInt": 46,
+      "charHex": "0x002E",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 83,
+      "label": "martyria sign diatonic vu and zo'",
+      "codepoint": "U+0042",
+      "codepointInt": 66,
+      "charHex": "0x0042",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 84,
+      "label": "martyria sign diatonic zo",
+      "codepoint": "U+003E",
+      "codepointInt": 62,
+      "charHex": "0x003E",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 85,
+      "label": "higher register martyria mark (from zo' ni' pa' vu' ga' etc)",
+      "codepoint": "U+002F",
+      "codepointInt": 47,
+      "charHex": "0x002F",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 86,
+      "label": "martyria letter ni",
+      "codepoint": "U+0063",
+      "codepointInt": 99,
+      "charHex": "0x0063",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 87,
+      "label": "martyria sign diatonic ni, di",
+      "codepoint": "U+0043",
+      "codepointInt": 67,
+      "charHex": "0x0043",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 88,
+      "label": "martyria letter vu",
+      "codepoint": "U+0062",
+      "codepointInt": 98,
+      "charHex": "0x0062",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 89,
+      "label": "martyria mark for middle sign (for di, ke)",
+      "codepoint": "U+003C",
+      "codepointInt": 60,
+      "charHex": "0x003C",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 90,
+      "label": "martyria sign hard chromatic pa, ga, ke, ni'",
+      "codepoint": "U+003F",
+      "codepointInt": 63,
+      "charHex": "0x003F",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 92,
+      "label": "omalon",
+      "codepoint": "U+007B",
+      "codepointInt": 123,
+      "charHex": "0x007B",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 96,
+      "label": "martyria sign diatonic pa, ke",
+      "codepoint": "U+0056",
+      "codepointInt": 86,
+      "charHex": "0x0056",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 97,
+      "label": "martyria letter di",
+      "codepoint": "U+006D",
+      "codepointInt": 109,
+      "charHex": "0x006D",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 98,
+      "label": "petasti with ipsili over kentima (+7)",
+      "codepoint": "U+0075",
+      "codepointInt": 117,
+      "charHex": "0x0075",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 99,
+      "label": "petasti with double ipsili (+8)",
+      "codepoint": "U+0069",
+      "codepointInt": 105,
+      "charHex": "0x0069",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 102,
+      "label": "3-bar measure bar",
+      "codepoint": "U+004A",
+      "codepointInt": 74,
+      "charHex": "0x004A",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 103,
+      "label": "apostrof",
+      "codepoint": "U+0021",
+      "codepointInt": 33,
+      "charHex": "0x0021",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 104,
+      "label": "elafron plus kentemata over oligon",
+      "codepoint": "U+0059",
+      "codepointInt": 89,
+      "charHex": "0x0059",
+      "isBackstrike": false
+    }
+  ]
+}

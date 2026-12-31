@@ -1,0 +1,232 @@
+{
+  "subFontId": "ez_special2",
+  "fileName": "EZ Special-II.TTF",
+  "mappedCount": 28,
+  "missingGlyphIds": [],
+  "glyphs": [
+    {
+      "glyphId": 1,
+      "label": "ison mark zo'",
+      "codepoint": "U+0000",
+      "codepointInt": 0,
+      "charHex": "0x0000",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 4,
+      "label": "mode 1 initial martyria sign",
+      "codepoint": "U+0051",
+      "codepointInt": 81,
+      "charHex": "0x0051",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 5,
+      "label": "martyria sign diatonic di",
+      "codepoint": "U+0072",
+      "codepointInt": 114,
+      "charHex": "0x0072",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 6,
+      "label": "mode 4 initial martyria sign",
+      "codepoint": "U+0052",
+      "codepointInt": 82,
+      "charHex": "0x0052",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 7,
+      "label": "martyria sign soft chromatic ni vu di zo' pa'",
+      "codepoint": "U+0077",
+      "codepointInt": 119,
+      "charHex": "0x0077",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 9,
+      "label": "mode 7 initial martyria sign",
+      "codepoint": "U+0045",
+      "codepointInt": 69,
+      "charHex": "0x0045",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 10,
+      "label": "ison mark vu",
+      "codepoint": "U+0062",
+      "codepointInt": 98,
+      "charHex": "0x0062",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 15,
+      "label": "ison mark ni",
+      "codepoint": "U+0063",
+      "codepointInt": 99,
+      "charHex": "0x0063",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 16,
+      "label": "ison mark pa",
+      "codepoint": "U+0076",
+      "codepointInt": 118,
+      "charHex": "0x0076",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 17,
+      "label": "ison mark ga",
+      "codepoint": "U+006E",
+      "codepointInt": 110,
+      "charHex": "0x006E",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 18,
+      "label": "ison mark di",
+      "codepoint": "U+006D",
+      "codepointInt": 109,
+      "charHex": "0x006D",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 19,
+      "label": "ison mark ke",
+      "codepoint": "U+002C",
+      "codepointInt": 44,
+      "charHex": "0x002C",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 20,
+      "label": "ison mark zo",
+      "codepoint": "U+002E",
+      "codepointInt": 46,
+      "charHex": "0x002E",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 21,
+      "label": "ison mark melos",
+      "codepoint": "U+002F",
+      "codepointInt": 47,
+      "charHex": "0x002F",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 30,
+      "label": "initial martyria note start mode 2",
+      "codepoint": "U+0057",
+      "codepointInt": 87,
+      "charHex": "0x0057",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 35,
+      "label": "initial martyria before mode sign",
+      "codepoint": "U+0068",
+      "codepointInt": 104,
+      "charHex": "0x0068",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 42,
+      "label": "initial martyria soft chromatic start note vu",
+      "codepoint": "U+0047",
+      "codepointInt": 71,
+      "charHex": "0x0047",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 43,
+      "label": "initial martyria hard chromatic start note pa",
+      "codepoint": "U+0067",
+      "codepointInt": 103,
+      "charHex": "0x0067",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 50,
+      "label": "hamili over oligon",
+      "codepoint": "U+005D",
+      "codepointInt": 93,
+      "charHex": "0x005D",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 53,
+      "label": "elafron over oligon",
+      "codepoint": "U+0030",
+      "codepointInt": 48,
+      "charHex": "0x0030",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 54,
+      "label": "elafron plus apostrof over oligon",
+      "codepoint": "U+0029",
+      "codepointInt": 41,
+      "charHex": "0x0029",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 57,
+      "label": "ison over oligon",
+      "codepoint": "U+0039",
+      "codepointInt": 57,
+      "charHex": "0x0039",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 59,
+      "label": "apostrof linked with elafron over petasti",
+      "codepoint": "U+005F",
+      "codepointInt": 95,
+      "charHex": "0x005F",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 60,
+      "label": "iporoi over petasti",
+      "codepoint": "U+002D",
+      "codepointInt": 45,
+      "charHex": "0x002D",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 61,
+      "label": "initial martyria plagal mode sign",
+      "codepoint": "U+0048",
+      "codepointInt": 72,
+      "charHex": "0x0048",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 72,
+      "label": "initial martyria soft chromatic start note di",
+      "codepoint": "U+0074",
+      "codepointInt": 116,
+      "charHex": "0x0074",
+      "isBackstrike": false
+    },
+    {
+      "glyphId": 80,
+      "label": "ison mark lower di",
+      "codepoint": "U+007E",
+      "codepointInt": 126,
+      "charHex": "0x007E",
+      "isBackstrike": true
+    },
+    {
+      "glyphId": 81,
+      "label": "ison mark lower ke",
+      "codepoint": "U+0021",
+      "codepointInt": 33,
+      "charHex": "0x0021",
+      "isBackstrike": true
+    }
+  ]
+}
