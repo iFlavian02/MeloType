@@ -25,9 +25,9 @@ public sealed class NotationCatalogLoaderTests
 
         Assert.Equal("1.0.0", catalog.SchemaVersion);
         Assert.Equal("1.0.0", catalog.CatalogVersion);
-        Assert.Equal(113, catalog.Signs.Length);
+        Assert.Equal(190, catalog.Signs.Length);
         Assert.Equal(49, catalog.Signs.Count(s => s.Tier == CatalogTier.MinimalVertical));
-        Assert.Equal(64, catalog.Signs.Count(s => s.Tier == CatalogTier.ExtendedPlanned));
+        Assert.Equal(141, catalog.Signs.Count(s => s.Tier == CatalogTier.ExtendedPlanned));
         Assert.Equal(10, catalog.OpenIssues.Length);
         Assert.True(catalog.ContainsSign(new SignId("neume.oligon")));
         Assert.True(catalog.ContainsSign(new SignId("time.klasma")));

@@ -18,18 +18,18 @@
   },
   "neumeBoundsPt": {
     "x": 1.654,
-    "y": -31.99,
+    "y": -35.331,
     "width": 24.256,
-    "height": 14.652,
+    "height": 17.993,
     "right": 25.91,
     "bottom": -17.338
   },
   "isonBoundsPt": {
-    "x": 2.116,
+    "x": 9.636,
     "y": -42.958,
     "width": 17.155,
     "height": 7.348,
-    "right": 19.271,
+    "right": 26.791,
     "bottom": -35.61
   },
   "lyricsBoundsPt": {
@@ -73,18 +73,18 @@
       "signId": "time.gorgon",
       "anchorRole": "Above",
       "subFontId": "ez_psaltica",
-      "glyphId": 59,
+      "glyphId": 8,
       "xPt": 27.35,
       "yPt": -0,
       "advanceXPt": 0,
       "colorHex": "#111111",
       "boundsPt": {
-        "x": 9.604,
-        "y": -31.99,
-        "width": 6.907,
-        "height": 4.963,
-        "right": 16.511,
-        "bottom": -27.027
+        "x": 9.335,
+        "y": -35.331,
+        "width": 6.896,
+        "height": 4.512,
+        "right": 16.231,
+        "bottom": -30.819
       }
     },
     {
@@ -92,17 +92,17 @@
       "signId": "ison.stop",
       "anchorRole": "Ison",
       "subFontId": "ez_special2",
-      "glyphId": 39,
+      "glyphId": 21,
       "xPt": 27.35,
       "yPt": -0,
       "advanceXPt": 0,
       "colorHex": "#B3261E",
       "boundsPt": {
-        "x": 2.116,
+        "x": 9.636,
         "y": -42.958,
         "width": 17.155,
         "height": 7.348,
-        "right": 19.271,
+        "right": 26.791,
         "bottom": -35.61
       }
     }

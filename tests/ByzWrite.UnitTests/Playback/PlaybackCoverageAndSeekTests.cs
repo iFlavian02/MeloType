@@ -140,13 +140,13 @@ public sealed class PlaybackCoverageAndSeekTests
 
         Assert.Equal("byzwrite-modern-byzantine", report.CatalogId);
         Assert.Equal("1.0.0", report.CatalogVersion);
-        Assert.Equal(113, report.TotalSigns);
+        Assert.Equal(190, report.TotalSigns);
         Assert.Equal(49, report.EditableCount);
         Assert.Equal(28, report.MinimalSupportedCount);
         Assert.Equal(91, report.ExtendedSupportedCount);
         Assert.Equal(10, report.OrnamentalNoOpCount);
-        Assert.Equal(7, report.NotApplicableCount);
-        Assert.Equal(5, report.PendingAuthorEvidenceCount);
+        Assert.Equal(9, report.NotApplicableCount);
+        Assert.Equal(80, report.PendingAuthorEvidenceCount);
         Assert.Equal(0, report.UnsupportedCount);
         Assert.Equal(19, report.EditableUninterpretedInMinimalCount);
         Assert.Equal(0, report.EditableUninterpretedInExtendedCount);
@@ -158,15 +158,15 @@ public sealed class PlaybackCoverageAndSeekTests
         var byCat = report.Categories.ToDictionary(static c => c.Category);
 
         Assert.Equal((10, 10, 10, 10, 0, 0, 0), ToTuple(byCat[SignCategory.IntervalBase]));
-        Assert.Equal((21, 6, 6, 21, 0, 0, 0), ToTuple(byCat[SignCategory.IntervalCompound]));
-        Assert.Equal((12, 7, 4, 11, 0, 0, 1), ToTuple(byCat[SignCategory.TimeSign]));
-        Assert.Equal((10, 5, 0, 0, 10, 0, 0), ToTuple(byCat[SignCategory.QualitySign]));
-        Assert.Equal((15, 4, 0, 12, 0, 0, 3), ToTuple(byCat[SignCategory.Fthora]));
-        Assert.Equal((6, 0, 0, 6, 0, 0, 0), ToTuple(byCat[SignCategory.Accidental]));
-        Assert.Equal((22, 7, 0, 20, 0, 2, 0), ToTuple(byCat[SignCategory.Martyria]));
-        Assert.Equal((11, 8, 8, 11, 0, 0, 0), ToTuple(byCat[SignCategory.IsonIndicator]));
-        Assert.Equal((5, 2, 0, 0, 0, 5, 0), ToTuple(byCat[SignCategory.MeasureAndBreath]));
-        Assert.Equal((1, 0, 0, 0, 0, 0, 1), ToTuple(byCat[SignCategory.TempoSign]));
+        Assert.Equal((56, 6, 6, 21, 0, 0, 35), ToTuple(byCat[SignCategory.IntervalCompound]));
+        Assert.Equal((18, 7, 4, 11, 0, 0, 7), ToTuple(byCat[SignCategory.TimeSign]));
+        Assert.Equal((14, 5, 0, 0, 10, 0, 4), ToTuple(byCat[SignCategory.QualitySign]));
+        Assert.Equal((18, 4, 0, 12, 0, 0, 6), ToTuple(byCat[SignCategory.Fthora]));
+        Assert.Equal((10, 0, 0, 6, 0, 0, 4), ToTuple(byCat[SignCategory.Accidental]));
+        Assert.Equal((38, 7, 0, 20, 0, 2, 16), ToTuple(byCat[SignCategory.Martyria]));
+        Assert.Equal((12, 8, 8, 11, 0, 0, 1), ToTuple(byCat[SignCategory.IsonIndicator]));
+        Assert.Equal((7, 2, 0, 0, 0, 7, 0), ToTuple(byCat[SignCategory.MeasureAndBreath]));
+        Assert.Equal((7, 0, 0, 0, 0, 0, 7), ToTuple(byCat[SignCategory.TempoSign]));
 
         static (int Total, int Editable, int Minimal, int Extended, int Ornamental, int Na, int Pending) ToTuple(CategoryCoverageSummary s)
             => (s.TotalSigns, s.EditableCount, s.MinimalSupportedCount, s.ExtendedSupportedCount, s.OrnamentalNoOpCount, s.NotApplicableCount, s.PendingAuthorEvidenceCount);

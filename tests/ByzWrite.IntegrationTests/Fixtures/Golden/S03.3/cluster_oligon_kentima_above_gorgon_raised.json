@@ -85,17 +85,17 @@
       "signId": "time.hapli",
       "anchorRole": "Below",
       "subFontId": "ez_psaltica",
-      "glyphId": 69,
+      "glyphId": 68,
       "xPt": 33.333,
       "yPt": -0,
       "advanceXPt": 0,
       "colorHex": "#111111",
       "boundsPt": {
-        "x": 15.071,
+        "x": 26.823,
         "y": -14.395,
         "width": 3.04,
         "height": 2.374,
-        "right": 18.111,
+        "right": 29.863,
         "bottom": -12.021
       }
     }

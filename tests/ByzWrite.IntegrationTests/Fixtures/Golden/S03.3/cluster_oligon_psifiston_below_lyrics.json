@@ -6,7 +6,7 @@
   "strategy": "GeometricAnchors",
   "advanceWidthPt": 33.333,
   "leftOverhangPt": 0,
-  "rightOverhangPt": 2.707,
+  "rightOverhangPt": 0.881,
   "zeroAdvanceBackstrikeDriftPt": 0,
   "baseBoundsPt": {
     "x": 1.386,
@@ -19,26 +19,26 @@
   "neumeBoundsPt": {
     "x": 1.386,
     "y": -23.053,
-    "width": 34.654,
-    "height": 13.503,
-    "right": 36.04,
-    "bottom": -9.55
+    "width": 32.828,
+    "height": 14.47,
+    "right": 34.214,
+    "bottom": -8.583
   },
   "isonBoundsPt": null,
   "lyricsBoundsPt": {
-    "x": 6.601,
+    "x": 5.688,
     "y": 1.079,
     "width": 24.224,
     "height": 6.758,
-    "right": 30.825,
+    "right": 29.912,
     "bottom": 7.837
   },
   "combinedBoundsPt": {
     "x": 1.386,
     "y": -23.053,
-    "width": 34.654,
+    "width": 32.828,
     "height": 30.889,
-    "right": 36.04,
+    "right": 34.214,
     "bottom": 7.837
   },
   "notationParts": [
@@ -66,33 +66,33 @@
       "signId": "quality.psifiston",
       "anchorRole": "Below",
       "subFontId": "ez_psaltica",
-      "glyphId": 92,
+      "glyphId": 33,
       "xPt": 33.333,
       "yPt": -0,
       "advanceXPt": 0,
       "colorHex": "#111111",
       "boundsPt": {
-        "x": 9.808,
-        "y": -15.877,
-        "width": 26.232,
-        "height": 6.327,
-        "right": 36.04,
-        "bottom": -9.55
+        "x": 2.159,
+        "y": -16.543,
+        "width": 32.055,
+        "height": 7.96,
+        "right": 34.214,
+        "bottom": -8.583
       }
     }
   ],
   "lyrics": {
     "text": "Doam",
-    "originXPt": 6.43,
+    "originXPt": 5.517,
     "originYPt": 7.7,
     "totalAdvancePt": 24.438,
     "glyphCount": 4,
     "boundsPt": {
-      "x": 6.601,
+      "x": 5.688,
       "y": 1.079,
       "width": 24.224,
       "height": 6.758,
-      "right": 30.825,
+      "right": 29.912,
       "bottom": 7.837
     }
   }

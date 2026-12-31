@@ -8,13 +8,13 @@
 
 | Metric | Count |
 | --- | ---: |
-| Total catalog signs | 113 |
+| Total catalog signs | 190 |
 | Editable in UI (`MinimalVertical`) | 49 |
 | Minimal profile supported (`12-TET`) | 28 |
 | Extended profile supported (`72-moria`) | 91 |
 | Ornamental (no playback effect) | 10 |
-| Not applicable (non-sounding marks) | 7 |
-| Pending author evidence | 5 |
+| Not applicable (non-sounding marks) | 9 |
+| Pending author evidence | 80 |
 | Unsupported | 0 |
 | Editable signs uninterpreted in minimal profile | 19 |
 | Editable signs uninterpreted in extended profile | 0 |
@@ -24,15 +24,15 @@
 | Category | Total | Editable | Minimal | Extended | Ornamental | N/A | Pending | Unsupported |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `IntervalBase` | 10 | 10 | 10 | 10 | 0 | 0 | 0 | 0 |
-| `IntervalCompound` | 21 | 6 | 6 | 21 | 0 | 0 | 0 | 0 |
-| `TimeSign` | 12 | 7 | 4 | 11 | 0 | 0 | 1 | 0 |
-| `QualitySign` | 10 | 5 | 0 | 0 | 10 | 0 | 0 | 0 |
-| `Fthora` | 15 | 4 | 0 | 12 | 0 | 0 | 3 | 0 |
-| `Accidental` | 6 | 0 | 0 | 6 | 0 | 0 | 0 | 0 |
-| `Martyria` | 22 | 7 | 0 | 20 | 0 | 2 | 0 | 0 |
-| `IsonIndicator` | 11 | 8 | 8 | 11 | 0 | 0 | 0 | 0 |
-| `MeasureAndBreath` | 5 | 2 | 0 | 0 | 0 | 5 | 0 | 0 |
-| `TempoSign` | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
+| `IntervalCompound` | 56 | 6 | 6 | 21 | 0 | 0 | 35 | 0 |
+| `TimeSign` | 18 | 7 | 4 | 11 | 0 | 0 | 7 | 0 |
+| `QualitySign` | 14 | 5 | 0 | 0 | 10 | 0 | 4 | 0 |
+| `Fthora` | 18 | 4 | 0 | 12 | 0 | 0 | 6 | 0 |
+| `Accidental` | 10 | 0 | 0 | 6 | 0 | 0 | 4 | 0 |
+| `Martyria` | 38 | 7 | 0 | 20 | 0 | 2 | 16 | 0 |
+| `IsonIndicator` | 12 | 8 | 8 | 11 | 0 | 0 | 1 | 0 |
+| `MeasureAndBreath` | 7 | 2 | 0 | 0 | 0 | 7 | 0 | 0 |
+| `TempoSign` | 7 | 0 | 0 | 0 | 0 | 0 | 7 | 0 |
 
 ## 3. Ornamental Signs (No Playback Effect)
 
@@ -60,3 +60,78 @@ These signs emit `PLAYBACK_UNSUPPORTED_SIGN` during compilation until author-app
 | `fthora.kliton` | Kliton Fthora | `Fthora` | `ExtendedPlanned` | Planned | Yes |
 | `fthora.spathi` | Spathi Fthora | `Fthora` | `ExtendedPlanned` | Planned | Yes |
 | `tempo.agogi` | Agogi (Tempo Base) | `TempoSign` | `ExtendedPlanned` | Planned | Yes |
+| `accidental.diesis_general` | General diez | `Accidental` | `ExtendedPlanned` | Planned | Yes |
+| `accidental.diesis_micro` | Micro diez | `Accidental` | `ExtendedPlanned` | Planned | Yes |
+| `accidental.yfesis_general` | General ifes | `Accidental` | `ExtendedPlanned` | Planned | Yes |
+| `accidental.yfesis_micro` | Micro ifes | `Accidental` | `ExtendedPlanned` | Planned | Yes |
+| `fthora.diatonic_ni_high` | Fthora diatonic ni' | `Fthora` | `ExtendedPlanned` | Planned | Yes |
+| `fthora.mustaar` | Mustaar | `Fthora` | `ExtendedPlanned` | Planned | Yes |
+| `fthora.nisabur` | Nisabur | `Fthora` | `ExtendedPlanned` | Planned | Yes |
+| `ison.low_ga` | Ison mark lower ga | `IsonIndicator` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.hard_chromatic_di_sign` | Martyria sign hard chromatic di, vu, zo', pa', ni | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.hard_chromatic_pa_sign` | Martyria sign hard chromatic pa, ga, ke, ni' | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.initial_diatonic_di` | Initial martyria diatonic start note di | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.initial_diatonic_ga` | Initial martyria diatonic start note ga | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.initial_diatonic_ke` | Initial martyria diatonic start note ke | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.initial_diatonic_ni` | Initial martyria diatonic start note ni | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.initial_diatonic_pa` | Initial martyria diatonic start note pa | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.initial_diatonic_vu` | Initial martyria diatonic start note vu | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.initial_diatonic_zo` | Initial martyria diatonic start note zo | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.initial_hard_chromatic_pa` | Initial martyria hard chromatic start note pa | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.initial_soft_chromatic_di` | Initial martyria soft chromatic start note di | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.initial_soft_chromatic_vu` | Initial martyria soft chromatic start note vu | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.middle_register_mark` | Martyria mark for middle sign (for di, ke) | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.mode_varys` | Mode 7 initial martyria sign | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.soft_chromatic_di_sign` | Martyria sign soft chromatic ni vu di zo' pa' | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `martyria.soft_chromatic_pa_sign` | Martyria sign soft chromatic pa ga ke ni' | `Martyria` | `ExtendedPlanned` | Planned | Yes |
+| `neume.apostrophos_kentemata_over_oligon` | Apostrof plus kentemata over oligon | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.apostrophos_over_oligon` | Apostrof over oligon | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.apostrophos_over_petaste` | Apostrof over petasti (-1) | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.chamilis_apostrophos_over_petaste` | Hamili plus apostrof over petasti (-5) | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.chamilis_elafron_apostrophos_over_petaste` | Hamili with elafron plus apostrof over petasti (-7) | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.chamilis_elafron_over_petaste` | Hamili plus elafron over petasti (-6) | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.chamilis_kentemata_over_oligon` | Hamili plus kentemata over oligon | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.chamilis_over_oligon` | Hamili over oligon | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.chamilis_over_petaste` | Hamili over petasti (-4) | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.double_chamilis_apostrophos` | Double hamili plus apostrof (-9) | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.double_chamilis_apostrophos_over_petaste` | Double hamili plus apostrof over petasti | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.double_chamilis_over_petaste` | Double hamili over petasti | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.elafron_apostrophos_kentemata_over_oligon` | Elafron with apostrof plus kentemata over oligon | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.elafron_apostrophos_over_oligon` | Elafron plus apostrof over oligon | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.elafron_apostrophos_over_petaste` | Elafron with apostrof over petasti (-3) | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.elafron_kentemata_over_oligon` | Elafron plus kentemata over oligon | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.elafron_over_oligon` | Elafron over oligon | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.elafron_over_petaste` | Elafron over petasti (-2) | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.hyporrhoe_kentemata_over_oligon` | Iporoi plus kentemata over oligon | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.hyporrhoe_over_oligon` | Iporoi over oligon | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.hyporrhoe_over_petaste` | Iporoi over petasti | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.ison_apostrophos` | Ison plus apostrof | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.ison_kentemata_over_oligon` | Ison plus kentemata over oligon | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.ison_over_oligon` | Ison over oligon | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.ison_over_petaste` | Ison over petasti | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.micro_ison` | Micro ison | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.oligon_kentemata_hypsili_left` | Ipsili left plus kentemata over oligon | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.oligon_over_petaste` | Oligon over petasti (+2) | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.petaste_double_hypsili` | Petasti with double ipsili (+8) | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.petaste_kentemata_double_hypsili` | Petasti with double ipsili plus kentemata (+9) | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.petaste_kentima_hypsili_left` | Petasti with ipsili over kentima (+7) | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.petaste_kentima_hypsili_right` | Petasti with ipsili and kentima (+6) | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.syneches_elafron` | Apostrof linked with elafron (both do -1; apostrof has gorgon) | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.syneches_elafron_kentemata_over_oligon` | Apostrof linked with elafron plus kentemata over oligon | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `neume.syneches_elafron_over_petaste` | Apostrof linked with elafron over petasti | `IntervalCompound` | `ExtendedPlanned` | Planned | Yes |
+| `quality.antikenoma_short` | Short antichenoma (for short length neumes) | `QualitySign` | `ExtendedPlanned` | Planned | Yes |
+| `quality.lygisma` | Lighisma | `QualitySign` | `ExtendedPlanned` | Planned | Yes |
+| `quality.psifiston_inclined` | Incline psifiston | `QualitySign` | `ExtendedPlanned` | Planned | Yes |
+| `quality.tsakisma` | Tsakisma | `QualitySign` | `ExtendedPlanned` | Planned | Yes |
+| `tempo.medium` | Speed modifier medium | `TempoSign` | `ExtendedPlanned` | Planned | Yes |
+| `tempo.papadic` | Speed modifier papadic | `TempoSign` | `ExtendedPlanned` | Planned | Yes |
+| `tempo.recitativ` | Speed modifier recitativ | `TempoSign` | `ExtendedPlanned` | Planned | Yes |
+| `tempo.stihiraric` | Speed modifier stihiraric | `TempoSign` | `ExtendedPlanned` | Planned | Yes |
+| `tempo.super_papadic` | Speed modifier super papadic | `TempoSign` | `ExtendedPlanned` | Planned | Yes |
+| `tempo.troparesc` | Speed modifier troparesc | `TempoSign` | `ExtendedPlanned` | Planned | Yes |
+| `time.digorgon_dotted_second` | Digorgon with apli on 2nd note | `TimeSign` | `ExtendedPlanned` | Planned | Yes |
+| `time.digorgon_dotted_third` | Digorgon with apli 3rd note | `TimeSign` | `ExtendedPlanned` | Planned | Yes |
+| `time.triargon` | Trimargon | `TimeSign` | `ExtendedPlanned` | Planned | Yes |
+| `time.trigorgon_alt` | Trigorgon | `TimeSign` | `ExtendedPlanned` | Planned | Yes |
+| `time.trigorgon_dotted_first` | Trigorgon with apli first note | `TimeSign` | `ExtendedPlanned` | Planned | Yes |
+| `time.trigorgon_dotted_fourth` | Trigorgon with apli 4th note | `TimeSign` | `ExtendedPlanned` | Planned | Yes |

@@ -35,7 +35,7 @@ public sealed class PlaybackCoverageAndM3GateIntegrationTests
             var report = PlaybackCoverageReporter.Build(catalog);
             Assert.Equal(91, report.ExtendedSupportedCount);
             Assert.Equal(10, report.OrnamentalNoOpCount);
-            Assert.Equal(5, report.PendingAuthorEvidenceCount);
+            Assert.Equal(80, report.PendingAuthorEvidenceCount);
 
             var section = new MusicSection(
                 SecId,

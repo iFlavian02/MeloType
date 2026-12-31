@@ -5,9 +5,9 @@
   "lineBoundsPt": {
     "x": 0,
     "y": 0,
-    "width": 168.04,
+    "width": 166.214,
     "height": 59.466,
-    "right": 168.04,
+    "right": 166.214,
     "bottom": 59.466
   },
   "fragments": [
@@ -46,18 +46,18 @@
       "advanceWidthPt": 33.333,
       "boundsPt": {
         "x": 23.117,
-        "y": 14.244,
-        "width": 29.423,
-        "height": 45.221,
-        "right": 52.54,
+        "y": 13.943,
+        "width": 29.981,
+        "height": 45.522,
+        "right": 53.099,
         "bottom": 59.466
       },
       "coreBoundsPt": {
         "x": 23.117,
-        "y": 14.244,
-        "width": 29.423,
-        "height": 15.974,
-        "right": 52.54,
+        "y": 13.943,
+        "width": 29.981,
+        "height": 16.274,
+        "right": 53.099,
         "bottom": 30.218
       },
       "componentCount": 1,
@@ -101,18 +101,18 @@
       "boundsPt": {
         "x": 133.794,
         "y": 17.854,
-        "width": 34.246,
+        "width": 32.42,
         "height": 41.505,
-        "right": 168.04,
+        "right": 166.214,
         "bottom": 59.358
       },
       "coreBoundsPt": {
         "x": 133.794,
         "y": 17.854,
-        "width": 34.246,
-        "height": 22.097,
-        "right": 168.04,
-        "bottom": 39.95
+        "width": 32.42,
+        "height": 23.063,
+        "right": 166.214,
+        "bottom": 40.917
       },
       "componentCount": 1,
       "isonSignId": null,

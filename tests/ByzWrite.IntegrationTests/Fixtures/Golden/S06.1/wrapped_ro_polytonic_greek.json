@@ -4,9 +4,9 @@
   "paragraphBoundsPt": {
     "x": 0,
     "y": 0,
-    "width": 170.79,
+    "width": 168.964,
     "height": 176.324,
-    "right": 170.79,
+    "right": 168.964,
     "bottom": 176.324
   },
   "rows": [
@@ -59,18 +59,18 @@
           "advanceWidthPt": 33.333,
           "boundsPt": {
             "x": 23.117,
-            "y": 14.244,
-            "width": 29.423,
-            "height": 45.221,
-            "right": 52.54,
+            "y": 13.943,
+            "width": 29.981,
+            "height": 45.522,
+            "right": 53.099,
             "bottom": 59.466
           },
           "coreBoundsPt": {
             "x": 23.117,
-            "y": 14.244,
-            "width": 29.423,
-            "height": 15.974,
-            "right": 52.54,
+            "y": 13.943,
+            "width": 29.981,
+            "height": 16.274,
+            "right": 53.099,
             "bottom": 30.218
           },
           "graphemeStartOffset": 0,
@@ -111,9 +111,9 @@
       "boundsPt": {
         "x": 0,
         "y": 63.466,
-        "width": 170.79,
+        "width": 168.964,
         "height": 59.358,
-        "right": 170.79,
+        "right": 168.964,
         "bottom": 122.824
       },
       "hasOverflow": false,
@@ -155,18 +155,18 @@
           "boundsPt": {
             "x": 33.908,
             "y": 81.319,
-            "width": 34.246,
+            "width": 32.42,
             "height": 41.505,
-            "right": 68.154,
+            "right": 66.328,
             "bottom": 122.824
           },
           "coreBoundsPt": {
             "x": 33.908,
             "y": 81.319,
-            "width": 34.246,
-            "height": 22.097,
-            "right": 68.154,
-            "bottom": 103.416
+            "width": 32.42,
+            "height": 23.063,
+            "right": 66.328,
+            "bottom": 104.383
           },
           "graphemeStartOffset": 0,
           "graphemeLength": 0,
@@ -175,23 +175,23 @@
         {
           "kind": "TextRun",
           "inlineId": "inl_w1_t2",
-          "originXPt": 73.654,
+          "originXPt": 71.828,
           "originYPt": 93.683,
           "advanceWidthPt": 97.136,
           "boundsPt": {
-            "x": 73.842,
+            "x": 72.016,
             "y": 86.046,
             "width": 93.887,
             "height": 10.13,
-            "right": 167.729,
+            "right": 165.902,
             "bottom": 96.176
           },
           "coreBoundsPt": {
-            "x": 73.842,
+            "x": 72.016,
             "y": 86.046,
             "width": 93.887,
             "height": 10.13,
-            "right": 167.729,
+            "right": 165.902,
             "bottom": 96.176
           },
           "graphemeStartOffset": 0,
