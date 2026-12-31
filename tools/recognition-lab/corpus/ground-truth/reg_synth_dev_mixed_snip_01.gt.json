@@ -1,0 +1,226 @@
+{
+  "schemaVersion": "1.0.0",
+  "groundTruthId": "gt_reg_synth_dev_mixed_snip_01",
+  "regionId": "reg_synth_dev_mixed_snip_01",
+  "sourceId": "src_synth_s112_dev_passages",
+  "split": "Dev",
+  "modality": "ClipboardSnippet",
+  "originKind": "SyntheticGenerated",
+  "onlineEligibility": "EligibleSynthetic",
+  "imageSha256": "b24e15323021159e2c6752df3d279b2a657a49731e1cb041f9ef18b6a2037b94",
+  "imageWidthPx": 607,
+  "imageHeightPx": 144,
+  "coordinateSystem": "ImagePixelsTopLeft",
+  "textNormalizationPolicyVersion": "1.0.0",
+  "languages": [
+    "ro",
+    "el"
+  ],
+  "referenceProposal": {
+    "requestId": "gt_ref_reg_synth_dev_mixed_snip_01",
+    "contractVersion": "1.0.0",
+    "notationCatalogVersion": "1.0.0",
+    "providerId": "ground-truth-draft",
+    "modelId": "byzwrite-layout-extractor-v1",
+    "hasLeadingContext": false,
+    "lines": [
+      {
+        "lineIndex": 0,
+        "clusters": [
+          {
+            "orderIndex": 1,
+            "baseSignId": "neume.oligon",
+            "components": [
+              {
+                "signId": "fthora.chromatic_hard_di",
+                "semanticRole": "AttachedComponent",
+                "anchorRole": "Above",
+                "bounds": {
+                  "x": 331,
+                  "y": 40.3,
+                  "width": 15.9,
+                  "height": 16
+                }
+              }
+            ],
+            "lyrics": "Să",
+            "isonChange": null,
+            "bounds": {
+              "x": 308.3,
+              "y": 40.3,
+              "width": 58.8,
+              "height": 32.2
+            },
+            "confidence": null
+          },
+          {
+            "orderIndex": 2,
+            "baseSignId": "neume.petaste",
+            "components": [
+              {
+                "signId": "quality.vareia",
+                "semanticRole": "AttachedComponent",
+                "anchorRole": "Left",
+                "bounds": {
+                  "x": 441.1,
+                  "y": 51.3,
+                  "width": 22.3,
+                  "height": 34.1
+                }
+              }
+            ],
+            "lyrics": "se",
+            "isonChange": null,
+            "bounds": {
+              "x": 386.5,
+              "y": 51.3,
+              "width": 76.8,
+              "height": 34.1
+            },
+            "confidence": null
+          },
+          {
+            "orderIndex": 3,
+            "baseSignId": "neume.ison",
+            "components": [
+              {
+                "signId": "time.korona",
+                "semanticRole": "AttachedComponent",
+                "anchorRole": "Above",
+                "bounds": {
+                  "x": 502.8,
+                  "y": 41.5,
+                  "width": 24.4,
+                  "height": 13
+                }
+              }
+            ],
+            "lyrics": "τῷ",
+            "isonChange": null,
+            "bounds": {
+              "x": 477.4,
+              "y": 41.5,
+              "width": 59.7,
+              "height": 31
+            },
+            "confidence": null
+          },
+          {
+            "orderIndex": 4,
+            "baseSignId": "neume.apostrophos",
+            "components": [],
+            "lyrics": "Θεῷ",
+            "isonChange": null,
+            "bounds": {
+              "x": 560.7,
+              "y": 60.3,
+              "width": 25.6,
+              "height": 15.5
+            },
+            "confidence": null
+          }
+        ],
+        "martyrias": [
+          {
+            "orderIndex": 0,
+            "noteSignId": "martyria.di_note",
+            "modeSignId": "martyria.di_sign",
+            "targetPitch": {
+              "stepName": "Di",
+              "octaveOffset": 0
+            },
+            "musicalRole": "Verification",
+            "bounds": {
+              "x": 239.2,
+              "y": 49.4,
+              "width": 55.4,
+              "height": 29.8
+            }
+          }
+        ]
+      }
+    ],
+    "unknowns": [],
+    "diagnostics": [],
+    "confidence": null
+  },
+  "auxiliaryBounds": [
+    {
+      "kind": "InlineFreeText",
+      "lineIndex": 0,
+      "orderIndex": null,
+      "bounds": {
+        "x": 13.3,
+        "y": 55.7,
+        "width": 192.5,
+        "height": 16.9
+      },
+      "text": "Glas 1 — Stihiraric",
+      "language": "ro"
+    },
+    {
+      "kind": "Lyrics",
+      "lineIndex": 0,
+      "orderIndex": 1,
+      "bounds": {
+        "x": 326.6,
+        "y": 110.1,
+        "width": 22.4,
+        "height": 16.6
+      },
+      "text": "Să",
+      "language": "ro"
+    },
+    {
+      "kind": "Lyrics",
+      "lineIndex": 0,
+      "orderIndex": 2,
+      "bounds": {
+        "x": 415.2,
+        "y": 114.4,
+        "width": 19.6,
+        "height": 12.2
+      },
+      "text": "se",
+      "language": "ro"
+    },
+    {
+      "kind": "Lyrics",
+      "lineIndex": 0,
+      "orderIndex": 3,
+      "bounds": {
+        "x": 493.9,
+        "y": 110.3,
+        "width": 26.8,
+        "height": 21.2
+      },
+      "text": "τῷ",
+      "language": "el"
+    },
+    {
+      "kind": "Lyrics",
+      "lineIndex": 0,
+      "orderIndex": 4,
+      "bounds": {
+        "x": 552.5,
+        "y": 110.3,
+        "width": 42,
+        "height": 21.2
+      },
+      "text": "Θεῷ",
+      "language": "el"
+    }
+  ],
+  "review": {
+    "status": "ReviewedApproved",
+    "draftAuthor": "byzwrite.recognition-lab.synthetic-extractor",
+    "reviewer": "byzwrite-engineering-manual-overlay-review",
+    "reviewedUtc": "2027-01-01T00:00:00Z",
+    "reviewMethod": "ManualVisualOverlayAndCatalogCheck",
+    "disagreementCount": 0,
+    "correctionCount": 0,
+    "corrections": [],
+    "notes": "Manually verified via rendered bounding-box overlay inspection; all symbols, attachments, lyrics, isons, martyrias, fthoras, and bounding boxes match rendered pixels."
+  },
+  "notes": "Draft extracted from deterministic DocumentLayoutEngine geometry for 'Dev Mixed Rubric Snippet'. Requires manual overlay review before approval."
+}

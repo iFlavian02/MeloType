@@ -180,145 +180,150 @@ public static class TranscriptionJsonCodec
         using var stream = new MemoryStream();
         using (var w = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
         {
-            w.WriteStartObject();
-            w.WriteString("requestId", proposal.RequestId);
-            w.WriteString("contractVersion", proposal.ContractVersion);
-            w.WriteString("notationCatalogVersion", proposal.NotationCatalogVersion);
-            w.WriteString("providerId", proposal.ProviderId);
-            w.WriteString("modelId", proposal.ModelId);
-            w.WriteBoolean("hasLeadingContext", proposal.HasLeadingContext);
-
-            w.WritePropertyName("lines");
-            w.WriteStartArray();
-            foreach (var line in proposal.Lines)
-            {
-                w.WriteStartObject();
-                w.WriteNumber("lineIndex", line.LineIndex);
-                w.WritePropertyName("clusters");
-                w.WriteStartArray();
-                foreach (var c in line.Clusters)
-                {
-                    w.WriteStartObject();
-                    w.WriteNumber("orderIndex", c.OrderIndex);
-                    w.WriteString("baseSignId", c.BaseSignId.Value);
-                    w.WritePropertyName("components");
-                    w.WriteStartArray();
-                    foreach (var comp in c.Components)
-                    {
-                        w.WriteStartObject();
-                        w.WriteString("signId", comp.SignId.Value);
-                        w.WriteString("semanticRole", comp.SemanticRole.ToString());
-                        w.WriteString("anchorRole", comp.AnchorRole.ToString());
-                        WriteOptionalBounds(w, "bounds", comp.Bounds);
-                        w.WriteEndObject();
-                    }
-
-                    w.WriteEndArray();
-                    w.WriteString("lyrics", c.Lyrics);
-                    if (c.IsonChange is not null)
-                    {
-                        w.WritePropertyName("isonChange");
-                        w.WriteStartObject();
-                        w.WriteString("kind", c.IsonChange.Kind.ToString());
-                        if (c.IsonChange.Pitch is not null)
-                        {
-                            w.WritePropertyName("pitch");
-                            w.WriteStartObject();
-                            w.WriteString("stepName", c.IsonChange.Pitch.StepName);
-                            w.WriteNumber("octaveOffset", c.IsonChange.Pitch.OctaveOffset);
-                            w.WriteEndObject();
-                        }
-                        else
-                        {
-                            w.WriteNull("pitch");
-                        }
-
-                        w.WriteString("signId", c.IsonChange.SignId?.Value);
-                        w.WriteEndObject();
-                    }
-                    else
-                    {
-                        w.WriteNull("isonChange");
-                    }
-
-                    WriteOptionalBounds(w, "bounds", c.Bounds);
-                    if (c.Confidence is { } conf)
-                    {
-                        w.WriteNumber("confidence", conf);
-                    }
-                    else
-                    {
-                        w.WriteNull("confidence");
-                    }
-
-                    w.WriteEndObject();
-                }
-
-                w.WriteEndArray();
-                w.WritePropertyName("martyrias");
-                w.WriteStartArray();
-                foreach (var m in line.Martyrias)
-                {
-                    w.WriteStartObject();
-                    w.WriteNumber("orderIndex", m.OrderIndex);
-                    w.WriteString("noteSignId", m.NoteSignId.Value);
-                    w.WriteString("modeSignId", m.ModeSignId?.Value);
-                    w.WritePropertyName("targetPitch");
-                    w.WriteStartObject();
-                    w.WriteString("stepName", m.TargetPitch.StepName);
-                    w.WriteNumber("octaveOffset", m.TargetPitch.OctaveOffset);
-                    w.WriteEndObject();
-                    w.WriteString("musicalRole", m.MusicalRole.ToString());
-                    WriteOptionalBounds(w, "bounds", m.Bounds);
-                    w.WriteEndObject();
-                }
-
-                w.WriteEndArray();
-                w.WriteEndObject();
-            }
-
-            w.WriteEndArray();
-
-            w.WritePropertyName("unknowns");
-            w.WriteStartArray();
-            foreach (var u in proposal.Unknowns)
-            {
-                w.WriteStartObject();
-                w.WriteString("reason", u.Reason);
-                WriteOptionalBounds(w, "bounds", u.Bounds);
-                w.WriteString("candidateText", u.CandidateText);
-                w.WriteEndObject();
-            }
-
-            w.WriteEndArray();
-
-            w.WritePropertyName("diagnostics");
-            w.WriteStartArray();
-            foreach (var d in proposal.Diagnostics)
-            {
-                w.WriteStartObject();
-                w.WriteString("code", d.Code);
-                w.WriteString("message", d.Message);
-                w.WriteString("severity", d.Severity.ToString());
-                w.WriteString("sourceId", d.SourceId);
-                w.WriteEndObject();
-            }
-
-            w.WriteEndArray();
-
-            if (proposal.Confidence is { } pConf)
-            {
-                w.WriteNumber("confidence", pConf);
-            }
-            else
-            {
-                w.WriteNull("confidence");
-            }
-
-            w.WriteEndObject();
+            WriteProposalObject(w, proposal);
         }
 
         return System.Text.Encoding.UTF8.GetString(stream.ToArray());
+    }
+
+    internal static void WriteProposalObject(Utf8JsonWriter w, TranscriptionProposal proposal)
+    {
+        w.WriteStartObject();
+        w.WriteString("requestId", proposal.RequestId);
+        w.WriteString("contractVersion", proposal.ContractVersion);
+        w.WriteString("notationCatalogVersion", proposal.NotationCatalogVersion);
+        w.WriteString("providerId", proposal.ProviderId);
+        w.WriteString("modelId", proposal.ModelId);
+        w.WriteBoolean("hasLeadingContext", proposal.HasLeadingContext);
+
+        w.WritePropertyName("lines");
+        w.WriteStartArray();
+        foreach (var line in proposal.Lines)
+        {
+            w.WriteStartObject();
+            w.WriteNumber("lineIndex", line.LineIndex);
+            w.WritePropertyName("clusters");
+            w.WriteStartArray();
+            foreach (var c in line.Clusters)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("orderIndex", c.OrderIndex);
+                w.WriteString("baseSignId", c.BaseSignId.Value);
+                w.WritePropertyName("components");
+                w.WriteStartArray();
+                foreach (var comp in c.Components)
+                {
+                    w.WriteStartObject();
+                    w.WriteString("signId", comp.SignId.Value);
+                    w.WriteString("semanticRole", comp.SemanticRole.ToString());
+                    w.WriteString("anchorRole", comp.AnchorRole.ToString());
+                    WriteOptionalBounds(w, "bounds", comp.Bounds);
+                    w.WriteEndObject();
+                }
+
+                w.WriteEndArray();
+                w.WriteString("lyrics", c.Lyrics);
+                if (c.IsonChange is not null)
+                {
+                    w.WritePropertyName("isonChange");
+                    w.WriteStartObject();
+                    w.WriteString("kind", c.IsonChange.Kind.ToString());
+                    if (c.IsonChange.Pitch is not null)
+                    {
+                        w.WritePropertyName("pitch");
+                        w.WriteStartObject();
+                        w.WriteString("stepName", c.IsonChange.Pitch.StepName);
+                        w.WriteNumber("octaveOffset", c.IsonChange.Pitch.OctaveOffset);
+                        w.WriteEndObject();
+                    }
+                    else
+                    {
+                        w.WriteNull("pitch");
+                    }
+
+                    w.WriteString("signId", c.IsonChange.SignId?.Value);
+                    w.WriteEndObject();
+                }
+                else
+                {
+                    w.WriteNull("isonChange");
+                }
+
+                WriteOptionalBounds(w, "bounds", c.Bounds);
+                if (c.Confidence is { } conf)
+                {
+                    w.WriteNumber("confidence", conf);
+                }
+                else
+                {
+                    w.WriteNull("confidence");
+                }
+
+                w.WriteEndObject();
+            }
+
+            w.WriteEndArray();
+            w.WritePropertyName("martyrias");
+            w.WriteStartArray();
+            foreach (var m in line.Martyrias)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("orderIndex", m.OrderIndex);
+                w.WriteString("noteSignId", m.NoteSignId.Value);
+                w.WriteString("modeSignId", m.ModeSignId?.Value);
+                w.WritePropertyName("targetPitch");
+                w.WriteStartObject();
+                w.WriteString("stepName", m.TargetPitch.StepName);
+                w.WriteNumber("octaveOffset", m.TargetPitch.OctaveOffset);
+                w.WriteEndObject();
+                w.WriteString("musicalRole", m.MusicalRole.ToString());
+                WriteOptionalBounds(w, "bounds", m.Bounds);
+                w.WriteEndObject();
+            }
+
+            w.WriteEndArray();
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+
+        w.WritePropertyName("unknowns");
+        w.WriteStartArray();
+        foreach (var u in proposal.Unknowns)
+        {
+            w.WriteStartObject();
+            w.WriteString("reason", u.Reason);
+            WriteOptionalBounds(w, "bounds", u.Bounds);
+            w.WriteString("candidateText", u.CandidateText);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+
+        w.WritePropertyName("diagnostics");
+        w.WriteStartArray();
+        foreach (var d in proposal.Diagnostics)
+        {
+            w.WriteStartObject();
+            w.WriteString("code", d.Code);
+            w.WriteString("message", d.Message);
+            w.WriteString("severity", d.Severity.ToString());
+            w.WriteString("sourceId", d.SourceId);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+
+        if (proposal.Confidence is { } pConf)
+        {
+            w.WriteNumber("confidence", pConf);
+        }
+        else
+        {
+            w.WriteNull("confidence");
+        }
+
+        w.WriteEndObject();
     }
 
     public static Result<TranscriptionProposal, ImmutableArray<Diagnostic>> DeserializeProposal(string json)
@@ -335,55 +340,13 @@ public static class TranscriptionJsonCodec
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
             var diagnostics = ImmutableArray.CreateBuilder<Diagnostic>();
-            if (root.ValueKind != JsonValueKind.Object)
-            {
-                diagnostics.Add(Diagnostic.Error(DiagnosticCodes.ContractInvalidJson, "TranscriptionProposal root must be a JSON object."));
-                return Result.FailMulti<TranscriptionProposal>(diagnostics.ToImmutable());
-            }
-
-            var requestId = ReadRequiredString(root, "requestId", diagnostics);
-            var contractVersion = ReadRequiredString(root, "contractVersion", diagnostics);
-            if (contractVersion is not null && !ContractVersions.IsMajorSupported(contractVersion, 1))
-            {
-                diagnostics.Add(Diagnostic.Error(
-                    DiagnosticCodes.ContractUnsupportedVersion,
-                    $"Unsupported TranscriptionProposal contractVersion '{contractVersion}'. Expected 1.x.y."));
-            }
-
-            var catalogVersion = ReadRequiredString(root, "notationCatalogVersion", diagnostics);
-            var providerId = ReadRequiredString(root, "providerId", diagnostics);
-            var modelId = ReadRequiredString(root, "modelId", diagnostics);
-            var hasLeading = ReadRequiredBool(root, "hasLeadingContext", diagnostics);
-
-            var lines = ParseLines(root, diagnostics);
-            var unknowns = ParseUnknowns(root, diagnostics);
-            var propDiagnostics = ParseDiagnostics(root, diagnostics);
-            double? confidence = root.TryGetProperty("confidence", out var cEl) && cEl.ValueKind == JsonValueKind.Number
-                ? cEl.GetDouble()
-                : null;
-
-            if (confidence is < 0 or > 1)
-            {
-                diagnostics.Add(Diagnostic.Error(DiagnosticCodes.ContractInvalidFieldValue, "Proposal confidence must be between 0 and 1."));
-            }
-
-            if (diagnostics.Count > 0 || requestId is null || contractVersion is null || catalogVersion is null ||
-                providerId is null || modelId is null || hasLeading is null || lines is null || unknowns is null || propDiagnostics is null)
+            var proposal = ReadProposalObject(root, diagnostics);
+            if (diagnostics.Count > 0 || proposal is null)
             {
                 return Result.FailMulti<TranscriptionProposal>(diagnostics.ToImmutable());
             }
 
-            return Result.OkMulti(new TranscriptionProposal(
-                requestId,
-                contractVersion,
-                catalogVersion,
-                providerId,
-                modelId,
-                hasLeading.Value,
-                lines.Value,
-                unknowns.Value,
-                propDiagnostics.Value,
-                confidence));
+            return Result.OkMulti(proposal);
         }
         catch (JsonException ex)
         {
@@ -391,6 +354,59 @@ public static class TranscriptionJsonCodec
                 Diagnostic.Error(DiagnosticCodes.ContractInvalidJson, $"Invalid TranscriptionProposal JSON: {ex.Message}"),
             ]);
         }
+    }
+
+    internal static TranscriptionProposal? ReadProposalObject(JsonElement root, ImmutableArray<Diagnostic>.Builder diagnostics)
+    {
+        if (root.ValueKind != JsonValueKind.Object)
+        {
+            diagnostics.Add(Diagnostic.Error(DiagnosticCodes.ContractInvalidJson, "TranscriptionProposal root must be a JSON object."));
+            return null;
+        }
+
+        var requestId = ReadRequiredString(root, "requestId", diagnostics);
+        var contractVersion = ReadRequiredString(root, "contractVersion", diagnostics);
+        if (contractVersion is not null && !ContractVersions.IsMajorSupported(contractVersion, 1))
+        {
+            diagnostics.Add(Diagnostic.Error(
+                DiagnosticCodes.ContractUnsupportedVersion,
+                $"Unsupported TranscriptionProposal contractVersion '{contractVersion}'. Expected 1.x.y."));
+        }
+
+        var catalogVersion = ReadRequiredString(root, "notationCatalogVersion", diagnostics);
+        var providerId = ReadRequiredString(root, "providerId", diagnostics);
+        var modelId = ReadRequiredString(root, "modelId", diagnostics);
+        var hasLeading = ReadRequiredBool(root, "hasLeadingContext", diagnostics);
+
+        var lines = ParseLines(root, diagnostics);
+        var unknowns = ParseUnknowns(root, diagnostics);
+        var propDiagnostics = ParseDiagnostics(root, diagnostics);
+        double? confidence = root.TryGetProperty("confidence", out var cEl) && cEl.ValueKind == JsonValueKind.Number
+            ? cEl.GetDouble()
+            : null;
+
+        if (confidence is < 0 or > 1 || (confidence is { } cv && !double.IsFinite(cv)))
+        {
+            diagnostics.Add(Diagnostic.Error(DiagnosticCodes.ContractInvalidFieldValue, "Proposal confidence must be between 0 and 1."));
+        }
+
+        if (diagnostics.Count > 0 || requestId is null || contractVersion is null || catalogVersion is null ||
+            providerId is null || modelId is null || hasLeading is null || lines is null || unknowns is null || propDiagnostics is null)
+        {
+            return null;
+        }
+
+        return new TranscriptionProposal(
+            requestId,
+            contractVersion,
+            catalogVersion,
+            providerId,
+            modelId,
+            hasLeading.Value,
+            lines.Value,
+            unknowns.Value,
+            propDiagnostics.Value,
+            confidence);
     }
 
     private static ImmutableArray<TranscriptionLineProposal>? ParseLines(JsonElement root, ImmutableArray<Diagnostic>.Builder diagnostics)
@@ -435,7 +451,7 @@ public static class TranscriptionJsonCodec
                                     new SignId(sId),
                                     sRole.Value,
                                     aRole.Value,
-                                    ParseOptionalBounds(comp)));
+                                    ParseOptionalBounds(comp, diagnostics)));
                             }
                         }
                     }
@@ -470,13 +486,18 @@ public static class TranscriptionJsonCodec
                     double? cConf = c.TryGetProperty("confidence", out var ccEl) && ccEl.ValueKind == JsonValueKind.Number
                         ? ccEl.GetDouble()
                         : null;
+                    if (cConf is < 0 or > 1 || (cConf is { } ccv && !double.IsFinite(ccv)))
+                    {
+                        diagnostics.Add(Diagnostic.Error(DiagnosticCodes.ContractInvalidFieldValue, "Cluster confidence must be between 0 and 1."));
+                    }
+
                     clusters.Add(new TranscriptionClusterProposal(
                         orderIdx.Value,
                         new SignId(baseSign),
                         comps.ToImmutable(),
                         lyrics,
                         ison,
-                        ParseOptionalBounds(c),
+                        ParseOptionalBounds(c, diagnostics),
                         cConf));
                 }
             }
@@ -519,7 +540,7 @@ public static class TranscriptionJsonCodec
                             modeSign,
                             targetPitch,
                             role.Value,
-                            ParseOptionalBounds(m)));
+                            ParseOptionalBounds(m, diagnostics)));
                     }
                 }
             }
@@ -545,7 +566,7 @@ public static class TranscriptionJsonCodec
         foreach (var el in arr.EnumerateArray())
         {
             var reason = ReadRequiredString(el, "reason", diagnostics);
-            var bounds = ParseOptionalBounds(el);
+            var bounds = ParseOptionalBounds(el, diagnostics);
             if (bounds is null)
             {
                 diagnostics.Add(Diagnostic.Error(DiagnosticCodes.ContractMissingRequiredField, "TranscriptionUnknown missing required 'bounds'."));
@@ -604,10 +625,16 @@ public static class TranscriptionJsonCodec
         w.WriteEndObject();
     }
 
-    private static BoundingBox? ParseOptionalBounds(JsonElement parent)
+    private static BoundingBox? ParseOptionalBounds(JsonElement parent, ImmutableArray<Diagnostic>.Builder diagnostics)
     {
-        if (!parent.TryGetProperty("bounds", out var bEl) || bEl.ValueKind != JsonValueKind.Object)
+        if (!parent.TryGetProperty("bounds", out var bEl) || bEl.ValueKind == JsonValueKind.Null)
         {
+            return null;
+        }
+
+        if (bEl.ValueKind != JsonValueKind.Object)
+        {
+            diagnostics.Add(Diagnostic.Error(DiagnosticCodes.ContractInvalidFieldValue, "Field 'bounds' must be an object or null."));
             return null;
         }
 
@@ -619,6 +646,7 @@ public static class TranscriptionJsonCodec
             return new BoundingBox(x.GetDouble(), y.GetDouble(), w.GetDouble(), h.GetDouble());
         }
 
+        diagnostics.Add(Diagnostic.Error(DiagnosticCodes.ContractInvalidFieldValue, "Field 'bounds' must contain numeric 'x', 'y', 'width', and 'height'."));
         return null;
     }
 

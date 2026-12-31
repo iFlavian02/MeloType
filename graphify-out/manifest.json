@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "docs/fixtures.md": {
-    "mtime": 1798756918.654961,
-    "seen": 1798756949.9895198,
-    "ast_hash": "45856ecd9e0208d9912674c70d2e5ba3",
+    "mtime": 1798758417.4599144,
+    "seen": 1798758489.4974878,
+    "ast_hash": "99898ab191f6fd3b0567c387be1b849a",
     "semantic_hash": ""
   },
   "docs/tasks/S00.2.md": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "docs/contracts/transcription-proposal.schema.json": {
-    "mtime": 1796254847.3083696,
-    "seen": 1796254873.3479557,
-    "ast_hash": "d4ceb97b63425b006ce4c3e80746069b",
+    "mtime": 1798758123.524413,
+    "seen": 1798758489.4970171,
+    "ast_hash": "7beadfdda5c004f624e1375e3f1333be",
     "semantic_hash": ""
   },
   "docs/contracts/transcription-request.schema.json": {
@@ -984,9 +984,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Contracts/ContractVersions.cs": {
-    "mtime": 1798756675.695489,
-    "seen": 1798756949.9889226,
-    "ast_hash": "b6c0c11a38c6f5a225464055ff5923dd",
+    "mtime": 1798758096.9429104,
+    "seen": 1798758489.4971352,
+    "ast_hash": "84660777dcc65e5979a0eb36f06a83ae",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Contracts/DocumentContractValidator.cs": {
@@ -1002,9 +1002,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Contracts/TranscriptionContractValidator.cs": {
-    "mtime": 1798588406.5707572,
-    "seen": 1798750067.3049765,
-    "ast_hash": "a1e195e127cf90984c780da321a43a95",
+    "mtime": 1798758123.6136005,
+    "seen": 1798758489.497156,
+    "ast_hash": "dc73a55cf3c761d20c09624d3f1b155c",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Contracts/TranscriptionContracts.cs": {
@@ -1014,9 +1014,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Contracts/TranscriptionJsonCodec.cs": {
-    "mtime": 1796254847.3925636,
-    "seen": 1796254873.3480513,
-    "ast_hash": "61a669dd942fcf8af5ca76b4cf60d408",
+    "mtime": 1798758123.5669699,
+    "seen": 1798758489.4971576,
+    "ast_hash": "9f1b132074e2a5d3c91ee7b673adab2e",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Contracts/UndoData.cs": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Validation/DiagnosticCodes.cs": {
-    "mtime": 1798756675.7452652,
-    "seen": 1798756949.9889987,
-    "ast_hash": "3fadead0400f7e072e87c64fd5a60d5a",
+    "mtime": 1798758096.9986746,
+    "seen": 1798758489.4971833,
+    "ast_hash": "44a976bde51c0d5cafb5514a590afa34",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Validation/DocumentValidator.cs": {
@@ -1206,9 +1206,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Contracts/ContractValidationTests.cs": {
-    "mtime": 1796254847.4022138,
-    "seen": 1796254873.3481233,
-    "ast_hash": "37ecff191ac550fd76a7a17c64fc35ba",
+    "mtime": 1798758417.5154526,
+    "seen": 1798758489.4973714,
+    "ast_hash": "62c02d1bfa4128a336fcb3c67a226990",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Documents/DocumentModelTests.cs": {
@@ -3852,9 +3852,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Contracts/RecognitionCorpusAuditor.cs": {
-    "mtime": 1798756827.6272163,
-    "seen": 1798756949.9889424,
-    "ast_hash": "98a227f63fe0738fbb70d129323d5dd0",
+    "mtime": 1798758174.1429167,
+    "seen": 1798758489.4971461,
+    "ast_hash": "62fa5e82444e7fa7ff7aaee8a1328197",
     "semantic_hash": ""
   },
   "src/ByzWrite.Core/Contracts/RecognitionCorpusContracts.cs": {
@@ -3876,27 +3876,27 @@
     "semantic_hash": ""
   },
   "tools/recognition-lab/ByzWrite.RecognitionLab.csproj": {
-    "mtime": 1798756749.648716,
-    "seen": 1798756949.9894564,
-    "ast_hash": "5b66e3271cede9bca12290d5d6800019",
+    "mtime": 1798758224.2178268,
+    "seen": 1798758489.4974415,
+    "ast_hash": "b3cbc227aa57fd6a4d5f15329e58d07e",
     "semantic_hash": ""
   },
   "tools/recognition-lab/Program.cs": {
-    "mtime": 1798756749.6760428,
-    "seen": 1798756949.9894578,
-    "ast_hash": "6ee9cf67b28f68d5d9fc7603dd70c85b",
+    "mtime": 1798758224.3462944,
+    "seen": 1798758489.4974437,
+    "ast_hash": "07d5a4874d0b59f5be2cf69a2069c29d",
     "semantic_hash": ""
   },
   "tools/recognition-lab/corpus/manifest.json": {
-    "mtime": 1798756749.7429838,
-    "seen": 1798756949.9894595,
-    "ast_hash": "62bc8eb1b188d3d18dec2da79db8747d",
+    "mtime": 1798758348.8019474,
+    "seen": 1798758489.4974525,
+    "ast_hash": "93cbf0ebe6776c6d3305ddb197572362",
     "semantic_hash": ""
   },
   "tools/recognition-lab/reports/s11.1-corpus-audit.json": {
-    "mtime": 1798756909.5801785,
-    "seen": 1798756949.989461,
-    "ast_hash": "a07d198748b4cef13221e9fc1e4fe7a1",
+    "mtime": 1798758389.6908343,
+    "seen": 1798758489.4974535,
+    "ast_hash": "b60308dc8212c3212e7ffed4a00cab0f",
     "semantic_hash": ""
   },
   "docs/tasks/S11.1.md": {
@@ -3906,9 +3906,9 @@
     "semantic_hash": ""
   },
   "tools/recognition-lab/PROTOCOL.md": {
-    "mtime": 1798756749.7217789,
-    "seen": 1798756949.9897628,
-    "ast_hash": "6585a7046fee7019d5815f7be6f1b071",
+    "mtime": 1798758417.4355595,
+    "seen": 1798758489.4976366,
+    "ast_hash": "ac261bf92f32b22e8b6660642a2dbe7d",
     "semantic_hash": ""
   },
   "tools/recognition-lab/private-local/README.md": {
@@ -3918,9 +3918,177 @@
     "semantic_hash": ""
   },
   "tools/recognition-lab/reports/s11.1-corpus-audit.md": {
-    "mtime": 1798756909.5749958,
-    "seen": 1798756949.9897664,
-    "ast_hash": "cf128a431b6fc06de784048400cf123e",
+    "mtime": 1798758389.678784,
+    "seen": 1798758489.4976387,
+    "ast_hash": "f25c6155c187d63fbdd1dec1c2235847",
+    "semantic_hash": ""
+  },
+  "docs/contracts/recognition-ground-truth.schema.json": {
+    "mtime": 1798758173.9832785,
+    "seen": 1798758489.4970152,
+    "ast_hash": "68a1906e6c285102a91c4524a83336bd",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/RecognitionGroundTruthContracts.cs": {
+    "mtime": 1798758174.0301108,
+    "seen": 1798758489.4971492,
+    "ast_hash": "2c346c4b3e98be9dce44af2d629f26d1",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/RecognitionGroundTruthJsonCodec.cs": {
+    "mtime": 1798758174.070653,
+    "seen": 1798758489.4971502,
+    "ast_hash": "30fe750b078e22b1d7633b9f401dee99",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/RecognitionGroundTruthValidator.cs": {
+    "mtime": 1798758174.099472,
+    "seen": 1798758489.497151,
+    "ast_hash": "9758dff687ad1bb8391e5f7d68661fa3",
+    "semantic_hash": ""
+  },
+  "src/ByzWrite.Core/Contracts/RecognitionTextNormalizer.cs": {
+    "mtime": 1798758097.0451975,
+    "seen": 1798758489.497152,
+    "ast_hash": "a5f0fda834949d433461b7bb5feefd9d",
+    "semantic_hash": ""
+  },
+  "tests/ByzWrite.UnitTests/Contracts/RecognitionGroundTruthTests.cs": {
+    "mtime": 1798758417.5540297,
+    "seen": 1798758489.4973752,
+    "ast_hash": "36a976e45145edde737a36571bf0da55",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/GroundTruthOverlayRenderer.cs": {
+    "mtime": 1798758224.3199785,
+    "seen": 1798758489.4974422,
+    "ast_hash": "9d3476cec715523eedb15023f2d248e4",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/SyntheticPassageGenerator.cs": {
+    "mtime": 1798758300.2817812,
+    "seen": 1798758489.4974444,
+    "ast_hash": "19091166e9c919b601fa6fb8da738e97",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/ground-truth/reg_synth_dev_el_polytonic_01.gt.json": {
+    "mtime": 1798758385.0287943,
+    "seen": 1798758489.4974453,
+    "ast_hash": "91a80eaf76fcdb49b9e1c18582045165",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/ground-truth/reg_synth_dev_mixed_snip_01.gt.json": {
+    "mtime": 1798758385.0287943,
+    "seen": 1798758489.497446,
+    "ast_hash": "7d9adbb378180a7f815728f42d060fc3",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/ground-truth/reg_synth_dev_ro_diatonic_01.gt.json": {
+    "mtime": 1798758385.0303314,
+    "seen": 1798758489.497447,
+    "ast_hash": "c40311a2ead4f2cdf6a8a8459ea2ddb1",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/ground-truth/reg_synth_s002_probe_p0_direct.gt.json": {
+    "mtime": 1798758385.0309525,
+    "seen": 1798758489.4974475,
+    "ast_hash": "862db64b64221ce864992f2e9f570e92",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/ground-truth/reg_synth_s002_probe_p0_pdf_raster.gt.json": {
+    "mtime": 1798758385.0524867,
+    "seen": 1798758489.4974482,
+    "ast_hash": "d520449e5e79331edee67e3498ee2381",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/ground-truth/reg_synth_val_el_fthora_chromatic_01.gt.json": {
+    "mtime": 1798758385.0524867,
+    "seen": 1798758489.4974492,
+    "ast_hash": "5a590174c6d5695e39b94887fcaaf7bb",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/ground-truth/reg_synth_val_mixed_ro_el_01.gt.json": {
+    "mtime": 1798758385.0524867,
+    "seen": 1798758489.4974499,
+    "ast_hash": "85622dd087debb3a0c9239ebed737f76",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/ground-truth/reg_synth_val_ro_martyria_ison_01.gt.json": {
+    "mtime": 1798758385.0524867,
+    "seen": 1798758489.4974508,
+    "ast_hash": "683751f4c3edafd5133ec2e71b6fd3e3",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/ground-truth/reg_synth_val_ro_rhythm_compound_01.gt.json": {
+    "mtime": 1798758385.0524867,
+    "seen": 1798758489.4974515,
+    "ast_hash": "2598cc4fe525baadfd2cf9de5bae3211",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/reports/s11.2-ground-truth-report.json": {
+    "mtime": 1798758389.8990016,
+    "seen": 1798758489.4974544,
+    "ast_hash": "b92f78e94316daefc78af7476e7916ec",
+    "semantic_hash": ""
+  },
+  "docs/tasks/S11.2.md": {
+    "mtime": 1798758478.863042,
+    "seen": 1798758489.4975333,
+    "ast_hash": "881dde1b8a8ceee022a3183645085255",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/GROUND_TRUTH_PROTOCOL.md": {
+    "mtime": 1798758417.4165218,
+    "seen": 1798758489.4976358,
+    "ast_hash": "3a65cd3c55b3598bdbc6b5053bc1ed2d",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/reports/s11.2-ground-truth-report.md": {
+    "mtime": 1798758389.894035,
+    "seen": 1798758489.4976397,
+    "ast_hash": "a1b580547356341307120eb9361cbe22",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/synthetic/dev/reg_synth_dev_el_polytonic_01.png": {
+    "mtime": 1798758309.9218845,
+    "seen": 1798758489.4976513,
+    "ast_hash": "453a1db182bf87ae904b2810fd26cd1d",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/synthetic/dev/reg_synth_dev_mixed_snip_01.png": {
+    "mtime": 1798758309.9296541,
+    "seen": 1798758489.4976523,
+    "ast_hash": "856911db19eab9a6bde21cd2279553e0",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/synthetic/dev/reg_synth_dev_ro_diatonic_01.png": {
+    "mtime": 1798758309.8937416,
+    "seen": 1798758489.497653,
+    "ast_hash": "11c1560bf7224a259212e4a3bd1caf9f",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/synthetic/val/reg_synth_val_el_fthora_chromatic_01.png": {
+    "mtime": 1798758309.9419308,
+    "seen": 1798758489.4976537,
+    "ast_hash": "638429c07024db7a8aa4fb036f96cc29",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/synthetic/val/reg_synth_val_mixed_ro_el_01.png": {
+    "mtime": 1798758309.9455357,
+    "seen": 1798758489.4976542,
+    "ast_hash": "bd9a3436b438749e0fc42c484bf0b477",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/synthetic/val/reg_synth_val_ro_martyria_ison_01.png": {
+    "mtime": 1798758309.9344954,
+    "seen": 1798758489.4976554,
+    "ast_hash": "7f88fa4e558b1b4a388db49fd1d2a5ae",
+    "semantic_hash": ""
+  },
+  "tools/recognition-lab/corpus/synthetic/val/reg_synth_val_ro_rhythm_compound_01.png": {
+    "mtime": 1798758309.9483168,
+    "seen": 1798758489.4976559,
+    "ast_hash": "1448a090f23a0ccc2b4ab5ff7416127c",
     "semantic_hash": ""
   }
 }

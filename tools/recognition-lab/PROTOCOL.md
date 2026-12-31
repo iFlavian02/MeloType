@@ -5,9 +5,11 @@
 This protocol governs how ByzWrite grows, splits, labels, audits, and freezes its Byzantine chant recognition corpus for Stage 11 (`S11.1`–`S11.6`) and the final frozen evaluation (`S14.3`). Production adoption remains scoped to Stage 12 (`S12`).
 
 - **Canonical manifest schema:** [`docs/contracts/recognition-corpus-manifest.schema.json`](../../docs/contracts/recognition-corpus-manifest.schema.json)
+- **Ground truth protocol:** [`GROUND_TRUTH_PROTOCOL.md`](GROUND_TRUTH_PROTOCOL.md)
 - **Canonical auditor & contracts:** `ByzWrite.Core.Contracts.RecognitionCorpusAuditor` / `RecognitionCorpusManifest`
 - **Working manifest:** [`corpus/manifest.json`](corpus/manifest.json)
 - **Latest audit report:** [`reports/s11.1-corpus-audit.md`](reports/s11.1-corpus-audit.md) · [`reports/s11.1-corpus-audit.json`](reports/s11.1-corpus-audit.json)
+- **Latest ground truth report:** [`reports/s11.2-ground-truth-report.md`](reports/s11.2-ground-truth-report.md) · [`reports/s11.2-ground-truth-report.json`](reports/s11.2-ground-truth-report.json)
 
 ## 2. Growth Target and Stratification
 
@@ -83,4 +85,15 @@ dotnet run --project tools/recognition-lab/ByzWrite.RecognitionLab.csproj -c Rel
 # Fail-closed online eligibility listing (ADR-004)
 dotnet run --project tools/recognition-lab/ByzWrite.RecognitionLab.csproj -c Release -- check-online-eligibility `
   --manifest tools/recognition-lab/corpus/manifest.json
+
+# Generate synthetic Dev/Validation crops & drafts, render overlays, and validate ground truth (S11.2)
+dotnet run --project tools/recognition-lab/ByzWrite.RecognitionLab.csproj -c Release -- generate-synthetic-passages --repo-root . --drafts-dir <drafts-dir>
+dotnet run --project tools/recognition-lab/ByzWrite.RecognitionLab.csproj -c Release -- render-overlays --manifest tools/recognition-lab/corpus/manifest.json --repo-root . --out-dir <overlays-dir>
+dotnet run --project tools/recognition-lab/ByzWrite.RecognitionLab.csproj -c Release -- validate-ground-truth `
+  --manifest tools/recognition-lab/corpus/manifest.json `
+  --catalog Assets/notation/catalog-v1.json `
+  --repo-root . `
+  --verify-ink `
+  --out-md tools/recognition-lab/reports/s11.2-ground-truth-report.md `
+  --out-json tools/recognition-lab/reports/s11.2-ground-truth-report.json
 ```

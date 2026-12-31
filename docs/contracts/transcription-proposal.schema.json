@@ -31,26 +31,188 @@
     "hasLeadingContext": { "type": "boolean" },
     "lines": {
       "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["lineIndex", "clusters", "martyrias"]
-      }
+      "items": { "$ref": "#/$defs/lineProposal" }
     },
     "unknowns": {
       "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["reason", "bounds"]
-      }
+      "items": { "$ref": "#/$defs/unknownRegion" }
     },
     "diagnostics": {
       "type": "array",
-      "items": { "type": "object" }
+      "items": { "$ref": "#/$defs/diagnostic" }
     },
     "confidence": {
       "type": ["number", "null"],
       "minimum": 0,
       "maximum": 1
+    }
+  },
+  "$defs": {
+    "boundingBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "width", "height"],
+      "properties": {
+        "x": { "type": "number", "minimum": 0 },
+        "y": { "type": "number", "minimum": 0 },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "pitchDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stepName", "octaveOffset"],
+      "properties": {
+        "stepName": { "type": "string", "minLength": 1 },
+        "octaveOffset": { "type": "integer" }
+      }
+    },
+    "isonChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["Set", "Stop"] },
+        "pitch": {
+          "oneOf": [
+            { "$ref": "#/$defs/pitchDescriptor" },
+            { "type": "null" }
+          ]
+        },
+        "signId": { "type": ["string", "null"] }
+      }
+    },
+    "componentProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signId", "semanticRole", "anchorRole"],
+      "properties": {
+        "signId": { "type": "string", "minLength": 1 },
+        "semanticRole": {
+          "type": "string",
+          "enum": [
+            "BaseNeume",
+            "AttachedComponent",
+            "MartyriaBase",
+            "MartyriaComponent",
+            "IsonIndicator",
+            "StandaloneMark"
+          ]
+        },
+        "anchorRole": {
+          "type": "string",
+          "enum": [
+            "Above",
+            "Below",
+            "Right",
+            "Left",
+            "Center",
+            "TopRight",
+            "BottomRight",
+            "Ison",
+            "Lyrics"
+          ]
+        },
+        "bounds": {
+          "oneOf": [
+            { "$ref": "#/$defs/boundingBox" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "clusterProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["orderIndex", "baseSignId", "components"],
+      "properties": {
+        "orderIndex": { "type": "integer", "minimum": 0 },
+        "baseSignId": { "type": "string", "minLength": 1 },
+        "components": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/componentProposal" }
+        },
+        "lyrics": { "type": ["string", "null"] },
+        "isonChange": {
+          "oneOf": [
+            { "$ref": "#/$defs/isonChange" },
+            { "type": "null" }
+          ]
+        },
+        "bounds": {
+          "oneOf": [
+            { "$ref": "#/$defs/boundingBox" },
+            { "type": "null" }
+          ]
+        },
+        "confidence": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "martyriaProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["orderIndex", "noteSignId", "targetPitch", "musicalRole"],
+      "properties": {
+        "orderIndex": { "type": "integer", "minimum": 0 },
+        "noteSignId": { "type": "string", "minLength": 1 },
+        "modeSignId": { "type": ["string", "null"] },
+        "targetPitch": { "$ref": "#/$defs/pitchDescriptor" },
+        "musicalRole": {
+          "type": "string",
+          "enum": ["SectionOpening", "Verification", "ScaleReset", "Cadence"]
+        },
+        "bounds": {
+          "oneOf": [
+            { "$ref": "#/$defs/boundingBox" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "lineProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lineIndex", "clusters", "martyrias"],
+      "properties": {
+        "lineIndex": { "type": "integer", "minimum": 0 },
+        "clusters": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/clusterProposal" }
+        },
+        "martyrias": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/martyriaProposal" }
+        }
+      }
+    },
+    "unknownRegion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "bounds"],
+      "properties": {
+        "reason": { "type": "string", "minLength": 1 },
+        "bounds": { "$ref": "#/$defs/boundingBox" },
+        "candidateText": { "type": ["string", "null"] }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "severity": {
+          "type": "string",
+          "enum": ["Info", "Warning", "Error"]
+        },
+        "sourceId": { "type": ["string", "null"] }
+      }
     }
   }
 }

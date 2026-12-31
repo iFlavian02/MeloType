@@ -206,4 +206,20 @@ public static class DiagnosticCodes
     public const string CorpusSyntheticInTestSplit = "CORPUS_SYNTHETIC_IN_TEST_SPLIT";
     public const string CorpusInsufficientFontDiversity = "CORPUS_INSUFFICIENT_FONT_DIVERSITY";
     public const string CorpusNoS14ReservedSources = "CORPUS_NO_S14_RESERVED_SOURCES";
+    public const string CorpusMissingGroundTruthFile = "CORPUS_MISSING_GROUND_TRUTH_FILE";
+
+    // Recognition ground truth & review (S11.2)
+    public const string GroundTruthInvalidJson = "GT_INVALID_JSON";
+    public const string GroundTruthUnsupportedVersion = "GT_UNSUPPORTED_VERSION";
+    public const string GroundTruthMissingRequiredField = "GT_MISSING_REQUIRED_FIELD";
+    public const string GroundTruthInvalidFieldValue = "GT_INVALID_FIELD_VALUE";
+    public const string GroundTruthMissingBoundingBox = "GT_MISSING_BOUNDING_BOX";
+    public const string GroundTruthBoundsOutOfImage = "GT_BOUNDS_OUT_OF_IMAGE";
+    public const string GroundTruthUnnormalizedLyrics = "GT_UNNORMALIZED_LYRICS";
+    public const string GroundTruthUnreviewedReference = "GT_UNREVIEWED_REFERENCE";
+    public const string GroundTruthIncompleteReview = "GT_INCOMPLETE_REVIEW";
+    public const string GroundTruthUnresolvedDisagreement = "GT_UNRESOLVED_DISAGREEMENT";
+    public const string GroundTruthReviewCountMismatch = "GT_REVIEW_COUNT_MISMATCH";
+    public const string GroundTruthManifestMismatch = "GT_MANIFEST_MISMATCH";
+    public const string GroundTruthUnknownRegionRef = "GT_UNKNOWN_REGION_REF";
 }

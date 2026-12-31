@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byzwrite.dev/schemas/recognition-ground-truth.schema.json",
+  "title": "ByzWrite RecognitionGroundTruthRecord",
+  "description": "Reviewed structured ground truth record for a single recognition corpus region (S11.2, CT-05).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "groundTruthId",
+    "regionId",
+    "sourceId",
+    "split",
+    "modality",
+    "originKind",
+    "onlineEligibility",
+    "imageSha256",
+    "imageWidthPx",
+    "imageHeightPx",
+    "coordinateSystem",
+    "textNormalizationPolicyVersion",
+    "languages",
+    "referenceProposal",
+    "auxiliaryBounds",
+    "review"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "groundTruthId": { "type": "string", "minLength": 1 },
+    "regionId": { "type": "string", "minLength": 1 },
+    "sourceId": { "type": "string", "minLength": 1 },
+    "split": {
+      "type": "string",
+      "enum": ["Dev", "Validation", "Test", "FrozenFinalS14", "Quarantined"]
+    },
+    "modality": {
+      "type": "string",
+      "enum": ["PdfDigital", "PdfScanned", "Photo", "ClipboardSnippet", "SyntheticRender"]
+    },
+    "originKind": {
+      "type": "string",
+      "enum": ["RealAuthorScore", "RealPublishedScore", "SyntheticGenerated"]
+    },
+    "onlineEligibility": {
+      "type": "string",
+      "enum": ["LocalOnlyPrivate", "LocalOnlyRestricted", "EligibleSynthetic", "EligiblePublishedExplicit"]
+    },
+    "imageSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "imageWidthPx": { "type": "integer", "minimum": 1 },
+    "imageHeightPx": { "type": "integer", "minimum": 1 },
+    "coordinateSystem": {
+      "type": "string",
+      "enum": ["ImagePixelsTopLeft"]
+    },
+    "textNormalizationPolicyVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "languages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "referenceProposal": {
+      "$ref": "https://byzwrite.dev/schemas/transcription-proposal.schema.json"
+    },
+    "auxiliaryBounds": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/auxiliaryBound" }
+    },
+    "review": { "$ref": "#/$defs/reviewRecord" },
+    "notes": { "type": ["string", "null"] }
+  },
+  "$defs": {
+    "boundingBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "width", "height"],
+      "properties": {
+        "x": { "type": "number", "minimum": 0 },
+        "y": { "type": "number", "minimum": 0 },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "auxiliaryBound": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "lineIndex", "bounds"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["Lyrics", "IsonIndicator", "InlineFreeText", "Rubric"]
+        },
+        "lineIndex": { "type": "integer", "minimum": 0 },
+        "orderIndex": { "type": ["integer", "null"], "minimum": 0 },
+        "bounds": { "$ref": "#/$defs/boundingBox" },
+        "text": { "type": ["string", "null"] },
+        "language": { "type": ["string", "null"] }
+      }
+    },
+    "reviewCorrection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "correctionId",
+        "category",
+        "disposition",
+        "initialSummary",
+        "resolvedSummary",
+        "rationale"
+      ],
+      "properties": {
+        "correctionId": { "type": "string", "minLength": 1 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "SymbolBase",
+            "ComponentAttachment",
+            "ReadingOrder",
+            "LyricsText",
+            "LyricsDiacritic",
+            "Ison",
+            "Martyria",
+            "Fthora",
+            "BoundingBox",
+            "UnknownRegion",
+            "InlineFreeText"
+          ]
+        },
+        "disposition": {
+          "type": "string",
+          "enum": ["Corrected", "KeptOriginal", "DeferredOpen"]
+        },
+        "lineIndex": { "type": ["integer", "null"], "minimum": 0 },
+        "orderIndex": { "type": ["integer", "null"], "minimum": 0 },
+        "initialSummary": { "type": "string", "minLength": 1 },
+        "resolvedSummary": { "type": "string", "minLength": 1 },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    "reviewRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "draftAuthor",
+        "disagreementCount",
+        "correctionCount",
+        "corrections"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["DraftUnreviewed", "ReviewedApproved", "NeedsReconciliation"]
+        },
+        "draftAuthor": { "type": "string", "minLength": 1 },
+        "reviewer": { "type": ["string", "null"] },
+        "reviewedUtc": { "type": ["string", "null"] },
+        "reviewMethod": { "type": ["string", "null"] },
+        "disagreementCount": { "type": "integer", "minimum": 0 },
+        "correctionCount": { "type": "integer", "minimum": 0 },
+        "corrections": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reviewCorrection" }
+        },
+        "notes": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

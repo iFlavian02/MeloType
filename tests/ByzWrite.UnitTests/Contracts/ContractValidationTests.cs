@@ -132,4 +132,56 @@ public sealed class ContractValidationTests
         Assert.IsType<NeumeCluster>(import1.Value.ImportedNodes[1]);
         Assert.NotEqual(import1.Value.ImportedNodes[1].Id, import2.Value.ImportedNodes[1].Id);
     }
+
+    [Fact]
+    public void TranscriptionContractValidator_enforces_order_compatibility_ison_martyria_lyrics_and_bounds()
+    {
+        var duplicateOrder = new TranscriptionProposal(
+            "req_dup",
+            ContractVersions.TranscriptionContractVersion,
+            Catalog.CatalogVersion,
+            "test-provider",
+            "test-model",
+            hasLeadingContext: false,
+            lines:
+            [
+                new TranscriptionLineProposal(
+                    0,
+                    clusters:
+                    [
+                        new TranscriptionClusterProposal(
+                            0,
+                            new SignId("martyria.pa_note"), // invalid cluster base (MartyriaBase)
+                            components:
+                            [
+                                new TranscriptionComponentProposal(new SignId("time.klasma"), SemanticRole.BaseNeume, AnchorRole.Right),
+                                new TranscriptionComponentProposal(new SignId("time.hapli"), SemanticRole.AttachedComponent, AnchorRole.Below),
+                            ],
+                            lyrics: "   ",
+                            isonChange: IsonChange.Stop(new SignId("ison.pa")),
+                            bounds: new BoundingBox(-1, 0, 10, 10),
+                            confidence: 1.5),
+                    ],
+                    martyrias:
+                    [
+                        new TranscriptionMartyriaProposal(
+                            0, // duplicate orderIndex with cluster
+                            new SignId("neume.oligon"),
+                            new SignId("time.klasma"),
+                            PitchDescriptor.Pa,
+                            MartyriaRole.SectionOpening),
+                    ]),
+            ]);
+
+        var diagnostics = TranscriptionContractValidator.ValidateProposalAgainstCatalog(duplicateOrder, Catalog);
+
+        Assert.Contains(diagnostics, d => d.Code == DiagnosticCodes.ContractInvalidFieldValue);
+        Assert.Contains(diagnostics, d => d.Code == DiagnosticCodes.CatInvalidClusterBase);
+        Assert.Contains(diagnostics, d => d.Code == DiagnosticCodes.CatRoleMismatch);
+        Assert.Contains(diagnostics, d => d.Code == DiagnosticCodes.CatDisallowedAnchorRole);
+        Assert.Contains(diagnostics, d => d.Code == DiagnosticCodes.CatMutuallyExclusiveComponents);
+        Assert.Contains(diagnostics, d => d.Code == DiagnosticCodes.DocWhitespaceLyrics);
+        Assert.Contains(diagnostics, d => d.Code == DiagnosticCodes.CatInvalidIsonChange);
+        Assert.Contains(diagnostics, d => d.Code == DiagnosticCodes.CatInvalidMartyriaSign);
+    }
 }

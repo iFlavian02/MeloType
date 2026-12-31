@@ -977,6 +977,35 @@ public static class RecognitionCorpusAuditor
                     $"Asset SHA-256 mismatch for region '{region.RegionId}': expected '{region.ContentSha256}', actual '{actualHash}'.",
                     region.RegionId));
             }
+
+            if (!string.IsNullOrWhiteSpace(region.GroundTruthRelativePath))
+            {
+                if (Path.IsPathRooted(region.GroundTruthRelativePath))
+                {
+                    diagnostics.Add(Diagnostic.Error(
+                        DiagnosticCodes.CorpusMissingGroundTruthFile,
+                        $"Region '{region.RegionId}' groundTruthRelativePath must be relative and within the workspace root.",
+                        region.RegionId));
+                }
+                else
+                {
+                    var gtCandidate = Path.GetFullPath(Path.Combine(rootFull, region.GroundTruthRelativePath));
+                    if (!gtCandidate.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase))
+                    {
+                        diagnostics.Add(Diagnostic.Error(
+                            DiagnosticCodes.CorpusMissingGroundTruthFile,
+                            $"Region '{region.RegionId}' groundTruthRelativePath escapes the workspace root.",
+                            region.RegionId));
+                    }
+                    else if (!File.Exists(gtCandidate))
+                    {
+                        diagnostics.Add(Diagnostic.Error(
+                            DiagnosticCodes.CorpusMissingGroundTruthFile,
+                            $"Ground truth file missing for region '{region.RegionId}': '{region.GroundTruthRelativePath}'.",
+                            region.RegionId));
+                    }
+                }
+            }
         }
     }
 

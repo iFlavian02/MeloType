@@ -155,6 +155,22 @@ Toate exemplele de mai jos sunt etichetate `[SYNTHETIC / AUTHOR-APPROVED]`; fixt
 
 ### 7.2 Limitări explicite raportate de auditor
 
-1. `CORPUS_BELOW_TARGET_SIZE`: `2` regiuni non-carantinate față de ținta de lucru `100–200`.
+1. `CORPUS_BELOW_TARGET_SIZE`: `9` regiuni non-carantinate față de ținta de lucru `100–200`.
 2. `CORPUS_MISSING_REAL_SOURCES`: `0` regiuni reale materializate în split-uri non-carantinate (`REM.1` în așteptare).
 3. `CORPUS_INSUFFICIENT_FONT_DIVERSITY`: `1` singură familie de font muzical materializată (`ez-psaltica`); cel puțin `2` sunt necesare pentru evaluarea generalizării pe font nevăzut.
+
+---
+
+## 8. Ground Truth structurat și revizuit (`S11.2`)
+
+* **Schema canonică:** [`docs/contracts/recognition-ground-truth.schema.json`](contracts/recognition-ground-truth.schema.json) (`schemaVersion: "1.0.0"`) și schema întărită [`docs/contracts/transcription-proposal.schema.json`](contracts/transcription-proposal.schema.json).
+* **Protocol și normalizare RO/EL (accents-preserving NFC v1.0.0):** [`tools/recognition-lab/GROUND_TRUTH_PROTOCOL.md`](../tools/recognition-lab/GROUND_TRUTH_PROTOCOL.md).
+* **Fișiere ground truth revizuite:** `tools/recognition-lab/corpus/ground-truth/*.gt.json` (`9` regiuni).
+* **Rapoarte validate:** [`tools/recognition-lab/reports/s11.2-ground-truth-report.md`](../tools/recognition-lab/reports/s11.2-ground-truth-report.md) · [`tools/recognition-lab/reports/s11.2-ground-truth-report.json`](../tools/recognition-lab/reports/s11.2-ground-truth-report.json).
+
+### 8.1 Acoperire și rezultate validate (`PASS`, `0` erori, `0` inkErrors, `1` avertisment)
+
+* **Regiuni adnotate și revizuite (`ReviewedApproved`):** `9` regiuni across `3` surse (`src_synth_s002_probe`, `src_synth_s112_dev_passages`, `src_synth_s091_sem_val`), `3` split-uri (`Quarantined`: 2, `Dev`: 3, `Validation`: 4), `3` modalități (`SyntheticRender`: 6, `ClipboardSnippet`: 2, `PdfDigital`: 1), ambele limbi (`ro` cu diacritice complete `ă â î ș ț`, `el` politonic, și pasaje mixte `ro+el`).
+* **Elemente structurate verificate:** `137` clustere, `76` componente atașate (`14` ftorale), `11` mărturii, `14` tranziții de ison, `137` silabe (`lyrics`), `151` cutii auxiliare (lyrics, ison indicators, inline rubrics).
+* **Dezacorduri și corecții din revizuirea manuală pe overlay-uri:** `12` dezacorduri înregistrate (`8` corecții aplicate — 4 ajustări bounding box pe suprapunerea `C4.4`/`C4.5` în rândul mixt `probe.png` & PDF raster și 4 reclasificări `martyria` (`C13`, `MX1`) — și `4` observații păstrate `KeptOriginal`).
+* **Limitări explicite:** `0` partituri reale de la autor sau fotografii/scanări reale adnotate încă (`REM.1` în așteptare).
