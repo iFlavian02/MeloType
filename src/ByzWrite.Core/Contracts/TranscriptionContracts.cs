@@ -4,6 +4,36 @@ using ByzWrite.Core.Results;
 
 namespace ByzWrite.Core.Contracts;
 
+/// <summary>
+/// Per-sample ADR-004 online transfer eligibility classification.
+/// Fails closed: only <see cref="EligibleSynthetic"/> and <see cref="EligiblePublishedExplicit"/>
+/// permit sending a sample to an external/online recognition provider.
+/// </summary>
+public enum OnlineTransferEligibility
+{
+    LocalOnlyPrivate = 0,
+    LocalOnlyRestricted = 1,
+    EligibleSynthetic = 2,
+    EligiblePublishedExplicit = 3,
+}
+
+public static class OnlineTransferEligibilityExtensions
+{
+    public static bool IsOnlineTransferPermitted(this OnlineTransferEligibility eligibility)
+        => eligibility is OnlineTransferEligibility.EligibleSynthetic
+            or OnlineTransferEligibility.EligiblePublishedExplicit;
+
+    public static int GetPermissivenessRank(this OnlineTransferEligibility eligibility)
+        => eligibility switch
+        {
+            OnlineTransferEligibility.LocalOnlyPrivate => 0,
+            OnlineTransferEligibility.LocalOnlyRestricted => 1,
+            OnlineTransferEligibility.EligibleSynthetic => 2,
+            OnlineTransferEligibility.EligiblePublishedExplicit => 3,
+            _ => -1,
+        };
+}
+
 public sealed record BoundingBox(double X, double Y, double Width, double Height);
 
 public sealed record TranscriptionRegion(

@@ -134,3 +134,27 @@ Toate exemplele de mai jos sunt etichetate `[SYNTHETIC / AUTHOR-APPROVED]`; fixt
 1. **Verificare CI/hardware macOS (`REM.6` / `ISS-CAT-009`):** rulează suitele headless în GitHub Actions pe `macos-latest`; testarea audio pe hardware Mac real rămâne în așteptare.
 2. **Semne `PendingSpec` (6):** `neume.oligon_kentemata_hypsili`, `time.diargon`, `fthora.zygos`, `fthora.kliton`, `fthora.spathi`, `tempo.agogi` rămân neinterpretate explicit (`PLAYBACK_UNSUPPORTED_SIGN`) până la confirmarea autorului.
 3. **Fixtures reale de la autor (`S00.1` / `REM.1`):** încă în așteptare.
+
+---
+
+## 7. Corpus de recunoaștere izolat pe surse și protocol (`S11.1`)
+
+* **Schema canonică:** [`docs/contracts/recognition-corpus-manifest.schema.json`](contracts/recognition-corpus-manifest.schema.json) (`schemaVersion: "1.0.0"`).
+* **Protocol și CLI:** [`tools/recognition-lab/PROTOCOL.md`](../tools/recognition-lab/PROTOCOL.md) și [`tools/recognition-lab/ByzWrite.RecognitionLab.csproj`](../tools/recognition-lab/ByzWrite.RecognitionLab.csproj) (`audit`, `check-online-eligibility`, `hash-file`).
+* **Manifest de lucru:** [`tools/recognition-lab/corpus/manifest.json`](../tools/recognition-lab/corpus/manifest.json) (`corpusId: "byzwrite-recognition-corpus"`, `corpusVersion: "0.1.0"`).
+* **Rapoarte de audit:** [`tools/recognition-lab/reports/s11.1-corpus-audit.md`](../tools/recognition-lab/reports/s11.1-corpus-audit.md) · [`tools/recognition-lab/reports/s11.1-corpus-audit.json`](../tools/recognition-lab/reports/s11.1-corpus-audit.json).
+* **Dropzone privat local (`ADR-004`):** [`tools/recognition-lab/private-local/README.md`](../tools/recognition-lab/private-local/README.md) (gitignored).
+
+### 7.1 Starea curentă auditată (`PASS`, `0` erori, `3` avertismente de limitare)
+
+* **Surse:** `11` total (`3` materializate în repo, `8` rezervate: `2` sintetice de validare + `6` surse reale de la autor în așteptarea `REM.1`).
+* **Regiuni materializate:** `5` total (`2` active în `Dev`, `3` în `Quarantined` — `0` reale active, `2` sintetice active).
+* **Eligibilitate online (`ADR-004`):** `4` `EligibleSynthetic` (eligibile), `1` `LocalOnlyRestricted` (`reg_ref_ez_table_p0_rot90`, blocată la transfer online). Toate sursele reale rezervate sunt `LocalOnlyPrivate`.
+* **Duplicate etichetate:** `1` `NearDuplicate` (`reg_synth_s002_probe_p0_pdf_raster` → `reg_synth_s002_probe_p0_direct`, grup `dup_s002_probe_p0`, ambele în `Quarantined`).
+* **Rezervări neatinse pentru `S14.3`:** `2` surse (`src_real_s14_frozen_01`, `src_real_s14_frozen_02` cu `unseenFontHoldout: true`), ambele în `FrozenFinalS14` și `ReservedPendingAuthorAsset`.
+
+### 7.2 Limitări explicite raportate de auditor
+
+1. `CORPUS_BELOW_TARGET_SIZE`: `2` regiuni non-carantinate față de ținta de lucru `100–200`.
+2. `CORPUS_MISSING_REAL_SOURCES`: `0` regiuni reale materializate în split-uri non-carantinate (`REM.1` în așteptare).
+3. `CORPUS_INSUFFICIENT_FONT_DIVERSITY`: `1` singură familie de font muzical materializată (`ez-psaltica`); cel puțin `2` sunt necesare pentru evaluarea generalizării pe font nevăzut.

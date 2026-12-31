@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byzwrite.dev/schemas/recognition-corpus-manifest.schema.json",
+  "title": "ByzWrite RecognitionCorpusManifest",
+  "description": "Source-isolated recognition corpus manifest schema for Stage 11 evaluation and S14.3 frozen final testing (ADR-004).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "corpusId",
+    "corpusVersion",
+    "notationCatalogVersion",
+    "protocol",
+    "sources",
+    "regions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "corpusId": { "type": "string", "minLength": 1 },
+    "corpusVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "notationCatalogVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetMinRegions",
+        "targetMaxRegions",
+        "minSourcesForUnseenFontHoldout",
+        "minReservedSourcesForS14",
+        "requireSourceIsolation",
+        "requirePageIsolation",
+        "disallowSyntheticInFrozenFinal",
+        "requireTransferAuthorizationForPublishedOnline",
+        "adrReference"
+      ],
+      "properties": {
+        "targetMinRegions": { "type": "integer", "minimum": 1 },
+        "targetMaxRegions": { "type": "integer", "minimum": 1 },
+        "minSourcesForUnseenFontHoldout": { "type": "integer", "minimum": 1 },
+        "minReservedSourcesForS14": { "type": "integer", "minimum": 1 },
+        "requireSourceIsolation": { "type": "boolean" },
+        "requirePageIsolation": { "type": "boolean" },
+        "disallowSyntheticInFrozenFinal": { "type": "boolean" },
+        "requireTransferAuthorizationForPublishedOnline": { "type": "boolean" },
+        "adrReference": { "type": "string", "minLength": 1 }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "displayName",
+          "split",
+          "originKind",
+          "intakeStatus",
+          "defaultOnlineEligibility",
+          "musicFontFamily",
+          "textFontFamily",
+          "unseenFontHoldout",
+          "isReservedForS14FrozenFinal",
+          "provenance"
+        ],
+        "properties": {
+          "sourceId": { "type": "string", "minLength": 1 },
+          "displayName": { "type": "string", "minLength": 1 },
+          "split": {
+            "type": "string",
+            "enum": ["Dev", "Validation", "Test", "FrozenFinalS14", "Quarantined"]
+          },
+          "originKind": {
+            "type": "string",
+            "enum": ["RealAuthorScore", "RealPublishedScore", "SyntheticGenerated"]
+          },
+          "intakeStatus": {
+            "type": "string",
+            "enum": ["Materialized", "ReservedPendingAuthorAsset", "ReservedPendingGeneration"]
+          },
+          "defaultOnlineEligibility": {
+            "type": "string",
+            "enum": ["LocalOnlyPrivate", "LocalOnlyRestricted", "EligibleSynthetic", "EligiblePublishedExplicit"]
+          },
+          "musicFontFamily": { "type": "string", "minLength": 1 },
+          "textFontFamily": { "type": "string", "minLength": 1 },
+          "unseenFontHoldout": { "type": "boolean" },
+          "isReservedForS14FrozenFinal": { "type": "boolean" },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["provenanceSummary", "owner"],
+            "properties": {
+              "provenanceSummary": { "type": "string", "minLength": 1 },
+              "owner": { "type": "string", "minLength": 1 },
+              "licenseOrPermission": { "type": ["string", "null"] },
+              "transferAuthorizationRef": { "type": ["string", "null"] },
+              "capturedBy": { "type": ["string", "null"] },
+              "fixtureReferenceId": { "type": ["string", "null"] }
+            }
+          },
+          "sourceDocumentSha256": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "syntheticGeneratorId": { "type": ["string", "null"] },
+          "notes": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "regionId",
+          "sourceId",
+          "pageIndex",
+          "split",
+          "modality",
+          "originKind",
+          "onlineEligibility",
+          "assetRelativePath",
+          "contentSha256",
+          "cropPixelWidth",
+          "cropPixelHeight",
+          "languages",
+          "categories",
+          "duplicateStatus",
+          "usedInTuningOrProbe",
+          "exposedToOnlineProvider"
+        ],
+        "properties": {
+          "regionId": { "type": "string", "minLength": 1 },
+          "sourceId": { "type": "string", "minLength": 1 },
+          "pageIndex": { "type": "integer", "minimum": 0 },
+          "split": {
+            "type": "string",
+            "enum": ["Dev", "Validation", "Test", "FrozenFinalS14", "Quarantined"]
+          },
+          "modality": {
+            "type": "string",
+            "enum": ["PdfDigital", "PdfScanned", "Photo", "ClipboardSnippet", "SyntheticRender"]
+          },
+          "originKind": {
+            "type": "string",
+            "enum": ["RealAuthorScore", "RealPublishedScore", "SyntheticGenerated"]
+          },
+          "onlineEligibility": {
+            "type": "string",
+            "enum": ["LocalOnlyPrivate", "LocalOnlyRestricted", "EligibleSynthetic", "EligiblePublishedExplicit"]
+          },
+          "assetRelativePath": { "type": "string", "minLength": 1 },
+          "contentSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "cropPixelWidth": { "type": "integer", "minimum": 1 },
+          "cropPixelHeight": { "type": "integer", "minimum": 1 },
+          "languages": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "categories": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "SimpleNeumes",
+                "CompoundNeumes",
+                "LyricsRo",
+                "LyricsElPolytonic",
+                "Ison",
+                "Martyria",
+                "Fthora",
+                "MixedTextAndMusic",
+                "RedRubric",
+                "ReferenceChart"
+              ]
+            }
+          },
+          "duplicateStatus": {
+            "type": "string",
+            "enum": ["Unique", "ExactDuplicate", "NearDuplicate"]
+          },
+          "duplicateOfRegionId": { "type": ["string", "null"] },
+          "duplicateGroupId": { "type": ["string", "null"] },
+          "perceptualHash": { "type": ["string", "null"] },
+          "usedInTuningOrProbe": { "type": "boolean" },
+          "exposedToOnlineProvider": { "type": "boolean" },
+          "groundTruthRelativePath": { "type": ["string", "null"] },
+          "onlineEligibilityJustification": { "type": ["string", "null"] },
+          "notes": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "notes": { "type": ["string", "null"] }
+  }
+}

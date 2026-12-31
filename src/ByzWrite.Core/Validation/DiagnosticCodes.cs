@@ -178,4 +178,32 @@ public static class DiagnosticCodes
     // Transcription request & bookmark capture
     public const string TranscriptionSessionUnavailable = "TRANSCRIPTION_SESSION_UNAVAILABLE";
     public const string TranscriptionBookmarkUnresolved = "TRANSCRIPTION_BOOKMARK_UNRESOLVED";
+
+    // Recognition corpus & protocol (S11.1)
+    public const string CorpusInvalidManifest = "CORPUS_INVALID_MANIFEST";
+    public const string CorpusDuplicateSourceId = "CORPUS_DUPLICATE_SOURCE_ID";
+    public const string CorpusDuplicateRegionId = "CORPUS_DUPLICATE_REGION_ID";
+    public const string CorpusUnknownSourceRef = "CORPUS_UNKNOWN_SOURCE_REF";
+    public const string CorpusRegionSplitMismatch = "CORPUS_REGION_SPLIT_MISMATCH";
+    public const string CorpusSourceSplitLeak = "CORPUS_SOURCE_SPLIT_LEAK";
+    public const string CorpusPageSplitLeak = "CORPUS_PAGE_SPLIT_LEAK";
+    public const string CorpusDuplicateAcrossSplits = "CORPUS_DUPLICATE_ACROSS_SPLITS";
+    public const string CorpusNearDuplicateAcrossSplits = "CORPUS_NEAR_DUPLICATE_ACROSS_SPLITS";
+    public const string CorpusUnlabeledDuplicate = "CORPUS_UNLABELED_DUPLICATE";
+    public const string CorpusInvalidDuplicateRef = "CORPUS_INVALID_DUPLICATE_REF";
+    public const string CorpusOriginMismatch = "CORPUS_ORIGIN_MISMATCH";
+    public const string CorpusEligibilityEscalation = "CORPUS_ELIGIBILITY_ESCALATION";
+    public const string CorpusEligibilityOriginMismatch = "CORPUS_ELIGIBILITY_ORIGIN_MISMATCH";
+    public const string CorpusMissingTransferAuthorization = "CORPUS_MISSING_TRANSFER_AUTHORIZATION";
+    public const string CorpusUnauthorizedOnlineExposure = "CORPUS_UNAUTHORIZED_ONLINE_EXPOSURE";
+    public const string CorpusFrozenSplitContaminated = "CORPUS_FROZEN_SPLIT_CONTAMINATED";
+    public const string CorpusBlindSplitContaminated = "CORPUS_BLIND_SPLIT_CONTAMINATED";
+    public const string CorpusUnseenFontLeak = "CORPUS_UNSEEN_FONT_LEAK";
+    public const string CorpusMissingAssetFile = "CORPUS_MISSING_ASSET_FILE";
+    public const string CorpusAssetHashMismatch = "CORPUS_ASSET_HASH_MISMATCH";
+    public const string CorpusBelowTargetSize = "CORPUS_BELOW_TARGET_SIZE";
+    public const string CorpusMissingRealSources = "CORPUS_MISSING_REAL_SOURCES";
+    public const string CorpusSyntheticInTestSplit = "CORPUS_SYNTHETIC_IN_TEST_SPLIT";
+    public const string CorpusInsufficientFontDiversity = "CORPUS_INSUFFICIENT_FONT_DIVERSITY";
+    public const string CorpusNoS14ReservedSources = "CORPUS_NO_S14_RESERVED_SOURCES";
 }

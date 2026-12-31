@@ -481,3 +481,7 @@ $RECYCLE.BIN/
 graphify-out/.rebuild.lock
 
 PROJECT-PLANNER.md
+
+# Recognition lab private local-only corpus data (ADR-004)
+tools/recognition-lab/private-local/*
+!tools/recognition-lab/private-local/README.md

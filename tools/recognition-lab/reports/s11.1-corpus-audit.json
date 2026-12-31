@@ -1,0 +1,314 @@
+{
+  "corpusId": "byzwrite-recognition-corpus",
+  "corpusVersion": "0.1.0",
+  "schemaVersion": "1.0.0",
+  "passed": true,
+  "summary": {
+    "totalSources": 11,
+    "materializedSources": 3,
+    "reservedSources": 8,
+    "totalRegions": 5,
+    "nonQuarantinedRegions": 2,
+    "realNonQuarantinedRegions": 0,
+    "syntheticNonQuarantinedRegions": 2,
+    "onlineEligibleRegions": 4,
+    "localOnlyRegions": 1,
+    "exactDuplicateRegions": 0,
+    "nearDuplicateRegions": 1,
+    "reservedS14Sources": 2,
+    "unseenFontHoldoutSources": 3,
+    "distinctMaterializedMusicFonts": 1,
+    "targetMinRegions": 100,
+    "targetMaxRegions": 200,
+    "errorCount": 0,
+    "warningCount": 3,
+    "bySplit": [
+      {
+        "key": "Dev",
+        "sourceCount": 2,
+        "regionCount": 2,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 2,
+        "onlineEligibleRegionCount": 2,
+        "localOnlyRegionCount": 0
+      },
+      {
+        "key": "Validation",
+        "sourceCount": 3,
+        "regionCount": 0,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 0,
+        "onlineEligibleRegionCount": 0,
+        "localOnlyRegionCount": 0
+      },
+      {
+        "key": "Test",
+        "sourceCount": 2,
+        "regionCount": 0,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 0,
+        "onlineEligibleRegionCount": 0,
+        "localOnlyRegionCount": 0
+      },
+      {
+        "key": "FrozenFinalS14",
+        "sourceCount": 2,
+        "regionCount": 0,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 0,
+        "onlineEligibleRegionCount": 0,
+        "localOnlyRegionCount": 0
+      },
+      {
+        "key": "Quarantined",
+        "sourceCount": 2,
+        "regionCount": 3,
+        "realRegionCount": 1,
+        "syntheticRegionCount": 2,
+        "onlineEligibleRegionCount": 2,
+        "localOnlyRegionCount": 1
+      }
+    ],
+    "byModality": [
+      {
+        "key": "PdfDigital",
+        "sourceCount": 2,
+        "regionCount": 2,
+        "realRegionCount": 1,
+        "syntheticRegionCount": 1,
+        "onlineEligibleRegionCount": 1,
+        "localOnlyRegionCount": 1
+      },
+      {
+        "key": "SyntheticRender",
+        "sourceCount": 2,
+        "regionCount": 3,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 3,
+        "onlineEligibleRegionCount": 3,
+        "localOnlyRegionCount": 0
+      }
+    ],
+    "byLanguage": [
+      {
+        "key": "el",
+        "sourceCount": 2,
+        "regionCount": 4,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 4,
+        "onlineEligibleRegionCount": 4,
+        "localOnlyRegionCount": 0
+      },
+      {
+        "key": "en",
+        "sourceCount": 2,
+        "regionCount": 3,
+        "realRegionCount": 1,
+        "syntheticRegionCount": 2,
+        "onlineEligibleRegionCount": 2,
+        "localOnlyRegionCount": 1
+      },
+      {
+        "key": "ro",
+        "sourceCount": 2,
+        "regionCount": 4,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 4,
+        "onlineEligibleRegionCount": 4,
+        "localOnlyRegionCount": 0
+      }
+    ],
+    "byCategory": [
+      {
+        "key": "SimpleNeumes",
+        "sourceCount": 1,
+        "regionCount": 2,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 2,
+        "onlineEligibleRegionCount": 2,
+        "localOnlyRegionCount": 0
+      },
+      {
+        "key": "CompoundNeumes",
+        "sourceCount": 2,
+        "regionCount": 4,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 4,
+        "onlineEligibleRegionCount": 4,
+        "localOnlyRegionCount": 0
+      },
+      {
+        "key": "LyricsRo",
+        "sourceCount": 1,
+        "regionCount": 2,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 2,
+        "onlineEligibleRegionCount": 2,
+        "localOnlyRegionCount": 0
+      },
+      {
+        "key": "LyricsElPolytonic",
+        "sourceCount": 1,
+        "regionCount": 2,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 2,
+        "onlineEligibleRegionCount": 2,
+        "localOnlyRegionCount": 0
+      },
+      {
+        "key": "Ison",
+        "sourceCount": 2,
+        "regionCount": 4,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 4,
+        "onlineEligibleRegionCount": 4,
+        "localOnlyRegionCount": 0
+      },
+      {
+        "key": "Martyria",
+        "sourceCount": 2,
+        "regionCount": 4,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 4,
+        "onlineEligibleRegionCount": 4,
+        "localOnlyRegionCount": 0
+      },
+      {
+        "key": "Fthora",
+        "sourceCount": 2,
+        "regionCount": 4,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 4,
+        "onlineEligibleRegionCount": 4,
+        "localOnlyRegionCount": 0
+      },
+      {
+        "key": "MixedTextAndMusic",
+        "sourceCount": 1,
+        "regionCount": 2,
+        "realRegionCount": 0,
+        "syntheticRegionCount": 2,
+        "onlineEligibleRegionCount": 2,
+        "localOnlyRegionCount": 0
+      },
+      {
+        "key": "ReferenceChart",
+        "sourceCount": 1,
+        "regionCount": 1,
+        "realRegionCount": 1,
+        "syntheticRegionCount": 0,
+        "onlineEligibleRegionCount": 0,
+        "localOnlyRegionCount": 1
+      }
+    ],
+    "byMusicFont": [
+      {
+        "musicFontFamily": "ez-psaltica",
+        "splits": [
+          "Dev",
+          "Validation",
+          "Quarantined"
+        ],
+        "sourceCount": 4,
+        "regionCount": 5,
+        "appearsInDev": true,
+        "markedUnseenHoldout": false
+      },
+      {
+        "musicFontFamily": "licensed-fixture-chant",
+        "splits": [
+          "Validation"
+        ],
+        "sourceCount": 1,
+        "regionCount": 0,
+        "appearsInDev": false,
+        "markedUnseenHoldout": true
+      },
+      {
+        "musicFontFamily": "pending-real-font-dev",
+        "splits": [
+          "Dev"
+        ],
+        "sourceCount": 1,
+        "regionCount": 0,
+        "appearsInDev": true,
+        "markedUnseenHoldout": false
+      },
+      {
+        "musicFontFamily": "pending-real-font-s14-01",
+        "splits": [
+          "FrozenFinalS14"
+        ],
+        "sourceCount": 1,
+        "regionCount": 0,
+        "appearsInDev": false,
+        "markedUnseenHoldout": false
+      },
+      {
+        "musicFontFamily": "pending-real-font-test",
+        "splits": [
+          "Test"
+        ],
+        "sourceCount": 1,
+        "regionCount": 0,
+        "appearsInDev": false,
+        "markedUnseenHoldout": false
+      },
+      {
+        "musicFontFamily": "pending-real-font-val",
+        "splits": [
+          "Validation"
+        ],
+        "sourceCount": 1,
+        "regionCount": 0,
+        "appearsInDev": false,
+        "markedUnseenHoldout": false
+      },
+      {
+        "musicFontFamily": "pending-unseen-real-font-s14-02",
+        "splits": [
+          "FrozenFinalS14"
+        ],
+        "sourceCount": 1,
+        "regionCount": 0,
+        "appearsInDev": false,
+        "markedUnseenHoldout": true
+      },
+      {
+        "musicFontFamily": "pending-unseen-real-font-test",
+        "splits": [
+          "Test"
+        ],
+        "sourceCount": 1,
+        "regionCount": 0,
+        "appearsInDev": false,
+        "markedUnseenHoldout": true
+      }
+    ],
+    "limitations": [
+      "Working corpus has 2 non-quarantined regions, below the S11.1 target minimum of 100\u2013200.",
+      "Working corpus currently has 0 materialized real score regions in non-quarantined splits; real author scores remain pending REM.1.",
+      "Only 1 distinct materialized music font family is present; at least 2 are required to evaluate unseen-font generalization."
+    ]
+  },
+  "diagnostics": [
+    {
+      "code": "CORPUS_BELOW_TARGET_SIZE",
+      "message": "Working corpus has 2 non-quarantined regions, below the S11.1 target minimum of 100\u2013200.",
+      "severity": "Warning",
+      "sourceId": "byzwrite-recognition-corpus"
+    },
+    {
+      "code": "CORPUS_MISSING_REAL_SOURCES",
+      "message": "Working corpus currently has 0 materialized real score regions in non-quarantined splits; real author scores remain pending REM.1.",
+      "severity": "Warning",
+      "sourceId": "byzwrite-recognition-corpus"
+    },
+    {
+      "code": "CORPUS_INSUFFICIENT_FONT_DIVERSITY",
+      "message": "Only 1 distinct materialized music font family is present; at least 2 are required to evaluate unseen-font generalization.",
+      "severity": "Warning",
+      "sourceId": "byzwrite-recognition-corpus"
+    }
+  ]
+}
