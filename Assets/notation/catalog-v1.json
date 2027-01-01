@@ -652,10 +652,7 @@
         "ISS-CAT-010"
       ],
       "minimalPlaybackHint": {
-        "stepSequence": [
-          1,
-          1
-        ]
+        "stepSequence": [1, 1]
       },
       "ezReference": {
         "subFontId": "ez_psaltica",
@@ -699,10 +696,7 @@
         "ISS-CAT-010"
       ],
       "minimalPlaybackHint": {
-        "stepSequence": [
-          1,
-          1
-        ]
+        "stepSequence": [1, 1]
       },
       "ezReference": {
         "subFontId": "ez_psaltica",
@@ -2308,6 +2302,9 @@
         "ISS-CAT-001",
         "ISS-CAT-005"
       ],
+      "minimalPlaybackHint": {
+        "stepDelta": 5
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "5",
@@ -2346,6 +2343,9 @@
         "ISS-CAT-001",
         "ISS-CAT-005"
       ],
+      "minimalPlaybackHint": {
+        "stepSequence": [4, 1]
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "6",
@@ -2384,6 +2384,9 @@
         "ISS-CAT-001",
         "ISS-CAT-005"
       ],
+      "minimalPlaybackHint": {
+        "stepSequence": [5, 1]
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "7",
@@ -2422,6 +2425,9 @@
         "ISS-CAT-001",
         "ISS-CAT-005"
       ],
+      "minimalPlaybackHint": {
+        "stepDelta": 8
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "8",
@@ -2460,6 +2466,9 @@
         "ISS-CAT-001",
         "ISS-CAT-005"
       ],
+      "minimalPlaybackHint": {
+        "stepDelta": 9
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "9",
@@ -2536,6 +2545,9 @@
         "ISS-CAT-001",
         "ISS-CAT-005"
       ],
+      "minimalPlaybackHint": {
+        "stepDelta": 3
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "e",
@@ -2574,6 +2586,9 @@
         "ISS-CAT-001",
         "ISS-CAT-005"
       ],
+      "minimalPlaybackHint": {
+        "stepDelta": 4
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "r",
@@ -2612,6 +2627,9 @@
         "ISS-CAT-001",
         "ISS-CAT-005"
       ],
+      "minimalPlaybackHint": {
+        "stepDelta": 5
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "t",
@@ -2650,6 +2668,9 @@
         "ISS-CAT-001",
         "ISS-CAT-005"
       ],
+      "minimalPlaybackHint": {
+        "stepDelta": -5
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "%",
@@ -2688,6 +2709,9 @@
         "ISS-CAT-001",
         "ISS-CAT-005"
       ],
+      "minimalPlaybackHint": {
+        "stepDelta": -6
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "^",
@@ -2726,6 +2750,9 @@
         "ISS-CAT-001",
         "ISS-CAT-005"
       ],
+      "minimalPlaybackHint": {
+        "stepDelta": -7
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "&",
@@ -2764,6 +2791,9 @@
         "ISS-CAT-001",
         "ISS-CAT-005"
       ],
+      "minimalPlaybackHint": {
+        "stepDelta": -8
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "*",
@@ -2802,6 +2832,9 @@
         "ISS-CAT-001",
         "ISS-CAT-005"
       ],
+      "minimalPlaybackHint": {
+        "stepSequence": [-1, -1]
+      },
       "ezReference": {
         "subFontId": "ez_special1",
         "char": "O",
@@ -2840,6 +2873,9 @@
         "ISS-CAT-001",
         "ISS-CAT-005"
       ],
+      "minimalPlaybackHint": {
+        "stepDelta": 6
+      },
       "ezReference": {
         "subFontId": "ez_special1",
         "char": "u",
@@ -5587,6 +5623,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepSequence": [-1, 1]
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "U",
@@ -5624,6 +5663,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": -1
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "I",
@@ -5661,6 +5703,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": -1
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "Q",
@@ -5698,6 +5743,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": -5
+      },
       "ezReference": {
         "subFontId": "ez_special1",
         "char": "W",
@@ -5735,6 +5783,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": -7
+      },
       "ezReference": {
         "subFontId": "ez_special1",
         "char": "R",
@@ -5772,6 +5823,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": -6
+      },
       "ezReference": {
         "subFontId": "ez_special1",
         "char": "E",
@@ -5809,6 +5863,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepSequence": [-4, 1]
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "R",
@@ -5846,6 +5903,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": -4
+      },
       "ezReference": {
         "subFontId": "ez_special2",
         "char": "]",
@@ -5883,6 +5943,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": -4
+      },
       "ezReference": {
         "subFontId": "ez_special1",
         "char": "Q",
@@ -5920,6 +5983,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": -9
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "(",
@@ -5957,6 +6023,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": -9
+      },
       "ezReference": {
         "subFontId": "ez_special1",
         "char": "^",
@@ -5994,6 +6063,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": -8
+      },
       "ezReference": {
         "subFontId": "ez_special1",
         "char": "%",
@@ -6031,6 +6103,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepSequence": [-3, 1]
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "T",
@@ -6068,6 +6143,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": -3
+      },
       "ezReference": {
         "subFontId": "ez_special2",
         "char": ")",
@@ -6105,6 +6183,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": -3
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "E",
@@ -6142,6 +6223,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepSequence": [-2, 1]
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "Y",
@@ -6179,6 +6263,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": -2
+      },
       "ezReference": {
         "subFontId": "ez_special2",
         "char": "0",
@@ -6216,6 +6303,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": -2
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "W",
@@ -6253,6 +6343,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepSequence": [-1, -1, 1]
+      },
       "ezReference": {
         "subFontId": "ez_special1",
         "char": "t",
@@ -6290,6 +6383,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepSequence": [-1, -1]
+      },
       "ezReference": {
         "subFontId": "ez_special1",
         "char": "\\",
@@ -6327,6 +6423,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepSequence": [-1, -1]
+      },
       "ezReference": {
         "subFontId": "ez_special2",
         "char": "-",
@@ -6364,6 +6463,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepSequence": [0, -1]
+      },
       "ezReference": {
         "subFontId": "ez_special1",
         "char": "P",
@@ -6401,6 +6503,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepSequence": [0, 1]
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "P",
@@ -6438,6 +6543,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": 0
+      },
       "ezReference": {
         "subFontId": "ez_special2",
         "char": "9",
@@ -6475,6 +6583,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": 0
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "p",
@@ -6549,6 +6660,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepSequence": [5, 1]
+      },
       "ezReference": {
         "subFontId": "ez_special1",
         "char": "i",
@@ -6586,6 +6700,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": 2
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "w",
@@ -6623,6 +6740,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": 8
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "i",
@@ -6660,6 +6780,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": 9
+      },
       "ezReference": {
         "subFontId": "ez_special1",
         "char": "(",
@@ -6697,6 +6820,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": 7
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "u",
@@ -6734,6 +6860,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepDelta": 6
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "y",
@@ -6771,6 +6900,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepSequence": [-1, -1]
+      },
       "ezReference": {
         "subFontId": "ez_psaltica",
         "char": "_",
@@ -6808,6 +6940,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepSequence": [-1, -1, 1]
+      },
       "ezReference": {
         "subFontId": "ez_special1",
         "char": "y",
@@ -6845,6 +6980,9 @@
         "ai": "PlannedExtended"
       },
       "openIssueIds": [],
+      "minimalPlaybackHint": {
+        "stepSequence": [-1, -1]
+      },
       "ezReference": {
         "subFontId": "ez_special2",
         "char": "_",

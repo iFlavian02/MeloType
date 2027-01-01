@@ -30,7 +30,6 @@ Current gap: `NeumeInputMenuMap.FromCatalog` and `NeumeKeyMap.FromCatalog` both 
 - Pressing digit `N`:
   - **If only one combination** exists for step `N`: **insert immediately**.
   - **If multiple combinations** exist for step `N`: **highlight** in the menu and cycle through them (`1/k → 2/k → ... → 1/k`) on repeated taps of `N`; confirm with `Enter`.
-- Display a count/position badge on grouped rows (e.g. `[2] (1/3)`).
 
 ### 2. Two-step placement prompt (`Above` / `Below`)
 - Applies to `TimeSign`, `Fthora`, and `QualitySign` when a sign allows more than one anchor role.
