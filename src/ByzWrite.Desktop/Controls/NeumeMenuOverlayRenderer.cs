@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
@@ -6,16 +7,19 @@ using ByzWrite.Application.Editing;
 namespace ByzWrite.Desktop.Controls;
 
 /// <summary>
-/// Renders and hit-tests the Melodos-style floating Neume Mode popup menu anchored near the caret.
+/// Renders and hit-tests the Melodos-style floating Neume Mode popup menu, submenu, and placement card anchored near the caret.
 /// </summary>
 internal static class NeumeMenuOverlayRenderer
 {
     private const double MenuWidth = 228.0;
-    private const double SubmenuWidth = 248.0;
+    private const double MinSubmenuWidth = 248.0;
+    private const double MaxSubmenuWidth = 360.0;
+    private const double PlacementWidth = 176.0;
     private const double HeaderHeight = 24.0;
     private const double RowHeight = 24.0;
     private const double Padding = 6.0;
     private const double MenuGap = 4.0;
+    private const double SurfaceMargin = 6.0;
 
     private static readonly IBrush CardBackground = new SolidColorBrush(Color.FromRgb(255, 255, 255));
     private static readonly IBrush HeaderBackground = new SolidColorBrush(Color.FromRgb(245, 243, 240));
@@ -47,15 +51,28 @@ internal static class NeumeMenuOverlayRenderer
             state.Menu.Items,
             state.SelectedIndex);
 
+        Rect? subRect = null;
         if (state.IsSubmenuOpen && state.ActiveTopItem.HasSubItems)
         {
-            var subRect = ComputeSubmenuRect(state, primaryRect, surfaceBoundsDip);
+            subRect = ComputeSubmenuRect(state, primaryRect, surfaceBoundsDip);
             DrawMenuCard(
                 context,
-                subRect,
+                subRect.Value,
                 state.ActiveTopItem.Label,
                 state.ActiveTopItem.SubItems,
                 state.SubmenuSelectedIndex!.Value);
+        }
+
+        if (state.PlacementPrompt is { } prompt)
+        {
+            var anchorRect = subRect ?? primaryRect;
+            var placementRect = ComputePlacementRect(anchorRect, state, surfaceBoundsDip);
+            DrawMenuCard(
+                context,
+                placementRect,
+                $"{prompt.SignLabel} — Placement",
+                NeumePlacementPromptState.Options,
+                prompt.SelectedIndex);
         }
     }
 
@@ -66,19 +83,39 @@ internal static class NeumeMenuOverlayRenderer
         Point pointDip)
     {
         var primaryRect = ComputePrimaryMenuRect(state, caretRectDip, surfaceBoundsDip);
+        Rect? subRect = null;
 
         if (state.IsSubmenuOpen && state.ActiveTopItem.HasSubItems)
         {
-            var subRect = ComputeSubmenuRect(state, primaryRect, surfaceBoundsDip);
-            if (subRect.Contains(pointDip))
+            subRect = ComputeSubmenuRect(state, primaryRect, surfaceBoundsDip);
+        }
+
+        if (state.PlacementPrompt is { } prompt)
+        {
+            var anchorRect = subRect ?? primaryRect;
+            var placementRect = ComputePlacementRect(anchorRect, state, surfaceBoundsDip);
+            if (placementRect.Contains(pointDip))
             {
-                return HitTestItems(subRect, state.ActiveTopItem.SubItems, pointDip);
+                return HitTestItems(
+                    placementRect,
+                    NeumePlacementPromptState.Options,
+                    prompt.SelectedIndex,
+                    pointDip);
             }
+        }
+
+        if (subRect is { } sr && sr.Contains(pointDip))
+        {
+            return HitTestItems(
+                sr,
+                state.ActiveTopItem.SubItems,
+                state.SubmenuSelectedIndex!.Value,
+                pointDip);
         }
 
         if (primaryRect.Contains(pointDip))
         {
-            return HitTestItems(primaryRect, state.Menu.Items, pointDip);
+            return HitTestItems(primaryRect, state.Menu.Items, state.SelectedIndex, pointDip);
         }
 
         return null;
@@ -86,17 +123,90 @@ internal static class NeumeMenuOverlayRenderer
 
     private static NeumeMenuItem? HitTestItems(
         Rect cardRect,
-        System.Collections.Immutable.ImmutableArray<NeumeMenuItem> items,
+        ImmutableArray<NeumeMenuItem> items,
+        int selectedIndex,
         Point pointDip)
     {
+        var maxBodyHeight = Math.Max(RowHeight, cardRect.Height - HeaderHeight - (Padding * 2));
+        var (startIndex, visibleCount) = ComputeVisibleWindow(items.Length, selectedIndex, maxBodyHeight);
         var listTop = cardRect.Y + HeaderHeight + Padding;
-        var index = (int)Math.Floor((pointDip.Y - listTop) / RowHeight);
-        if (index >= 0 && index < items.Length)
+        var rowOffset = (int)Math.Floor((pointDip.Y - listTop) / RowHeight);
+        if (rowOffset >= 0 && rowOffset < visibleCount)
         {
-            return items[index];
+            var index = startIndex + rowOffset;
+            if (index >= 0 && index < items.Length)
+            {
+                return items[index];
+            }
         }
 
         return null;
+    }
+
+    private static (int StartIndex, int VisibleCount) ComputeVisibleWindow(
+        int itemCount,
+        int selectedIndex,
+        double maxBodyHeight)
+    {
+        if (itemCount <= 0)
+        {
+            return (0, 0);
+        }
+
+        var maxVisible = Math.Max(1, (int)Math.Floor(maxBodyHeight / RowHeight));
+        if (itemCount <= maxVisible)
+        {
+            return (0, itemCount);
+        }
+
+        var clampedSelected = Math.Clamp(selectedIndex, 0, itemCount - 1);
+        var start = Math.Clamp(clampedSelected - (maxVisible / 2), 0, itemCount - maxVisible);
+        return (start, maxVisible);
+    }
+
+    private static double ComputeCardHeight(int itemCount, Size surfaceBoundsDip)
+    {
+        var desired = HeaderHeight + (Padding * 2) + (itemCount * RowHeight);
+        var maxHeight = surfaceBoundsDip.Height > HeaderHeight + (Padding * 2) + RowHeight + (SurfaceMargin * 2)
+            ? surfaceBoundsDip.Height - (SurfaceMargin * 2)
+            : desired;
+        return Math.Min(desired, maxHeight);
+    }
+
+    private static double ComputeSubmenuWidth(ImmutableArray<NeumeMenuItem> items)
+    {
+        var maxWidth = MinSubmenuWidth;
+        foreach (var item in items)
+        {
+            var labelText = new FormattedText(
+                item.Label,
+                CultureInfo.CurrentUICulture,
+                FlowDirection.LeftToRight,
+                ItemTypeface,
+                11.5,
+                ItemTextBrush);
+
+            var badgeWidth = 0.0;
+            if (!string.IsNullOrEmpty(item.ShortcutHint))
+            {
+                var badgeText = new FormattedText(
+                    item.ShortcutHint,
+                    CultureInfo.CurrentUICulture,
+                    FlowDirection.LeftToRight,
+                    BadgeTypeface,
+                    10.0,
+                    ShortcutBadgeText);
+                badgeWidth = Math.Max(18.0, badgeText.Width + 8.0) + 12.0;
+            }
+
+            var needed = labelText.Width + badgeWidth + 28.0;
+            if (needed > maxWidth)
+            {
+                maxWidth = needed;
+            }
+        }
+
+        return Math.Min(maxWidth, MaxSubmenuWidth);
     }
 
     private static Rect ComputePrimaryMenuRect(
@@ -104,18 +214,18 @@ internal static class NeumeMenuOverlayRenderer
         Rect caretRectDip,
         Size surfaceBoundsDip)
     {
-        var height = HeaderHeight + (Padding * 2) + (state.Menu.Items.Length * RowHeight);
-        var x = caretRectDip.Right + 6.0;
+        var height = ComputeCardHeight(state.Menu.Items.Length, surfaceBoundsDip);
+        var x = caretRectDip.Right + SurfaceMargin;
         var y = caretRectDip.Bottom + 4.0;
 
-        if (surfaceBoundsDip.Width > MenuWidth + 8.0 && x + MenuWidth > surfaceBoundsDip.Width - 6.0)
+        if (surfaceBoundsDip.Width > MenuWidth + 8.0 && x + MenuWidth > surfaceBoundsDip.Width - SurfaceMargin)
         {
-            x = Math.Max(6.0, caretRectDip.Left - MenuWidth - 6.0);
+            x = Math.Max(SurfaceMargin, caretRectDip.Left - MenuWidth - SurfaceMargin);
         }
 
-        if (surfaceBoundsDip.Height > height + 8.0 && y + height > surfaceBoundsDip.Height - 6.0)
+        if (surfaceBoundsDip.Height > height + 8.0 && y + height > surfaceBoundsDip.Height - SurfaceMargin)
         {
-            y = Math.Max(6.0, caretRectDip.Top - height - 4.0);
+            y = Math.Max(SurfaceMargin, caretRectDip.Top - height - 4.0);
         }
 
         return new Rect(Math.Max(4.0, x), Math.Max(4.0, y), MenuWidth, height);
@@ -127,28 +237,52 @@ internal static class NeumeMenuOverlayRenderer
         Size surfaceBoundsDip)
     {
         var subItems = state.ActiveTopItem.SubItems;
-        var height = HeaderHeight + (Padding * 2) + (subItems.Length * RowHeight);
+        var width = ComputeSubmenuWidth(subItems);
+        var height = ComputeCardHeight(subItems.Length, surfaceBoundsDip);
         var x = primaryRect.Right + MenuGap;
         var y = primaryRect.Y + HeaderHeight + (state.SelectedIndex * RowHeight);
 
-        if (surfaceBoundsDip.Width > SubmenuWidth + 8.0 && x + SubmenuWidth > surfaceBoundsDip.Width - 6.0)
+        if (surfaceBoundsDip.Width > width + 8.0 && x + width > surfaceBoundsDip.Width - SurfaceMargin)
         {
-            x = Math.Max(6.0, primaryRect.Left - SubmenuWidth - MenuGap);
+            x = Math.Max(SurfaceMargin, primaryRect.Left - width - MenuGap);
         }
 
-        if (surfaceBoundsDip.Height > height + 8.0 && y + height > surfaceBoundsDip.Height - 6.0)
+        if (surfaceBoundsDip.Height > height + 8.0 && y + height > surfaceBoundsDip.Height - SurfaceMargin)
         {
-            y = Math.Max(6.0, surfaceBoundsDip.Height - height - 6.0);
+            y = Math.Max(SurfaceMargin, surfaceBoundsDip.Height - height - SurfaceMargin);
         }
 
-        return new Rect(Math.Max(4.0, x), Math.Max(4.0, y), SubmenuWidth, height);
+        return new Rect(Math.Max(4.0, x), Math.Max(4.0, y), width, height);
+    }
+
+    private static Rect ComputePlacementRect(
+        Rect anchorRect,
+        NeumeMenuState state,
+        Size surfaceBoundsDip)
+    {
+        var height = ComputeCardHeight(NeumePlacementPromptState.Options.Length, surfaceBoundsDip);
+        var rowIndex = state.IsSubmenuOpen ? state.SubmenuSelectedIndex!.Value : state.SelectedIndex;
+        var x = anchorRect.Right + MenuGap;
+        var y = anchorRect.Y + HeaderHeight + Math.Min(rowIndex * RowHeight, Math.Max(0.0, anchorRect.Height - HeaderHeight - RowHeight));
+
+        if (surfaceBoundsDip.Width > PlacementWidth + 8.0 && x + PlacementWidth > surfaceBoundsDip.Width - SurfaceMargin)
+        {
+            x = Math.Max(SurfaceMargin, anchorRect.Left - PlacementWidth - MenuGap);
+        }
+
+        if (surfaceBoundsDip.Height > height + 8.0 && y + height > surfaceBoundsDip.Height - SurfaceMargin)
+        {
+            y = Math.Max(SurfaceMargin, surfaceBoundsDip.Height - height - SurfaceMargin);
+        }
+
+        return new Rect(Math.Max(4.0, x), Math.Max(4.0, y), PlacementWidth, height);
     }
 
     private static void DrawMenuCard(
         DrawingContext context,
         Rect rect,
         string title,
-        System.Collections.Immutable.ImmutableArray<NeumeMenuItem> items,
+        ImmutableArray<NeumeMenuItem> items,
         int selectedIndex)
     {
         // Drop shadow
@@ -168,21 +302,47 @@ internal static class NeumeMenuOverlayRenderer
             FlowDirection.LeftToRight,
             HeaderTypeface,
             11.0,
-            HeaderTextBrush);
+            HeaderTextBrush)
+        {
+            MaxTextWidth = Math.Max(20.0, rect.Width - 20.0),
+            MaxLineCount = 1,
+            Trimming = TextTrimming.CharacterEllipsis,
+        };
         context.DrawText(headerText, new Point(rect.X + 10.0, rect.Y + 5.0));
 
-        // Rows
+        // Windowed rows for tall submenus
+        var maxBodyHeight = Math.Max(RowHeight, rect.Height - HeaderHeight - (Padding * 2));
+        var (startIndex, visibleCount) = ComputeVisibleWindow(items.Length, selectedIndex, maxBodyHeight);
         var y = rect.Y + HeaderHeight + Padding;
-        for (var i = 0; i < items.Length; i++)
+
+        for (var offset = 0; offset < visibleCount; offset++)
         {
+            var i = startIndex + offset;
             var item = items[i];
             var isSelected = i == selectedIndex;
-            var isDisabled = item.IsSubmenu && !item.HasSubItems;
+            var isDisabled = item.IsSubmenu && !item.HasSubItems && !item.AnchorRole.HasValue;
             var rowRect = new Rect(rect.X + 4.0, y, rect.Width - 8.0, RowHeight - 2.0);
 
             if (isSelected)
             {
                 context.DrawRectangle(SelectedRowFill, SelectedRowPen, rowRect, 4, 4);
+            }
+
+            double badgeReserve = 0.0;
+            FormattedText? badgeText = null;
+            double badgeW = 0.0;
+
+            if (!isDisabled && !string.IsNullOrEmpty(item.ShortcutHint))
+            {
+                badgeText = new FormattedText(
+                    item.ShortcutHint,
+                    CultureInfo.CurrentUICulture,
+                    FlowDirection.LeftToRight,
+                    BadgeTypeface,
+                    10.0,
+                    ShortcutBadgeText);
+                badgeW = Math.Max(18.0, badgeText.Width + 8.0);
+                badgeReserve = badgeW + 10.0;
             }
 
             var labelText = isDisabled ? $"{item.Label} (none yet)" : item.Label;
@@ -192,19 +352,16 @@ internal static class NeumeMenuOverlayRenderer
                 FlowDirection.LeftToRight,
                 ItemTypeface,
                 11.5,
-                isDisabled ? DisabledTextBrush : ItemTextBrush);
+                isDisabled ? DisabledTextBrush : ItemTextBrush)
+            {
+                MaxTextWidth = Math.Max(20.0, rowRect.Width - 12.0 - badgeReserve),
+                MaxLineCount = 1,
+                Trimming = TextTrimming.CharacterEllipsis,
+            };
             context.DrawText(formattedLabel, new Point(rowRect.X + 6.0, rowRect.Y + 3.0));
 
-            if (!isDisabled && !string.IsNullOrEmpty(item.ShortcutHint))
+            if (badgeText is not null)
             {
-                var badgeText = new FormattedText(
-                    item.ShortcutHint,
-                    CultureInfo.CurrentUICulture,
-                    FlowDirection.LeftToRight,
-                    BadgeTypeface,
-                    10.0,
-                    ShortcutBadgeText);
-                var badgeW = Math.Max(18.0, badgeText.Width + 8.0);
                 var badgeH = 16.0;
                 var badgeRect = new Rect(
                     rowRect.Right - badgeW - 4.0,

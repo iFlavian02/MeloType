@@ -39,13 +39,15 @@ public sealed class NeumeModeDesktopTests
             Assert.NotNull(editorSurface);
             Assert.True(editorSurface.IsFocused);
 
-            // Insert Oligon (O -> O) + Klasma (T -> T) + Gorgon (G -> G)
+            // Insert Oligon (O -> O) + Klasma (T -> T -> 1 Above) + Gorgon (G -> G -> 1 Above)
             window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.T, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.T, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.G, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.G, RawInputModifiers.None);
+            window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
 
             Assert.Equal(3, vm.DocumentRevision);
             Assert.False(vm.HasFeedback);

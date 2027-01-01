@@ -4789,7 +4789,10 @@
       "nameRo": "General diez",
       "nameEl": "General diez",
       "visualExample": "General diez [ez_fthora glyphId=76, U+0033]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "above",
+        "below"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -4819,7 +4822,10 @@
       "nameRo": "Micro diez",
       "nameEl": "Micro diez",
       "visualExample": "Micro diez [ez_fthora glyphId=40, U+005D]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "above",
+        "below"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -4849,7 +4855,10 @@
       "nameRo": "General ifes",
       "nameEl": "General ifes",
       "visualExample": "General ifes [ez_fthora glyphId=80, U+0035]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "above",
+        "below"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -4879,7 +4888,10 @@
       "nameRo": "Micro ifes",
       "nameEl": "Micro ifes",
       "visualExample": "Micro ifes [ez_fthora glyphId=38, U+007B]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "above",
+        "below"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -4909,7 +4921,10 @@
       "nameRo": "Fthora diatonic ni'",
       "nameEl": "Fthora diatonic ni'",
       "visualExample": "Fthora diatonic ni' [ez_fthora glyphId=64, U+0026]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "above",
+        "below"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -4939,7 +4954,10 @@
       "nameRo": "Mustaar",
       "nameEl": "Mustaar",
       "visualExample": "Mustaar [ez_fthora glyphId=60, U+002A]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "above",
+        "below"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -4969,7 +4987,10 @@
       "nameRo": "Nisabur",
       "nameEl": "Nisabur",
       "visualExample": "Nisabur [ez_fthora glyphId=56, U+0028]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "above",
+        "below"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -6999,7 +7020,9 @@
       "nameRo": "Short antichenoma (for short length neumes)",
       "nameEl": "Short antichenoma (for short length neumes)",
       "visualExample": "Short antichenoma (for short length neumes) [ez_psaltica glyphId=57, U+007D]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "below"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -7029,7 +7052,9 @@
       "nameRo": "Lighisma",
       "nameEl": "Lighisma",
       "visualExample": "Lighisma [ez_oxeia glyphId=57, U+007D]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "below"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -7059,7 +7084,10 @@
       "nameRo": "Incline psifiston",
       "nameEl": "Incline psifiston",
       "visualExample": "Incline psifiston [ez_oxeia glyphId=85, U+002F]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "below",
+        "left"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -7089,7 +7117,9 @@
       "nameRo": "Tsakisma",
       "nameEl": "Tsakisma",
       "visualExample": "Tsakisma [ez_oxeia glyphId=24, U+0061]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "below"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -7299,7 +7329,9 @@
       "nameRo": "Digorgon with apli on 2nd note",
       "nameEl": "Digorgon with apli on 2nd note",
       "visualExample": "Digorgon with apli on 2nd note [ez_special1 glyphId=76, U+006B]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "above"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -7329,7 +7361,9 @@
       "nameRo": "Digorgon with apli 3rd note",
       "nameEl": "Digorgon with apli 3rd note",
       "visualExample": "Digorgon with apli 3rd note [ez_special1 glyphId=19, U+0043]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "above"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -7359,7 +7393,9 @@
       "nameRo": "Trimargon",
       "nameEl": "Trimargon",
       "visualExample": "Trimargon [ez_psaltica glyphId=75, U+0047]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "above"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -7389,7 +7425,9 @@
       "nameRo": "Trigorgon",
       "nameEl": "Trigorgon",
       "visualExample": "Trigorgon [ez_special1 glyphId=5, U+007C]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "above"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -7419,7 +7457,9 @@
       "nameRo": "Trigorgon with apli first note",
       "nameEl": "Trigorgon with apli first note",
       "visualExample": "Trigorgon with apli first note [ez_special1 glyphId=15, U+0046]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "above"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,
@@ -7449,7 +7489,9 @@
       "nameRo": "Trigorgon with apli 4th note",
       "nameEl": "Trigorgon with apli 4th note",
       "visualExample": "Trigorgon with apli 4th note [ez_special1 glyphId=17, U+0076]",
-      "allowedAnchorRoles": [],
+      "allowedAnchorRoles": [
+        "above"
+      ],
       "compatibility": {
         "canBeClusterBase": false,
         "canBeComponent": true,

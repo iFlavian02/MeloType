@@ -97,6 +97,8 @@ public sealed class EditorSession : IDisposable
 
     public NeumeCluster? ActiveCluster => TryResolveActiveCluster(out _, out var cluster) ? cluster : null;
 
+    public MartyriaNode? ActiveMartyria => TryResolveActiveMartyria(out _, out var martyria) ? martyria : null;
+
     public NeumeCluster? PlaybackStartCluster => TryResolvePlaybackStartCluster(out _, out var cluster) ? cluster : null;
 
     public ActiveIsonStatus ActiveIsonStatus => IsonKeyMap.ResolveActiveIsonStatus(CurrentSnapshot.Document, ActiveCluster);
@@ -3037,6 +3039,80 @@ public sealed class EditorSession : IDisposable
 
         blockId = default;
         cluster = null!;
+        return false;
+    }
+
+    private bool TryResolveActiveMartyria(out BlockId blockId, out MartyriaNode martyria)
+        => TryResolveActiveMartyria(CurrentSnapshot.Document, Caret, out blockId, out martyria);
+
+    private static bool TryResolveActiveMartyria(
+        BookDocument doc,
+        CaretPosition caret,
+        out BlockId blockId,
+        out MartyriaNode martyria)
+    {
+        var normalized = CaretNavigator.Normalize(doc, caret);
+
+        FlowParagraph? paragraph = null;
+        foreach (var block in doc.Blocks)
+        {
+            if (block.Id == normalized.BlockId && block is FlowParagraph fp)
+            {
+                paragraph = fp;
+                break;
+            }
+        }
+
+        if (paragraph is null)
+        {
+            blockId = default;
+            martyria = null!;
+            return false;
+        }
+
+        if (normalized.InlineId is { } inlineId)
+        {
+            var idx = -1;
+            for (var i = 0; i < paragraph.Inlines.Length; i++)
+            {
+                if (paragraph.Inlines[i].Id == inlineId)
+                {
+                    idx = i;
+                    break;
+                }
+            }
+
+            if (idx >= 0)
+            {
+                if (normalized.Boundary == InlineBoundary.After && paragraph.Inlines[idx] is MartyriaNode directMartyria)
+                {
+                    blockId = paragraph.Id;
+                    martyria = directMartyria;
+                    return true;
+                }
+
+                if ((normalized.Boundary == InlineBoundary.Before ||
+                     (normalized.Boundary == InlineBoundary.TextOffset && normalized.GraphemeOffset == 0)) &&
+                    idx > 0 &&
+                    paragraph.Inlines[idx - 1] is MartyriaNode prevMartyria)
+                {
+                    blockId = paragraph.Id;
+                    martyria = prevMartyria;
+                    return true;
+                }
+            }
+        }
+        else if (normalized.Boundary == InlineBoundary.After &&
+                 paragraph.Inlines.Length > 0 &&
+                 paragraph.Inlines[^1] is MartyriaNode lastMartyria)
+        {
+            blockId = paragraph.Id;
+            martyria = lastMartyria;
+            return true;
+        }
+
+        blockId = default;
+        martyria = null!;
         return false;
     }
 

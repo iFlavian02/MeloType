@@ -4117,11 +4117,11 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         ];
         ComponentNeumeItems =
         [
-            .. keyMap.PaletteItems.Where(static i => i.Group is NeumePaletteGroup.TimeSign or NeumePaletteGroup.QualitySign),
+            .. keyMap.PaletteItems.Where(static i => i.Group is NeumePaletteGroup.TimeSign or NeumePaletteGroup.QualitySign or NeumePaletteGroup.Accidental),
         ];
         FthoraAndMarkItems =
         [
-            .. keyMap.PaletteItems.Where(static i => i.Group is NeumePaletteGroup.Fthora or NeumePaletteGroup.MeasureAndBreath or NeumePaletteGroup.Martyria),
+            .. keyMap.PaletteItems.Where(static i => i.Group is NeumePaletteGroup.Fthora or NeumePaletteGroup.MeasureAndBreath or NeumePaletteGroup.Martyria or NeumePaletteGroup.TempoSign),
         ];
     }
 

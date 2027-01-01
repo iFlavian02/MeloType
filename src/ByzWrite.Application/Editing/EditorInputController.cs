@@ -72,6 +72,8 @@ public sealed class EditorInputController
 
     public NeumeMenuState? ActiveNeumeMenu { get; private set; }
 
+    public AnchorRole? LastResolvedAnchorRole { get; private set; }
+
     public bool IsNeumeMenuOpen => ActiveNeumeMenu is not null;
 
     public IInternalClipboard? Clipboard => _clipboard;
@@ -97,8 +99,21 @@ public sealed class EditorInputController
     {
         ArgumentNullException.ThrowIfNull(item);
 
+        if (ActiveNeumeMenu is { PlacementPrompt: { } prompt } &&
+            item.SignId is null &&
+            item.AnchorRole is { } chosenAnchor)
+        {
+            DismissNeumeMenu();
+            return ApplyNeumeSign(prompt.SignId, prompt.ReplaceConflicting || replaceConflicting, chosenAnchor);
+        }
+
         if (item.SignId is { } signId)
         {
+            if (ActiveNeumeMenu is { } openMenu)
+            {
+                return RecordAndReturn(CommitOrPromptMenuItem(openMenu, item, replaceConflicting));
+            }
+
             DismissNeumeMenu();
             return ApplyNeumeSign(signId, replaceConflicting, item.AnchorRole);
         }
@@ -136,6 +151,17 @@ public sealed class EditorInputController
         bool replaceConflicting,
         AnchorRole? anchorRole)
     {
+        AnchorRole? resolvedAnchor = anchorRole;
+        if (Session.Catalog.TryGetSign(signId, out var entry) && entry is not null)
+        {
+            resolvedAnchor = NeumePlacementRules.ResolveEffectiveAnchor(
+                entry,
+                Session.ActiveMartyria is not null,
+                anchorRole);
+        }
+
+        LastResolvedAnchorRole = resolvedAnchor;
+
         if (signId == KoronaSignId
             && KoronaPromptRequested is { } handler
             && Session.ActiveCluster is { } activeCluster)
@@ -153,17 +179,46 @@ public sealed class EditorInputController
             handler(this, new KoronaPromptRequestEventArgs(
                 signId,
                 replaceConflicting,
-                anchorRole,
+                resolvedAnchor,
                 existingKorona?.Id,
                 existingKorona?.AddedBeats ?? 1));
 
             return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
         }
 
-        var result = Session.ApplyNeumeSign(signId, replaceConflicting, anchorRole);
+        var result = Session.ApplyNeumeSign(signId, replaceConflicting, resolvedAnchor);
         return result.IsSuccess
             ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
             : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, result.Error);
+    }
+
+    private EditorInputDispatchResult CommitOrPromptMenuItem(
+        NeumeMenuState current,
+        NeumeMenuItem item,
+        bool replaceConflicting)
+    {
+        if (item.SignId is not { } signId)
+        {
+            return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+        }
+
+        if (Session.Catalog.TryGetSign(signId, out var entry) &&
+            entry is not null &&
+            NeumePlacementRules.RequiresPlacementPrompt(entry, Session.ActiveMartyria is not null, item.AnchorRole))
+        {
+            SetActiveNeumeMenu(current with
+            {
+                PlacementPrompt = new NeumePlacementPromptState(
+                    signId,
+                    item.Label,
+                    SelectedIndex: 0,
+                    ReplaceConflicting: replaceConflicting),
+            });
+            return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+        }
+
+        DismissNeumeMenu();
+        return ApplyNeumeSignCore(signId, replaceConflicting, item.AnchorRole);
     }
 
     public EditorInputDispatchResult InsertComputedMartyria()
@@ -795,6 +850,78 @@ public sealed class EditorInputController
             return false;
         }
 
+        var effectivePhysical = ResolveEffectivePhysicalKey(keyEvent.PhysicalKey, keyEvent.Key);
+
+        // Two-step placement prompt stage (Above / Below)
+        if (current.PlacementPrompt is { } prompt)
+        {
+            if (keyEvent.Key == EditorKey.Escape)
+            {
+                DismissNeumeMenu();
+                result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                return true;
+            }
+
+            if (keyEvent.Key == EditorKey.Left)
+            {
+                SetActiveNeumeMenu(current with { PlacementPrompt = null });
+                result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                return true;
+            }
+
+            if (keyEvent.Key is EditorKey.Up or EditorKey.Down)
+            {
+                var nextIdx = (prompt.SelectedIndex + 1) % NeumePlacementPromptState.Options.Length;
+                SetActiveNeumeMenu(current with { PlacementPrompt = prompt with { SelectedIndex = nextIdx } });
+                result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                return true;
+            }
+
+            if (keyEvent.Key is EditorKey.Enter or EditorKey.Space)
+            {
+                DismissNeumeMenu();
+                result = ApplyNeumeSignCore(prompt.SignId, prompt.ReplaceConflicting || hasShift, prompt.SelectedAnchorRole);
+                return true;
+            }
+
+            if (effectivePhysical == EditorPhysicalKey.Digit1)
+            {
+                DismissNeumeMenu();
+                result = ApplyNeumeSignCore(prompt.SignId, prompt.ReplaceConflicting || hasShift, AnchorRole.Above);
+                return true;
+            }
+
+            if (effectivePhysical == EditorPhysicalKey.Digit2)
+            {
+                DismissNeumeMenu();
+                result = ApplyNeumeSignCore(prompt.SignId, prompt.ReplaceConflicting || hasShift, AnchorRole.Below);
+                return true;
+            }
+
+            if (effectivePhysical is
+                EditorPhysicalKey.Digit0 or EditorPhysicalKey.Digit3 or EditorPhysicalKey.Digit4 or
+                EditorPhysicalKey.Digit5 or EditorPhysicalKey.Digit6 or EditorPhysicalKey.Digit7 or
+                EditorPhysicalKey.Digit8 or EditorPhysicalKey.Digit9)
+            {
+                result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                return true;
+            }
+
+            if (effectivePhysical != EditorPhysicalKey.None &&
+                effectivePhysical != current.Menu.TriggerKey &&
+                NeumeMenus.TryGetMenu(effectivePhysical, out var nextMenuFromPrompt) &&
+                nextMenuFromPrompt is not null)
+            {
+                SetActiveNeumeMenu(new NeumeMenuState(nextMenuFromPrompt, 0));
+                result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                return true;
+            }
+
+            DismissNeumeMenu();
+            result = default!;
+            return false;
+        }
+
         if (keyEvent.Key == EditorKey.Escape)
         {
             DismissNeumeMenu();
@@ -870,17 +997,15 @@ public sealed class EditorInputController
         {
             if (current.IsSubmenuOpen)
             {
-                if (current.ActiveSubItem is { SignId: { } subSignId } subItem)
+                if (current.ActiveSubItem is { SignId: not null } subItem)
                 {
-                    DismissNeumeMenu();
-                    result = ApplyNeumeSignCore(subSignId, hasShift, subItem.AnchorRole);
+                    result = CommitOrPromptMenuItem(current, subItem, hasShift);
                     return true;
                 }
             }
-            else if (current.ActiveTopItem is { SignId: { } topSignId } topItem)
+            else if (current.ActiveTopItem is { SignId: not null } topItem)
             {
-                DismissNeumeMenu();
-                result = ApplyNeumeSignCore(topSignId, hasShift, topItem.AnchorRole);
+                result = CommitOrPromptMenuItem(current, topItem, hasShift);
                 return true;
             }
             else if (current.ActiveTopItem.IsSubmenu && current.ActiveTopItem.HasSubItems)
@@ -894,36 +1019,76 @@ public sealed class EditorInputController
             return true;
         }
 
-        var effectivePhysical = ResolveEffectivePhysicalKey(keyEvent.PhysicalKey, keyEvent.Key);
-
-        // Pressing the same trigger key again inserts the first item in the menu.
+        // Pressing the same trigger key again commits/prompts the first item in the menu.
         if (effectivePhysical == current.Menu.TriggerKey &&
             current.Menu.Items.Length > 0 &&
-            current.Menu.Items[0] is { SignId: { } firstSignId } firstItem)
+            current.Menu.Items[0] is { SignId: not null } firstItem)
         {
-            DismissNeumeMenu();
-            result = ApplyNeumeSignCore(firstSignId, hasShift, firstItem.AnchorRole);
+            result = CommitOrPromptMenuItem(current, firstItem, hasShift);
             return true;
         }
 
+        // Quick-pick non-digit item shortcuts (e.g. O -> P for Oligon over Petaste) before switching menus.
+        if (!current.IsSubmenuOpen && effectivePhysical != EditorPhysicalKey.None)
+        {
+            foreach (var topItem in current.Menu.Items)
+            {
+                if (topItem.QuickKey == effectivePhysical &&
+                    topItem.SignId is not null &&
+                    topItem.QuickKey is not (
+                        EditorPhysicalKey.Digit0 or EditorPhysicalKey.Digit1 or EditorPhysicalKey.Digit2 or
+                        EditorPhysicalKey.Digit3 or EditorPhysicalKey.Digit4 or EditorPhysicalKey.Digit5 or
+                        EditorPhysicalKey.Digit6 or EditorPhysicalKey.Digit7 or EditorPhysicalKey.Digit8 or
+                        EditorPhysicalKey.Digit9))
+                {
+                    result = CommitOrPromptMenuItem(current, topItem, hasShift);
+                    return true;
+                }
+            }
+        }
+
         // Quick-pick digits inside the open submenu or top-level menu.
+        // Single match -> commit/prompt immediately; multiple matches -> highlight and cycle.
         if (effectivePhysical is
-            EditorPhysicalKey.Digit1 or EditorPhysicalKey.Digit2 or EditorPhysicalKey.Digit3 or
-            EditorPhysicalKey.Digit4 or EditorPhysicalKey.Digit5 or EditorPhysicalKey.Digit6 or
-            EditorPhysicalKey.Digit7 or EditorPhysicalKey.Digit8 or EditorPhysicalKey.Digit9)
+            EditorPhysicalKey.Digit0 or EditorPhysicalKey.Digit1 or EditorPhysicalKey.Digit2 or
+            EditorPhysicalKey.Digit3 or EditorPhysicalKey.Digit4 or EditorPhysicalKey.Digit5 or
+            EditorPhysicalKey.Digit6 or EditorPhysicalKey.Digit7 or EditorPhysicalKey.Digit8 or
+            EditorPhysicalKey.Digit9)
         {
             var itemsToSearch = current.IsSubmenuOpen
                 ? current.ActiveTopItem.SubItems
                 : current.Menu.Items;
 
-            foreach (var item in itemsToSearch)
+            var matchingIndices = new List<int>();
+            for (var i = 0; i < itemsToSearch.Length; i++)
             {
-                if (item.QuickKey == effectivePhysical && item.SignId is { } quickSignId)
+                if (itemsToSearch[i].QuickKey == effectivePhysical && itemsToSearch[i].SignId is not null)
                 {
-                    DismissNeumeMenu();
-                    result = ApplyNeumeSignCore(quickSignId, hasShift, item.AnchorRole);
-                    return true;
+                    matchingIndices.Add(i);
                 }
+            }
+
+            if (matchingIndices.Count == 1)
+            {
+                result = CommitOrPromptMenuItem(current, itemsToSearch[matchingIndices[0]], hasShift);
+                return true;
+            }
+
+            if (matchingIndices.Count > 1)
+            {
+                var currentIdx = current.IsSubmenuOpen
+                    ? current.SubmenuSelectedIndex!.Value
+                    : current.SelectedIndex;
+                var pos = matchingIndices.IndexOf(currentIdx);
+                var nextIdx = pos < 0
+                    ? matchingIndices[0]
+                    : matchingIndices[(pos + 1) % matchingIndices.Count];
+
+                SetActiveNeumeMenu(current.IsSubmenuOpen
+                    ? current with { SubmenuSelectedIndex = nextIdx }
+                    : new NeumeMenuState(current.Menu, nextIdx));
+                result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                return true;
             }
 
             result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);

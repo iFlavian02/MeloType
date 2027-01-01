@@ -14,6 +14,8 @@ public enum NeumePaletteGroup
     Fthora = 4,
     MeasureAndBreath = 5,
     Martyria = 6,
+    Accidental = 7,
+    TempoSign = 8,
 }
 
 public sealed record NeumePaletteItem(
@@ -32,7 +34,7 @@ public sealed record NeumePaletteItem(
     EditorKeyModifiers Modifiers);
 
 /// <summary>
-/// Maps catalog <c>MinimalVertical</c> signs for Neume Mode to palette groups and physical keyboard shortcuts.
+/// Maps catalog supported and display-validated signs for Neume Mode to palette groups and physical keyboard shortcuts.
 /// </summary>
 public sealed class NeumeKeyMap
 {
@@ -57,8 +59,8 @@ public sealed class NeumeKeyMap
 
         foreach (var entry in catalog.Signs)
         {
-            if (entry.Tier != CatalogTier.MinimalVertical ||
-                entry.Status.Editing != EditingSupportStatus.Supported ||
+            if ((entry.Status.Editing != EditingSupportStatus.Supported &&
+                 entry.Status.Display != DisplaySupportStatus.Validated) ||
                 entry.Category == SignCategory.IsonIndicator ||
                 entry.SemanticRole == SemanticRole.MartyriaComponent)
             {
@@ -83,9 +85,7 @@ public sealed class NeumeKeyMap
                 keyMap.TryAdd((parsedKey, modifiers), entry);
             }
 
-            var defaultAnchor = entry.AllowedAnchorRoles.Length > 0
-                ? entry.AllowedAnchorRoles[0]
-                : AnchorRole.Above;
+            var defaultAnchor = NeumePlacementRules.ResolveEffectiveAnchor(entry, targetIsMartyria: false);
 
             paletteBuilder.Add(new NeumePaletteItem(
                 entry.SignId,
@@ -123,6 +123,8 @@ public sealed class NeumeKeyMap
             SignCategory.Fthora => NeumePaletteGroup.Fthora,
             SignCategory.MeasureAndBreath => NeumePaletteGroup.MeasureAndBreath,
             SignCategory.Martyria => NeumePaletteGroup.Martyria,
+            SignCategory.Accidental => NeumePaletteGroup.Accidental,
+            SignCategory.TempoSign => NeumePaletteGroup.TempoSign,
             _ => NeumePaletteGroup.IntervalBase,
         };
 
@@ -190,38 +192,141 @@ public sealed class NeumeKeyMap
     private static string GetMelodosShortcutLabel(SignId signId)
         => signId.Value switch
         {
+            // Base neumes
             "neume.ison" => "I I",
             "neume.oligon" => "O O",
             "neume.petaste" => "P P",
             "neume.kentemata" => "K K",
-            "neume.kentima" => "O ↓ → 6",
+            "neume.kentima" => "K ↓ → 2",
             "neume.apostrophos" => "A A",
             "neume.hyporrhoe" => "U U",
             "neume.elafron" => "E E",
             "neume.chamilis" => "X X",
             "neume.oxeia" => "J J",
-            "neume.oligon_kentemata_below" => "O ↓ → 1",
-            "neume.oligon_kentima_below" => "O ↓ → 2",
-            "neume.oligon_kentima_above" => "O ↓ → 3",
-            "neume.oligon_hypsili" => "O ↓ → 4",
-            "neume.oligon_kentemata_above" => "O ↓ → 5",
+
+            // Compound neumes (step-number mapped)
+            "neume.micro_ison" => "I ↓ → 0",
+            "neume.ison_over_oligon" => "I ↓ → 0",
+            "neume.ison_over_petaste" => "I ↓ → 0",
+            "neume.ison_kentemata_over_oligon" => "I ↓ → 1",
+            "neume.ison_apostrophos" => "A ↓↓ → 1",
+            "neume.oligon_kentemata_above" => "O ↓↓ → 1",
+            "neume.oligon_kentemata_below" => "O ↓↓ → 1",
+            "neume.oligon_kentima_below" => "O ↓↓ → 2",
+            "neume.oligon_kentima_above" => "O ↓↓ → 3",
+            "neume.oligon_hypsili" => "O ↓↓ → 4",
+            "neume.oligon_kentemata_hypsili" => "O ↓↓ → 4",
+            "neume.oligon_hypsili_left" => "O ↓↓ → 5",
+            "neume.oligon_kentemata_hypsili_left" => "O ↓↓ → 5",
+            "neume.oligon_kentima_hypsili_right" => "O ↓↓ → 6",
+            "neume.oligon_kentima_hypsili_left" => "O ↓↓ → 7",
+            "neume.oligon_double_hypsili" => "O ↓↓ → 8",
+            "neume.oligon_kentima_double_hypsili" => "O ↓↓ → 9",
+            "neume.oligon_over_petaste" => "O P",
+            "neume.apostrophos_kentemata_over_oligon" => "A ↓↓ → 0",
+            "neume.apostrophos_over_oligon" => "A ↓↓ → 1",
+            "neume.apostrophos_over_petaste" => "A ↓↓ → 1",
+            "neume.elafron_kentemata_over_oligon" => "E ↓↓ → 1",
+            "neume.hyporrhoe_kentemata_over_oligon" => "U ↓↓ → 1",
+            "neume.syneches_elafron_kentemata_over_oligon" => "E ↓↓ → 1",
+            "neume.elafron_over_oligon" => "E ↓↓ → 2",
+            "neume.elafron_over_petaste" => "E ↓↓ → 2",
+            "neume.hyporrhoe_over_oligon" => "U ↓↓ → 2",
+            "neume.hyporrhoe_over_petaste" => "U ↓↓ → 2",
+            "neume.syneches_elafron_over_petaste" => "E ↓↓ → 2",
+            "neume.elafron_apostrophos_kentemata_over_oligon" => "E ↓↓ → 2",
+            "neume.elafron_apostrophos_over_oligon" => "E ↓↓ → 3",
+            "neume.elafron_apostrophos_over_petaste" => "E ↓↓ → 3",
+            "neume.chamilis_kentemata_over_oligon" => "X ↓↓ → 3",
+            "neume.chamilis_over_oligon" => "X ↓↓ → 4",
+            "neume.chamilis_over_petaste" => "X ↓↓ → 4",
+            "neume.petaste_kentima_above" => "P ↓↓ → 3",
+            "neume.petaste_hypsili_right" => "P ↓↓ → 4",
+            "neume.petaste_hypsili_left" => "P ↓↓ → 5",
+            "neume.petaste_kentima_hypsili_right" => "P ↓↓ → 6",
+            "neume.petaste_kentima_hypsili_left" => "P ↓↓ → 7",
+            "neume.petaste_double_hypsili" => "P ↓↓ → 8",
+            "neume.petaste_kentemata_double_hypsili" => "P ↓↓ → 9",
+            "neume.chamilis_apostrophos_over_petaste" => "X ↓↓ → 5",
+            "neume.chamilis_elafron_over_petaste" => "X ↓↓ → 6",
+            "neume.chamilis_elafron_apostrophos_over_petaste" => "X ↓↓ → 7",
+            "neume.double_chamilis_over_petaste" => "X ↓↓ → 8",
+            "neume.double_chamilis_apostrophos_over_petaste" => "X ↓↓ → 9",
+            "neume.apostrophos_double" => "A ↓↓ → 2",
+            "neume.syneches_elafron" => "E ↓↓ → 2",
             "neume.elafron_apostrophos" => "E ↓↓ → 3",
-            "time.gorgon" => "G G",
-            "time.digorgon" => "G 3",
-            "time.klasma" => "T T",
+            "neume.chamilis_apostrophos" => "X ↓↓ → 5",
+            "neume.chamilis_elafron" => "X ↓↓ → 6",
+            "neume.chamilis_elafron_apostrophos" => "X ↓↓ → 7",
+            "neume.double_chamilis" => "X ↓↓ → 8",
+            "neume.double_chamilis_apostrophos" => "X ↓↓ → 9",
+
+            // Temporal signs
+            "time.gorgon" => "G G 1/2",
+            "time.digorgon" => "G 2",
+            "time.digorgon_dotted" => "G 3",
+            "time.digorgon_dotted_second" => "G 4",
+            "time.digorgon_dotted_third" => "G 5",
+            "time.trigorgon" => "G 6",
+            "time.trigorgon_alt" => "G 7",
+            "time.trigorgon_dotted_first" => "G 8",
+            "time.trigorgon_dotted_fourth" => "G 9",
+            "time.klasma" => "T T 1/2",
             "time.hapli" => ". .",
             "time.dipli" => ". 2",
+            "time.tripli" => ". 3",
             "time.argon" => "R R",
+            "time.diargon" => "R 2",
+            "time.triargon" => "R 3",
+
+            // Quality & decorative
             "quality.psifiston" => "W 1",
             "quality.omalon" => "W 2",
             "quality.heteron" => "W 3",
             "quality.vareia" => "W 4",
             "quality.antikenoma" => "W 5",
             "time.korona" => "W 6",
+            "quality.antikenoma_short" => "W 7",
+            "quality.lygisma" => "W 8",
+            "quality.psifiston_inclined" => "W 9",
+            "quality.tsakisma" => "W 0",
+
+            // Fthorai
             "fthora.diatonic_ni" => "F 1",
             "fthora.diatonic_pa" => "F 2",
-            "fthora.chromatic_soft_di" => "F 3",
-            "fthora.chromatic_hard_di" => "F 4",
+            "fthora.diatonic_vu" => "F 3",
+            "fthora.diatonic_ga" => "F 4",
+            "fthora.diatonic_di" => "F 5",
+            "fthora.diatonic_ke" => "F 6",
+            "fthora.diatonic_zo" => "F 7",
+            "fthora.diatonic_ni_high" => "F 8",
+            "fthora.chromatic_soft_di" => "F → 1",
+            "fthora.chromatic_soft_ni" => "F → 2",
+            "fthora.chromatic_hard_di" => "F → 3",
+            "fthora.chromatic_hard_pa" => "F → 4",
+            "fthora.enharmonic_ajemi" => "F → 5",
+            "fthora.spathi" => "F → 6",
+            "fthora.mustaar" => "F → 7",
+            "fthora.nisabur" => "F → 8",
+
+            // Accidentals (Q)
+            "accidental.diesis" => "Q 1",
+            "accidental.diesis_general" => "Q 2",
+            "accidental.diesis_micro" => "Q 3",
+            "accidental.yfesis" => "Q 4",
+            "accidental.yfesis_double" => "Q 5",
+            "accidental.yfesis_general" => "Q 6",
+            "accidental.yfesis_micro" => "Q 7",
+
+            // Tempo (C)
+            "tempo.medium" => "C 1",
+            "tempo.troparesc" => "C 2",
+            "tempo.stihiraric" => "C 3",
+            "tempo.papadic" => "C 4",
+            "tempo.super_papadic" => "C 5",
+            "tempo.recitativ" => "C 6",
+
+            // Martyria & measure marks
             "martyria.ni_note" or "martyria.pa_note" or "martyria.di_note" => "M",
             "measure.single_bar" => "\\",
             "measure.stavros" => "=",

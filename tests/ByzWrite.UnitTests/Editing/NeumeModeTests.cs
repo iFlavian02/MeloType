@@ -65,12 +65,20 @@ public sealed class NeumeModeTests
         Assert.Equal(EditorInputDispatchOutcome.Handled, insertOligon.Outcome);
         Assert.False(controller.IsNeumeMenuOpen);
 
-        // Attach Klasma (T -> T) + Gorgon (G -> G) + Diatonic Fthora Ni (F -> 1)
+        // Attach Klasma (T -> T -> 1 Above) + Gorgon (G -> G -> 1 Above) + Diatonic Fthora Ni (F -> 1 -> 1 Above)
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None)).Handled);
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.ActiveNeumeMenu?.IsPlacementPromptOpen);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.G, EditorPhysicalKey.KeyG, EditorKeyModifiers.None)).Handled);
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.G, EditorPhysicalKey.KeyG, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.ActiveNeumeMenu?.IsPlacementPromptOpen);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.F, EditorPhysicalKey.KeyF, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.ActiveNeumeMenu?.IsPlacementPromptOpen);
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
 
         var cluster = session.ActiveCluster;
@@ -129,9 +137,10 @@ public sealed class NeumeModeTests
         using var session = new EditorSession(doc, Catalog);
         var controller = new EditorInputController(session, isMacOs: false);
 
-        // 1. O -> Down -> Right -> 3 inserts Oligon + Kentima Above (+3: Pa -> Di)
+        // 1. O -> Down -> Down -> Right -> 3 inserts Oligon + Kentima Above (+3: Pa -> Di)
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
         Assert.Equal("O", controller.ActiveNeumeMenu?.Menu.TriggerLabel);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Right, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
         Assert.True(controller.ActiveNeumeMenu?.IsSubmenuOpen);
@@ -139,10 +148,15 @@ public sealed class NeumeModeTests
         Assert.False(controller.IsNeumeMenuOpen);
         Assert.Equal(new SignId("neume.oligon_kentima_above"), session.ActiveCluster!.BaseSignId);
 
-        // 2. T -> 2 attaches Klasma Below, G -> 2 attaches Gorgon Below
+        // 2. T -> T -> 2 attaches Klasma Below, G -> G -> 2 attaches Gorgon Below
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.ActiveNeumeMenu?.IsPlacementPromptOpen);
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D2, EditorPhysicalKey.Digit2, EditorKeyModifiers.None)).Handled);
+
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.G, EditorPhysicalKey.KeyG, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.G, EditorPhysicalKey.KeyG, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.ActiveNeumeMenu?.IsPlacementPromptOpen);
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D2, EditorPhysicalKey.Digit2, EditorKeyModifiers.None)).Handled);
 
         var klasmaComp = Assert.Single(session.ActiveCluster.Components, c => c.SignId == new SignId("time.klasma"));
@@ -163,12 +177,13 @@ public sealed class NeumeModeTests
         Assert.Equal("Di", diMartyria.TargetPitch.StepName);
         Assert.Equal(new SignId("martyria.di_note"), diMartyria.NoteSignId);
 
-        // 5. E -> Down -> Down -> Right -> 3 inserts Syneches Elafron (-3: Di -> Pa)
+        // 5. E -> Down -> Down -> Right -> 3 -> Enter inserts Elafron + Apostrophos (-3: Di -> Pa)
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.E, EditorPhysicalKey.KeyE, EditorKeyModifiers.None)).Handled);
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Right, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D3, EditorPhysicalKey.Digit3, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Enter, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
         Assert.Equal(new SignId("neume.elafron_apostrophos"), session.ActiveCluster!.BaseSignId);
 
         // 6. Escape cancels open menu without mutating document
@@ -187,9 +202,11 @@ public sealed class NeumeModeTests
         using var session = new EditorSession(doc, Catalog);
         var controller = new EditorInputController(session, isMacOs: false);
 
-        // 1. Component without active cluster -> EditTargetNotFound (T -> T)
+        // 1. Component without active cluster -> EditTargetNotFound (T -> T -> Enter)
         Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None)).Handled);
-        var noCluster = controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None));
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.ActiveNeumeMenu?.IsPlacementPromptOpen);
+        var noCluster = controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Enter, EditorPhysicalKey.None, EditorKeyModifiers.None));
         Assert.Equal(EditorInputDispatchOutcome.RejectedWithDiagnostic, noCluster.Outcome);
         Assert.Equal(DiagnosticCodes.EditTargetNotFound, noCluster.Diagnostic?.Code);
         Assert.Equal(new DocumentRevision(0), session.DocumentRevision);
@@ -267,6 +284,311 @@ public sealed class NeumeModeTests
 
         vm.UndoCommand.Execute(null);
         Assert.Single(vm.ActiveClusterComponents);
+    }
+
+    [Fact]
+    public void Compound_step_digits_insert_immediately_for_single_match_and_cycle_for_multi_match()
+    {
+        var doc = BookDocument.CreateEmpty();
+        using var session = new EditorSession(doc, Catalog);
+        var controller = new EditorInputController(session, isMacOs: false);
+
+        // Quick-pick top-level O -> P and P -> O insert Oligon over Petaste immediately
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None)).Handled);
+        Assert.False(controller.IsNeumeMenuOpen);
+        Assert.Equal(new SignId("neume.oligon_over_petaste"), session.ActiveCluster!.BaseSignId);
+
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.False(controller.IsNeumeMenuOpen);
+        Assert.Equal(new SignId("neume.oligon_over_petaste"), session.ActiveCluster!.BaseSignId);
+
+        // Oligon and Petaste Descending submenus are empty (disabled/grayed out)
+        Assert.True(controller.NeumeMenus.TryGetMenu(EditorPhysicalKey.KeyO, out var oMenu));
+        Assert.False(oMenu!.Items[^1].HasSubItems);
+        Assert.True(controller.NeumeMenus.TryGetMenu(EditorPhysicalKey.KeyP, out var pMenu));
+        Assert.False(pMenu!.Items[^1].HasSubItems);
+
+        // Single-match: O -> Down -> Down -> Right -> 6 inserts Oligon + Hypsili + Kentima immediately
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Right, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D6, EditorPhysicalKey.Digit6, EditorKeyModifiers.None)).Handled);
+        Assert.False(controller.IsNeumeMenuOpen);
+        Assert.Equal(new SignId("neume.oligon_kentima_hypsili_right"), session.ActiveCluster!.BaseSignId);
+
+        // Single-match: P -> Down -> Down -> Right -> 7 inserts Petaste + Hypsili over Kentima immediately
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.P, EditorPhysicalKey.KeyP, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Right, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D7, EditorPhysicalKey.Digit7, EditorKeyModifiers.None)).Handled);
+        Assert.False(controller.IsNeumeMenuOpen);
+        Assert.Equal(new SignId("neume.petaste_kentima_hypsili_left"), session.ActiveCluster!.BaseSignId);
+
+        // Multi-match: O -> Down -> Down -> Right -> 1 cycles Kentemata Above / Below and wraps, then Enter inserts
+        var revBeforeCycle = session.DocumentRevision;
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Right, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+
+        // Submenu opens with index 0 (oligon_kentemata_above) already highlighted, so first press of 1 advances to index 1 (below), second wraps to index 0 (above)
+        Assert.Equal("neume.oligon_kentemata_above", controller.ActiveNeumeMenu?.ActiveSubItem?.SignId?.Value);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.IsNeumeMenuOpen);
+        Assert.Equal("neume.oligon_kentemata_below", controller.ActiveNeumeMenu?.ActiveSubItem?.SignId?.Value);
+        Assert.Equal(revBeforeCycle, session.DocumentRevision);
+
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+        Assert.Equal("neume.oligon_kentemata_above", controller.ActiveNeumeMenu?.ActiveSubItem?.SignId?.Value);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+        Assert.Equal("neume.oligon_kentemata_below", controller.ActiveNeumeMenu?.ActiveSubItem?.SignId?.Value);
+
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Enter, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.False(controller.IsNeumeMenuOpen);
+        Assert.Equal(new SignId("neume.oligon_kentemata_below"), session.ActiveCluster!.BaseSignId);
+
+        // Multi-match: O -> Down -> Down -> Right -> 4 cycles Hypsili Right / Hypsili Right + Kentemata
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Right, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D4, EditorPhysicalKey.Digit4, EditorKeyModifiers.None)).Handled);
+        Assert.Equal("neume.oligon_hypsili", controller.ActiveNeumeMenu?.ActiveSubItem?.SignId?.Value);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D4, EditorPhysicalKey.Digit4, EditorKeyModifiers.None)).Handled);
+        Assert.Equal("neume.oligon_kentemata_hypsili", controller.ActiveNeumeMenu?.ActiveSubItem?.SignId?.Value);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Enter, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.Equal(new SignId("neume.oligon_kentemata_hypsili"), session.ActiveCluster!.BaseSignId);
+
+        // Multi-match: O -> Down -> Down -> Right -> 5 cycles Hypsili Left / Hypsili Left + Kentemata
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Right, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D5, EditorPhysicalKey.Digit5, EditorKeyModifiers.None)).Handled);
+        Assert.Equal("neume.oligon_hypsili_left", controller.ActiveNeumeMenu?.ActiveSubItem?.SignId?.Value);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D5, EditorPhysicalKey.Digit5, EditorKeyModifiers.None)).Handled);
+        Assert.Equal("neume.oligon_kentemata_hypsili_left", controller.ActiveNeumeMenu?.ActiveSubItem?.SignId?.Value);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Enter, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.Equal(new SignId("neume.oligon_kentemata_hypsili_left"), session.ActiveCluster!.BaseSignId);
+    }
+
+    [Fact]
+    public void Placement_prompt_supports_navigation_cancel_and_skips_single_anchor_or_non_ab_signs()
+    {
+        var doc = BookDocument.CreateEmpty();
+        using var session = new EditorSession(doc, Catalog);
+        var controller = new EditorInputController(session, isMacOs: false);
+
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("neume.oligon")).Outcome);
+
+        // T -> T opens placement prompt; Down selects Below; Left returns to menu; Escape dismisses without mutation
+        var revBefore = session.DocumentRevision;
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.ActiveNeumeMenu?.IsPlacementPromptOpen);
+        Assert.Equal(AnchorRole.Above, controller.ActiveNeumeMenu!.PlacementPrompt!.SelectedAnchorRole);
+
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.Equal(AnchorRole.Below, controller.ActiveNeumeMenu!.PlacementPrompt!.SelectedAnchorRole);
+
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Left, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.IsNeumeMenuOpen);
+        Assert.False(controller.ActiveNeumeMenu!.IsPlacementPromptOpen);
+
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Escape, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.False(controller.IsNeumeMenuOpen);
+        Assert.Equal(revBefore, session.DocumentRevision);
+
+        // Confirm Below via T -> T -> Down -> Enter
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.T, EditorPhysicalKey.KeyT, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Down, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Enter, EditorPhysicalKey.None, EditorKeyModifiers.None)).Handled);
+        var klasma = Assert.Single(session.ActiveCluster!.Components, c => c.SignId == new SignId("time.klasma"));
+        Assert.Equal(AnchorRole.Below, klasma.AnchorRole);
+
+        // Single-anchor signs skip prompt: G -> 2 (Digorgon, Above), R -> R (Argon, Above), W -> 5 (Antikenoma, Below)
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.G, EditorPhysicalKey.KeyG, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D2, EditorPhysicalKey.Digit2, EditorKeyModifiers.None)).Handled);
+        Assert.False(controller.IsNeumeMenuOpen);
+        Assert.Equal(AnchorRole.Above, controller.LastResolvedAnchorRole);
+
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.W, EditorPhysicalKey.KeyW, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D5, EditorPhysicalKey.Digit5, EditorKeyModifiers.None)).Handled);
+        Assert.False(controller.IsNeumeMenuOpen);
+        Assert.Equal(AnchorRole.Below, controller.LastResolvedAnchorRole);
+
+        // quality.psifiston has [below, left] (NOT above), so it must skip Above/Below prompt
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.W, EditorPhysicalKey.KeyW, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+        Assert.False(controller.IsNeumeMenuOpen);
+        Assert.Equal(AnchorRole.Below, controller.LastResolvedAnchorRole);
+
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.O, EditorPhysicalKey.KeyO, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.R, EditorPhysicalKey.KeyR, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.R, EditorPhysicalKey.KeyR, EditorKeyModifiers.None)).Handled);
+        Assert.False(controller.IsNeumeMenuOpen);
+        Assert.Equal(AnchorRole.Above, controller.LastResolvedAnchorRole);
+    }
+
+    [Fact]
+    public void Predetermined_placement_rules_apply_for_accidentals_hapli_family_and_martyria_targets()
+    {
+        var doc = BookDocument.CreateEmpty();
+        using var session = new EditorSession(doc, Catalog);
+        var controller = new EditorInputController(session, isMacOs: false);
+
+        // Q accidentals: diesis -> Below, yfesis -> Above (skip prompt, pass DocumentValidator)
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("neume.oligon")).Outcome);
+
+        EditorKey[] digitKeys = [EditorKey.D1, EditorKey.D2, EditorKey.D3, EditorKey.D4, EditorKey.D5, EditorKey.D6, EditorKey.D7];
+        EditorPhysicalKey[] physicalDigits =
+        [
+            EditorPhysicalKey.Digit1, EditorPhysicalKey.Digit2, EditorPhysicalKey.Digit3,
+            EditorPhysicalKey.Digit4, EditorPhysicalKey.Digit5, EditorPhysicalKey.Digit6, EditorPhysicalKey.Digit7,
+        ];
+        AnchorRole[] expectedAccAnchors =
+        [
+            AnchorRole.Below, AnchorRole.Below, AnchorRole.Below,
+            AnchorRole.Above, AnchorRole.Above, AnchorRole.Above, AnchorRole.Above,
+        ];
+
+        for (var i = 0; i < digitKeys.Length; i++)
+        {
+            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.Q, EditorPhysicalKey.KeyQ, EditorKeyModifiers.None)).Handled);
+            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(digitKeys[i], physicalDigits[i], EditorKeyModifiers.None)).Handled);
+            Assert.False(controller.IsNeumeMenuOpen);
+            Assert.Equal(expectedAccAnchors[i], controller.LastResolvedAnchorRole);
+            Assert.Equal(expectedAccAnchors[i], session.ActiveCluster!.Components[^1].AnchorRole);
+        }
+
+        // Validate document with all 7 accidentals attached
+        var validation = DocumentValidator.Validate(session.CurrentSnapshot.Document, Catalog);
+        Assert.Empty(validation.Where(d => d.Severity == DiagnosticSeverity.Error));
+
+        // Hapli / Dipli / Tripli skip prompt and always resolve Below
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("neume.ison")).Outcome);
+            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.OemPeriod, EditorPhysicalKey.Period, EditorKeyModifiers.None)).Handled);
+            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(digitKeys[i], physicalDigits[i], EditorKeyModifiers.None)).Handled);
+            Assert.False(controller.IsNeumeMenuOpen);
+            Assert.Equal(AnchorRole.Below, controller.LastResolvedAnchorRole);
+            Assert.Equal(AnchorRole.Below, session.ActiveCluster!.Components[^1].AnchorRole);
+        }
+
+        // Insert a MartyriaNode and verify caret target resolves to Above and skips prompt for Fthora & Tempo
+        Assert.True(session.InsertMartyria(new SignId("martyria.pa_note")).IsSuccess);
+        Assert.NotNull(session.ActiveMartyria);
+
+        Assert.True(Catalog.TryGetSign(new SignId("fthora.diatonic_ni"), out var fthoraEntry));
+        Assert.False(NeumePlacementRules.RequiresPlacementPrompt(fthoraEntry!, targetIsMartyria: true));
+        Assert.Equal(AnchorRole.Above, NeumePlacementRules.ResolveEffectiveAnchor(fthoraEntry!, targetIsMartyria: true));
+
+        // Press F -> 1 on MartyriaNode target: skips placement prompt and resolves Above
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.F, EditorPhysicalKey.KeyF, EditorKeyModifiers.None)).Handled);
+        Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.D1, EditorPhysicalKey.Digit1, EditorKeyModifiers.None)).Handled);
+        Assert.False(controller.IsNeumeMenuOpen);
+        Assert.Equal(AnchorRole.Above, controller.LastResolvedAnchorRole);
+
+        // Press C -> 1..6 inserts tempo signs without placement prompt
+        for (var i = 0; i < 6; i++)
+        {
+            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(EditorKey.C, EditorPhysicalKey.KeyC, EditorKeyModifiers.None)).Handled);
+            Assert.True(controller.HandleKeyDown(new EditorKeyEvent(digitKeys[i], physicalDigits[i], EditorKeyModifiers.None)).Handled);
+            Assert.False(controller.IsNeumeMenuOpen);
+        }
+    }
+
+    [Fact]
+    public void Expanded_menus_and_palette_cover_all_validated_compounds_and_new_triggers()
+    {
+        var menuMap = NeumeInputMenuMap.FromCatalog(Catalog);
+        var keyMap = NeumeKeyMap.FromCatalog(Catalog);
+
+        // New triggers Q (7 accidentals) and C (6 tempo signs)
+        Assert.True(menuMap.TryGetMenu(EditorPhysicalKey.KeyQ, out var qMenu));
+        Assert.Equal(7, qMenu!.Items.Length);
+
+        Assert.True(menuMap.TryGetMenu(EditorPhysicalKey.KeyC, out var cMenu));
+        Assert.Equal(6, cMenu!.Items.Length);
+
+        // Deduplicated G and T menus
+        Assert.True(menuMap.TryGetMenu(EditorPhysicalKey.KeyG, out var gMenu));
+        Assert.Equal(9, gMenu!.Items.Length);
+        Assert.Single(gMenu.Items, i => i.SignId == new SignId("time.gorgon"));
+
+        Assert.True(menuMap.TryGetMenu(EditorPhysicalKey.KeyT, out var tMenu));
+        Assert.Single(tMenu!.Items);
+        Assert.Equal(new SignId("time.klasma"), tMenu.Items[0].SignId);
+
+        // Expanded F menu has 8 diatonic + Chromatic & Chroai submenu (8 items)
+        Assert.True(menuMap.TryGetMenu(EditorPhysicalKey.KeyF, out var fMenu));
+        Assert.Equal(9, fMenu!.Items.Length);
+        Assert.True(fMenu.Items[^1].IsSubmenu);
+        Assert.Equal(8, fMenu.Items[^1].SubItems.Length);
+
+        // Every validated IntervalCompound sign appears in at least one base neume submenu
+        var baseKeys = new[]
+        {
+            EditorPhysicalKey.KeyI, EditorPhysicalKey.KeyO, EditorPhysicalKey.KeyK,
+            EditorPhysicalKey.KeyP, EditorPhysicalKey.KeyA, EditorPhysicalKey.KeyE,
+            EditorPhysicalKey.KeyU, EditorPhysicalKey.KeyJ, EditorPhysicalKey.KeyX,
+        };
+
+        var submenuSignIds = new HashSet<SignId>();
+        foreach (var key in baseKeys)
+        {
+            Assert.True(menuMap.TryGetMenu(key, out var baseMenu));
+            foreach (var topItem in baseMenu!.Items)
+            {
+                if (topItem.SignId is { } topSid)
+                {
+                    submenuSignIds.Add(topSid);
+                }
+
+                if (topItem.HasSubItems)
+                {
+                    foreach (var sub in topItem.SubItems)
+                    {
+                        if (sub.SignId is { } sid)
+                        {
+                            submenuSignIds.Add(sid);
+                        }
+                    }
+                }
+            }
+        }
+
+        var validatedCompounds = Catalog.Signs
+            .Where(s => s.Category == SignCategory.IntervalCompound &&
+                        (s.Status.Editing == EditingSupportStatus.Supported ||
+                         s.Status.Display == DisplaySupportStatus.Validated))
+            .Select(s => s.SignId)
+            .ToList();
+
+        Assert.Equal(55, validatedCompounds.Count);
+        foreach (var compoundId in validatedCompounds)
+        {
+            Assert.Contains(compoundId, submenuSignIds);
+        }
+
+        // Every validated sign (excluding IsonIndicator and MartyriaComponent) appears in NeumeKeyMap.PaletteItems
+        var expectedPaletteIds = Catalog.Signs
+            .Where(s => (s.Status.Editing == EditingSupportStatus.Supported ||
+                         s.Status.Display == DisplaySupportStatus.Validated) &&
+                        s.Category != SignCategory.IsonIndicator &&
+                        s.SemanticRole != SemanticRole.MartyriaComponent)
+            .Select(s => s.SignId)
+            .ToHashSet();
+
+        var actualPaletteIds = keyMap.PaletteItems.Select(i => i.SignId).ToHashSet();
+        Assert.Equal(expectedPaletteIds, actualPaletteIds);
     }
 
     private sealed class StubCatalogProvider(NotationCatalog catalog) : INotationCatalogProvider
