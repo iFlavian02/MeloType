@@ -107,7 +107,7 @@ public sealed class ScaleProfileInterpreterTests
     }
 
     [Theory]
-    [InlineData("Ni", 282.5712)]
+    [InlineData("Ni", 261.6256)]
     [InlineData("Pa", 293.6648)]
     [InlineData("Vu", 311.1270)]
     [InlineData("Ga", 377.1874)]
@@ -118,6 +118,34 @@ public sealed class ScaleProfileInterpreterTests
     {
         Assert.True(ScaleProfileRegistry.HardChromaticByz72.TryGetFrequencyHz(new PitchDescriptor(step), 440.0, out var hz));
         Assert.Equal(expectedHz, hz, 4);
+    }
+
+    [Fact]
+    public void Chromatic_scales_use_diatonic_intervals_outside_base_note_octave()
+    {
+        // Hard Chromatic (base Pa, step 1): Zo_low(-1) --8--> Ni(0) --12--> Pa(1) --6--> Vu(2) --20--> Ga(3) --4--> Di(4) --12--> Ke(5) --6--> Zo(6) --20--> Ni'(7) --4--> Pa'(8) --10--> Vu'(9) --8--> Ga'(10)
+        var hard = ScaleProfileRegistry.HardChromaticByz72;
+        Assert.Equal("Pa", hard.BaseNote);
+        Assert.True(hard.UseDiatonicOutsideBaseOctave);
+        int[] expectedHardIntervals = [8, 12, 6, 20, 4, 12, 6, 20, 4, 10, 8];
+        for (var i = 0; i < expectedHardIntervals.Length; i++)
+        {
+            var step = -1 + i;
+            var diffMoria = (hard.GetCentsFromReferenceAnchor(step + 1) - hard.GetCentsFromReferenceAnchor(step)) / ScaleDefinition.CentsPerMorion;
+            Assert.Equal(expectedHardIntervals[i], diffMoria, 6);
+        }
+
+        // Soft Chromatic (base Ni, step 0): Ke_low(-2) --10--> Zo_low(-1) --8--> Ni(0) --8--> Pa(1) --14--> Vu(2) --8--> Ga(3) --12--> Di(4) --8--> Ke(5) --14--> Zo(6) --8--> Ni'(7) --12--> Pa'(8) --10--> Vu'(9)
+        var soft = ScaleProfileRegistry.SoftChromaticByz72;
+        Assert.Equal("Ni", soft.BaseNote);
+        Assert.True(soft.UseDiatonicOutsideBaseOctave);
+        int[] expectedSoftIntervals = [10, 8, 8, 14, 8, 12, 8, 14, 8, 12, 10];
+        for (var i = 0; i < expectedSoftIntervals.Length; i++)
+        {
+            var step = -2 + i;
+            var diffMoria = (soft.GetCentsFromReferenceAnchor(step + 1) - soft.GetCentsFromReferenceAnchor(step)) / ScaleDefinition.CentsPerMorion;
+            Assert.Equal(expectedSoftIntervals[i], diffMoria, 6);
+        }
     }
 
     [Theory]
@@ -154,15 +182,26 @@ public sealed class ScaleProfileInterpreterTests
 
             // Crossing above Zo (step 6) -> Ni (+1, step 7)
             Assert.Equal(new PitchDescriptor("Ni", 1), ScaleDefinition.FromAbsoluteStep(7));
-            Assert.Equal(scale.GetFrequencyHz(0, 440.0) * 2.0, scale.GetFrequencyHz(7, 440.0), 8);
+            if (!scale.UseDiatonicOutsideBaseOctave)
+            {
+                Assert.Equal(scale.GetFrequencyHz(0, 440.0) * 2.0, scale.GetFrequencyHz(7, 440.0), 8);
 
-            // Crossing below Ni (step 0) -> Zo (-1, step -1)
-            Assert.Equal(new PitchDescriptor("Zo", -1), ScaleDefinition.FromAbsoluteStep(-1));
-            Assert.Equal(scale.GetFrequencyHz(6, 440.0) * 0.5, scale.GetFrequencyHz(-1, 440.0), 8);
+                // Crossing below Ni (step 0) -> Zo (-1, step -1)
+                Assert.Equal(new PitchDescriptor("Zo", -1), ScaleDefinition.FromAbsoluteStep(-1));
+                Assert.Equal(scale.GetFrequencyHz(6, 440.0) * 0.5, scale.GetFrequencyHz(-1, 440.0), 8);
 
-            // Multi-octave crossings (+2 / -2)
-            Assert.Equal(scale.GetFrequencyHz(1, 440.0) * 4.0, scale.GetFrequencyHz(15, 440.0), 8);
-            Assert.Equal(scale.GetFrequencyHz(1, 440.0) * 0.25, scale.GetFrequencyHz(-13, 440.0), 8);
+                // Multi-octave crossings (+2 / -2)
+                Assert.Equal(scale.GetFrequencyHz(1, 440.0) * 4.0, scale.GetFrequencyHz(15, 440.0), 8);
+                Assert.Equal(scale.GetFrequencyHz(1, 440.0) * 0.25, scale.GetFrequencyHz(-13, 440.0), 8);
+            }
+            else
+            {
+                // Base note and its upper octave preserve exact 2:1 ratio
+                Assert.Equal(
+                    scale.GetFrequencyHz(scale.BaseStepIndex, 440.0) * 2.0,
+                    scale.GetFrequencyHz(scale.BaseStepIndex + ScaleDefinition.StepsPerOctave, 440.0),
+                    8);
+            }
 
             // Round-trip TryToAbsoluteStep <-> FromAbsoluteStep
             for (var abs = -21; abs <= 21; abs++)

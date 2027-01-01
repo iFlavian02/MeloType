@@ -24,32 +24,41 @@ public sealed class ScaleProfileRegistry
         ApprovedScaleProfileIds.MinimalDiatonic12Tet,
         "Simplified Diatonic Minimal Profile (12-TET)",
         [0, 2, 4, 5, 7, 9, 11],
-        referenceAnchorSemitones: 9);
+        referenceAnchorSemitones: 9,
+        baseNote: "Pa");
 
     public static ScaleDefinition DiatonicByz72 { get; } = ScaleDefinition.FromPatriarchal72Moria(
         ApprovedScaleProfileIds.DiatonicByz72,
         "Diatonic (1881 72-moria)",
         [12, 10, 8, 12, 12, 10, 8],
-        referenceAnchorMoria: 54);
+        referenceAnchorMoria: 54,
+        baseNote: "Pa");
 
     // Anchor at 54 moria (NOT Ke=50) so Di sits at -12 moria = 391.9954 Hz on the shared reference plane.
+    // Base note Ni: core octave Ni..Ni' uses [8, 14, 8, 12, 8, 14, 8]; outside reverts to diatonic.
     public static ScaleDefinition SoftChromaticByz72 { get; } = ScaleDefinition.FromPatriarchal72Moria(
         ApprovedScaleProfileIds.SoftChromaticByz72,
         "Soft Chromatic (1881 72-moria)",
         [8, 14, 8, 12, 8, 14, 8],
-        referenceAnchorMoria: 54);
+        referenceAnchorMoria: 54,
+        baseNote: "Ni",
+        useDiatonicOutsideBaseOctave: true);
 
+    // Base note Pa: core octave Pa..Pa' uses [6, 20, 4, 12, 6, 20, 4]; outside (below Pa / above Pa') reverts to diatonic.
     public static ScaleDefinition HardChromaticByz72 { get; } = ScaleDefinition.FromPatriarchal72Moria(
         ApprovedScaleProfileIds.HardChromaticByz72,
         "Hard Chromatic (1881 72-moria)",
         [4, 6, 20, 4, 12, 6, 20],
-        referenceAnchorMoria: 46);
+        referenceAnchorMoria: 46,
+        baseNote: "Pa",
+        useDiatonicOutsideBaseOctave: true);
 
     public static ScaleDefinition EnharmonicByz72 { get; } = ScaleDefinition.FromPatriarchal72Moria(
         ApprovedScaleProfileIds.EnharmonicByz72,
         "Enharmonic (1881 72-moria)",
         [12, 12, 6, 12, 12, 6, 12],
-        referenceAnchorMoria: 54);
+        referenceAnchorMoria: 54,
+        baseNote: "Ga");
 
     public static ScaleProfileRegistry Default { get; } = Create(
     [

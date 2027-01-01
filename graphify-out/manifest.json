@@ -3240,15 +3240,15 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/ScaleDefinition.cs": {
-    "mtime": 1798574186.8696296,
-    "seen": 1798580989.2283893,
-    "ast_hash": "b8e37302312c604e1d3360fcaf129c30",
+    "mtime": 1798822547.4280567,
+    "seen": 1798822567.313674,
+    "ast_hash": "aa723ca0e217bcb9d56e66dfbfce3392",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Contracts/ScaleProfileRegistry.cs": {
-    "mtime": 1798574186.8696296,
-    "seen": 1798580989.2283921,
-    "ast_hash": "d88f92a3430f16e4f90f9820feec0847",
+    "mtime": 1798822547.7003918,
+    "seen": 1798822567.3136752,
+    "ast_hash": "37fb74c4b88d2b51228832c413165cfc",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Interpretation/ExtendedScoreInterpreter.cs": {
@@ -3258,9 +3258,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Playback/ScaleProfileInterpreterTests.cs": {
-    "mtime": 1798574186.874746,
-    "seen": 1798580989.2287881,
-    "ast_hash": "c542bbae346dcec76157295cef6286f5",
+    "mtime": 1798822547.8925006,
+    "seen": 1798822567.3138134,
+    "ast_hash": "4b335fd663c9ac2558fe32e882753687",
     "semantic_hash": ""
   },
   "docs/adr/003-scale-profiles-and-interpretation-state.md": {

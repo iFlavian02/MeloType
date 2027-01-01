@@ -17,6 +17,8 @@ public sealed record ScaleDefinition
     public const double CentsPerMorion = CentsPerOctave / PatriarchalMoriaPerOctave;
 
     private static readonly string[] CanonicalStepNames = ["Ni", "Pa", "Vu", "Ga", "Di", "Ke", "Zo"];
+    private static readonly int[] CanonicalDiatonicMoriaFromNi = [0, 12, 22, 30, 42, 54, 64];
+    private const int CanonicalDiatonicAnchorMoria = 54;
 
     public ScaleDefinition(
         string profileId,
@@ -25,7 +27,9 @@ public sealed record ScaleDefinition
         ImmutableArray<double> centsFromNi,
         double referenceAnchorCentsFromNi,
         ImmutableArray<int> moriaFromNi = default,
-        int? referenceAnchorMoria = null)
+        int? referenceAnchorMoria = null,
+        string baseNote = "Ni",
+        bool useDiatonicOutsideBaseOctave = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(profileId);
         ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
@@ -82,6 +86,11 @@ public sealed record ScaleDefinition
             throw new ArgumentException($"Scale '{profileId}' moriaFromNi must be empty or have length {StepsPerOctave}.", nameof(moriaFromNi));
         }
 
+        if (!TryParseStepIndex(baseNote, out var baseStepIndex))
+        {
+            throw new ArgumentException($"Scale '{profileId}' has unrecognized base note '{baseNote}'.", nameof(baseNote));
+        }
+
         ProfileId = profileId.Trim();
         DisplayName = displayName.Trim();
         TuningSystem = tuningSystem;
@@ -89,6 +98,9 @@ public sealed record ScaleDefinition
         ReferenceAnchorCentsFromNi = referenceAnchorCentsFromNi;
         MoriaFromNi = normalizedMoria;
         ReferenceAnchorMoria = referenceAnchorMoria;
+        BaseNote = CanonicalStepNames[baseStepIndex];
+        BaseStepIndex = baseStepIndex;
+        UseDiatonicOutsideBaseOctave = useDiatonicOutsideBaseOctave;
     }
 
     public string ProfileId { get; init; }
@@ -105,11 +117,19 @@ public sealed record ScaleDefinition
 
     public int? ReferenceAnchorMoria { get; init; }
 
+    public string BaseNote { get; init; }
+
+    public int BaseStepIndex { get; init; }
+
+    public bool UseDiatonicOutsideBaseOctave { get; init; }
+
     public static ScaleDefinition FromPatriarchal72Moria(
         string profileId,
         string displayName,
         ImmutableArray<int> intervalsInMoria,
-        int referenceAnchorMoria)
+        int referenceAnchorMoria,
+        string baseNote = "Ni",
+        bool useDiatonicOutsideBaseOctave = false)
     {
         if (intervalsInMoria.IsDefault || intervalsInMoria.Length != StepsPerOctave)
         {
@@ -145,14 +165,17 @@ public sealed record ScaleDefinition
             centsBuilder.MoveToImmutable(),
             referenceAnchorMoria * CentsPerMorion,
             moriaBuilder.MoveToImmutable(),
-            referenceAnchorMoria);
+            referenceAnchorMoria,
+            baseNote,
+            useDiatonicOutsideBaseOctave);
     }
 
     public static ScaleDefinition From12TetSemitones(
         string profileId,
         string displayName,
         ImmutableArray<int> semitonesFromNi,
-        int referenceAnchorSemitones)
+        int referenceAnchorSemitones,
+        string baseNote = "Ni")
     {
         if (semitonesFromNi.IsDefault || semitonesFromNi.Length != StepsPerOctave)
         {
@@ -185,7 +208,8 @@ public sealed record ScaleDefinition
             displayName,
             ScaleTuningSystem.EqualTemperament12,
             centsBuilder.MoveToImmutable(),
-            referenceAnchorSemitones * 100.0);
+            referenceAnchorSemitones * 100.0,
+            baseNote: baseNote);
     }
 
     public static bool TryParseStepIndex(string? stepName, out int stepIndexInOctave)
@@ -275,7 +299,7 @@ public sealed record ScaleDefinition
             && !MoriaFromNi.IsDefaultOrEmpty
             && ReferenceAnchorMoria is { } anchorMoria)
         {
-            var deltaMoria = ((long)octave * PatriarchalMoriaPerOctave) + MoriaFromNi[stepInOctave] - anchorMoria;
+            var deltaMoria = GetDeltaMoriaFromReferenceAnchor(absoluteStep, octave, stepInOctave, anchorMoria);
             return deltaMoria * CentsPerMorion;
         }
 
@@ -296,7 +320,7 @@ public sealed record ScaleDefinition
             && !MoriaFromNi.IsDefaultOrEmpty
             && ReferenceAnchorMoria is { } anchorMoria)
         {
-            var deltaMoria = ((long)octave * PatriarchalMoriaPerOctave) + MoriaFromNi[stepInOctave] - anchorMoria;
+            var deltaMoria = GetDeltaMoriaFromReferenceAnchor(absoluteStep, octave, stepInOctave, anchorMoria);
             return (deltaMoria / (double)PatriarchalMoriaPerOctave) + extraOctaves;
         }
 
@@ -427,6 +451,8 @@ public sealed record ScaleDefinition
             && TuningSystem == other.TuningSystem
             && ReferenceAnchorCentsFromNi.Equals(other.ReferenceAnchorCentsFromNi)
             && ReferenceAnchorMoria == other.ReferenceAnchorMoria
+            && string.Equals(BaseNote, other.BaseNote, StringComparison.Ordinal)
+            && UseDiatonicOutsideBaseOctave == other.UseDiatonicOutsideBaseOctave
             && SequenceEqual(CentsFromNi, other.CentsFromNi)
             && SequenceEqual(MoriaFromNi, other.MoriaFromNi);
     }
@@ -439,9 +465,22 @@ public sealed record ScaleDefinition
         hash.Add(TuningSystem);
         hash.Add(ReferenceAnchorCentsFromNi);
         hash.Add(ReferenceAnchorMoria);
+        hash.Add(BaseNote, StringComparer.Ordinal);
+        hash.Add(UseDiatonicOutsideBaseOctave);
         AddArrayHash(ref hash, CentsFromNi);
         AddArrayHash(ref hash, MoriaFromNi);
         return hash.ToHashCode();
+    }
+
+    private long GetDeltaMoriaFromReferenceAnchor(int absoluteStep, int octave, int stepInOctave, int anchorMoria)
+    {
+        if (UseDiatonicOutsideBaseOctave &&
+            (absoluteStep < BaseStepIndex || absoluteStep > BaseStepIndex + StepsPerOctave))
+        {
+            return ((long)octave * PatriarchalMoriaPerOctave) + CanonicalDiatonicMoriaFromNi[stepInOctave] - CanonicalDiatonicAnchorMoria;
+        }
+
+        return ((long)octave * PatriarchalMoriaPerOctave) + MoriaFromNi[stepInOctave] - anchorMoria;
     }
 
     private static bool SequenceEqual<T>(ImmutableArray<T> left, ImmutableArray<T> right)
