@@ -30,6 +30,7 @@ internal static class Program
             "run-online-baseline" => RunOnlineBaseline(args[1..]),
             "evaluate-proposals" => RunEvaluateProposals(args[1..]),
             "run-specialized-experiment" => RunSpecializedExperiment(args[1..]),
+            "compare-providers" => RunCompareProviders(args[1..]),
             _ => PrintUnknownCommand(command),
         };
     }
@@ -752,6 +753,7 @@ internal static class Program
         Console.Error.WriteLine("  run-online-baseline --manifest <path> --catalog <path> [--repo-root <path>] [--split <Validation|Dev|Quarantined>] [--region-id <id>...] [--eligible-only] [--authorize-online-transfer] [--authorization-ref <ref>] [--provider <gemini|openai-compatible>] [--model <id>] [--env-file <path>] [--timeout-seconds <n>] [--max-retries <n>] [--max-requests <n>] [--max-cost-usd <n>] [--proposals-dir <dir>] [--out-md <path>] [--out-json <path>]");
         Console.Error.WriteLine("  evaluate-proposals --manifest <path> --catalog <path> --proposals-dir <dir> [--repo-root <path>] [--split <split>] [--out-md <path>] [--out-json <path>]");
         Console.Error.WriteLine("  run-specialized-experiment --manifest <path> --catalog <path> [--repo-root <path>] [--split <Validation|Dev>] [--baseline-json <path>...] [--private-manifest <path>] [--probe-private-pdf <path>] [--proposals-dir <dir>] [--out-md <path>] [--out-json <path>]");
+        Console.Error.WriteLine("  compare-providers --manifest <path> --catalog <path> [--repo-root <path>] [--split <Validation|Dev>] [--online-full-json <path>] [--online-single-json <path>] [--online-proposals-dir <dir>] [--specialized-json <path>] [--specialized-proposals-dir <dir>] [--correction-log <path>] [--out-md <path>] [--out-json <path>]");
     }
 
     private static int RunSpecializedExperiment(string[] args)
@@ -847,5 +849,96 @@ internal static class Program
         {
             Console.CancelKeyPress -= handler;
         }
+    }
+
+    private static int RunCompareProviders(string[] args)
+    {
+        string? manifestPath = null;
+        string? catalogPath = null;
+        string? repoRoot = null;
+        var targetSplit = CorpusSplit.Validation;
+        string? onlineFullJson = null;
+        string? onlineSingleJson = null;
+        string? onlineProposalsDir = null;
+        string? specializedJson = null;
+        string? specializedProposalsDir = null;
+        string? correctionLogPath = null;
+        string? outMd = null;
+        string? outJson = null;
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--manifest":
+                    manifestPath = ReadOptionValue(args, ref i, "--manifest");
+                    break;
+                case "--catalog":
+                    catalogPath = ReadOptionValue(args, ref i, "--catalog");
+                    break;
+                case "--repo-root":
+                    repoRoot = ReadOptionValue(args, ref i, "--repo-root");
+                    break;
+                case "--split":
+                    var rawSplit = ReadOptionValue(args, ref i, "--split");
+                    if (!Enum.TryParse<CorpusSplit>(rawSplit, ignoreCase: true, out var parsedSplit) || !Enum.IsDefined(parsedSplit))
+                    {
+                        Console.Error.WriteLine($"Invalid split value: '{rawSplit}'.");
+                        return 2;
+                    }
+
+                    targetSplit = parsedSplit;
+                    break;
+                case "--online-full-json":
+                    onlineFullJson = ReadOptionValue(args, ref i, "--online-full-json");
+                    break;
+                case "--online-single-json":
+                    onlineSingleJson = ReadOptionValue(args, ref i, "--online-single-json");
+                    break;
+                case "--online-proposals-dir":
+                    onlineProposalsDir = ReadOptionValue(args, ref i, "--online-proposals-dir");
+                    break;
+                case "--specialized-json":
+                    specializedJson = ReadOptionValue(args, ref i, "--specialized-json");
+                    break;
+                case "--specialized-proposals-dir":
+                    specializedProposalsDir = ReadOptionValue(args, ref i, "--specialized-proposals-dir");
+                    break;
+                case "--correction-log":
+                    correctionLogPath = ReadOptionValue(args, ref i, "--correction-log");
+                    break;
+                case "--out-md":
+                    outMd = ReadOptionValue(args, ref i, "--out-md");
+                    break;
+                case "--out-json":
+                    outJson = ReadOptionValue(args, ref i, "--out-json");
+                    break;
+                default:
+                    Console.Error.WriteLine($"Unknown option for compare-providers: '{args[i]}'.");
+                    return 2;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(manifestPath) || string.IsNullOrWhiteSpace(catalogPath))
+        {
+            Console.Error.WriteLine("compare-providers requires --manifest <path> and --catalog <path>.");
+            return 2;
+        }
+
+        var req = new ProviderComparisonRequest(
+            manifestPath,
+            catalogPath,
+            repoRoot ?? Directory.GetCurrentDirectory(),
+            targetSplit,
+            onlineFullJson,
+            onlineSingleJson,
+            onlineProposalsDir,
+            specializedJson,
+            specializedProposalsDir,
+            correctionLogPath,
+            outMd,
+            outJson);
+
+        return ProviderComparisonRunner.Run(req);
     }
 }

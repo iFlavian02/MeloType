@@ -9,6 +9,7 @@
 - From the repository root, restore with `dotnet restore ByzWrite.sln`. Build with `dotnet build ByzWrite.sln -c Release --no-restore`. Run all suites with `dotnet test ByzWrite.sln -c Release --no-build`. Focus with the test project path and `--filter FullyQualifiedName~ClassName`. Use the same build configuration for both commands.
 - The build enforces `.editorconfig` rules and treats diagnostics configured as warnings as errors. Use the stage gate for platform and manual checks. Report exact failures and evidence still pending.
 - Maintain operation IDs and sanitized diagnostics. Keep keys, private score data and raw document text out of logs.
+- Do not call online AI APIs, read `.env`, or use `GEMINI_API_KEY` / `OPENAI_API_KEY` during runs. Recognition will use a user-trained local ML model later; keep `ITranscriptionProvider` offline-only and use saved reports or fakes for development.
 
 ## Byzantine Music Theory (Domain)
 When working on the parser, playback, rendering, or music validation, read only the relevant file from `MUSIC_THEORY/`:

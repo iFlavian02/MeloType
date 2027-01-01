@@ -28,7 +28,7 @@
 <a id="adr-006"></a>
 ## ADR-006 Recognition provider and rollout
 
-**Pending evidence.** Compare online baseline and local/specialized options on comparable data for correctness, correction time, cost, privacy and packaging. S11.5 records the decision in the provider ADR. S11.6 tests utility and requires an approved scope before production packaging or claiming M4. A restricted pilot or research continuation remains available if utility falls short.
+**Conditional (S11.5 recorded; pending S11.6 utility gate).** Measured comparison in [recognition-provider.md](../adr/recognition-provider.md) and [`s11.5-provider-comparison.md`](../../tools/recognition-lab/reports/s11.5-provider-comparison.md) recommends the offline `.NET 10` specialized local pipeline as the scoped default candidate, with online multimodal API kept optional/opt-in (BYOK, ADR-004 transfer-eligible only, pending truncation fix) and Python neural OMR deferred. S11.6 tests utility (`>= 30%` median saved time) and requires an approved scope before S12 production packaging or claiming M4.
 
 <a id="adr-007"></a>
 ## ADR-007 Release audience and Mac coverage

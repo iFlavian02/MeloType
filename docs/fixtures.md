@@ -215,3 +215,25 @@ Toate exemplele de mai jos sunt etichetate `[SYNTHETIC / AUTHOR-APPROVED]`; fixt
 - **Online baseline:** `BlockedFailClosed` (`0%` acoperire pe `LocalOnlyPrivate` / `LocalOnlyRestricted`).
 - **Specializat local:** `3/3` probe offline valide ca schemă și catalog (`reg_ref_ez_table_p0_rot90` și 2 pagini procesate strict în memorie din `TEST OXIA.pdf`, `melodos-base`), cu `0` imagini/text/căi private salvate.
 - **Limitări explicite:** `0` regiuni reale cu ground truth revizuit (`REM.1` în așteptare); schimbarea de domeniu pe font nevăzut (`melodos-base` vs `ez-psaltica`) produce un număr ridicat de `unknowns` (`111` și `589`). Antrenarea neurală și adoptarea Python rămân amânate până la cel puțin `50–100` decupaje reale revizuite pe `>= 2` fonturi muzicale.
+
+---
+
+## 11. Comparația calității, acoperirii și decizia condițională de provider (`S11.5`)
+
+* **Schema raportului:** [`docs/contracts/recognition-comparison-report.schema.json`](contracts/recognition-comparison-report.schema.json) (`schemaVersion: "1.0.0"`).
+* **Protocol și CLI:** [`tools/recognition-lab/COMPARISON_PROTOCOL.md`](../tools/recognition-lab/COMPARISON_PROTOCOL.md) (`compare-providers`).
+* **Rapoarte validate:** [`tools/recognition-lab/reports/s11.5-provider-comparison.md`](../tools/recognition-lab/reports/s11.5-provider-comparison.md) · [`tools/recognition-lab/reports/s11.5-provider-comparison.json`](../tools/recognition-lab/reports/s11.5-provider-comparison.json) (`s11.5_20270101_002134`).
+* **ADR decizie provider:** [`docs/adr/recognition-provider.md`](adr/recognition-provider.md) (**ConditionalPendingS11_6**).
+
+### 11.1 Rezumat pe splitul comparabil `Validation` (`n = 4`, sintetic `EZ Psaltica`)
+
+* **Online baseline (`gemini-helium`):** `0/4` valid schemă/catalog (trunchiere `MAX_TOKENS` pe thinking tokens: `32,768` thinking / `0` output), latență medie `72,336 ms`.
+* **Specializat local (`.NET 10`):** `4/4` valid schemă/catalog, `0/4` exact match, SER `25.8%` (`S=3, I=5, D=0`), `Comp F1 = 87.5%`, `Fthora F1 = 66.7%`, `Martyria F1 = 28.6%`, `Ison F1 = 100.0%`, `AllRelations F1 = 74.3%`, Primary CER `12.6%` (`9.0%` folded), `55` editări totale (`13.8/r`, proxy `36.0 s*`), latență medie `102 ms`, cost `$0.0000`.
+* **Diagnostic `n = 1` (non-decisiv, `reg_synth_val_ro_martyria_ison_01`):** Online (`7,518 ms`, `0.0%` CER, `100%` Martyria F1, `28.6%` SER, `80.0%` Comp F1, `3` editări) vs. Local (`169 ms`, `14.8%` CER, `0.0%` Martyria F1, `14.3%` SER, `100.0%` Comp F1, `16` editări).
+
+### 11.2 Straturi și cazuri neacoperite
+
+* **Modalitate (`Validation`):** `PdfDigital = 0`, `PdfScanned = 0`, `Photo = 0`, `ClipboardSnippet = 1`, `SyntheticRender = 3`.
+* **Limbă (`Validation`):** `ro = 2`, `el = 1`, `ro+el = 1`.
+* **Eligibilitate `ADR-004`:** `OnlineEligible = 11` (`9` cu GT revizuit) vs. `LocalOnlyPrivate = 0` GT reale revizuite (`2` probe PDFium în memorie, font nevăzut `melodos-base`) și `LocalOnlyRestricted = 1` (grafic de referință).
+* **Timp uman măsurat de corectare:** `Pending S11.6` (țintă `>= 30%` timp median economisit sau domeniu restrâns aprobat de autor).

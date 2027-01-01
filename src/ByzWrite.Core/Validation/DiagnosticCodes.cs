@@ -251,4 +251,10 @@ public static class DiagnosticCodes
     public const string SpecializedLowConfidenceUnknown = "SPECIALIZED_LOW_CONFIDENCE_UNKNOWN";
     public const string SpecializedExperimentInvalidJson = "SPEC_EXP_INVALID_JSON";
     public const string SpecializedExperimentUnsupportedVersion = "SPEC_EXP_UNSUPPORTED_VERSION";
+
+    // Recognition provider comparison report (S11.5)
+    public const string ComparisonReportInvalidJson = "COMP_REPORT_INVALID_JSON";
+    public const string ComparisonReportUnsupportedVersion = "COMP_REPORT_UNSUPPORTED_VERSION";
+    public const string ComparisonNonComparableSplit = "COMP_NON_COMPARABLE_SPLIT";
+    public const string ComparisonCorrectionLogInvalid = "COMP_CORRECTION_LOG_INVALID";
 }

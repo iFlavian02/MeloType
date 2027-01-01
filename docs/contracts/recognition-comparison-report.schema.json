@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byzwrite.dev/schemas/recognition-comparison-report.schema.json",
+  "title": "ByzWrite RecognitionComparisonReport",
+  "description": "Sanitized S11.5 provider comparison and operating tradeoffs report covering comparable splits, per-category and relation F1, ison/martyria/fthora coverage, modality/language strata, ADR-004 eligibility strata, unsupported cases, and conditional provider decision summary.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "reportId",
+    "generatedAtUtc",
+    "corpusId",
+    "corpusVersion",
+    "notationCatalogVersion",
+    "corpusStrataOverview",
+    "comparableComparisons",
+    "eligibilityStrata",
+    "privateLocalStratum",
+    "unsupportedCases",
+    "operatingTradeoffs",
+    "decisionSummary",
+    "limitations",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^1\\.0\\.[0-9]+$" },
+    "reportId": { "type": "string", "minLength": 1 },
+    "generatedAtUtc": { "type": "string", "format": "date-time" },
+    "corpusId": { "type": "string", "minLength": 1 },
+    "corpusVersion": { "type": "string", "minLength": 1 },
+    "notationCatalogVersion": { "type": "string", "minLength": 1 },
+    "corpusStrataOverview": { "type": "array", "items": { "type": "object" } },
+    "comparableComparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "comparisonId",
+          "displayName",
+          "split",
+          "isFullSplit",
+          "comparableRegionIds",
+          "providers"
+        ],
+        "properties": {
+          "comparisonId": { "type": "string", "minLength": 1 },
+          "displayName": { "type": "string", "minLength": 1 },
+          "split": { "type": "string", "enum": ["Dev", "Validation", "Test", "FrozenFinalS14", "Quarantined"] },
+          "isFullSplit": { "type": "boolean" },
+          "caveatNote": { "type": ["string", "null"] },
+          "comparableRegionIds": { "type": "array", "items": { "type": "string" } },
+          "providers": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    "eligibilityStrata": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "eligibilityGroup",
+          "materializedRegionCount",
+          "reviewedGroundTruthCount",
+          "unlabeledProbeCount",
+          "onlineProviderStatus",
+          "localProviderStatus",
+          "summaryObservation"
+        ],
+        "properties": {
+          "eligibilityGroup": { "type": "string", "minLength": 1 },
+          "materializedRegionCount": { "type": "integer", "minimum": 0 },
+          "reviewedGroundTruthCount": { "type": "integer", "minimum": 0 },
+          "unlabeledProbeCount": { "type": "integer", "minimum": 0 },
+          "onlineProviderStatus": { "type": "string", "minLength": 1 },
+          "localProviderStatus": { "type": "string", "minLength": 1 },
+          "summaryObservation": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "privateLocalStratum": { "type": "object" },
+    "unsupportedCases": { "type": "array", "items": { "type": "object" } },
+    "operatingTradeoffs": { "type": "array", "items": { "type": "object" } },
+    "decisionSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adrPath",
+        "decisionStatus",
+        "recommendedDefaultCandidate",
+        "optionalSecondaryCandidate",
+        "deferredCandidate",
+        "rationale",
+        "conditionsForS116AndS12"
+      ],
+      "properties": {
+        "adrPath": { "type": "string", "minLength": 1 },
+        "decisionStatus": { "type": "string", "minLength": 1 },
+        "recommendedDefaultCandidate": { "type": "string", "minLength": 1 },
+        "optionalSecondaryCandidate": { "type": "string", "minLength": 1 },
+        "deferredCandidate": { "type": "string", "minLength": 1 },
+        "rationale": { "type": "array", "items": { "type": "string" } },
+        "conditionsForS116AndS12": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "diagnostics": { "type": "array", "items": { "type": "object" } }
+  }
+}
