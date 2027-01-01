@@ -327,7 +327,7 @@ public sealed class NeumeKeyMap
             "tempo.recitativ" => "C 6",
 
             // Martyria & measure marks
-            "martyria.ni_note" or "martyria.pa_note" or "martyria.di_note" => "M",
+            "martyria.ni_note" or "martyria.pa_note" or "martyria.vu_note" or "martyria.ga_note" or "martyria.di_note" or "martyria.ke_note" or "martyria.zo_note" => "M",
             "measure.single_bar" => "\\",
             "measure.stavros" => "=",
             _ => string.Empty,

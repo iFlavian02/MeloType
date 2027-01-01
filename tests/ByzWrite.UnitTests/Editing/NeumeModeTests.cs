@@ -591,6 +591,82 @@ public sealed class NeumeModeTests
         Assert.Equal(expectedPaletteIds, actualPaletteIds);
     }
 
+    [Fact]
+    public void Computed_martyria_unlocks_all_seven_notes_and_follows_fthoras()
+    {
+        var doc = BookDocument.CreateEmpty();
+        using var session = new EditorSession(doc, Catalog);
+        var controller = new EditorInputController(session, isMacOs: false);
+
+        // Starting from Pa: Oligon (+1 -> Vu), Oligon (+1 -> Ga), Oligon (+1 -> Di), Oligon (+1 -> Ke), Oligon (+1 -> Zo)
+        (string Step, string NoteSign, string ModeSign)[] diatonicWalk =
+        [
+            ("Vu", "martyria.vu_note", "martyria.vu_sign"),
+            ("Ga", "martyria.ga_note", "martyria.ga_sign"),
+            ("Di", "martyria.di_note", "martyria.di_sign"),
+            ("Ke", "martyria.ke_note", "martyria.ke_sign"),
+            ("Zo", "martyria.zo_note", "martyria.zo_sign"),
+        ];
+
+        foreach (var (step, noteSign, modeSign) in diatonicWalk)
+        {
+            Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("neume.oligon")).Outcome);
+            var res = controller.InsertComputedMartyria();
+            Assert.Equal(EditorInputDispatchOutcome.Handled, res.Outcome);
+            var para = (FlowParagraph)session.CurrentSnapshot.Document.Blocks[0];
+            var martyria = Assert.IsType<MartyriaNode>(para.Inlines[^1]);
+            Assert.Equal(step, martyria.TargetPitch.StepName);
+            Assert.Equal(new SignId(noteSign), martyria.NoteSignId);
+            Assert.Equal(new SignId(modeSign), martyria.ModeSignId);
+        }
+
+        // Attach Soft Chromatic Di fthora on current note (re-anchors pitch to Di and genus to SoftChromatic)
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("neume.ison")).Outcome);
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("fthora.chromatic_soft_di"), false, AnchorRole.Above).Outcome);
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.InsertComputedMartyria().Outcome);
+
+        var softDi = Assert.IsType<MartyriaNode>(((FlowParagraph)session.CurrentSnapshot.Document.Blocks[0]).Inlines[^1]);
+        Assert.Equal("Di", softDi.TargetPitch.StepName);
+        Assert.Equal(new SignId("martyria.di_note"), softDi.NoteSignId);
+        Assert.Equal(new SignId("martyria.soft_chromatic_di_sign"), softDi.ModeSignId);
+
+        // Ascend +1 from Soft Chromatic Di -> Ke uses soft_chromatic_pa_sign
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("neume.oligon")).Outcome);
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.InsertComputedMartyria().Outcome);
+        var softKe = Assert.IsType<MartyriaNode>(((FlowParagraph)session.CurrentSnapshot.Document.Blocks[0]).Inlines[^1]);
+        Assert.Equal("Ke", softKe.TargetPitch.StepName);
+        Assert.Equal(new SignId("martyria.ke_note"), softKe.NoteSignId);
+        Assert.Equal(new SignId("martyria.soft_chromatic_pa_sign"), softKe.ModeSignId);
+
+        // Attach Hard Chromatic Pa fthora -> re-anchors to Pa with hard_chromatic_pa_sign, then +1 -> Vu with hard_chromatic_di_sign
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("neume.ison")).Outcome);
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("fthora.chromatic_hard_pa"), false, AnchorRole.Above).Outcome);
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.InsertComputedMartyria().Outcome);
+        var hardPa = Assert.IsType<MartyriaNode>(((FlowParagraph)session.CurrentSnapshot.Document.Blocks[0]).Inlines[^1]);
+        Assert.Equal("Pa", hardPa.TargetPitch.StepName);
+        Assert.Equal(new SignId("martyria.pa_note"), hardPa.NoteSignId);
+        Assert.Equal(new SignId("martyria.hard_chromatic_pa_sign"), hardPa.ModeSignId);
+
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("neume.oligon")).Outcome);
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.InsertComputedMartyria().Outcome);
+        var hardVu = Assert.IsType<MartyriaNode>(((FlowParagraph)session.CurrentSnapshot.Document.Blocks[0]).Inlines[^1]);
+        Assert.Equal("Vu", hardVu.TargetPitch.StepName);
+        Assert.Equal(new SignId("martyria.vu_note"), hardVu.NoteSignId);
+        Assert.Equal(new SignId("martyria.hard_chromatic_di_sign"), hardVu.ModeSignId);
+
+        // Attach Diatonic Ni fthora -> switches back to Diatonic genus and re-anchors to Ni
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("neume.ison")).Outcome);
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("fthora.diatonic_ni"), false, AnchorRole.Above).Outcome);
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.InsertComputedMartyria().Outcome);
+        var diatNi = Assert.IsType<MartyriaNode>(((FlowParagraph)session.CurrentSnapshot.Document.Blocks[0]).Inlines[^1]);
+        Assert.Equal("Ni", diatNi.TargetPitch.StepName);
+        Assert.Equal(new SignId("martyria.ni_note"), diatNi.NoteSignId);
+        Assert.Equal(new SignId("martyria.ni_sign"), diatNi.ModeSignId);
+
+        var validation = DocumentValidator.Validate(session.CurrentSnapshot.Document, Catalog);
+        Assert.Empty(validation.Where(d => d.Severity == DiagnosticSeverity.Error));
+    }
+
     private sealed class StubCatalogProvider(NotationCatalog catalog) : INotationCatalogProvider
     {
         public Result<NotationCatalog, Diagnostic> LoadCatalog() => Result.Ok(catalog);

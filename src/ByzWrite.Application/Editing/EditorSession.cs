@@ -1868,7 +1868,10 @@ public sealed class EditorSession : IDisposable
         return InsertInlineNodeAtSelection($"Insert {entry.NameEn}", cluster);
     }
 
-    public Result<DocumentEditResult, Diagnostic> InsertMartyria(SignId noteSignId, SignId? modeSignId = null)
+    public Result<DocumentEditResult, Diagnostic> InsertMartyria(
+        SignId noteSignId,
+        SignId? modeSignId = null,
+        PitchDescriptor? targetPitchOverride = null)
     {
         if (!_catalog.TryGetSign(noteSignId, out var entry) || entry is null)
         {
@@ -1888,12 +1891,22 @@ public sealed class EditorSession : IDisposable
 
         ClearPreeditCore();
 
-        var (defaultModeSign, targetPitch) = noteSignId.Value switch
+        var (defaultModeSign, defaultTargetPitch) = noteSignId.Value switch
         {
             "martyria.ni_note" => ((SignId?)new SignId("martyria.ni_sign"), PitchDescriptor.Ni),
             "martyria.pa_note" => ((SignId?)new SignId("martyria.pa_sign"), PitchDescriptor.Pa),
+            "martyria.vu_note" => ((SignId?)new SignId("martyria.vu_sign"), PitchDescriptor.Vu),
+            "martyria.ga_note" => ((SignId?)new SignId("martyria.ga_sign"), PitchDescriptor.Ga),
             "martyria.di_note" => ((SignId?)new SignId("martyria.di_sign"), PitchDescriptor.Di),
-            "martyria.mode_pa" => ((SignId?)null, PitchDescriptor.Pa),
+            "martyria.ke_note" => ((SignId?)new SignId("martyria.ke_sign"), PitchDescriptor.Ke),
+            "martyria.zo_note" => ((SignId?)new SignId("martyria.zo_sign"), PitchDescriptor.Zo),
+            "martyria.initial_diatonic_ni" => ((SignId?)null, PitchDescriptor.Ni),
+            "martyria.initial_diatonic_pa" or "martyria.initial_hard_chromatic_pa" or "martyria.mode_pa" => ((SignId?)null, PitchDescriptor.Pa),
+            "martyria.initial_diatonic_vu" or "martyria.initial_soft_chromatic_vu" or "martyria.mode_vu" => ((SignId?)null, PitchDescriptor.Vu),
+            "martyria.initial_diatonic_ga" => ((SignId?)null, PitchDescriptor.Ga),
+            "martyria.initial_diatonic_di" or "martyria.initial_soft_chromatic_di" or "martyria.mode_di" => ((SignId?)null, PitchDescriptor.Di),
+            "martyria.initial_diatonic_ke" => ((SignId?)null, PitchDescriptor.Ke),
+            "martyria.initial_diatonic_zo" or "martyria.mode_varys" => ((SignId?)null, PitchDescriptor.Zo),
             _ => ((SignId?)null, PitchDescriptor.Pa),
         };
 
@@ -1906,7 +1919,7 @@ public sealed class EditorSession : IDisposable
             sectionId,
             noteSignId,
             modeSignId ?? defaultModeSign,
-            targetPitch,
+            targetPitchOverride ?? defaultTargetPitch,
             MartyriaRole.Verification,
             doc.Styles.DefaultMusicStyleId,
             musicFontProfileId: effectiveFontProfileId);
@@ -2246,11 +2259,22 @@ public sealed class EditorSession : IDisposable
             signId.Value);
     }
 
+    private enum ComputedMartyriaGenus
+    {
+        Diatonic = 0,
+        SoftChromatic = 1,
+        HardChromatic = 2,
+        Enharmonic = 3,
+    }
+
     /// <summary>
-    /// Computes the current diatonic pitch at the caret by walking the active music section's
-    /// initial pitch, martyriai, and neume interval steps up to the caret position.
+    /// Computes the current pitch at the caret by walking the active music section's
+    /// initial pitch, scale profile, martyriai, neume interval steps, and attached fthoras up to the caret position.
     /// </summary>
     public PitchDescriptor ComputeCurrentPitchAtCaret()
+        => ComputeCurrentPitchAndGenusAtCaret().Pitch;
+
+    private (PitchDescriptor Pitch, ComputedMartyriaGenus Genus) ComputeCurrentPitchAndGenusAtCaret()
     {
         var doc = CurrentSnapshot.Document;
         var sectionId = ResolveActiveSectionId(doc, Caret)
@@ -2262,6 +2286,7 @@ public sealed class EditorSession : IDisposable
 
         var initialPitch = section?.InitialPitch ?? PitchDescriptor.Pa;
         var absoluteStep = PitchToAbsoluteStep(initialPitch);
+        var genus = ParseGenusFromScaleProfileId(section?.ScaleProfile.ProfileId);
 
         foreach (var block in doc.Blocks)
         {
@@ -2283,15 +2308,41 @@ public sealed class EditorSession : IDisposable
                         break;
                     }
 
-                    if (inline is MartyriaNode martyria &&
+                    if (inline is MusicContextNode ctxNode &&
+                        (sectionId is null || ctxNode.MusicSectionId == sectionId))
+                    {
+                        if (ctxNode.ScaleProfile is { } sp)
+                        {
+                            genus = ParseGenusFromScaleProfileId(sp.ProfileId);
+                        }
+
+                        if (ctxNode.Pitch is { } p)
+                        {
+                            absoluteStep = PitchToAbsoluteStep(p);
+                        }
+                    }
+                    else if (inline is MartyriaNode martyria &&
                         (sectionId is null || martyria.MusicSectionId == sectionId))
                     {
                         absoluteStep = PitchToAbsoluteStep(martyria.TargetPitch);
+                        if (TryParseGenusFromMartyria(martyria, out var martyriaGenus))
+                        {
+                            genus = martyriaGenus;
+                        }
                     }
                     else if (inline is NeumeCluster cluster &&
                         (sectionId is null || cluster.MusicSectionId == sectionId))
                     {
                         absoluteStep += GetSignStepDelta(cluster.BaseSignId);
+
+                        foreach (var comp in cluster.Components)
+                        {
+                            if (TryApplyFthoraContext(comp.SignId, absoluteStep, out var nextStep, out var nextGenus))
+                            {
+                                absoluteStep = nextStep;
+                                genus = nextGenus;
+                            }
+                        }
                     }
 
                     if (isCaretBlock &&
@@ -2309,34 +2360,177 @@ public sealed class EditorSession : IDisposable
             }
         }
 
-        return AbsoluteStepToPitch(absoluteStep);
+        return (AbsoluteStepToPitch(absoluteStep), genus);
     }
 
     /// <summary>
-    /// Inserts the martyria matching the computed pitch at the caret position.
+    /// Inserts the martyria matching the computed pitch and active fthora genus at the caret position.
     /// </summary>
     public Result<DocumentEditResult, Diagnostic> InsertComputedMartyria()
     {
-        var computedPitch = ComputeCurrentPitchAtCaret();
+        var (computedPitch, genus) = ComputeCurrentPitchAndGenusAtCaret();
         var noteSignId = computedPitch.StepName switch
         {
             "Ni" => (SignId?)new SignId("martyria.ni_note"),
             "Pa" => (SignId?)new SignId("martyria.pa_note"),
+            "Vu" => (SignId?)new SignId("martyria.vu_note"),
+            "Ga" => (SignId?)new SignId("martyria.ga_note"),
             "Di" => (SignId?)new SignId("martyria.di_note"),
+            "Ke" => (SignId?)new SignId("martyria.ke_note"),
+            "Zo" => (SignId?)new SignId("martyria.zo_note"),
             _ => null,
         };
 
         if (noteSignId is null ||
             !_catalog.TryGetSign(noteSignId.Value, out var entry) ||
             entry is null ||
-            entry.Status.Editing != EditingSupportStatus.Supported)
+            (entry.Status.Editing != EditingSupportStatus.Supported &&
+             entry.Status.Display != DisplaySupportStatus.Validated))
         {
             return Result.Fail<DocumentEditResult>(Diagnostic.Warning(
                 DiagnosticCodes.CatInvalidMartyriaSign,
-                $"Computed pitch at caret is {computedPitch.StepName}, but only Ni, Pa, and Di martyria signs are currently enabled."));
+                $"Computed pitch at caret is {computedPitch.StepName}, but no validated martyria sign is available."));
         }
 
-        return InsertMartyria(noteSignId.Value);
+        var modeSignId = ResolveMartyriaModeSignId(computedPitch, genus);
+        if (modeSignId is { } candidateMode &&
+            (!_catalog.TryGetSign(candidateMode, out var modeEntry) ||
+             modeEntry is null ||
+             (modeEntry.Status.Editing != EditingSupportStatus.Supported &&
+              modeEntry.Status.Display != DisplaySupportStatus.Validated)))
+        {
+            modeSignId = null;
+        }
+
+        return InsertMartyria(noteSignId.Value, modeSignId, computedPitch);
+    }
+
+    private static ComputedMartyriaGenus ParseGenusFromScaleProfileId(string? profileId)
+    {
+        if (string.IsNullOrWhiteSpace(profileId))
+        {
+            return ComputedMartyriaGenus.Diatonic;
+        }
+
+        return profileId.Trim() switch
+        {
+            "scale.chromatic.soft.byz72" => ComputedMartyriaGenus.SoftChromatic,
+            "scale.chromatic.hard.byz72" => ComputedMartyriaGenus.HardChromatic,
+            "scale.enharmonic.byz72" => ComputedMartyriaGenus.Enharmonic,
+            _ => ComputedMartyriaGenus.Diatonic,
+        };
+    }
+
+    private static bool TryParseGenusFromMartyria(MartyriaNode martyria, out ComputedMartyriaGenus genus)
+    {
+        var modeId = martyria.ModeSignId?.Value;
+        var noteId = martyria.NoteSignId.Value;
+
+        if ((modeId is not null && modeId.StartsWith("martyria.soft_chromatic_", StringComparison.Ordinal)) ||
+            noteId.StartsWith("martyria.initial_soft_chromatic_", StringComparison.Ordinal))
+        {
+            genus = ComputedMartyriaGenus.SoftChromatic;
+            return true;
+        }
+
+        if ((modeId is not null && modeId.StartsWith("martyria.hard_chromatic_", StringComparison.Ordinal)) ||
+            noteId.StartsWith("martyria.initial_hard_chromatic_", StringComparison.Ordinal))
+        {
+            genus = ComputedMartyriaGenus.HardChromatic;
+            return true;
+        }
+
+        if (noteId.StartsWith("martyria.initial_diatonic_", StringComparison.Ordinal))
+        {
+            genus = ComputedMartyriaGenus.Diatonic;
+            return true;
+        }
+
+        genus = ComputedMartyriaGenus.Diatonic;
+        return false;
+    }
+
+    private static bool TryApplyFthoraContext(
+        SignId signId,
+        int currentAbsoluteStep,
+        out int nextAbsoluteStep,
+        out ComputedMartyriaGenus nextGenus)
+    {
+        if (signId.Value == "fthora.diatonic_ni_high")
+        {
+            nextAbsoluteStep = 7; // Ni' (octave +1)
+            nextGenus = ComputedMartyriaGenus.Diatonic;
+            return true;
+        }
+
+        var mapped = signId.Value switch
+        {
+            "fthora.diatonic_ni" => ((int?)0, ComputedMartyriaGenus.Diatonic),
+            "fthora.diatonic_pa" => ((int?)1, ComputedMartyriaGenus.Diatonic),
+            "fthora.diatonic_vu" => ((int?)2, ComputedMartyriaGenus.Diatonic),
+            "fthora.diatonic_ga" => ((int?)3, ComputedMartyriaGenus.Diatonic),
+            "fthora.diatonic_di" => ((int?)4, ComputedMartyriaGenus.Diatonic),
+            "fthora.diatonic_ke" => ((int?)5, ComputedMartyriaGenus.Diatonic),
+            "fthora.diatonic_zo" => ((int?)6, ComputedMartyriaGenus.Diatonic),
+            "fthora.chromatic_soft_ni" => ((int?)0, ComputedMartyriaGenus.SoftChromatic),
+            "fthora.chromatic_soft_di" => ((int?)4, ComputedMartyriaGenus.SoftChromatic),
+            "fthora.chromatic_hard_pa" => ((int?)1, ComputedMartyriaGenus.HardChromatic),
+            "fthora.chromatic_hard_di" => ((int?)4, ComputedMartyriaGenus.HardChromatic),
+            "fthora.enharmonic_ajemi" => ((int?)3, ComputedMartyriaGenus.Enharmonic),
+            _ => ((int?)null, ComputedMartyriaGenus.Diatonic),
+        };
+
+        if (mapped.Item1 is not { } targetStepInOctave)
+        {
+            nextAbsoluteStep = currentAbsoluteStep;
+            nextGenus = ComputedMartyriaGenus.Diatonic;
+            return false;
+        }
+
+        var stepInOctave = ((currentAbsoluteStep % 7) + 7) % 7;
+        var octave = (currentAbsoluteStep - stepInOctave) / 7;
+        nextAbsoluteStep = (octave * 7) + targetStepInOctave;
+        nextGenus = mapped.Item2;
+        return true;
+    }
+
+    private static SignId? ResolveMartyriaModeSignId(PitchDescriptor pitch, ComputedMartyriaGenus genus)
+    {
+        if (genus == ComputedMartyriaGenus.SoftChromatic)
+        {
+            return pitch.StepName switch
+            {
+                "Ni" => new SignId(pitch.OctaveOffset >= 1 ? "martyria.soft_chromatic_pa_sign" : "martyria.soft_chromatic_di_sign"),
+                "Pa" => new SignId(pitch.OctaveOffset >= 1 ? "martyria.soft_chromatic_di_sign" : "martyria.soft_chromatic_pa_sign"),
+                "Vu" or "Di" or "Zo" => new SignId("martyria.soft_chromatic_di_sign"),
+                "Ga" or "Ke" => new SignId("martyria.soft_chromatic_pa_sign"),
+                _ => null,
+            };
+        }
+
+        if (genus == ComputedMartyriaGenus.HardChromatic)
+        {
+            return pitch.StepName switch
+            {
+                "Ni" => new SignId(pitch.OctaveOffset >= 1 ? "martyria.hard_chromatic_pa_sign" : "martyria.hard_chromatic_di_sign"),
+                "Pa" => new SignId(pitch.OctaveOffset >= 1 ? "martyria.hard_chromatic_di_sign" : "martyria.hard_chromatic_pa_sign"),
+                "Vu" or "Di" or "Zo" => new SignId("martyria.hard_chromatic_di_sign"),
+                "Ga" or "Ke" => new SignId("martyria.hard_chromatic_pa_sign"),
+                _ => null,
+            };
+        }
+
+        return pitch.StepName switch
+        {
+            "Ni" => new SignId("martyria.ni_sign"),
+            "Pa" => new SignId("martyria.pa_sign"),
+            "Vu" => new SignId("martyria.vu_sign"),
+            "Ga" => new SignId("martyria.ga_sign"),
+            "Di" => new SignId("martyria.di_sign"),
+            "Ke" => new SignId("martyria.ke_sign"),
+            "Zo" => new SignId("martyria.zo_sign"),
+            _ => null,
+        };
     }
 
     private int GetSignStepDelta(SignId signId)
