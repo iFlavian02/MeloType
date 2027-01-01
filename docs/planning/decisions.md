@@ -28,7 +28,7 @@
 <a id="adr-006"></a>
 ## ADR-006 Recognition provider and rollout
 
-**Conditional (S11.5 recorded; pending S11.6 utility gate).** Measured comparison in [recognition-provider.md](../adr/recognition-provider.md) and [`s11.5-provider-comparison.md`](../../tools/recognition-lab/reports/s11.5-provider-comparison.md) recommends the offline `.NET 10` specialized local pipeline as the scoped default candidate, with online multimodal API kept optional/opt-in (BYOK, ADR-004 transfer-eligible only, pending truncation fix) and Python neural OMR deferred. S11.6 tests utility (`>= 30%` median saved time) and requires an approved scope before S12 production packaging or claiming M4.
+**Conditional (S11.5 recorded; S11.6 harness verified, `PendingHumanMeasurement`).** Measured comparison in [recognition-provider.md](../adr/recognition-provider.md) and [`s11.5-provider-comparison.md`](../../tools/recognition-lab/reports/s11.5-provider-comparison.md) recommends the offline `.NET 10` specialized local pipeline as the scoped default candidate, with online multimodal API kept optional/opt-in (BYOK, ADR-004 transfer-eligible only, pending truncation fix) and Python neural OMR deferred. The S11.6 paired alternating-order harness ([`UTILITY_PROTOCOL.md`](../../tools/recognition-lab/UTILITY_PROTOCOL.md), [`s11.6-utility-study.md`](../../tools/recognition-lab/reports/s11.6-utility-study.md)) is verified offline (`4/4` `.psbook` round-trip & GT projection exact), with human timing still `PendingHumanMeasurement` (`gatePassed = false`). `S12.5`/`S12.6` and `M4` remain blocked until the author completes timed trials (`>= 30%` median saved time) or explicitly approves a narrowed scope.
 
 <a id="adr-007"></a>
 ## ADR-007 Release audience and Mac coverage

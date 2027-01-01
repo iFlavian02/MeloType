@@ -9,10 +9,12 @@ This protocol governs how ByzWrite grows, splits, labels, audits, and freezes it
 - **Online baseline protocol:** [`ONLINE_BASELINE_PROTOCOL.md`](ONLINE_BASELINE_PROTOCOL.md)
 - **Specialized local experiment protocol:** [`SPECIALIZED_EXPERIMENT_PROTOCOL.md`](SPECIALIZED_EXPERIMENT_PROTOCOL.md)
 - **Provider comparison protocol:** [`COMPARISON_PROTOCOL.md`](COMPARISON_PROTOCOL.md)
+- **Utility study protocol:** [`UTILITY_PROTOCOL.md`](UTILITY_PROTOCOL.md)
 - **Canonical auditor & contracts:** `ByzWrite.Core.Contracts.RecognitionCorpusAuditor` / `RecognitionCorpusManifest`
 - **Working manifest:** [`corpus/manifest.json`](corpus/manifest.json)
 - **Latest audit report:** [`reports/s11.1-corpus-audit.md`](reports/s11.1-corpus-audit.md) · [`reports/s11.1-corpus-audit.json`](reports/s11.1-corpus-audit.json)
 - **Latest ground truth report:** [`reports/s11.2-ground-truth-report.md`](reports/s11.2-ground-truth-report.md) · [`reports/s11.2-ground-truth-report.json`](reports/s11.2-ground-truth-report.json)
+- **Latest utility study report:** [`reports/s11.6-utility-study.md`](reports/s11.6-utility-study.md) · [`reports/s11.6-utility-study.json`](reports/s11.6-utility-study.json)
 
 ## 2. Growth Target and Stratification
 
@@ -128,4 +130,23 @@ dotnet run --project tools/recognition-lab/ByzWrite.RecognitionLab.csproj -c Rel
   --split Validation `
   --out-md tools/recognition-lab/reports/s11.5-provider-comparison.md `
   --out-json tools/recognition-lab/reports/s11.5-provider-comparison.json
+
+# Prepare & evaluate S11.6 paired alternating-order utility study (see UTILITY_PROTOCOL.md)
+dotnet run --project tools/recognition-lab/ByzWrite.RecognitionLab.csproj -c Release -- prepare-utility-study `
+  --manifest tools/recognition-lab/corpus/manifest.json `
+  --catalog Assets/notation/catalog-v1.json `
+  --repo-root . `
+  --split Validation `
+  --out-dir tools/recognition-lab/utility-sessions/s11.6-val
+
+dotnet run --project tools/recognition-lab/ByzWrite.RecognitionLab.csproj -c Release -- run-utility-trial `
+  --session tools/recognition-lab/utility-sessions/s11.6-val/session-log.json `
+  --catalog Assets/notation/catalog-v1.json `
+  --repo-root .
+
+dotnet run --project tools/recognition-lab/ByzWrite.RecognitionLab.csproj -c Release -- evaluate-utility-study `
+  --session tools/recognition-lab/utility-sessions/s11.6-val/session-log.json `
+  --harness-check tools/recognition-lab/utility-sessions/s11.6-val/harness-self-check.json `
+  --out-md tools/recognition-lab/reports/s11.6-utility-study.md `
+  --out-json tools/recognition-lab/reports/s11.6-utility-study.json
 ```

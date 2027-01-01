@@ -257,4 +257,14 @@ public static class DiagnosticCodes
     public const string ComparisonReportUnsupportedVersion = "COMP_REPORT_UNSUPPORTED_VERSION";
     public const string ComparisonNonComparableSplit = "COMP_NON_COMPARABLE_SPLIT";
     public const string ComparisonCorrectionLogInvalid = "COMP_CORRECTION_LOG_INVALID";
+
+    // Recognition utility study & human timing gate (S11.6)
+    public const string UtilityStudyInvalidJson = "UTILITY_STUDY_INVALID_JSON";
+    public const string UtilityStudyUnsupportedVersion = "UTILITY_STUDY_UNSUPPORTED_VERSION";
+    public const string UtilityOrderNotAlternating = "UTILITY_ORDER_NOT_ALTERNATING";
+    public const string UtilityOrderUnbalanced = "UTILITY_ORDER_UNBALANCED";
+    public const string UtilityPairIncomplete = "UTILITY_PAIR_INCOMPLETE";
+    public const string UtilityQualityDegraded = "UTILITY_QUALITY_DEGRADED";
+    public const string UtilityInvalidMeasurement = "UTILITY_INVALID_MEASUREMENT";
+    public const string UtilityWorkspaceImportFailed = "UTILITY_WORKSPACE_IMPORT_FAILED";
 }

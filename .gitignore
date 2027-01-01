@@ -485,3 +485,7 @@ PROJECT-PLANNER.md
 # Recognition lab private local-only corpus data (ADR-004)
 tools/recognition-lab/private-local/*
 !tools/recognition-lab/private-local/README.md
+
+# Recognition lab ephemeral S11.6 utility trial workspaces
+tools/recognition-lab/utility-sessions/*
+!tools/recognition-lab/utility-sessions/README.md

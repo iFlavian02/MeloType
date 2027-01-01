@@ -237,3 +237,14 @@ Toate exemplele de mai jos sunt etichetate `[SYNTHETIC / AUTHOR-APPROVED]`; fixt
 * **Limbă (`Validation`):** `ro = 2`, `el = 1`, `ro+el = 1`.
 * **Eligibilitate `ADR-004`:** `OnlineEligible = 11` (`9` cu GT revizuit) vs. `LocalOnlyPrivate = 0` GT reale revizuite (`2` probe PDFium în memorie, font nevăzut `melodos-base`) și `LocalOnlyRestricted = 1` (grafic de referință).
 * **Timp uman măsurat de corectare:** `Pending S11.6` (țintă `>= 30%` timp median economisit sau domeniu restrâns aprobat de autor).
+
+---
+
+## 12. Poarta de utilitate: introducere manuală vs. import + corectare (`S11.6`)
+
+* **Schema raportului:** [`docs/contracts/recognition-utility-study.schema.json`](contracts/recognition-utility-study.schema.json) (`schemaVersion: "1.0.0"`).
+* **Protocol și CLI:** [`tools/recognition-lab/UTILITY_PROTOCOL.md`](../tools/recognition-lab/UTILITY_PROTOCOL.md) (`prepare-utility-study`, `run-utility-trial`, `record-utility-trial`, `evaluate-utility-study`).
+* **Rapoarte validate:** [`tools/recognition-lab/reports/s11.6-utility-study.md`](../tools/recognition-lab/reports/s11.6-utility-study.md) · [`tools/recognition-lab/reports/s11.6-utility-study.json`](../tools/recognition-lab/reports/s11.6-utility-study.json).
+* **Stare curentă:** `PendingHumanMeasurement` (`gatePassed = false`, `S12AdoptionGateStatus = BlockedPendingS11_6HumanMeasurement`). Nu s-au fabricat timpi umani; rapoartele așteaptă sesiunea cronometrată a autorului în `ByzWrite.Desktop`.
+* **Auto-verificare offline a harness-ului (`Validation`, `n = 4`, ordine alternată `2 ManualFirst / 2 ImportFirst`):** `4/4` execuții locale `SpecializedLocalTranscriptionProvider` reușite (`21.2–54.5 ms`), `4/4` importuri `TranscriptionImporter` valide (`6–14` noduri, `2–8` necunoscute, `12–16` editări pre-corectare vs. GT), `4/4` round-trip `.psbook` și proiecții exacte `BookDocumentProposalProjector` (`gtRoundTripAllExact = true`).
+* **Diferențe prototip vs. `S12`:** 6 diferențe explicite (`S12.1_AsyncJobLifecycle`, `S12.2_LayeredReviewValidation`, `S12.3_SideBySideBboxPreview`, `S12.4_AtomicBookmarkInsertion`, `S12.5_ProviderDistributionConfig`, `S10_CropPreparationExcluded`) sunt serializate în fiecare raport.

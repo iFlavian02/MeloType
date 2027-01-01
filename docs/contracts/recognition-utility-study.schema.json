@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byzwrite.dev/schemas/recognition-utility-study.schema.json",
+  "title": "ByzWrite RecognitionUtilityStudyReport",
+  "description": "Sanitized S11.6 paired utility-gate report comparing manual entry vs. import+correction with alternating order, verified final quality, true statistical medians, prototype workflow gaps vs. planned S12, and author adoption scope decision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "reportId",
+    "generatedAtUtc",
+    "sessionId",
+    "corpusId",
+    "corpusVersion",
+    "notationCatalogVersion",
+    "providerId",
+    "modelId",
+    "split",
+    "outcome",
+    "gatePassed",
+    "s12AdoptionGateStatus",
+    "aggregateMetrics",
+    "pairResults",
+    "harnessSelfVerification",
+    "prototypeWorkflowGaps",
+    "authorDecision",
+    "limitations",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^1\\.0\\.[0-9]+$" },
+    "reportId": { "type": "string", "minLength": 1 },
+    "generatedAtUtc": { "type": "string", "format": "date-time" },
+    "sessionId": { "type": "string", "minLength": 1 },
+    "corpusId": { "type": "string", "minLength": 1 },
+    "corpusVersion": { "type": "string", "minLength": 1 },
+    "notationCatalogVersion": { "type": "string", "minLength": 1 },
+    "providerId": { "type": "string", "minLength": 1 },
+    "modelId": { "type": "string", "minLength": 1 },
+    "split": { "type": "string", "enum": ["Dev", "Validation", "Test", "FrozenFinalS14", "Quarantined"] },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "PendingHumanMeasurement",
+        "PassedFullTargetScope",
+        "MissedTargetNarrowedScopeApproved",
+        "MissedTargetResearchRemaining",
+        "FailedQualityVerification"
+      ]
+    },
+    "gatePassed": { "type": "boolean" },
+    "s12AdoptionGateStatus": { "type": "string", "minLength": 1 },
+    "aggregateMetrics": { "type": "object" },
+    "pairResults": { "type": "array", "items": { "type": "object" } },
+    "harnessSelfVerification": { "type": "array", "items": { "type": "object" } },
+    "prototypeWorkflowGaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["gapId", "plannedS12Task", "prototypeStep", "plannedS12Workflow", "expectedTimingImpact"],
+        "properties": {
+          "gapId": { "type": "string", "minLength": 1 },
+          "plannedS12Task": { "type": "string", "minLength": 1 },
+          "prototypeStep": { "type": "string", "minLength": 1 },
+          "plannedS12Workflow": { "type": "string", "minLength": 1 },
+          "expectedTimingImpact": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "authorDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "approvedScopeSummary", "authorRationale", "decidedBy", "decidedAtUtc"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "PendingAuthorSessionAndDecision",
+            "ApprovedFullMeasuredScope",
+            "ApprovedNarrowedScope",
+            "DeferredResearchRemaining"
+          ]
+        },
+        "approvedScopeSummary": { "type": ["string", "null"] },
+        "authorRationale": { "type": ["string", "null"] },
+        "decidedBy": { "type": ["string", "null"] },
+        "decidedAtUtc": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "diagnostics": { "type": "array", "items": { "type": "object" } }
+  }
+}

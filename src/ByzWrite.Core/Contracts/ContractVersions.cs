@@ -27,6 +27,7 @@ public static class ContractVersions
     public const string RecognitionBaselineRunSchemaVersion = "1.0.0";
     public const string RecognitionSpecializedExperimentSchemaVersion = "1.0.0";
     public const string RecognitionComparisonReportSchemaVersion = "1.0.0";
+    public const string RecognitionUtilityStudySchemaVersion = "1.0.0";
 
     public static readonly SemanticVersion CurrentProjectPackageVersion = new(1, 0, 0);
     public static readonly SemanticVersion CurrentBookDocumentVersion = new(1, 0, 0);
@@ -59,6 +60,9 @@ public static class ContractVersions
         => ClassifyV1ContractVersion(rawVersion);
 
     public static SchemaVersionClassification ClassifyRecognitionComparisonReportVersion(string? rawVersion)
+        => ClassifyV1ContractVersion(rawVersion);
+
+    public static SchemaVersionClassification ClassifyRecognitionUtilityStudyVersion(string? rawVersion)
         => ClassifyV1ContractVersion(rawVersion);
 
     private static SchemaVersionClassification ClassifyV1ContractVersion(string? rawVersion)

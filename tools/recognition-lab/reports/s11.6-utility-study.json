@@ -1,0 +1,265 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "s11.6_20270101_003832",
+  "generatedAtUtc": "2027-01-01T00:38:32.517152+00:00",
+  "sessionId": "s11.6_validation_20270101_003828",
+  "corpusId": "byzwrite-recognition-corpus",
+  "corpusVersion": "0.2.0",
+  "notationCatalogVersion": "1.0.0",
+  "providerId": "local-specialized-omr-v1",
+  "modelId": "ez-template-structural-ocr-v1",
+  "split": "Validation",
+  "outcome": "PendingHumanMeasurement",
+  "gatePassed": false,
+  "s12AdoptionGateStatus": "BlockedPendingS11_6HumanMeasurement",
+  "aggregateMetrics": {
+    "plannedPairCount": 4,
+    "completedPairCount": 0,
+    "manualFirstPlannedCount": 2,
+    "importFirstPlannedCount": 2,
+    "manualFirstCompletedCount": 0,
+    "importFirstCompletedCount": 0,
+    "alternatingOrderValid": true,
+    "orderBalanced": true,
+    "verifiedQualityPassCount": 0,
+    "allCompletedPairsQualityVerified": false,
+    "targetMedianSavedTimePercent": 30,
+    "medianManualSeconds": null,
+    "meanManualSeconds": null,
+    "medianImportTotalSeconds": null,
+    "meanImportTotalSeconds": null,
+    "medianImportCorrectionSeconds": null,
+    "medianImportProviderLatencySeconds": null,
+    "medianSavedSeconds": null,
+    "medianSavedTimePercent": null,
+    "meanSavedTimePercent": null,
+    "minSavedTimePercent": null,
+    "maxSavedTimePercent": null,
+    "manualFirstMedianSavedPercent": null,
+    "importFirstMedianSavedPercent": null
+  },
+  "pairResults": [
+    {
+      "pairId": "pair_01_reg_synth_val_ro_martyria_ison_01",
+      "manualRegionId": "reg_synth_val_ro_martyria_ison_01",
+      "importRegionId": "reg_synth_val_ro_martyria_ison_01",
+      "assignedOrder": "ManualFirst",
+      "modality": "SyntheticRender",
+      "languages": [
+        "ro"
+      ],
+      "isPairCompleted": false,
+      "manualTotalSeconds": null,
+      "importProviderLatencySeconds": 0.0544932,
+      "importCorrectionSeconds": null,
+      "importTotalSeconds": null,
+      "savedSeconds": null,
+      "savedTimePercent": null,
+      "manualQualityPassed": null,
+      "importQualityPassed": null,
+      "noQualityDegradation": null,
+      "preCorrectionEditOperations": 16,
+      "statusNote": "PendingBothHumanConditions"
+    },
+    {
+      "pairId": "pair_02_reg_synth_val_ro_rhythm_compound_01",
+      "manualRegionId": "reg_synth_val_ro_rhythm_compound_01",
+      "importRegionId": "reg_synth_val_ro_rhythm_compound_01",
+      "assignedOrder": "ImportFirst",
+      "modality": "SyntheticRender",
+      "languages": [
+        "ro"
+      ],
+      "isPairCompleted": false,
+      "manualTotalSeconds": null,
+      "importProviderLatencySeconds": 0.0211727,
+      "importCorrectionSeconds": null,
+      "importTotalSeconds": null,
+      "savedSeconds": null,
+      "savedTimePercent": null,
+      "manualQualityPassed": null,
+      "importQualityPassed": null,
+      "noQualityDegradation": null,
+      "preCorrectionEditOperations": 12,
+      "statusNote": "PendingBothHumanConditions"
+    },
+    {
+      "pairId": "pair_03_reg_synth_val_el_fthora_chromatic_01",
+      "manualRegionId": "reg_synth_val_el_fthora_chromatic_01",
+      "importRegionId": "reg_synth_val_el_fthora_chromatic_01",
+      "assignedOrder": "ManualFirst",
+      "modality": "SyntheticRender",
+      "languages": [
+        "el"
+      ],
+      "isPairCompleted": false,
+      "manualTotalSeconds": null,
+      "importProviderLatencySeconds": 0.0542081,
+      "importCorrectionSeconds": null,
+      "importTotalSeconds": null,
+      "savedSeconds": null,
+      "savedTimePercent": null,
+      "manualQualityPassed": null,
+      "importQualityPassed": null,
+      "noQualityDegradation": null,
+      "preCorrectionEditOperations": 14,
+      "statusNote": "PendingBothHumanConditions"
+    },
+    {
+      "pairId": "pair_04_reg_synth_val_mixed_ro_el_01",
+      "manualRegionId": "reg_synth_val_mixed_ro_el_01",
+      "importRegionId": "reg_synth_val_mixed_ro_el_01",
+      "assignedOrder": "ImportFirst",
+      "modality": "ClipboardSnippet",
+      "languages": [
+        "ro",
+        "el"
+      ],
+      "isPairCompleted": false,
+      "manualTotalSeconds": null,
+      "importProviderLatencySeconds": 0.0295704,
+      "importCorrectionSeconds": null,
+      "importTotalSeconds": null,
+      "savedSeconds": null,
+      "savedTimePercent": null,
+      "manualQualityPassed": null,
+      "importQualityPassed": null,
+      "noQualityDegradation": null,
+      "preCorrectionEditOperations": 13,
+      "statusNote": "PendingBothHumanConditions"
+    }
+  ],
+  "harnessSelfVerification": [
+    {
+      "regionId": "reg_synth_val_ro_martyria_ison_01",
+      "providerSucceeded": true,
+      "providerElapsedMs": 54.4932,
+      "importerSucceeded": true,
+      "importedNodeCount": 9,
+      "importedUnknownCount": 8,
+      "requiresDestinationContext": true,
+      "psbookRoundTripValid": true,
+      "groundTruthProjectionExactMatch": true,
+      "preCorrectionEditOperations": 16
+    },
+    {
+      "regionId": "reg_synth_val_ro_rhythm_compound_01",
+      "providerSucceeded": true,
+      "providerElapsedMs": 21.1727,
+      "importerSucceeded": true,
+      "importedNodeCount": 10,
+      "importedUnknownCount": 4,
+      "requiresDestinationContext": true,
+      "psbookRoundTripValid": true,
+      "groundTruthProjectionExactMatch": true,
+      "preCorrectionEditOperations": 12
+    },
+    {
+      "regionId": "reg_synth_val_el_fthora_chromatic_01",
+      "providerSucceeded": true,
+      "providerElapsedMs": 54.2081,
+      "importerSucceeded": true,
+      "importedNodeCount": 14,
+      "importedUnknownCount": 4,
+      "requiresDestinationContext": true,
+      "psbookRoundTripValid": true,
+      "groundTruthProjectionExactMatch": true,
+      "preCorrectionEditOperations": 14
+    },
+    {
+      "regionId": "reg_synth_val_mixed_ro_el_01",
+      "providerSucceeded": true,
+      "providerElapsedMs": 29.5704,
+      "importerSucceeded": true,
+      "importedNodeCount": 6,
+      "importedUnknownCount": 2,
+      "requiresDestinationContext": false,
+      "psbookRoundTripValid": true,
+      "groundTruthProjectionExactMatch": true,
+      "preCorrectionEditOperations": 13
+    }
+  ],
+  "prototypeWorkflowGaps": [
+    {
+      "gapId": "S12.1_AsyncJobLifecycle",
+      "plannedS12Task": "S12.1",
+      "prototypeStep": "Offline CLI pre-import generates \u0060.import.psbook\u0060 before the correction timer starts.",
+      "plannedS12Workflow": "In-editor async job state machine (\u0060Idle\u0060/\u0060Preparing\u0060/\u0060Running\u0060/\u0060Review\u0060/\u0060Failed\u0060/\u0060Cancelled\u0060) with cancellation and retry.",
+      "expectedTimingImpact": "Excludes UI progress wait, modal switching, and job cancellation overhead (local provider latency is ~0.05-0.17s)."
+    },
+    {
+      "gapId": "S12.2_LayeredReviewValidation",
+      "plannedS12Task": "S12.2",
+      "prototypeStep": "Companion \u0060.import.review.md\u0060 checklist lists unknowns and missing leading context.",
+      "plannedS12Workflow": "Layered in-editor validation highlighting uncertain signs, missing context, and catalog warnings directly inside review.",
+      "expectedTimingImpact": "Slightly increases manual inspection overhead compared to inline highlighted uncertain markers."
+    },
+    {
+      "gapId": "S12.3_SideBySideBboxPreview",
+      "plannedS12Task": "S12.3",
+      "prototypeStep": "Author views the source PNG in an external viewer alongside \u0060ByzWrite.Desktop\u0060 editing the \u0060.psbook\u0060.",
+      "plannedS12Workflow": "Docked side-by-side preview linking source bounding boxes to rendered editable notation.",
+      "expectedTimingImpact": "Likely makes prototype correction slower than planned S12 because author must visually scan between two windows."
+    },
+    {
+      "gapId": "S12.4_AtomicBookmarkInsertion",
+      "plannedS12Task": "S12.4",
+      "prototypeStep": "Standalone \u0060.psbook\u0060 workspace where multi-line proposals are flattened into one flowing paragraph.",
+      "plannedS12Workflow": "Atomic single-Undo insertion at a live \u0060InsertionBookmark\u0060 inside an existing multi-page book.",
+      "expectedTimingImpact": "Excludes bookmark conflict resolution and surrounding book navigation time."
+    },
+    {
+      "gapId": "S12.5_ProviderDistributionConfig",
+      "plannedS12Task": "S12.5",
+      "prototypeStep": "Direct \u0060tools/recognition-lab\u0060 invocation of \u0060SpecializedLocalTranscriptionProvider\u0060.",
+      "plannedS12Workflow": "Production DI wiring, credential store (for optional BYOK online mode), and packaged model/profile selection.",
+      "expectedTimingImpact": "Excludes first-time provider configuration and model selection overhead."
+    },
+    {
+      "gapId": "S10_CropPreparationExcluded",
+      "plannedS12Task": "S10.1-S10.5",
+      "prototypeStep": "Starts directly from pre-cropped Validation PNGs.",
+      "plannedS12Workflow": "PDF/photo opening, page navigation, zoom, rectangle selection, deskew, and crop preparation.",
+      "expectedTimingImpact": "Both conditions assume the author already has the target passage image on screen; real end-to-end PDF/photo capture adds overhead."
+    }
+  ],
+  "authorDecision": {
+    "status": "PendingAuthorSessionAndDecision",
+    "approvedScopeSummary": null,
+    "authorRationale": null,
+    "decidedBy": null,
+    "decidedAtUtc": null
+  },
+  "limitations": [
+    "Validation passages are synthetic EZ Psaltica renders (n=4); real author score books (REM.1), scanned PDFs, camera photos, and unseen fonts (melodos-base) are not yet measured.",
+    "Prototype harness pre-imports crops into standalone \u0060.psbook\u0060 workspaces and uses an external image viewer; planned S12.1-S12.5 in-editor UX differs as documented in prototypeWorkflowGaps.",
+    "S11.5 analytical proxy correction seconds are not substituted for human timing; unmeasured trials remain explicitly PendingHumanSession.",
+    "Single-author timing controls learning effects via alternating ManualFirst/ImportFirst ordering, but broader multi-author usability remains future work."
+  ],
+  "diagnostics": [
+    {
+      "code": "UTILITY_PAIR_INCOMPLETE",
+      "message": "Pair \u0027pair_01_reg_synth_val_ro_martyria_ison_01\u0027 is incomplete (PendingBothHumanConditions).",
+      "severity": "Info",
+      "sourceId": "pair_01_reg_synth_val_ro_martyria_ison_01"
+    },
+    {
+      "code": "UTILITY_PAIR_INCOMPLETE",
+      "message": "Pair \u0027pair_02_reg_synth_val_ro_rhythm_compound_01\u0027 is incomplete (PendingBothHumanConditions).",
+      "severity": "Info",
+      "sourceId": "pair_02_reg_synth_val_ro_rhythm_compound_01"
+    },
+    {
+      "code": "UTILITY_PAIR_INCOMPLETE",
+      "message": "Pair \u0027pair_03_reg_synth_val_el_fthora_chromatic_01\u0027 is incomplete (PendingBothHumanConditions).",
+      "severity": "Info",
+      "sourceId": "pair_03_reg_synth_val_el_fthora_chromatic_01"
+    },
+    {
+      "code": "UTILITY_PAIR_INCOMPLETE",
+      "message": "Pair \u0027pair_04_reg_synth_val_mixed_ro_el_01\u0027 is incomplete (PendingBothHumanConditions).",
+      "severity": "Info",
+      "sourceId": "pair_04_reg_synth_val_mixed_ro_el_01"
+    }
+  ]
+}

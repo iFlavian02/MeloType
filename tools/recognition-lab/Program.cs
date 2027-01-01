@@ -31,6 +31,10 @@ internal static class Program
             "evaluate-proposals" => RunEvaluateProposals(args[1..]),
             "run-specialized-experiment" => RunSpecializedExperiment(args[1..]),
             "compare-providers" => RunCompareProviders(args[1..]),
+            "prepare-utility-study" => RunPrepareUtilityStudy(args[1..]),
+            "run-utility-trial" => RunUtilityTrial(args[1..]),
+            "record-utility-trial" => RunRecordUtilityTrial(args[1..]),
+            "evaluate-utility-study" => RunEvaluateUtilityStudy(args[1..]),
             _ => PrintUnknownCommand(command),
         };
     }
@@ -754,6 +758,10 @@ internal static class Program
         Console.Error.WriteLine("  evaluate-proposals --manifest <path> --catalog <path> --proposals-dir <dir> [--repo-root <path>] [--split <split>] [--out-md <path>] [--out-json <path>]");
         Console.Error.WriteLine("  run-specialized-experiment --manifest <path> --catalog <path> [--repo-root <path>] [--split <Validation|Dev>] [--baseline-json <path>...] [--private-manifest <path>] [--probe-private-pdf <path>] [--proposals-dir <dir>] [--out-md <path>] [--out-json <path>]");
         Console.Error.WriteLine("  compare-providers --manifest <path> --catalog <path> [--repo-root <path>] [--split <Validation|Dev>] [--online-full-json <path>] [--online-single-json <path>] [--online-proposals-dir <dir>] [--specialized-json <path>] [--specialized-proposals-dir <dir>] [--correction-log <path>] [--out-md <path>] [--out-json <path>]");
+        Console.Error.WriteLine("  prepare-utility-study --manifest <path> --catalog <path> --out-dir <dir> [--repo-root <path>] [--split <Validation|Dev>] [--target-saved-percent <n>]");
+        Console.Error.WriteLine("  run-utility-trial --session <path> --catalog <path> [--repo-root <path>] [--pair-id <id>] [--condition <ManualEntry|ImportAndCorrect>] [--participant <id>] [--notes <text>]");
+        Console.Error.WriteLine("  record-utility-trial --session <path> --catalog <path> --pair-id <id> --condition <ManualEntry|ImportAndCorrect> --seconds <n> [--psbook <path>] [--repo-root <path>] [--participant <id>] [--notes <text>]");
+        Console.Error.WriteLine("  evaluate-utility-study --session <path> [--harness-check <path>] [--catalog <path>] [--repo-root <path>] [--author-decision <status>] [--approved-scope <text>] [--decision-rationale <text>] [--decided-by <name>] [--out-md <path>] [--out-json <path>] [--out-correction-log <path>] [--require-gate-pass]");
     }
 
     private static int RunSpecializedExperiment(string[] args)
@@ -940,5 +948,302 @@ internal static class Program
             outJson);
 
         return ProviderComparisonRunner.Run(req);
+    }
+
+    private static int RunPrepareUtilityStudy(string[] args)
+    {
+        string? manifestPath = null;
+        string? catalogPath = null;
+        string? repoRoot = null;
+        var targetSplit = CorpusSplit.Validation;
+        string? outDir = null;
+        var targetPercent = RecognitionUtilityEvaluator.DefaultTargetMedianSavedTimePercent;
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--manifest":
+                    manifestPath = ReadOptionValue(args, ref i, "--manifest");
+                    break;
+                case "--catalog":
+                    catalogPath = ReadOptionValue(args, ref i, "--catalog");
+                    break;
+                case "--repo-root":
+                    repoRoot = ReadOptionValue(args, ref i, "--repo-root");
+                    break;
+                case "--split":
+                    var rawSplit = ReadOptionValue(args, ref i, "--split");
+                    if (!Enum.TryParse<CorpusSplit>(rawSplit, ignoreCase: true, out var parsedSplit) || !Enum.IsDefined(parsedSplit))
+                    {
+                        Console.Error.WriteLine($"Invalid split value: '{rawSplit}'.");
+                        return 2;
+                    }
+
+                    targetSplit = parsedSplit;
+                    break;
+                case "--out-dir":
+                    outDir = ReadOptionValue(args, ref i, "--out-dir");
+                    break;
+                case "--target-saved-percent":
+                    if (!double.TryParse(ReadOptionValue(args, ref i, "--target-saved-percent"), NumberStyles.Float, CultureInfo.InvariantCulture, out targetPercent))
+                    {
+                        Console.Error.WriteLine("Invalid numeric value for --target-saved-percent.");
+                        return 2;
+                    }
+
+                    break;
+                default:
+                    Console.Error.WriteLine($"Unknown option for prepare-utility-study: '{args[i]}'.");
+                    return 2;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(manifestPath) || string.IsNullOrWhiteSpace(catalogPath) || string.IsNullOrWhiteSpace(outDir))
+        {
+            Console.Error.WriteLine("prepare-utility-study requires --manifest <path> --catalog <path> --out-dir <dir>.");
+            return 2;
+        }
+
+        return UtilityStudyRunner.Prepare(new PrepareUtilityStudyRequest(
+            manifestPath,
+            catalogPath,
+            repoRoot ?? Directory.GetCurrentDirectory(),
+            targetSplit,
+            outDir,
+            targetPercent));
+    }
+
+    private static int RunUtilityTrial(string[] args)
+    {
+        string? sessionPath = null;
+        string? catalogPath = null;
+        string? repoRoot = null;
+        string? pairId = null;
+        UtilityConditionKind? condition = null;
+        string? participant = null;
+        string? notes = null;
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--session":
+                    sessionPath = ReadOptionValue(args, ref i, "--session");
+                    break;
+                case "--catalog":
+                    catalogPath = ReadOptionValue(args, ref i, "--catalog");
+                    break;
+                case "--repo-root":
+                    repoRoot = ReadOptionValue(args, ref i, "--repo-root");
+                    break;
+                case "--pair-id":
+                    pairId = ReadOptionValue(args, ref i, "--pair-id");
+                    break;
+                case "--condition":
+                    var rawCond = ReadOptionValue(args, ref i, "--condition");
+                    if (!Enum.TryParse<UtilityConditionKind>(rawCond, ignoreCase: true, out var parsedCond) || !Enum.IsDefined(parsedCond))
+                    {
+                        Console.Error.WriteLine($"Invalid condition value: '{rawCond}'.");
+                        return 2;
+                    }
+
+                    condition = parsedCond;
+                    break;
+                case "--participant":
+                    participant = ReadOptionValue(args, ref i, "--participant");
+                    break;
+                case "--notes":
+                    notes = ReadOptionValue(args, ref i, "--notes");
+                    break;
+                default:
+                    Console.Error.WriteLine($"Unknown option for run-utility-trial: '{args[i]}'.");
+                    return 2;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(sessionPath) || string.IsNullOrWhiteSpace(catalogPath))
+        {
+            Console.Error.WriteLine("run-utility-trial requires --session <path> and --catalog <path>.");
+            return 2;
+        }
+
+        return UtilityStudyRunner.RunInteractiveTrial(new RunUtilityTrialRequest(
+            sessionPath,
+            catalogPath,
+            repoRoot ?? Directory.GetCurrentDirectory(),
+            pairId,
+            condition,
+            participant,
+            notes));
+    }
+
+    private static int RunRecordUtilityTrial(string[] args)
+    {
+        string? sessionPath = null;
+        string? catalogPath = null;
+        string? repoRoot = null;
+        string? pairId = null;
+        UtilityConditionKind? condition = null;
+        double? seconds = null;
+        string? psbookPath = null;
+        string? participant = null;
+        string? notes = null;
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--session":
+                    sessionPath = ReadOptionValue(args, ref i, "--session");
+                    break;
+                case "--catalog":
+                    catalogPath = ReadOptionValue(args, ref i, "--catalog");
+                    break;
+                case "--repo-root":
+                    repoRoot = ReadOptionValue(args, ref i, "--repo-root");
+                    break;
+                case "--pair-id":
+                    pairId = ReadOptionValue(args, ref i, "--pair-id");
+                    break;
+                case "--condition":
+                    var rawCond = ReadOptionValue(args, ref i, "--condition");
+                    if (!Enum.TryParse<UtilityConditionKind>(rawCond, ignoreCase: true, out var parsedCond) || !Enum.IsDefined(parsedCond))
+                    {
+                        Console.Error.WriteLine($"Invalid condition value: '{rawCond}'.");
+                        return 2;
+                    }
+
+                    condition = parsedCond;
+                    break;
+                case "--seconds":
+                    if (!double.TryParse(ReadOptionValue(args, ref i, "--seconds"), NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedSec))
+                    {
+                        Console.Error.WriteLine("Invalid numeric value for --seconds.");
+                        return 2;
+                    }
+
+                    seconds = parsedSec;
+                    break;
+                case "--psbook":
+                    psbookPath = ReadOptionValue(args, ref i, "--psbook");
+                    break;
+                case "--participant":
+                    participant = ReadOptionValue(args, ref i, "--participant");
+                    break;
+                case "--notes":
+                    notes = ReadOptionValue(args, ref i, "--notes");
+                    break;
+                default:
+                    Console.Error.WriteLine($"Unknown option for record-utility-trial: '{args[i]}'.");
+                    return 2;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(sessionPath) || string.IsNullOrWhiteSpace(catalogPath) || string.IsNullOrWhiteSpace(pairId) || !condition.HasValue || !seconds.HasValue)
+        {
+            Console.Error.WriteLine("record-utility-trial requires --session, --catalog, --pair-id, --condition, and --seconds.");
+            return 2;
+        }
+
+        return UtilityStudyRunner.RecordTrial(new RecordUtilityTrialRequest(
+            sessionPath,
+            catalogPath,
+            repoRoot ?? Directory.GetCurrentDirectory(),
+            pairId,
+            condition.Value,
+            seconds.Value,
+            psbookPath,
+            participant,
+            notes));
+    }
+
+    private static int RunEvaluateUtilityStudy(string[] args)
+    {
+        string? sessionPath = null;
+        string? harnessCheckPath = null;
+        string? catalogPath = null;
+        string? repoRoot = null;
+        AuthorScopeApprovalStatus? authorDecision = null;
+        string? approvedScope = null;
+        string? decisionRationale = null;
+        string? decidedBy = null;
+        string? outMd = null;
+        string? outJson = null;
+        string? outCorrectionLog = null;
+        var requireGatePass = false;
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--session":
+                    sessionPath = ReadOptionValue(args, ref i, "--session");
+                    break;
+                case "--harness-check":
+                    harnessCheckPath = ReadOptionValue(args, ref i, "--harness-check");
+                    break;
+                case "--catalog":
+                    catalogPath = ReadOptionValue(args, ref i, "--catalog");
+                    break;
+                case "--repo-root":
+                    repoRoot = ReadOptionValue(args, ref i, "--repo-root");
+                    break;
+                case "--author-decision":
+                    var rawDecision = ReadOptionValue(args, ref i, "--author-decision");
+                    if (!Enum.TryParse<AuthorScopeApprovalStatus>(rawDecision, ignoreCase: true, out var parsedDecision) || !Enum.IsDefined(parsedDecision))
+                    {
+                        Console.Error.WriteLine($"Invalid author-decision value: '{rawDecision}'.");
+                        return 2;
+                    }
+
+                    authorDecision = parsedDecision;
+                    break;
+                case "--approved-scope":
+                    approvedScope = ReadOptionValue(args, ref i, "--approved-scope");
+                    break;
+                case "--decision-rationale":
+                    decisionRationale = ReadOptionValue(args, ref i, "--decision-rationale");
+                    break;
+                case "--decided-by":
+                    decidedBy = ReadOptionValue(args, ref i, "--decided-by");
+                    break;
+                case "--out-md":
+                    outMd = ReadOptionValue(args, ref i, "--out-md");
+                    break;
+                case "--out-json":
+                    outJson = ReadOptionValue(args, ref i, "--out-json");
+                    break;
+                case "--out-correction-log":
+                    outCorrectionLog = ReadOptionValue(args, ref i, "--out-correction-log");
+                    break;
+                case "--require-gate-pass":
+                    requireGatePass = true;
+                    break;
+                default:
+                    Console.Error.WriteLine($"Unknown option for evaluate-utility-study: '{args[i]}'.");
+                    return 2;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(sessionPath))
+        {
+            Console.Error.WriteLine("evaluate-utility-study requires --session <path>.");
+            return 2;
+        }
+
+        return UtilityStudyRunner.Evaluate(new EvaluateUtilityStudyRequest(
+            sessionPath,
+            harnessCheckPath,
+            catalogPath,
+            repoRoot ?? Directory.GetCurrentDirectory(),
+            authorDecision,
+            approvedScope,
+            decisionRationale,
+            decidedBy,
+            outMd,
+            outJson,
+            outCorrectionLog,
+            requireGatePass));
     }
 }

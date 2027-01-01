@@ -1,8 +1,8 @@
 # ADR: Recognition Provider Selection and Rollout (`S11.5`)
 
-- **Status:** Proposed / **Conditional (Pending `S11.6` Utility Gate)**
+- **Status:** Proposed / **Conditional (`S11.6` Harness Ready — `PendingHumanMeasurement`)**
 - **Date:** `2027-01-01`
-- **Stage:** `S11.5` ([`tasks/S11.5.md`](../../tasks/S11.5.md))
+- **Stage:** `S11.5` ([`tasks/S11.5.md`](../../tasks/S11.5.md)) · `S11.6` ([`tasks/S11.6.md`](../../tasks/S11.6.md))
 - **Tracks:** [`ADR-006`](../planning/decisions.md#adr-006)
 - **References:**
   - [`CT-05` Imports and recognition](../planning/contracts.md#ct-05-imports-and-recognition)
@@ -12,6 +12,9 @@
   - [`tools/recognition-lab/reports/s11.3-online-baseline.md`](../../tools/recognition-lab/reports/s11.3-online-baseline.md)
   - [`tools/recognition-lab/reports/s11.3-online-baseline-single.md`](../../tools/recognition-lab/reports/s11.3-online-baseline-single.md)
   - [`tools/recognition-lab/reports/s11.4-specialized-experiment.md`](../../tools/recognition-lab/reports/s11.4-specialized-experiment.md)
+  - [`tools/recognition-lab/reports/s11.6-utility-study.md`](../../tools/recognition-lab/reports/s11.6-utility-study.md)
+  - [`tools/recognition-lab/reports/s11.6-utility-study.json`](../../tools/recognition-lab/reports/s11.6-utility-study.json)
+  - [`tools/recognition-lab/UTILITY_PROTOCOL.md`](../../tools/recognition-lab/UTILITY_PROTOCOL.md)
 
 ---
 
@@ -143,6 +146,10 @@ All results below remain **explicitly conditional** until **S11.6** measures pai
 
 ## 6. Consequences & Conditions for `S11.6` and `S12`
 
-- Run **`S11.6`** paired alternating-order timing study (manual entry vs. import+correction with verified final quality) to test the `>= 30%` median saved-time target.
-- Keep all provider DI wiring and Desktop UI integration inside **`S12`**. Do not claim **`M4`** until `S11.6` and `S12.6` pass.
-- If `S11.6` misses the `30%` target, the author must either approve a narrowed supported scope (e.g., clean `ez-psaltica` snippets/lyrics assist) or keep recognition explicitly as research-in-progress.
+- **`S11.6` Utility Gate Status:** **`PendingHumanMeasurement` (`gatePassed = false`, `S12AdoptionGateStatus = BlockedPendingS11_6HumanMeasurement`)** — report [`s11.6-utility-study.md`](../../tools/recognition-lab/reports/s11.6-utility-study.md).
+  - The offline paired alternating-order harness (`prepare-utility-study`, `run-utility-trial`, `record-utility-trial`, `evaluate-utility-study`) is built and verified on all `4/4` `Validation` passages (`2` `ManualFirst`, `2` `ImportFirst`, `alternating = true`, `balanced = true`).
+  - Automated importer & `.psbook` round-trip self-verification passed **`4/4`** (`gtRoundTripAllExact = true`; real local provider latencies `21.2–54.5 ms`, `6–14` imported inline nodes, `2–8` unknowns, `12–16` pre-correction edits vs GT).
+  - **6 prototype workflow differences** vs. planned `S12` (`S12.1_AsyncJobLifecycle`, `S12.2_LayeredReviewValidation`, `S12.3_SideBySideBboxPreview`, `S12.4_AtomicBookmarkInsertion`, `S12.5_ProviderDistributionConfig`, `S10_CropPreparationExcluded`) are recorded verbatim in the utility report.
+  - **No human timing measurements are fabricated.** The author must complete the timed paired session using `ByzWrite.Desktop` per [`UTILITY_PROTOCOL.md`](../../tools/recognition-lab/UTILITY_PROTOCOL.md) before unlocking `S12.5`/`S12.6` or claiming **`M4`**.
+- Keep all provider DI wiring and Desktop UI integration inside **`S12`**.
+- If the completed `S11.6` session misses the `>= 30%` median saved-time target, the author must either approve a narrowed supported scope (`ApprovedNarrowedScope` with rationale) or keep recognition explicitly as research-in-progress (`MissedTargetResearchRemaining`).
