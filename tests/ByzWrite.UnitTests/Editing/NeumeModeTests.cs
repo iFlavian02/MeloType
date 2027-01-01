@@ -667,6 +667,71 @@ public sealed class NeumeModeTests
         Assert.Empty(validation.Where(d => d.Severity == DiagnosticSeverity.Error));
     }
 
+    [Fact]
+    public void Martyrias_auto_update_when_preceding_neumes_or_fthoras_change_and_undo_atomically()
+    {
+        var doc = BookDocument.CreateEmpty();
+        using var session = new EditorSession(doc, Catalog);
+        var controller = new EditorInputController(session, isMacOs: false);
+
+        // Starting from Pa: insert Oligon (+1 -> Vu) + computed martyria (Vu)
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("neume.oligon")).Outcome);
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.InsertComputedMartyria().Outcome);
+
+        var para = (FlowParagraph)session.CurrentSnapshot.Document.Blocks[0];
+        var firstCluster = Assert.IsType<NeumeCluster>(para.Inlines[0]);
+        var martyria = Assert.IsType<MartyriaNode>(para.Inlines[1]);
+        Assert.Equal("Vu", martyria.TargetPitch.StepName);
+        Assert.Equal(new SignId("martyria.vu_note"), martyria.NoteSignId);
+        Assert.Equal(new SignId("martyria.vu_sign"), martyria.ModeSignId);
+
+        // Move caret after firstCluster and insert another Oligon (+1 -> Ga): downstream martyria auto-updates to Ga
+        session.MoveCaret(CaretPosition.AfterInline(para.Id, firstCluster.Id));
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("neume.oligon")).Outcome);
+
+        para = (FlowParagraph)session.CurrentSnapshot.Document.Blocks[0];
+        var updatedMartyria = Assert.IsType<MartyriaNode>(para.Inlines[2]);
+        Assert.Equal("Ga", updatedMartyria.TargetPitch.StepName);
+        Assert.Equal(new SignId("martyria.ga_note"), updatedMartyria.NoteSignId);
+        Assert.Equal(new SignId("martyria.ga_sign"), updatedMartyria.ModeSignId);
+
+        // Attach Hard Chromatic Pa fthora on second cluster: downstream martyria auto-updates to Pa with hard_chromatic_pa_sign
+        Assert.Equal(EditorInputDispatchOutcome.Handled, controller.ApplyNeumeSign(new SignId("fthora.chromatic_hard_pa"), false, AnchorRole.Above).Outcome);
+        para = (FlowParagraph)session.CurrentSnapshot.Document.Blocks[0];
+        var hardMartyria = Assert.IsType<MartyriaNode>(para.Inlines[2]);
+        Assert.Equal("Pa", hardMartyria.TargetPitch.StepName);
+        Assert.Equal(new SignId("martyria.pa_note"), hardMartyria.NoteSignId);
+        Assert.Equal(new SignId("martyria.hard_chromatic_pa_sign"), hardMartyria.ModeSignId);
+
+        // Single Undo removes the fthora AND restores the martyria back to Diatonic Ga
+        Assert.True(session.Undo().IsSuccess);
+        para = (FlowParagraph)session.CurrentSnapshot.Document.Blocks[0];
+        var restoredGa = Assert.IsType<MartyriaNode>(para.Inlines[2]);
+        Assert.Equal("Ga", restoredGa.TargetPitch.StepName);
+        Assert.Equal(new SignId("martyria.ga_note"), restoredGa.NoteSignId);
+        Assert.Equal(new SignId("martyria.ga_sign"), restoredGa.ModeSignId);
+
+        // Single Undo removes the second Oligon AND restores the martyria back to Vu
+        Assert.True(session.Undo().IsSuccess);
+        para = (FlowParagraph)session.CurrentSnapshot.Document.Blocks[0];
+        var restoredVu = Assert.IsType<MartyriaNode>(para.Inlines[1]);
+        Assert.Equal("Vu", restoredVu.TargetPitch.StepName);
+        Assert.Equal(new SignId("martyria.vu_note"), restoredVu.NoteSignId);
+        Assert.Equal(new SignId("martyria.vu_sign"), restoredVu.ModeSignId);
+
+        // Deleting the first Oligon auto-updates the martyria to initial pitch Pa
+        session.MoveCaret(CaretPosition.AfterInline(para.Id, firstCluster.Id));
+        Assert.True(session.DeleteBackward().IsSuccess);
+        para = (FlowParagraph)session.CurrentSnapshot.Document.Blocks[0];
+        var afterDelete = Assert.IsType<MartyriaNode>(Assert.Single(para.Inlines));
+        Assert.Equal("Pa", afterDelete.TargetPitch.StepName);
+        Assert.Equal(new SignId("martyria.pa_note"), afterDelete.NoteSignId);
+        Assert.Equal(new SignId("martyria.pa_sign"), afterDelete.ModeSignId);
+
+        var validation = DocumentValidator.Validate(session.CurrentSnapshot.Document, Catalog);
+        Assert.Empty(validation.Where(d => d.Severity == DiagnosticSeverity.Error));
+    }
+
     private sealed class StubCatalogProvider(NotationCatalog catalog) : INotationCatalogProvider
     {
         public Result<NotationCatalog, Diagnostic> LoadCatalog() => Result.Ok(catalog);

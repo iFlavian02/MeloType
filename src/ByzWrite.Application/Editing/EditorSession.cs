@@ -210,6 +210,13 @@ public sealed class EditorSession : IDisposable
     public bool CanRedo => _history.CanRedo;
 
     /// <summary>
+    /// When <see langword="true"/> (default), <see cref="MartyriaRole.Verification"/> and
+    /// <see cref="MartyriaRole.Cadence"/> note martyrias are automatically recomputed inside the
+    /// same transaction whenever preceding neumes or fthoras are modified.
+    /// </summary>
+    public bool AutoUpdateVerificationMartyrias { get; set; } = true;
+
+    /// <summary>
     /// Raised synchronously after an edit/Undo/Redo succeeds and strictly before
     /// <see cref="CurrentSnapshot"/> advances to the new <see cref="DocumentRevision"/> (EC15).
     /// </summary>
@@ -3821,6 +3828,37 @@ public sealed class EditorSession : IDisposable
         ClearPreeditCore();
         ActiveVisualDrag = null;
         var editResult = result.Value;
+
+        if (AutoUpdateVerificationMartyrias &&
+            (editResult.ChangeSet.Flags & ChangeFlags.Semantic) != 0 &&
+            !IsManualMartyriaInsert(transaction) &&
+            TryRecomputeVerificationMartyrias(
+                editResult.Snapshot.Document,
+                out var recomputedDoc,
+                out var recomputedBlocks,
+                out var recomputedInlines))
+        {
+            var mergedBlocks = MergeIds(editResult.ChangeSet.AffectedBlockIds, recomputedBlocks);
+            var mergedInlines = MergeIds(editResult.ChangeSet.AffectedInlineIds, recomputedInlines);
+            var mergedReflow = mergedBlocks.Length > 1 || editResult.ChangeSet.ReflowRange.FullDocument
+                ? ReflowRange.Full
+                : editResult.ChangeSet.ReflowRange;
+            var mergedChangeSet = editResult.ChangeSet with
+            {
+                Flags = editResult.ChangeSet.Flags | ChangeFlags.Semantic | ChangeFlags.Layout,
+                ReflowRange = mergedReflow,
+                AffectedBlockIds = mergedBlocks,
+                AffectedInlineIds = mergedInlines,
+            };
+
+            editResult = editResult with
+            {
+                Snapshot = new DocumentSnapshot(recomputedDoc, editResult.Snapshot.Revision),
+                ChangeSet = mergedChangeSet,
+            };
+            result = Result.Ok(editResult);
+        }
+
         _history.Record(
             editResult.UndoData,
             editResult.Snapshot.Document,
@@ -3837,6 +3875,215 @@ public sealed class EditorSession : IDisposable
         SnapshotChanged?.Invoke(this, CurrentSnapshot);
         StateChanged?.Invoke(this, EventArgs.Empty);
         return result;
+    }
+
+    private static bool IsManualMartyriaInsert(EditTransaction transaction)
+    {
+        if (transaction.Operations.Length != 1)
+        {
+            return false;
+        }
+
+        return transaction.Operations[0] switch
+        {
+            InsertInlineOperation { Inline: MartyriaNode } => true,
+            InsertInlinesAtCaretOperation { Inlines: [MartyriaNode] } => true,
+            _ => false,
+        };
+    }
+
+    private static bool IsStandardNoteMartyria(SignId noteSignId)
+        => noteSignId.Value is
+            "martyria.ni_note" or
+            "martyria.pa_note" or
+            "martyria.vu_note" or
+            "martyria.ga_note" or
+            "martyria.di_note" or
+            "martyria.ke_note" or
+            "martyria.zo_note";
+
+    private static System.Collections.Immutable.ImmutableArray<T> MergeIds<T>(
+        System.Collections.Immutable.ImmutableArray<T> existing,
+        List<T> added)
+        where T : notnull
+    {
+        var set = new HashSet<T>(existing);
+        var builder = existing.ToBuilder();
+        foreach (var id in added)
+        {
+            if (set.Add(id))
+            {
+                builder.Add(id);
+            }
+        }
+
+        return builder.ToImmutable();
+    }
+
+    private bool TryRecomputeVerificationMartyrias(
+        BookDocument doc,
+        out BookDocument updatedDoc,
+        out List<BlockId> changedBlocks,
+        out List<InlineId> changedInlines)
+    {
+        changedBlocks = [];
+        changedInlines = [];
+
+        var hasAnyMartyria = false;
+        foreach (var block in doc.Blocks)
+        {
+            if (block is FlowParagraph fp && fp.Inlines.Any(static i => i is MartyriaNode))
+            {
+                hasAnyMartyria = true;
+                break;
+            }
+        }
+
+        if (!hasAnyMartyria)
+        {
+            updatedDoc = doc;
+            return false;
+        }
+
+        var stateBySection = new Dictionary<MusicSectionId, (int AbsoluteStep, ComputedMartyriaGenus Genus)>();
+        foreach (var section in doc.MusicSections)
+        {
+            stateBySection[section.Id] = (
+                PitchToAbsoluteStep(section.InitialPitch),
+                ParseGenusFromScaleProfileId(section.ScaleProfile.ProfileId));
+        }
+
+        (int AbsoluteStep, ComputedMartyriaGenus Genus) GetOrInitSectionState(MusicSectionId sectionId)
+        {
+            if (!stateBySection.TryGetValue(sectionId, out var state))
+            {
+                state = (PitchToAbsoluteStep(PitchDescriptor.Pa), ComputedMartyriaGenus.Diatonic);
+                stateBySection[sectionId] = state;
+            }
+
+            return state;
+        }
+
+        System.Collections.Immutable.ImmutableArray<DocumentBlock>.Builder? blocksBuilder = null;
+
+        for (var b = 0; b < doc.Blocks.Length; b++)
+        {
+            if (doc.Blocks[b] is not FlowParagraph para)
+            {
+                continue;
+            }
+
+            System.Collections.Immutable.ImmutableArray<InlineNode>.Builder? inlinesBuilder = null;
+
+            for (var i = 0; i < para.Inlines.Length; i++)
+            {
+                var inline = para.Inlines[i];
+
+                if (inline is MusicContextNode ctxNode)
+                {
+                    var state = GetOrInitSectionState(ctxNode.MusicSectionId);
+                    var nextStep = ctxNode.Pitch is { } p ? PitchToAbsoluteStep(p) : state.AbsoluteStep;
+                    var nextGenus = ctxNode.ScaleProfile is { } sp
+                        ? ParseGenusFromScaleProfileId(sp.ProfileId)
+                        : state.Genus;
+                    stateBySection[ctxNode.MusicSectionId] = (nextStep, nextGenus);
+                }
+                else if (inline is NeumeCluster cluster)
+                {
+                    var state = GetOrInitSectionState(cluster.MusicSectionId);
+                    var nextStep = state.AbsoluteStep + GetSignStepDelta(cluster.BaseSignId);
+                    var nextGenus = state.Genus;
+
+                    foreach (var comp in cluster.Components)
+                    {
+                        if (TryApplyFthoraContext(comp.SignId, nextStep, out var fthoraStep, out var fthoraGenus))
+                        {
+                            nextStep = fthoraStep;
+                            nextGenus = fthoraGenus;
+                        }
+                    }
+
+                    stateBySection[cluster.MusicSectionId] = (nextStep, nextGenus);
+                }
+                else if (inline is MartyriaNode martyria)
+                {
+                    if (martyria.MusicalRole is MartyriaRole.SectionOpening or MartyriaRole.ScaleReset ||
+                        !IsStandardNoteMartyria(martyria.NoteSignId))
+                    {
+                        var state = GetOrInitSectionState(martyria.MusicSectionId);
+                        var nextStep = PitchToAbsoluteStep(martyria.TargetPitch);
+                        var nextGenus = TryParseGenusFromMartyria(martyria, out var parsedGenus)
+                            ? parsedGenus
+                            : state.Genus;
+                        stateBySection[martyria.MusicSectionId] = (nextStep, nextGenus);
+                        continue;
+                    }
+
+                    var currentState = GetOrInitSectionState(martyria.MusicSectionId);
+                    var computedPitch = AbsoluteStepToPitch(currentState.AbsoluteStep);
+                    var noteSignId = computedPitch.StepName switch
+                    {
+                        "Ni" => (SignId?)new SignId("martyria.ni_note"),
+                        "Pa" => (SignId?)new SignId("martyria.pa_note"),
+                        "Vu" => (SignId?)new SignId("martyria.vu_note"),
+                        "Ga" => (SignId?)new SignId("martyria.ga_note"),
+                        "Di" => (SignId?)new SignId("martyria.di_note"),
+                        "Ke" => (SignId?)new SignId("martyria.ke_note"),
+                        "Zo" => (SignId?)new SignId("martyria.zo_note"),
+                        _ => null,
+                    };
+
+                    if (noteSignId is null ||
+                        !_catalog.TryGetSign(noteSignId.Value, out var noteEntry) ||
+                        noteEntry is null ||
+                        (noteEntry.Status.Editing != EditingSupportStatus.Supported &&
+                         noteEntry.Status.Display != DisplaySupportStatus.Validated))
+                    {
+                        continue;
+                    }
+
+                    var modeSignId = ResolveMartyriaModeSignId(computedPitch, currentState.Genus);
+                    if (modeSignId is { } candidateMode &&
+                        (!_catalog.TryGetSign(candidateMode, out var modeEntry) ||
+                         modeEntry is null ||
+                         (modeEntry.Status.Editing != EditingSupportStatus.Supported &&
+                          modeEntry.Status.Display != DisplaySupportStatus.Validated)))
+                    {
+                        modeSignId = null;
+                    }
+
+                    if (martyria.NoteSignId != noteSignId.Value ||
+                        martyria.ModeSignId != modeSignId ||
+                        !Equals(martyria.TargetPitch, computedPitch))
+                    {
+                        inlinesBuilder ??= para.Inlines.ToBuilder();
+                        inlinesBuilder[i] = martyria with
+                        {
+                            NoteSignId = noteSignId.Value,
+                            ModeSignId = modeSignId,
+                            TargetPitch = computedPitch,
+                        };
+                        changedInlines.Add(martyria.Id);
+                    }
+                }
+            }
+
+            if (inlinesBuilder is not null)
+            {
+                blocksBuilder ??= doc.Blocks.ToBuilder();
+                blocksBuilder[b] = para with { Inlines = inlinesBuilder.ToImmutable() };
+                changedBlocks.Add(para.Id);
+            }
+        }
+
+        if (blocksBuilder is null)
+        {
+            updatedDoc = doc;
+            return false;
+        }
+
+        updatedDoc = doc with { Blocks = blocksBuilder.ToImmutable() };
+        return true;
     }
 
     public Result<DocumentSnapshot, Diagnostic> Undo()

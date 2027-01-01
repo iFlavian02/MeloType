@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/EditorSession.cs": {
-    "mtime": 1798823323.7109027,
-    "seen": 1798823342.5191424,
-    "ast_hash": "84a450eac8b5d0e958d7a5d786035cb6",
+    "mtime": 1798846650.744477,
+    "seen": 1798846672.5679116,
+    "ast_hash": "0fcb83553f4a16fd4d42493a47caaf11",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/IInternalClipboard.cs": {
@@ -1686,9 +1686,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Editing/NeumeModeTests.cs": {
-    "mtime": 1798823324.1752663,
-    "seen": 1798823342.5197942,
-    "ast_hash": "714be849f2260b7d1fb8d2c6d3417c4e",
+    "mtime": 1798846650.9458532,
+    "seen": 1798846672.5682673,
+    "ast_hash": "397d0127d8dc1be5cdab234c10963b2b",
     "semantic_hash": ""
   },
   "docs/tasks/S04.2.md": {
