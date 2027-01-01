@@ -244,4 +244,11 @@ public static class DiagnosticCodes
     public const string BaselineRunUnsupportedVersion = "BASELINE_RUN_UNSUPPORTED_VERSION";
     public const string BaselineRunMissingRequiredField = "BASELINE_RUN_MISSING_REQUIRED_FIELD";
     public const string BaselineRunInvalidFieldValue = "BASELINE_RUN_INVALID_FIELD_VALUE";
+
+    // Specialized local recognition pipeline & experiment report (S11.4)
+    public const string SpecializedPipelineFailed = "SPECIALIZED_PIPELINE_FAILED";
+    public const string SpecializedImageDecodeFailed = "SPECIALIZED_IMAGE_DECODE_FAILED";
+    public const string SpecializedLowConfidenceUnknown = "SPECIALIZED_LOW_CONFIDENCE_UNKNOWN";
+    public const string SpecializedExperimentInvalidJson = "SPEC_EXP_INVALID_JSON";
+    public const string SpecializedExperimentUnsupportedVersion = "SPEC_EXP_UNSUPPORTED_VERSION";
 }

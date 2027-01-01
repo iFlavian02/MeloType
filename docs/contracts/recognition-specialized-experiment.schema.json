@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://byzwrite.dev/schemas/recognition-specialized-experiment.schema.json",
+  "title": "ByzWrite RecognitionSpecializedExperimentReport",
+  "description": "Sanitized S11.4 specialized local recognition experiment report: warrant rationale, overlapping comparison vs S11.3 baseline, component ablations, private local-only stratum, and label sufficiency limits.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "experimentId",
+    "generatedAtUtc",
+    "corpusId",
+    "corpusVersion",
+    "decision",
+    "warrantRationale",
+    "targetSplit",
+    "overlappingEligibleRegionIds",
+    "overlappingComparisons",
+    "specializedFullRun",
+    "ablations",
+    "privateLocalStratum",
+    "labelLimitsAndTrainingGate",
+    "limitations",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^1\\.0\\.[0-9]+$" },
+    "experimentId": { "type": "string", "minLength": 1 },
+    "generatedAtUtc": { "type": "string", "format": "date-time" },
+    "corpusId": { "type": "string", "minLength": 1 },
+    "corpusVersion": { "type": "string", "minLength": 1 },
+    "decision": { "type": "string", "enum": ["EvaluatedWarranted", "SkippedBaselineSufficient"] },
+    "warrantRationale": { "type": "array", "items": { "type": "string" } },
+    "targetSplit": { "type": "string", "enum": ["Dev", "Validation", "Test", "FrozenFinalS14", "Quarantined"] },
+    "overlappingEligibleRegionIds": { "type": "array", "items": { "type": "string" } },
+    "overlappingComparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candidateId", "displayName", "sourceReportPath", "overlappingRegionIds", "summary"],
+        "properties": {
+          "candidateId": { "type": "string", "minLength": 1 },
+          "displayName": { "type": "string", "minLength": 1 },
+          "sourceReportPath": { "type": "string", "minLength": 1 },
+          "overlappingRegionIds": { "type": "array", "items": { "type": "string" } },
+          "summary": { "type": "object" },
+          "notes": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "specializedFullRun": { "type": "object" },
+    "ablations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["variantId", "displayName", "disabledComponent", "description", "config", "summary"],
+        "properties": {
+          "variantId": { "type": "string", "minLength": 1 },
+          "displayName": { "type": "string", "minLength": 1 },
+          "disabledComponent": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "config": { "type": "object" },
+          "summary": { "type": "object" },
+          "deltaBaseNeumeSer": { "type": ["number", "null"] },
+          "deltaComponentAttachmentF1": { "type": ["number", "null"] },
+          "deltaFthoraF1": { "type": ["number", "null"] },
+          "deltaMartyriaF1": { "type": ["number", "null"] },
+          "deltaIsonF1": { "type": ["number", "null"] },
+          "deltaPrimaryLyricCer": { "type": ["number", "null"] },
+          "deltaFragmentExactMatchRate": { "type": ["number", "null"] },
+          "deltaMeanLatencyMs": { "type": ["number", "null"] }
+        }
+      }
+    },
+    "devDiagnosticRun": { "type": ["object", "null"] },
+    "privateLocalStratum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "onlineBaselineStatus",
+        "specializedLocalStatus",
+        "reviewedRealGroundTruthCount",
+        "unlabeledPrivateProbeCount",
+        "labelSufficiencyAssessment",
+        "samples"
+      ],
+      "properties": {
+        "onlineBaselineStatus": { "type": "string", "minLength": 1 },
+        "specializedLocalStatus": { "type": "string", "minLength": 1 },
+        "reviewedRealGroundTruthCount": { "type": "integer", "minimum": 0 },
+        "unlabeledPrivateProbeCount": { "type": "integer", "minimum": 0 },
+        "labelSufficiencyAssessment": { "type": "string", "minLength": 1 },
+        "samples": { "type": "array", "items": { "type": "object" } },
+        "aggregateReviewedSummary": { "type": ["object", "null"] }
+      }
+    },
+    "labelLimitsAndTrainingGate": { "type": "array", "items": { "type": "string" } },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "diagnostics": { "type": "array", "items": { "type": "object" } }
+  }
+}

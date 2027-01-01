@@ -1,0 +1,284 @@
+{
+  "requestId": "req_reg_synth_val_ro_rhythm_compound_01",
+  "contractVersion": "1.0.0",
+  "notationCatalogVersion": "1.0.0",
+  "providerId": "local-specialized-omr-v1",
+  "modelId": "ez-template-structural-ocr-v1",
+  "hasLeadingContext": false,
+  "lines": [
+    {
+      "lineIndex": 0,
+      "clusters": [
+        {
+          "orderIndex": 0,
+          "baseSignId": "neume.hyporrhoe",
+          "components": [
+            {
+              "signId": "time.gorgon",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above",
+              "bounds": {
+                "x": 20,
+                "y": 48,
+                "width": 14,
+                "height": 10
+              }
+            }
+          ],
+          "lyrics": "P\u0103-",
+          "isonChange": {
+            "kind": "Set",
+            "pitch": {
+              "stepName": "Ni",
+              "octaveOffset": 0
+            },
+            "signId": "ison.ni"
+          },
+          "bounds": {
+            "x": 20,
+            "y": 48,
+            "width": 35,
+            "height": 35
+          },
+          "confidence": 0.9161
+        },
+        {
+          "orderIndex": 1,
+          "baseSignId": "neume.oxeia",
+          "components": [
+            {
+              "signId": "quality.yfen_lower",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Below",
+              "bounds": {
+                "x": 92,
+                "y": 58,
+                "width": 3,
+                "height": 3
+              }
+            },
+            {
+              "signId": "time.klasma",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above",
+              "bounds": {
+                "x": 97,
+                "y": 57,
+                "width": 16,
+                "height": 9
+              }
+            },
+            {
+              "signId": "time.korona",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above",
+              "bounds": {
+                "x": 95,
+                "y": 49,
+                "width": 25,
+                "height": 14
+              }
+            }
+          ],
+          "lyrics": "Ce\u0219-",
+          "isonChange": null,
+          "bounds": {
+            "x": 70,
+            "y": 49,
+            "width": 59,
+            "height": 31
+          },
+          "confidence": 0.9775
+        },
+        {
+          "orderIndex": 2,
+          "baseSignId": "neume.oligon",
+          "components": [],
+          "lyrics": "tm",
+          "isonChange": null,
+          "bounds": {
+            "x": 148,
+            "y": 73,
+            "width": 58,
+            "height": 8
+          },
+          "confidence": 0.9755
+        },
+        {
+          "orderIndex": 3,
+          "baseSignId": "neume.kentima",
+          "components": [],
+          "lyrics": null,
+          "isonChange": null,
+          "bounds": {
+            "x": 166,
+            "y": 61,
+            "width": 12,
+            "height": 9
+          },
+          "confidence": 0.8373
+        },
+        {
+          "orderIndex": 4,
+          "baseSignId": "neume.kentima",
+          "components": [],
+          "lyrics": null,
+          "isonChange": null,
+          "bounds": {
+            "x": 177,
+            "y": 61,
+            "width": 13,
+            "height": 9
+          },
+          "confidence": 0.784
+        },
+        {
+          "orderIndex": 5,
+          "baseSignId": "neume.apostrophos",
+          "components": [
+            {
+              "signId": "time.dipli",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Below",
+              "bounds": {
+                "x": 236,
+                "y": 90,
+                "width": 16,
+                "height": 5
+              }
+            }
+          ],
+          "lyrics": "ne",
+          "isonChange": null,
+          "bounds": {
+            "x": 224,
+            "y": 68,
+            "width": 28,
+            "height": 27
+          },
+          "confidence": 0.9795
+        },
+        {
+          "orderIndex": 6,
+          "baseSignId": "neume.oligon",
+          "components": [
+            {
+              "signId": "quality.vareia",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Left",
+              "bounds": {
+                "x": 332,
+                "y": 59,
+                "width": 22,
+                "height": 35
+              }
+            }
+          ],
+          "lyrics": "\u0219i",
+          "isonChange": {
+            "kind": "Set",
+            "pitch": {
+              "stepName": "Vu",
+              "octaveOffset": 0
+            },
+            "signId": "ison.vu"
+          },
+          "bounds": {
+            "x": 265,
+            "y": 59,
+            "width": 89,
+            "height": 35
+          },
+          "confidence": 0.9899
+        },
+        {
+          "orderIndex": 7,
+          "baseSignId": "neume.petaste",
+          "components": [],
+          "lyrics": "a-",
+          "isonChange": null,
+          "bounds": {
+            "x": 369,
+            "y": 68,
+            "width": 49,
+            "height": 17
+          },
+          "confidence": 0.966
+        },
+        {
+          "orderIndex": 8,
+          "baseSignId": "neume.ison",
+          "components": [],
+          "lyrics": "\u0219ea-",
+          "isonChange": null,
+          "bounds": {
+            "x": 434,
+            "y": 63,
+            "width": 60,
+            "height": 18
+          },
+          "confidence": 0.9891
+        },
+        {
+          "orderIndex": 9,
+          "baseSignId": "neume.apostrophos",
+          "components": [],
+          "lyrics": "z\u0103",
+          "isonChange": null,
+          "bounds": {
+            "x": 513,
+            "y": 68,
+            "width": 26,
+            "height": 16
+          },
+          "confidence": 0.9795
+        }
+      ],
+      "martyrias": []
+    }
+  ],
+  "unknowns": [
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 31,
+        "y": 38,
+        "width": 1,
+        "height": 8
+      },
+      "candidateText": null
+    },
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 43,
+        "y": 34,
+        "width": 2,
+        "height": 8
+      },
+      "candidateText": null
+    },
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 304,
+        "y": 34,
+        "width": 10,
+        "height": 1
+      },
+      "candidateText": null
+    },
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 105,
+        "y": 59,
+        "width": 4,
+        "height": 3
+      },
+      "candidateText": null
+    }
+  ],
+  "diagnostics": [],
+  "confidence": 0.9394
+}

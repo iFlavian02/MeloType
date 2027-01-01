@@ -1,0 +1,283 @@
+{
+  "requestId": "req_reg_synth_val_ro_martyria_ison_01",
+  "contractVersion": "1.0.0",
+  "notationCatalogVersion": "1.0.0",
+  "providerId": "local-specialized-omr-v1",
+  "modelId": "ez-template-structural-ocr-v1",
+  "hasLeadingContext": false,
+  "lines": [
+    {
+      "lineIndex": 0,
+      "clusters": [
+        {
+          "orderIndex": 0,
+          "baseSignId": "neume.ison",
+          "components": [],
+          "lyrics": "\u0027 M\u0103-",
+          "isonChange": {
+            "kind": "Set",
+            "pitch": {
+              "stepName": "Pa",
+              "octaveOffset": 0
+            },
+            "signId": "ison.pa"
+          },
+          "bounds": {
+            "x": 66,
+            "y": 63,
+            "width": 60,
+            "height": 18
+          },
+          "confidence": 0.9824
+        },
+        {
+          "orderIndex": 1,
+          "baseSignId": "neume.oligon",
+          "components": [
+            {
+              "signId": "time.klasma",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above",
+              "bounds": {
+                "x": 166,
+                "y": 58,
+                "width": 21,
+                "height": 9
+              }
+            }
+          ],
+          "lyrics": "H-",
+          "isonChange": null,
+          "bounds": {
+            "x": 144,
+            "y": 58,
+            "width": 59,
+            "height": 23
+          },
+          "confidence": 0.9923
+        },
+        {
+          "orderIndex": 2,
+          "baseSignId": "neume.petaste",
+          "components": [
+            {
+              "signId": "time.gorgon",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above",
+              "bounds": {
+                "x": 238,
+                "y": 48,
+                "width": 14,
+                "height": 10
+              }
+            }
+          ],
+          "lyrics": "re\u0219-",
+          "isonChange": null,
+          "bounds": {
+            "x": 222,
+            "y": 48,
+            "width": 49,
+            "height": 37
+          },
+          "confidence": 0.9797
+        },
+        {
+          "orderIndex": 3,
+          "baseSignId": "neume.apostrophos",
+          "components": [
+            {
+              "signId": "quality.psifiston",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Below",
+              "bounds": {
+                "x": 285,
+                "y": 86,
+                "width": 64,
+                "height": 16
+              }
+            }
+          ],
+          "lyrics": "te",
+          "isonChange": null,
+          "bounds": {
+            "x": 285,
+            "y": 68,
+            "width": 64,
+            "height": 34
+          },
+          "confidence": 0.9822
+        },
+        {
+          "orderIndex": 4,
+          "baseSignId": "neume.oligon",
+          "components": [],
+          "lyrics": null,
+          "isonChange": null,
+          "bounds": {
+            "x": 376,
+            "y": 87,
+            "width": 15,
+            "height": 1
+          },
+          "confidence": 0.5541
+        },
+        {
+          "orderIndex": 6,
+          "baseSignId": "neume.ison",
+          "components": [],
+          "lyrics": "suf-",
+          "isonChange": {
+            "kind": "Set",
+            "pitch": {
+              "stepName": "Di",
+              "octaveOffset": 0
+            },
+            "signId": "ison.di"
+          },
+          "bounds": {
+            "x": 445,
+            "y": 63,
+            "width": 60,
+            "height": 18
+          },
+          "confidence": 0.9918
+        },
+        {
+          "orderIndex": 7,
+          "baseSignId": "neume.oligon",
+          "components": [],
+          "lyrics": "le-",
+          "isonChange": null,
+          "bounds": {
+            "x": 523,
+            "y": 73,
+            "width": 59,
+            "height": 8
+          },
+          "confidence": 0.9923
+        },
+        {
+          "orderIndex": 8,
+          "baseSignId": "neume.ison",
+          "components": [],
+          "lyrics": "te",
+          "isonChange": {
+            "kind": "Stop",
+            "pitch": null,
+            "signId": "ison.stop"
+          },
+          "bounds": {
+            "x": 601,
+            "y": 63,
+            "width": 60,
+            "height": 18
+          },
+          "confidence": 0.9926
+        }
+      ],
+      "martyrias": [
+        {
+          "orderIndex": 5,
+          "noteSignId": "martyria.di_note",
+          "modeSignId": null,
+          "targetPitch": {
+            "stepName": "Pa",
+            "octaveOffset": 0
+          },
+          "musicalRole": "Verification",
+          "bounds": {
+            "x": 376,
+            "y": 71,
+            "width": 15,
+            "height": 16
+          }
+        }
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 105,
+        "y": 34,
+        "width": 14,
+        "height": 1
+      },
+      "candidateText": null
+    },
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 424,
+        "y": 66,
+        "width": 1,
+        "height": 4
+      },
+      "candidateText": null
+    },
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 424,
+        "y": 78,
+        "width": 1,
+        "height": 4
+      },
+      "candidateText": null
+    },
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 637,
+        "y": 34,
+        "width": 4,
+        "height": 12
+      },
+      "candidateText": null
+    },
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 652,
+        "y": 34,
+        "width": 5,
+        "height": 12
+      },
+      "candidateText": null
+    },
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 36,
+        "y": 74,
+        "width": 14,
+        "height": 43
+      },
+      "candidateText": null
+    },
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 406,
+        "y": 63,
+        "width": 25,
+        "height": 24
+      },
+      "candidateText": null
+    },
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 414,
+        "y": 57,
+        "width": 12,
+        "height": 4
+      },
+      "candidateText": null
+    }
+  ],
+  "diagnostics": [],
+  "confidence": 0.9178
+}

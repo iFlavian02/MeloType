@@ -1,0 +1,165 @@
+{
+  "requestId": "req_reg_synth_val_mixed_ro_el_01",
+  "contractVersion": "1.0.0",
+  "notationCatalogVersion": "1.0.0",
+  "providerId": "local-specialized-omr-v1",
+  "modelId": "ez-template-structural-ocr-v1",
+  "hasLeadingContext": true,
+  "lines": [
+    {
+      "lineIndex": 0,
+      "clusters": [
+        {
+          "orderIndex": 1,
+          "baseSignId": "neume.oligon",
+          "components": [
+            {
+              "signId": "fthora.chromatic_hard_di",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above",
+              "bounds": {
+                "x": 187,
+                "y": 43,
+                "width": 37,
+                "height": 14
+              }
+            }
+          ],
+          "lyrics": "\u0219i",
+          "isonChange": null,
+          "bounds": {
+            "x": 175,
+            "y": 43,
+            "width": 60,
+            "height": 30
+          },
+          "confidence": 0.9992
+        },
+        {
+          "orderIndex": 2,
+          "baseSignId": "neume.kentima",
+          "components": [],
+          "lyrics": null,
+          "isonChange": {
+            "kind": "Set",
+            "pitch": {
+              "stepName": "Ga",
+              "octaveOffset": 0
+            },
+            "signId": "ison.ga"
+          },
+          "bounds": {
+            "x": 209,
+            "y": 74,
+            "width": 13,
+            "height": 9
+          },
+          "confidence": 0.7812
+        },
+        {
+          "orderIndex": 3,
+          "baseSignId": "neume.petaste",
+          "components": [
+            {
+              "signId": "quality.antikenoma",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Below",
+              "bounds": {
+                "x": 249,
+                "y": 78,
+                "width": 59,
+                "height": 14
+              }
+            }
+          ],
+          "lyrics": "\u1F60-",
+          "isonChange": null,
+          "bounds": {
+            "x": 249,
+            "y": 60,
+            "width": 59,
+            "height": 32
+          },
+          "confidence": 0.9797
+        },
+        {
+          "orderIndex": 4,
+          "baseSignId": "neume.apostrophos",
+          "components": [],
+          "lyrics": "\u03C8\u03C5-",
+          "isonChange": null,
+          "bounds": {
+            "x": 397,
+            "y": 60,
+            "width": 26,
+            "height": 16
+          },
+          "confidence": 0.9035
+        },
+        {
+          "orderIndex": 5,
+          "baseSignId": "neume.ison",
+          "components": [],
+          "lyrics": "\u03C7\u1F62\u03BD",
+          "isonChange": null,
+          "bounds": {
+            "x": 439,
+            "y": 55,
+            "width": 60,
+            "height": 18
+          },
+          "confidence": 0.9915
+        }
+      ],
+      "martyrias": [
+        {
+          "orderIndex": 0,
+          "noteSignId": "martyria.mode_pa",
+          "modeSignId": null,
+          "targetPitch": {
+            "stepName": "Pa",
+            "octaveOffset": 0
+          },
+          "musicalRole": "SectionOpening",
+          "bounds": {
+            "x": 136,
+            "y": 27,
+            "width": 23,
+            "height": 65
+          }
+        }
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 212,
+        "y": 26,
+        "width": 16,
+        "height": 12
+      },
+      "candidateText": null
+    },
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 319,
+        "y": 84,
+        "width": 54,
+        "height": 15
+      },
+      "candidateText": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "SPECIALIZED_LOW_CONFIDENCE_UNKNOWN",
+      "message": "Line 0: suppressed 1 inline free-text rubric run(s).",
+      "severity": "Info",
+      "sourceId": "local-specialized-omr-v1"
+    }
+  ],
+  "confidence": 0.9275
+}

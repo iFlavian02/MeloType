@@ -1,0 +1,325 @@
+{
+  "requestId": "req_reg_synth_val_el_fthora_chromatic_01",
+  "contractVersion": "1.0.0",
+  "notationCatalogVersion": "1.0.0",
+  "providerId": "local-specialized-omr-v1",
+  "modelId": "ez-template-structural-ocr-v1",
+  "hasLeadingContext": false,
+  "lines": [
+    {
+      "lineIndex": 0,
+      "clusters": [
+        {
+          "orderIndex": 0,
+          "baseSignId": "neume.oligon",
+          "components": [
+            {
+              "signId": "fthora.chromatic_hard_di",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above",
+              "bounds": {
+                "x": 45,
+                "y": 48,
+                "width": 16,
+                "height": 16
+              }
+            }
+          ],
+          "lyrics": "\u1F0D-",
+          "isonChange": null,
+          "bounds": {
+            "x": 23,
+            "y": 48,
+            "width": 59,
+            "height": 32
+          },
+          "confidence": 0.9803
+        },
+        {
+          "orderIndex": 1,
+          "baseSignId": "neume.petaste",
+          "components": [
+            {
+              "signId": "time.digorgon",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above",
+              "bounds": {
+                "x": 116,
+                "y": 44,
+                "width": 25,
+                "height": 15
+              }
+            }
+          ],
+          "lyrics": "\u03B3\u03B9-",
+          "isonChange": null,
+          "bounds": {
+            "x": 101,
+            "y": 44,
+            "width": 49,
+            "height": 41
+          },
+          "confidence": 0.986
+        },
+        {
+          "orderIndex": 2,
+          "baseSignId": "neume.chamilis",
+          "components": [],
+          "lyrics": "\u03BF\u03C2",
+          "isonChange": null,
+          "bounds": {
+            "x": 166,
+            "y": 54,
+            "width": 43,
+            "height": 28
+          },
+          "confidence": 0.9293
+        },
+        {
+          "orderIndex": 3,
+          "baseSignId": "neume.elafron",
+          "components": [],
+          "lyrics": "\u1F40",
+          "isonChange": null,
+          "bounds": {
+            "x": 226,
+            "y": 68,
+            "width": 49,
+            "height": 17
+          },
+          "confidence": 0.9594
+        },
+        {
+          "orderIndex": 4,
+          "baseSignId": "neume.apostrophos",
+          "components": [],
+          "lyrics": null,
+          "isonChange": null,
+          "bounds": {
+            "x": 236,
+            "y": 74,
+            "width": 23,
+            "height": 15
+          },
+          "confidence": 0.8465
+        },
+        {
+          "orderIndex": 5,
+          "baseSignId": "neume.oligon",
+          "components": [
+            {
+              "signId": "time.argon",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above",
+              "bounds": {
+                "x": 313,
+                "y": 55,
+                "width": 14,
+                "height": 10
+              }
+            }
+          ],
+          "lyrics": "\u0398\u03B5-",
+          "isonChange": null,
+          "bounds": {
+            "x": 292,
+            "y": 55,
+            "width": 59,
+            "height": 25
+          },
+          "confidence": 0.9803
+        },
+        {
+          "orderIndex": 6,
+          "baseSignId": "neume.ison",
+          "components": [],
+          "lyrics": "\u03CC\u03C2,",
+          "isonChange": null,
+          "bounds": {
+            "x": 370,
+            "y": 63,
+            "width": 60,
+            "height": 18
+          },
+          "confidence": 0.9915
+        }
+      ],
+      "martyrias": [
+        {
+          "orderIndex": 7,
+          "noteSignId": "martyria.di_note",
+          "modeSignId": null,
+          "targetPitch": {
+            "stepName": "Pa",
+            "octaveOffset": 0
+          },
+          "musicalRole": "ScaleReset",
+          "bounds": {
+            "x": 461,
+            "y": 71,
+            "width": 15,
+            "height": 16
+          }
+        }
+      ]
+    },
+    {
+      "lineIndex": 1,
+      "clusters": [
+        {
+          "orderIndex": 0,
+          "baseSignId": "neume.oligon",
+          "components": [
+            {
+              "signId": "fthora.diatonic_pa",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Above",
+              "bounds": {
+                "x": 66,
+                "y": 180,
+                "width": 11,
+                "height": 17
+              }
+            }
+          ],
+          "lyrics": "\u1F05-",
+          "isonChange": null,
+          "bounds": {
+            "x": 23,
+            "y": 180,
+            "width": 59,
+            "height": 31
+          },
+          "confidence": 0.9803
+        },
+        {
+          "orderIndex": 1,
+          "baseSignId": "neume.apostrophos",
+          "components": [],
+          "lyrics": "\u03B3\u03B9-",
+          "isonChange": null,
+          "bounds": {
+            "x": 101,
+            "y": 199,
+            "width": 26,
+            "height": 16
+          },
+          "confidence": 0.9035
+        },
+        {
+          "orderIndex": 2,
+          "baseSignId": "neume.elafron",
+          "components": [],
+          "lyrics": "\u03BF\u03C2",
+          "isonChange": null,
+          "bounds": {
+            "x": 142,
+            "y": 199,
+            "width": 49,
+            "height": 17
+          },
+          "confidence": 0.9471
+        },
+        {
+          "orderIndex": 3,
+          "baseSignId": "neume.oligon",
+          "components": [],
+          "lyrics": "\u1F39-",
+          "isonChange": null,
+          "bounds": {
+            "x": 208,
+            "y": 204,
+            "width": 59,
+            "height": 8
+          },
+          "confidence": 0.9917
+        },
+        {
+          "orderIndex": 4,
+          "baseSignId": "neume.petaste",
+          "components": [],
+          "lyrics": "\u03C3\u1FF8-",
+          "isonChange": null,
+          "bounds": {
+            "x": 286,
+            "y": 199,
+            "width": 49,
+            "height": 17
+          },
+          "confidence": 0.9941
+        },
+        {
+          "orderIndex": 5,
+          "baseSignId": "neume.ison",
+          "components": [
+            {
+              "signId": "time.klasma",
+              "semanticRole": "AttachedComponent",
+              "anchorRole": "Below",
+              "bounds": {
+                "x": 374,
+                "y": 216,
+                "width": 19,
+                "height": 8
+              }
+            }
+          ],
+          "lyrics": "\u03C1\u03CC\u03C2",
+          "isonChange": null,
+          "bounds": {
+            "x": 352,
+            "y": 194,
+            "width": 60,
+            "height": 30
+          },
+          "confidence": 0.9915
+        }
+      ],
+      "martyrias": []
+    }
+  ],
+  "unknowns": [
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 461,
+        "y": 87,
+        "width": 14,
+        "height": 1
+      },
+      "candidateText": null
+    },
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 491,
+        "y": 63,
+        "width": 25,
+        "height": 24
+      },
+      "candidateText": null
+    },
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 498,
+        "y": 57,
+        "width": 12,
+        "height": 4
+      },
+      "candidateText": null
+    },
+    {
+      "reason": "low-confidence-below-threshold",
+      "bounds": {
+        "x": 72,
+        "y": 191,
+        "width": 1,
+        "height": 6
+      },
+      "candidateText": null
+    }
+  ],
+  "diagnostics": [],
+  "confidence": 0.9448
+}

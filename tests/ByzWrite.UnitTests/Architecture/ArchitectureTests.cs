@@ -241,6 +241,7 @@ public sealed class ArchitectureTests
             typeof(TranscriptionRequestSubmission),
             typeof(BookmarkResolutionResult),
             typeof(OnlineMultimodalProviderOptions),
+            typeof(SpecializedPipelineOptions),
         ];
 
         AssertTypesAreStrictlyImmutable(derivedModelTypes);

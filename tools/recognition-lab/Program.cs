@@ -29,6 +29,7 @@ internal static class Program
             "validate-ground-truth" => RunValidateGroundTruth(args[1..]),
             "run-online-baseline" => RunOnlineBaseline(args[1..]),
             "evaluate-proposals" => RunEvaluateProposals(args[1..]),
+            "run-specialized-experiment" => RunSpecializedExperiment(args[1..]),
             _ => PrintUnknownCommand(command),
         };
     }
@@ -750,5 +751,101 @@ internal static class Program
         Console.Error.WriteLine("  validate-ground-truth --manifest <path> --catalog <path> [--repo-root <path>] [--verify-ink] [--out-md <path>] [--out-json <path>]");
         Console.Error.WriteLine("  run-online-baseline --manifest <path> --catalog <path> [--repo-root <path>] [--split <Validation|Dev|Quarantined>] [--region-id <id>...] [--eligible-only] [--authorize-online-transfer] [--authorization-ref <ref>] [--provider <gemini|openai-compatible>] [--model <id>] [--env-file <path>] [--timeout-seconds <n>] [--max-retries <n>] [--max-requests <n>] [--max-cost-usd <n>] [--proposals-dir <dir>] [--out-md <path>] [--out-json <path>]");
         Console.Error.WriteLine("  evaluate-proposals --manifest <path> --catalog <path> --proposals-dir <dir> [--repo-root <path>] [--split <split>] [--out-md <path>] [--out-json <path>]");
+        Console.Error.WriteLine("  run-specialized-experiment --manifest <path> --catalog <path> [--repo-root <path>] [--split <Validation|Dev>] [--baseline-json <path>...] [--private-manifest <path>] [--probe-private-pdf <path>] [--proposals-dir <dir>] [--out-md <path>] [--out-json <path>]");
+    }
+
+    private static int RunSpecializedExperiment(string[] args)
+    {
+        string? manifestPath = null;
+        string? catalogPath = null;
+        string? repoRoot = null;
+        var targetSplit = CorpusSplit.Validation;
+        var baselinePaths = ImmutableArray.CreateBuilder<string>();
+        string? privateManifestPath = null;
+        string? probePrivatePdfPath = null;
+        string? outMd = null;
+        string? outJson = null;
+        string? proposalsDir = null;
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--manifest":
+                    manifestPath = ReadOptionValue(args, ref i, "--manifest");
+                    break;
+                case "--catalog":
+                    catalogPath = ReadOptionValue(args, ref i, "--catalog");
+                    break;
+                case "--repo-root":
+                    repoRoot = ReadOptionValue(args, ref i, "--repo-root");
+                    break;
+                case "--split":
+                    var rawSplit = ReadOptionValue(args, ref i, "--split");
+                    if (!Enum.TryParse<CorpusSplit>(rawSplit, ignoreCase: true, out var parsedSplit) || !Enum.IsDefined(parsedSplit))
+                    {
+                        Console.Error.WriteLine($"Invalid split value: '{rawSplit}'.");
+                        return 2;
+                    }
+
+                    targetSplit = parsedSplit;
+                    break;
+                case "--baseline-json":
+                    baselinePaths.Add(ReadOptionValue(args, ref i, "--baseline-json"));
+                    break;
+                case "--private-manifest":
+                    privateManifestPath = ReadOptionValue(args, ref i, "--private-manifest");
+                    break;
+                case "--probe-private-pdf":
+                    probePrivatePdfPath = ReadOptionValue(args, ref i, "--probe-private-pdf");
+                    break;
+                case "--out-md":
+                    outMd = ReadOptionValue(args, ref i, "--out-md");
+                    break;
+                case "--out-json":
+                    outJson = ReadOptionValue(args, ref i, "--out-json");
+                    break;
+                case "--proposals-dir":
+                    proposalsDir = ReadOptionValue(args, ref i, "--proposals-dir");
+                    break;
+                default:
+                    Console.Error.WriteLine($"Unknown option for run-specialized-experiment: '{args[i]}'.");
+                    return 2;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(manifestPath) || string.IsNullOrWhiteSpace(catalogPath))
+        {
+            Console.Error.WriteLine("run-specialized-experiment requires --manifest <path> and --catalog <path>.");
+            return 2;
+        }
+
+        using var cts = new CancellationTokenSource();
+        ConsoleCancelEventHandler handler = (_, e) =>
+        {
+            e.Cancel = true;
+            cts.Cancel();
+        };
+        Console.CancelKeyPress += handler;
+        try
+        {
+            var req = new SpecializedExperimentRequest(
+                manifestPath,
+                catalogPath,
+                repoRoot ?? Directory.GetCurrentDirectory(),
+                targetSplit,
+                baselinePaths.ToImmutable(),
+                privateManifestPath,
+                probePrivatePdfPath,
+                outMd,
+                outJson,
+                proposalsDir);
+
+            return SpecializedExperimentRunner.RunAsync(req, cts.Token).GetAwaiter().GetResult();
+        }
+        finally
+        {
+            Console.CancelKeyPress -= handler;
+        }
     }
 }

@@ -184,3 +184,34 @@ Toate exemplele de mai jos sunt etichetate `[SYNTHETIC / AUTHOR-APPROVED]`; fixt
 * **Rapoarte validate:** [`tools/recognition-lab/reports/s11.3-online-baseline.md`](../tools/recognition-lab/reports/s11.3-online-baseline.md) · [`tools/recognition-lab/reports/s11.3-online-baseline.json`](../tools/recognition-lab/reports/s11.3-online-baseline.json).
 * **Control ADR-004 fail-closed:** `LocalOnlyPrivate` / `LocalOnlyRestricted`, split-urile `Test` / `FrozenFinalS14`, lipsa autorizării explicite sau lipsa cheii API (`GEMINI_API_KEY` / `OPENAI_API_KEY`) blochează execuția înainte de orice apel HTTP și produc manifeste sanitizate fără secrete.
 * **Separarea validității de corectitudine:** validarea wire schema (`TranscriptionProposal` v1.0.0), validarea catalogului (`catalog-v1.json`) și corectitudinea muzicală/textuală (SER, F1 atașamente/ftorale/mărturii/ison, CER primar RO/EL cu accente păstrate și CER diagnostic pliat separat) sunt raportate distinct.
+
+---
+
+## 10. Candidat specializat local și ablații (`S11.4`)
+
+* **Schema raportului:** [`docs/contracts/recognition-specialized-experiment.schema.json`](contracts/recognition-specialized-experiment.schema.json) (`schemaVersion: "1.0.0"`).
+* **Protocol:** [`tools/recognition-lab/SPECIALIZED_EXPERIMENT_PROTOCOL.md`](../tools/recognition-lab/SPECIALIZED_EXPERIMENT_PROTOCOL.md).
+* **Rapoarte validate:** [`tools/recognition-lab/reports/s11.4-specialized-experiment.md`](../tools/recognition-lab/reports/s11.4-specialized-experiment.md) · [`tools/recognition-lab/reports/s11.4-specialized-experiment.json`](../tools/recognition-lab/reports/s11.4-specialized-experiment.json) (`s11.4_20270101_000814`).
+* **Runtime & zero-leakage:** pipeline local `.NET 10 + SkiaSharp + HarfBuzzSharp` în 5 etape (fără Python, `0` apeluri HTTP, `$0.00`), folosind exclusiv șabloane sintetice derivate din `catalog-v1.json`, `ez-psaltica-v1.json` (`214` șabloane notație) și `NotoSerif-Regular.ttf` (`339` șabloane text), fără acces la ground truth.
+
+### 10.1 Comparație controlată pe suprapunerea eligibilă (`Validation`)
+
+| Candidat | Suprapunere (n) | Schema | Catalog | Exact | Base SER | Comp F1 | Fthora F1 | Martyria F1 | Ison F1 | Primary CER | Folded CER (diag) | Latență medie | Cost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Online baseline (`gemini-helium`, 4-region) | 4 | 0/4 (0.0%) | 0/4 (0.0%) | 0/0 (0.0%) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | 72,336 ms | n/a |
+| Specializat local (`.NET 10`, 4-region) | 4 | 4/4 (100.0%) | 4/4 (100.0%) | 0/4 (0.0%) | 25.8% | 87.5% | 66.7% | 28.6% | 100.0% | 12.6% | 9.0% | 102 ms | $0.0000 |
+| Online baseline (`gemini-helium`, 1-region) | 1 | 1/1 (100.0%) | 1/1 (100.0%) | 0/1 (0.0%) | 28.6% | 80.0% | 100.0% | 100.0% | 100.0% | 0.0% | 0.0% | 7,518 ms | n/a |
+| Specializat local (`.NET 10`, 1-region) | 1 | 1/1 (100.0%) | 1/1 (100.0%) | 0/1 (0.0%) | 14.3% | 100.0% | 100.0% | 0.0% | 100.0% | 14.8% | 14.8% | 169 ms | $0.0000 |
+
+### 10.2 Ablații pe componente (`Validation`)
+
+- `no_color_separation`: SER `+25.8 pp` (`51.6%`), Comp F1 `-23.5 pp`, Martyria F1 `-28.6 pp`, Ison F1 `-100.0 pp`, Primary CER `+30.6 pp`.
+- `no_attachment`: Comp F1 `-87.5 pp`, Fthora F1 `-66.7 pp`, Ison F1 `-100.0 pp`.
+- `no_lyric_ocr`: Primary CER `+87.4 pp` (`100.0%`).
+- `no_structure_constraints`: Catalog valid `4/4 → 2/4`, SER `+3.2 pp`, Comp F1 `-22.6 pp`, Martyria F1 `-28.6 pp`.
+
+### 10.3 Stratul privat local-only (`ADR-004`) și limite de etichetare
+
+- **Online baseline:** `BlockedFailClosed` (`0%` acoperire pe `LocalOnlyPrivate` / `LocalOnlyRestricted`).
+- **Specializat local:** `3/3` probe offline valide ca schemă și catalog (`reg_ref_ez_table_p0_rot90` și 2 pagini procesate strict în memorie din `TEST OXIA.pdf`, `melodos-base`), cu `0` imagini/text/căi private salvate.
+- **Limitări explicite:** `0` regiuni reale cu ground truth revizuit (`REM.1` în așteptare); schimbarea de domeniu pe font nevăzut (`melodos-base` vs `ez-psaltica`) produce un număr ridicat de `unknowns` (`111` și `589`). Antrenarea neurală și adoptarea Python rămân amânate până la cel puțin `50–100` decupaje reale revizuite pe `>= 2` fonturi muzicale.

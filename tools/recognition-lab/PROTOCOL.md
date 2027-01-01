@@ -7,6 +7,7 @@ This protocol governs how ByzWrite grows, splits, labels, audits, and freezes it
 - **Canonical manifest schema:** [`docs/contracts/recognition-corpus-manifest.schema.json`](../../docs/contracts/recognition-corpus-manifest.schema.json)
 - **Ground truth protocol:** [`GROUND_TRUTH_PROTOCOL.md`](GROUND_TRUTH_PROTOCOL.md)
 - **Online baseline protocol:** [`ONLINE_BASELINE_PROTOCOL.md`](ONLINE_BASELINE_PROTOCOL.md)
+- **Specialized local experiment protocol:** [`SPECIALIZED_EXPERIMENT_PROTOCOL.md`](SPECIALIZED_EXPERIMENT_PROTOCOL.md)
 - **Canonical auditor & contracts:** `ByzWrite.Core.Contracts.RecognitionCorpusAuditor` / `RecognitionCorpusManifest`
 - **Working manifest:** [`corpus/manifest.json`](corpus/manifest.json)
 - **Latest audit report:** [`reports/s11.1-corpus-audit.md`](reports/s11.1-corpus-audit.md) · [`reports/s11.1-corpus-audit.json`](reports/s11.1-corpus-audit.json)
@@ -107,4 +108,14 @@ dotnet run --project tools/recognition-lab/ByzWrite.RecognitionLab.csproj -c Rel
   --authorize-online-transfer `
   --out-md tools/recognition-lab/reports/s11.3-online-baseline.md `
   --out-json tools/recognition-lab/reports/s11.3-online-baseline.json
+
+# Run specialized local 5-stage experiment, comparison, ablation & private local-only probe (S11.4; offline, $0)
+dotnet run --project tools/recognition-lab/ByzWrite.RecognitionLab.csproj -c Release -- run-specialized-experiment `
+  --manifest tools/recognition-lab/corpus/manifest.json `
+  --catalog Assets/notation/catalog-v1.json `
+  --repo-root . `
+  --split Validation `
+  --out-md tools/recognition-lab/reports/s11.4-specialized-experiment.md `
+  --out-json tools/recognition-lab/reports/s11.4-specialized-experiment.json `
+  --proposals-dir tools/recognition-lab/reports/proposals-s11.4
 ```
