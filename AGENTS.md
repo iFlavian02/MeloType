@@ -3,6 +3,7 @@
 @C:\Users\ilief\.codex\RTK.md
 
 - For planned work, route through [PLAN.md](PLAN.md) and load only the active stage, task and references. Historical task notes live in `docs/tasks/`.
+- For expanding Neume Mode menus and combinations before S12, read [neume-menus-expansion.md](docs/tasks/neume-menus-expansion.md).
 - Preserve unrelated edits. Use the current branch. Keep diffs scoped to one verified task per commit. Commit, push, switch branches and merge only when requested.
 - Keep the `ByzWrite` root namespace, dependency limits, immutable snapshots and diagnostic-based failure conventions. Reuse existing contracts, adapters and test fixtures.
 - Preserve existing assertions and test coverage. Production code must contain real behavior, with fakes kept in test projects. Record architectural or public contract changes in `docs/adr/`.
