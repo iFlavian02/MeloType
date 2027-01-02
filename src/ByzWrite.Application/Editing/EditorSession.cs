@@ -2228,6 +2228,44 @@ public sealed class EditorSession : IDisposable
             Selection));
     }
 
+    public Result<DocumentEditResult?, Diagnostic> ClearAccidentalsOnActiveCluster()
+    {
+        if (!TryResolveActiveCluster(out var blockId, out var cluster))
+        {
+            return Result.Ok<DocumentEditResult?>(null);
+        }
+
+        var ops = System.Collections.Immutable.ImmutableArray.CreateBuilder<EditOperation>();
+        foreach (var comp in cluster.Components)
+        {
+            if (_catalog.TryGetSign(comp.SignId, out var entry) &&
+                entry is not null &&
+                entry.Category == SignCategory.Accidental)
+            {
+                ops.Add(new UpdateComponentOperation(
+                    blockId,
+                    cluster.Id,
+                    ComponentUpdateKind.Remove,
+                    TargetComponentId: comp.Id));
+            }
+        }
+
+        if (ops.Count == 0)
+        {
+            return Result.Ok<DocumentEditResult?>(null);
+        }
+
+        ClearPreeditCore();
+        var result = ApplyTransaction(new EditTransaction(
+            "Clear Accidentals",
+            ops.ToImmutable(),
+            Selection));
+
+        return result.IsSuccess
+            ? Result.Ok<DocumentEditResult?>(result.Value)
+            : Result.Fail<DocumentEditResult?>(result.Error);
+    }
+
     public Result<DocumentEditResult, Diagnostic> ApplyNeumeSign(SignId signId, bool replaceConflicting = false)
         => ApplyNeumeSign(signId, replaceConflicting, anchorRole: null, addedBeats: null);
 

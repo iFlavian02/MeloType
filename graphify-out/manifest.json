@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/EditorSession.cs": {
-    "mtime": 1798846650.744477,
-    "seen": 1798846672.5679116,
-    "ast_hash": "0fcb83553f4a16fd4d42493a47caaf11",
+    "mtime": 1798852457.7167964,
+    "seen": 1798852478.28228,
+    "ast_hash": "cf0a646edba48c53ad73b22bf7f5955b",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/IInternalClipboard.cs": {
@@ -1602,9 +1602,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/EditorInputController.cs": {
-    "mtime": 1798817309.8656416,
-    "seen": 1798817355.219595,
-    "ast_hash": "531ec79d94dc58d23209a687814f8696",
+    "mtime": 1798852458.1664076,
+    "seen": 1798852478.2822757,
+    "ast_hash": "f06620a9901ec7376ea494affdb87169",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/EditorInputTypes.cs": {
@@ -1662,9 +1662,9 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/NeumePaletteModel.cs": {
-    "mtime": 1798823323.920636,
-    "seen": 1798823342.5191689,
-    "ast_hash": "22e32e505221b8b35977faca96b68ddc",
+    "mtime": 1798852892.5703652,
+    "seen": 1798852910.5985658,
+    "ast_hash": "0edea8358a5e8194d72504b811a1c84b",
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Services/INotationCatalogProvider.cs": {
@@ -1680,15 +1680,15 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/NeumeModeDesktopTests.cs": {
-    "mtime": 1798816393.8223195,
-    "seen": 1798816506.6047595,
-    "ast_hash": "5d2f7e0450faf570c437bb681bd0bced",
+    "mtime": 1798852182.2127242,
+    "seen": 1798852200.7200005,
+    "ast_hash": "7bb340152c5068e9c816d65445b25a3f",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Editing/NeumeModeTests.cs": {
-    "mtime": 1798846650.9458532,
-    "seen": 1798846672.5682673,
-    "ast_hash": "397d0127d8dc1be5cdab234c10963b2b",
+    "mtime": 1798852892.8214424,
+    "seen": 1798852910.5991342,
+    "ast_hash": "ba96d8e0605287df4525ff1e8c6275dc",
     "semantic_hash": ""
   },
   "docs/tasks/S04.2.md": {
@@ -1758,9 +1758,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.DesktopTests/SelectionClipboardAdjustmentsDesktopTests.cs": {
-    "mtime": 1798816511.4302616,
-    "seen": 1798817355.2199795,
-    "ast_hash": "f97f083c7ccb00d87448c3a3625e73c9",
+    "mtime": 1798852182.3946402,
+    "seen": 1798852200.7200143,
+    "ast_hash": "499ad570df0346f32c26a8b6935ecabb",
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Editing/FreeTextModeTests.cs": {
@@ -1782,9 +1782,9 @@
     "semantic_hash": ""
   },
   "tests/ByzWrite.UnitTests/Editing/SelectionClipboardAdjustmentsTests.cs": {
-    "mtime": 1798816478.4807713,
-    "seen": 1798816506.6048892,
-    "ast_hash": "1f2fcd70b759d0a5bb13ad45e7072001",
+    "mtime": 1798852181.983072,
+    "seen": 1798852200.7201383,
+    "ast_hash": "350ddd852b533422482461b5b44c65a9",
     "semantic_hash": ""
   },
   "docs/tasks/S04.3.md": {
@@ -3066,15 +3066,15 @@
     "semantic_hash": ""
   },
   "src/ByzWrite.Application/Editing/NeumeInputMenu.cs": {
-    "mtime": 1798817309.6228685,
-    "seen": 1798817355.2196178,
-    "ast_hash": "98ae97071deef5c9d5511ea7f320b233",
+    "mtime": 1798852892.3493428,
+    "seen": 1798852910.598563,
+    "ast_hash": "83b6f5da10873e722f4abf953161a9c0",
     "semantic_hash": ""
   },
   "src/ByzWrite.Desktop/Controls/NeumeMenuOverlayRenderer.cs": {
-    "mtime": 1798816373.0102797,
-    "seen": 1798816506.6045601,
-    "ast_hash": "21a0f6d67956e4572773d08743e40f7c",
+    "mtime": 1798852150.9225812,
+    "seen": 1798852200.719761,
+    "ast_hash": "8c7c43f6e80b5e44946743889dd6981d",
     "semantic_hash": ""
   },
   "src/ByzWrite.Playback/Interpretation/MinimalPlaybackProfile.cs": {
@@ -4389,6 +4389,54 @@
     "mtime": 1798813927.077297,
     "seen": 1798816506.605117,
     "ast_hash": "52e3c0830a694f770828ad6c5062d9d9",
+    "semantic_hash": ""
+  },
+  "Assets/meniu accidenti.png": {
+    "mtime": 1798848654.2705069,
+    "seen": 1798851565.507136,
+    "ast_hash": "7c7379d7b8d99629e40b991e78c17cc9",
+    "semantic_hash": ""
+  },
+  "Assets/meniu apostrof cu oligon.png": {
+    "mtime": 1798852081.0584972,
+    "seen": 1798852200.7205813,
+    "ast_hash": "fa48777adb4ce4cec16f0141bc277e22",
+    "semantic_hash": ""
+  },
+  "Assets/meniu apostrof cu petasti.png": {
+    "mtime": 1798848560.2964869,
+    "seen": 1798851565.5071378,
+    "ast_hash": "60dcf3c92a456e07d1854ed5dd851bf1",
+    "semantic_hash": ""
+  },
+  "Assets/meniu elafron.png": {
+    "mtime": 1798848785.5973008,
+    "seen": 1798851565.5071385,
+    "ast_hash": "7b38ff2e4f5b5899bcefc1a990b99510",
+    "semantic_hash": ""
+  },
+  "Assets/meniu hamili.png": {
+    "mtime": 1798848758.79918,
+    "seen": 1798851565.5071397,
+    "ast_hash": "f5e49dd3097d9cc18dccb76dd01b9763",
+    "semantic_hash": ""
+  },
+  "Assets/meniu iporoi.png": {
+    "mtime": 1798849119.0251594,
+    "seen": 1798851565.5071404,
+    "ast_hash": "692997d844791b4d7a84b99a7e85faba",
+    "semantic_hash": ""
+  },
+  "Assets/meniu klasma.png": {
+    "mtime": 1798848814.0639334,
+    "seen": 1798851565.5071409,
+    "ast_hash": "e6fde24ec9284ca7958c26dae9c02cc4",
+    "semantic_hash": ""
+  },
+  "Assets/meniu_oligon.png": {
+    "mtime": 1798848238.652349,
+    "seen": 1798851565.5071416,
+    "ast_hash": "891c79383df3a1d6bdfc606eb7865cde",
     "semantic_hash": ""
   }
 }

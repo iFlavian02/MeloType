@@ -118,6 +118,12 @@ public sealed class EditorInputController
             return ApplyNeumeSign(signId, replaceConflicting, item.AnchorRole);
         }
 
+        if (item.Action is { } action)
+        {
+            DismissNeumeMenu();
+            return RecordAndReturn(ExecuteMenuAction(action));
+        }
+
         if (ActiveNeumeMenu is { } current && item.HasSubItems)
         {
             var idx = current.Menu.Items.IndexOf(item);
@@ -190,6 +196,19 @@ public sealed class EditorInputController
         return result.IsSuccess
             ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
             : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, result.Error);
+    }
+
+    private EditorInputDispatchResult ExecuteMenuAction(NeumeMenuAction action)
+    {
+        if (action == NeumeMenuAction.ClearAccidentals)
+        {
+            var clearResult = Session.ClearAccidentalsOnActiveCluster();
+            return clearResult.IsSuccess
+                ? new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true)
+                : new EditorInputDispatchResult(EditorInputDispatchOutcome.RejectedWithDiagnostic, true, clearResult.Error);
+        }
+
+        return new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
     }
 
     private EditorInputDispatchResult CommitOrPromptMenuItem(
@@ -657,7 +676,7 @@ public sealed class EditorInputController
                 NeumeMenus.TryGetMenu(effectivePhysical, out var menu) &&
                 menu is not null)
             {
-                SetActiveNeumeMenu(new NeumeMenuState(menu, 0));
+                SetActiveNeumeMenu(new NeumeMenuState(menu, menu.InitialSelectedIndex));
                 return RecordAndReturn(new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true));
             }
 
@@ -912,7 +931,7 @@ public sealed class EditorInputController
                 NeumeMenus.TryGetMenu(effectivePhysical, out var nextMenuFromPrompt) &&
                 nextMenuFromPrompt is not null)
             {
-                SetActiveNeumeMenu(new NeumeMenuState(nextMenuFromPrompt, 0));
+                SetActiveNeumeMenu(new NeumeMenuState(nextMenuFromPrompt, nextMenuFromPrompt.InitialSelectedIndex));
                 result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
                 return true;
             }
@@ -1014,35 +1033,77 @@ public sealed class EditorInputController
                 result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
                 return true;
             }
+            else if (current.ActiveTopItem.Action is { } topAction)
+            {
+                DismissNeumeMenu();
+                result = ExecuteMenuAction(topAction);
+                return true;
+            }
 
             result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
             return true;
         }
 
-        // Pressing the same trigger key again commits/prompts the first item in the menu.
+        // Pressing the same trigger key again commits/prompts the initial item (or executes its action).
         if (effectivePhysical == current.Menu.TriggerKey &&
-            current.Menu.Items.Length > 0 &&
-            current.Menu.Items[0] is { SignId: not null } firstItem)
+            current.Menu.Items.Length > current.Menu.InitialSelectedIndex)
         {
-            result = CommitOrPromptMenuItem(current, firstItem, hasShift);
-            return true;
+            var initialItem = current.Menu.Items[current.Menu.InitialSelectedIndex];
+            if (initialItem.SignId is not null)
+            {
+                result = CommitOrPromptMenuItem(current, initialItem, hasShift);
+                return true;
+            }
+
+            if (initialItem.Action is { } initialAction)
+            {
+                DismissNeumeMenu();
+                result = ExecuteMenuAction(initialAction);
+                return true;
+            }
         }
 
-        // Quick-pick non-digit item shortcuts (e.g. O -> P for Oligon over Petaste) before switching menus.
-        if (!current.IsSubmenuOpen && effectivePhysical != EditorPhysicalKey.None)
+        // Quick-pick non-digit item shortcuts (e.g. O -> P for Oligon over Petaste, I -> O -> O/1 for Ison over Oligon) before switching menus.
+        if (effectivePhysical != EditorPhysicalKey.None &&
+            effectivePhysical is not (
+                EditorPhysicalKey.Digit0 or EditorPhysicalKey.Digit1 or EditorPhysicalKey.Digit2 or
+                EditorPhysicalKey.Digit3 or EditorPhysicalKey.Digit4 or EditorPhysicalKey.Digit5 or
+                EditorPhysicalKey.Digit6 or EditorPhysicalKey.Digit7 or EditorPhysicalKey.Digit8 or
+                EditorPhysicalKey.Digit9))
         {
-            foreach (var topItem in current.Menu.Items)
+            if (current.IsSubmenuOpen)
             {
-                if (topItem.QuickKey == effectivePhysical &&
-                    topItem.SignId is not null &&
-                    topItem.QuickKey is not (
-                        EditorPhysicalKey.Digit0 or EditorPhysicalKey.Digit1 or EditorPhysicalKey.Digit2 or
-                        EditorPhysicalKey.Digit3 or EditorPhysicalKey.Digit4 or EditorPhysicalKey.Digit5 or
-                        EditorPhysicalKey.Digit6 or EditorPhysicalKey.Digit7 or EditorPhysicalKey.Digit8 or
-                        EditorPhysicalKey.Digit9))
+                foreach (var subItem in current.ActiveTopItem.SubItems)
                 {
-                    result = CommitOrPromptMenuItem(current, topItem, hasShift);
-                    return true;
+                    if (subItem.QuickKey == effectivePhysical && subItem.SignId is not null)
+                    {
+                        result = CommitOrPromptMenuItem(current, subItem, hasShift);
+                        return true;
+                    }
+                }
+            }
+            else
+            {
+                for (var i = 0; i < current.Menu.Items.Length; i++)
+                {
+                    var topItem = current.Menu.Items[i];
+                    if (topItem.QuickKey != effectivePhysical)
+                    {
+                        continue;
+                    }
+
+                    if (topItem.SignId is not null)
+                    {
+                        result = CommitOrPromptMenuItem(current, topItem, hasShift);
+                        return true;
+                    }
+
+                    if (topItem.IsSubmenu && topItem.HasSubItems)
+                    {
+                        SetActiveNeumeMenu(new NeumeMenuState(current.Menu, i, 0));
+                        result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
+                        return true;
+                    }
                 }
             }
         }
@@ -1062,7 +1123,8 @@ public sealed class EditorInputController
             var matchingIndices = new List<int>();
             for (var i = 0; i < itemsToSearch.Length; i++)
             {
-                if (itemsToSearch[i].QuickKey == effectivePhysical && itemsToSearch[i].SignId is not null)
+                if (itemsToSearch[i].QuickKey == effectivePhysical &&
+                    (itemsToSearch[i].SignId is not null || itemsToSearch[i].Action is not null))
                 {
                     matchingIndices.Add(i);
                 }
@@ -1070,7 +1132,15 @@ public sealed class EditorInputController
 
             if (matchingIndices.Count == 1)
             {
-                result = CommitOrPromptMenuItem(current, itemsToSearch[matchingIndices[0]], hasShift);
+                var matchedItem = itemsToSearch[matchingIndices[0]];
+                if (matchedItem.Action is { } matchedAction)
+                {
+                    DismissNeumeMenu();
+                    result = ExecuteMenuAction(matchedAction);
+                    return true;
+                }
+
+                result = CommitOrPromptMenuItem(current, matchedItem, hasShift);
                 return true;
             }
 
@@ -1100,7 +1170,7 @@ public sealed class EditorInputController
             NeumeMenus.TryGetMenu(effectivePhysical, out var nextMenu) &&
             nextMenu is not null)
         {
-            SetActiveNeumeMenu(new NeumeMenuState(nextMenu, 0));
+            SetActiveNeumeMenu(new NeumeMenuState(nextMenu, nextMenu.InitialSelectedIndex));
             result = new EditorInputDispatchResult(EditorInputDispatchOutcome.Handled, true);
             return true;
         }

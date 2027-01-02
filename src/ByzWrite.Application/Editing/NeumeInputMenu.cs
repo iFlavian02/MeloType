@@ -5,6 +5,11 @@ using ByzWrite.Core.Documents;
 
 namespace ByzWrite.Application.Editing;
 
+public enum NeumeMenuAction
+{
+    ClearAccidentals = 1,
+}
+
 /// <summary>
 /// A single entry inside a Melodos-style Neume Mode popup menu or submenu.
 /// </summary>
@@ -14,9 +19,10 @@ public sealed record NeumeMenuItem(
     SignId? SignId,
     AnchorRole? AnchorRole,
     EditorPhysicalKey? QuickKey,
-    ImmutableArray<NeumeMenuItem> SubItems)
+    ImmutableArray<NeumeMenuItem> SubItems,
+    NeumeMenuAction? Action = null)
 {
-    public bool IsSubmenu => SignId is null;
+    public bool IsSubmenu => SignId is null && Action is null;
 
     public bool HasSubItems => !SubItems.IsEmpty;
 
@@ -30,8 +36,17 @@ public sealed record NeumeMenuItem(
 
     public static NeumeMenuItem Submenu(
         string label,
-        ImmutableArray<NeumeMenuItem> subItems)
-        => new(label, "→", null, null, null, subItems.IsDefault ? ImmutableArray<NeumeMenuItem>.Empty : subItems);
+        ImmutableArray<NeumeMenuItem> subItems,
+        string shortcutHint = "→",
+        EditorPhysicalKey? quickKey = null)
+        => new(label, shortcutHint, null, null, quickKey, subItems.IsDefault ? ImmutableArray<NeumeMenuItem>.Empty : subItems);
+
+    public static NeumeMenuItem ActionItem(
+        string label,
+        string shortcutHint,
+        NeumeMenuAction action,
+        EditorPhysicalKey? quickKey = null)
+        => new(label, shortcutHint, null, null, quickKey, ImmutableArray<NeumeMenuItem>.Empty, action);
 }
 
 /// <summary>
@@ -41,7 +56,8 @@ public sealed record NeumeMenuDefinition(
     EditorPhysicalKey TriggerKey,
     string TriggerLabel,
     string Title,
-    ImmutableArray<NeumeMenuItem> Items);
+    ImmutableArray<NeumeMenuItem> Items,
+    int InitialSelectedIndex = 0);
 
 /// <summary>
 /// State for the compact two-step placement prompt (<c>Above</c> / <c>Below</c>).
@@ -284,12 +300,21 @@ public sealed class NeumeInputMenuMap
             "I",
             "neume.ison",
             "Ison (0)",
+            buildExtraTopItems: top =>
+            {
+                var overOligon = ImmutableArray.CreateBuilder<NeumeMenuItem>();
+                AddIfSupported(overOligon, "neume.ison_over_oligon", "Ison over Oligon (0)", "O / 0", EditorPhysicalKey.KeyO);
+                AddCompoundWithDigit(overOligon, "neume.ison_kentemata_over_oligon", "Ison + Kentemata over Oligon (+1)", 1);
+                if (overOligon.Count > 0)
+                {
+                    top.Add(NeumeMenuItem.Submenu("over Oligon", overOligon.ToImmutable(), "O →", EditorPhysicalKey.KeyO));
+                }
+
+                AddIfSupported(top, "neume.ison_over_petaste", "Ison over Petaste (0)", "P", EditorPhysicalKey.KeyP);
+            },
             buildAscending: asc =>
             {
                 AddCompound(asc, "neume.micro_ison", "Micro Ison (0)");
-                AddCompound(asc, "neume.ison_over_oligon", "Ison over Oligon (0)");
-                AddCompound(asc, "neume.ison_over_petaste", "Ison over Petaste (0)");
-                AddCompound(asc, "neume.ison_kentemata_over_oligon", "Ison + Kentemata over Oligon (+1)");
             },
             buildDescending: desc =>
             {
@@ -366,20 +391,41 @@ public sealed class NeumeInputMenuMap
                 AddCompoundWithDigit(asc, "neume.petaste_kentemata_double_hypsili", "Petaste + Double Hypsili + Kentemata (+9)", 9);
             });
 
-        AddBasicNeumeMenu(
-            EditorPhysicalKey.KeyA,
-            "A",
-            "neume.apostrophos",
-            "Apostrophos (-1)",
-            buildDescending: desc =>
+        // Apostrophos (A): Melodos schema (A, 2, S, I, O -> Oligon, P -> Petaste; J, E, X skipped)
+        if (IsSupported("neume.apostrophos", out _))
+        {
+            var apostrophosItems = ImmutableArray.CreateBuilder<NeumeMenuItem>();
+            apostrophosItems.Add(NeumeMenuItem.Sign("Apostrophos (-1)", "A", new SignId("neume.apostrophos"), EditorPhysicalKey.KeyA));
+            AddIfSupported(apostrophosItems, "neume.apostrophos_double", "Double Apostrophos (-1, -1)", "2", EditorPhysicalKey.Digit2);
+            AddIfSupported(apostrophosItems, "neume.syneches_elafron", "Syneches Elafron (-1, -1)", "S", EditorPhysicalKey.KeyS);
+            AddIfSupported(apostrophosItems, "neume.ison_apostrophos", "Ison + Apostrophos (0, -1)", "I", EditorPhysicalKey.KeyI);
+
+            var apostrophosOligon = ImmutableArray.CreateBuilder<NeumeMenuItem>();
+            AddCompoundWithDigit(apostrophosOligon, "neume.apostrophos_over_oligon", "Apostrophos over Oligon (1)", 1);
+            AddCompoundWithDigit(apostrophosOligon, "neume.apostrophos_kentemata_over_oligon", "Apostrophos + Kentemata over Oligon (1 + 1)", 1);
+            AddCompoundWithDigit(apostrophosOligon, "neume.syneches_elafron_kentemata_over_oligon", "Syneches Elafron + Kentemata over Oligon (1 - 1 + 1)", 2);
+            AddCompoundWithDigit(apostrophosOligon, "neume.elafron_apostrophos_over_oligon", "Elafron + Apostrophos over Oligon (3)", 3);
+            AddCompoundWithDigit(apostrophosOligon, "neume.elafron_apostrophos_kentemata_over_oligon", "Elafron + Apostrophos + Kentemata over Oligon (3 + 1)", 3);
+            if (apostrophosOligon.Count > 0)
             {
-                AddCompound(desc, "neume.apostrophos_kentemata_over_oligon", "Apostrophos + Kentemata over Oligon (0)");
-                AddCompound(desc, "neume.ison_apostrophos", "Ison + Apostrophos (-1)");
-                AddCompound(desc, "neume.apostrophos_over_oligon", "Apostrophos over Oligon (-1)");
-                AddCompound(desc, "neume.apostrophos_over_petaste", "Apostrophos over Petaste (-1)");
-                AddCompound(desc, "neume.apostrophos_double", "Double Apostrophos (-2)");
-                AddCompound(desc, "neume.syneches_elafron", "Syneches Elafron (-1, -1)");
-            });
+                apostrophosItems.Add(NeumeMenuItem.Submenu("Oligon", apostrophosOligon.ToImmutable(), "O →", EditorPhysicalKey.KeyO));
+            }
+
+            var apostrophosPetaste = ImmutableArray.CreateBuilder<NeumeMenuItem>();
+            AddCompoundWithDigit(apostrophosPetaste, "neume.apostrophos_over_petaste", "Apostrophos over Petaste (1)", 1);
+            AddCompoundWithDigit(apostrophosPetaste, "neume.syneches_elafron_over_petaste", "Syneches Elafron over Petaste (1 - 1)", 2);
+            AddCompoundWithDigit(apostrophosPetaste, "neume.elafron_apostrophos_over_petaste", "Elafron + Apostrophos over Petaste (3)", 3);
+            if (apostrophosPetaste.Count > 0)
+            {
+                apostrophosItems.Add(NeumeMenuItem.Submenu("Petaste", apostrophosPetaste.ToImmutable(), "P →", EditorPhysicalKey.KeyP));
+            }
+
+            menus[EditorPhysicalKey.KeyA] = new NeumeMenuDefinition(
+                EditorPhysicalKey.KeyA,
+                "A",
+                "Apostrophos (-1)",
+                apostrophosItems.ToImmutable());
+        }
 
         AddBasicNeumeMenu(
             EditorPhysicalKey.KeyE,
@@ -454,7 +500,8 @@ public sealed class NeumeInputMenuMap
         }
 
         var klasmaItems = ImmutableArray.CreateBuilder<NeumeMenuItem>();
-        AddIfSupported(klasmaItems, "time.klasma", "Klasma", "T / 1", EditorPhysicalKey.Digit1);
+        AddIfSupported(klasmaItems, "time.klasma", "Klasma (Above)", "T / 1", EditorPhysicalKey.Digit1, AnchorRole.Above);
+        AddIfSupported(klasmaItems, "time.klasma", "Klasma (Below)", "2", EditorPhysicalKey.Digit2, AnchorRole.Below);
         if (klasmaItems.Count > 0)
         {
             menus[EditorPhysicalKey.KeyT] = new NeumeMenuDefinition(
@@ -530,19 +577,25 @@ public sealed class NeumeInputMenuMap
                 EditorPhysicalKey.KeyF, "F", "Fthora", fthoraItems.ToImmutable());
         }
 
-        // 5. Accidentals (Q) — predetermined Below (diesis) / Above (yfesis)
+        // 5. Accidentals (Q) — ifes variants above, neutral 0 in the middle (initial selection), dies variants below
         var accidentalItems = ImmutableArray.CreateBuilder<NeumeMenuItem>();
-        AddIfSupported(accidentalItems, "accidental.diesis", "Diesis (Sharp)", "Q / 1", EditorPhysicalKey.Digit1);
-        AddIfSupported(accidentalItems, "accidental.diesis_general", "General Diesis", "2", EditorPhysicalKey.Digit2);
-        AddIfSupported(accidentalItems, "accidental.diesis_micro", "Micro Diesis", "3", EditorPhysicalKey.Digit3);
-        AddIfSupported(accidentalItems, "accidental.yfesis", "Yfesis (Flat)", "4", EditorPhysicalKey.Digit4);
-        AddIfSupported(accidentalItems, "accidental.yfesis_double", "Double Yfesis", "5", EditorPhysicalKey.Digit5);
-        AddIfSupported(accidentalItems, "accidental.yfesis_general", "General Yfesis", "6", EditorPhysicalKey.Digit6);
-        AddIfSupported(accidentalItems, "accidental.yfesis_micro", "Micro Yfesis", "7", EditorPhysicalKey.Digit7);
-        if (accidentalItems.Count > 0)
+        AddIfSupported(accidentalItems, "accidental.yfesis_micro", "Micro Yfesis", "4", EditorPhysicalKey.Digit4);
+        AddIfSupported(accidentalItems, "accidental.yfesis_general", "General Yfesis", "3", EditorPhysicalKey.Digit3);
+        AddIfSupported(accidentalItems, "accidental.yfesis_double", "Double Yfesis", "2", EditorPhysicalKey.Digit2);
+        AddIfSupported(accidentalItems, "accidental.yfesis", "Yfesis (Flat)", "1", EditorPhysicalKey.Digit1);
+        var neutralIndex = accidentalItems.Count;
+        accidentalItems.Add(NeumeMenuItem.ActionItem("0 (Clear Accidentals)", "0", NeumeMenuAction.ClearAccidentals, EditorPhysicalKey.Digit0));
+        AddIfSupported(accidentalItems, "accidental.diesis", "Diesis (Sharp)", "5", EditorPhysicalKey.Digit5);
+        AddIfSupported(accidentalItems, "accidental.diesis_general", "General Diesis", "6", EditorPhysicalKey.Digit6);
+        AddIfSupported(accidentalItems, "accidental.diesis_micro", "Micro Diesis", "7", EditorPhysicalKey.Digit7);
+        if (accidentalItems.Count > 1)
         {
             menus[EditorPhysicalKey.KeyQ] = new NeumeMenuDefinition(
-                EditorPhysicalKey.KeyQ, "Q", "Accidentals", accidentalItems.ToImmutable());
+                EditorPhysicalKey.KeyQ,
+                "Q",
+                "Accidentals",
+                accidentalItems.ToImmutable(),
+                InitialSelectedIndex: neutralIndex);
         }
 
         // 6. Tempo signs (C)

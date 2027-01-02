@@ -105,12 +105,11 @@ public sealed class SelectionClipboardAdjustmentsDesktopTests
             var editorSurface = window.FindControl<EditorSurfaceControl>("EditorSurface");
             Assert.NotNull(editorSurface);
 
-            // Insert Oligon (O -> O) + Klasma (T -> T -> Digit1 Above) + Ison Pa (F10 -> Digit2)
+            // Insert Oligon (O -> O) + Klasma (T -> T Above) + Ison Pa (F10 -> Digit2)
             window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.O, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.T, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.T, RawInputModifiers.None);
-            window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.F10, RawInputModifiers.None);
             window.KeyPressQwerty(PhysicalKey.Digit2, RawInputModifiers.None);
             await WaitForPagedLayoutAsync(vm.ActivePagedLayoutCoordinator);

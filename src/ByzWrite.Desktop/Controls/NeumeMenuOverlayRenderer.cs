@@ -320,7 +320,7 @@ internal static class NeumeMenuOverlayRenderer
             var i = startIndex + offset;
             var item = items[i];
             var isSelected = i == selectedIndex;
-            var isDisabled = item.IsSubmenu && !item.HasSubItems && !item.AnchorRole.HasValue;
+            var isDisabled = item.IsSubmenu && !item.HasSubItems && !item.AnchorRole.HasValue && item.QuickKey is null;
             var rowRect = new Rect(rect.X + 4.0, y, rect.Width - 8.0, RowHeight - 2.0);
 
             if (isSelected)
